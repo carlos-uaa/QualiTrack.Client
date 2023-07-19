@@ -1,0 +1,88 @@
+﻿@inject ISnackbar Snackbar
+@inject INGTicketService TicketService
+@inject ILocalStorageService LocalStorage
+@inject INotificationService NotiService
+
+<MudDialog>
+    <DialogContent>
+        <MudTextField Label="Message" Variant="Variant.Text" @bind-Value="@message" />
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Submit" Class="px-10">Reject</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+    [Parameter] public int TickID { get; set; }
+
+    private Models.NGTicket Ticket { get; set; } = new NGTicket();
+    private bool loaded;
+    private string message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+        loaded = true;
+    }
+
+    protected async Task LoadData()
+    {
+        Ticket = await TicketService.GetSingle(TickID);
+    }
+    
+    private async Task Submit()
+    {
+        //Upload the files here
+        Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+        //call function upload files
+
+        using var content = new MultipartFormDataContent();
+
+        content.Add(content: new StringContent(1.ToString()), name: "Status");
+        content.Add(content: new StringContent(2.ToString()), name: "Judgement"); //1 accepted 2 rejected
+
+
+
+        content.Add(content: new StringContent(message), name: "Message");
+
+        bool result;
+
+
+        content.Add(content: new StringContent(TickID.ToString()), name: "TicketID");
+        result = await TicketService.ChangeStatus(content);
+
+        if (result)
+        {
+            Models.Notification noti = new Models.Notification();
+            noti.Message = message;
+            noti.StaffId = Ticket.MadeBy.UserID;
+            noti.MadeBy = await LocalStorage.GetItemAsync<string>("DisplayName");
+            noti.TargetRelation = Ticket.TicketID;
+            noti.NotificationType = "TicketRejection";
+            noti.EntryDate = DateTime.Now;
+
+            if (await NotiService.CreateNotificationWMessage(noti) != null)
+            {
+                Snackbar.Configuration.MaxDisplayedSnackbars = 10;
+                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+                Snackbar.Add($"Action Successfull", Severity.Info);
+            }
+            else
+            {
+                Snackbar.Clear();
+                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+                Snackbar.Add($"Action Failed (notification error)", Severity.Warning);
+            }
+        }
+        else
+        {
+            Snackbar.Clear();
+            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+            Snackbar.Add($"Action Failed", Severity.Error);
+        }
+
+
+        MudDialog.Close();
+    }
+}

@@ -1,0 +1,284 @@
+﻿@page "/UploadPartMaster"
+@using ClosedXML.Excel;
+@using System.Text.RegularExpressions;
+@using System.Net.Http.Headers;
+@inject ISnackbar Snackbar
+@inject ICompanyService CompanyService
+@inject IFileService FileService
+@inject IJSRuntime JS
+@inject IDialogService DialogService
+
+<PageTitle>Digital PIR | Parts Upload</PageTitle>
+<MudBreadcrumbs Class="mb-10" Items="_links">
+    <ItemTemplate Context="item">
+        <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
+    </ItemTemplate>
+</MudBreadcrumbs>
+
+<MudText Typo="Typo.h5">Parts Master File Upload</MudText>
+
+<MudSelect T="int" Label="Company Format" AdornmentColor="Color.Info" Placeholder="Select a Company"
+           @bind-Value="@CompanyId" SelectedValuesChanged="@(() => setCompany())">
+    @if (companies != null)
+    {
+        <MudSelectItem Disabled=true Value="0">select...</MudSelectItem>
+        @foreach (var company in companies)
+        {
+            <MudSelectItem Value="@company.CompanyID">@company.CompanyName</MudSelectItem>
+        }
+    }
+</MudSelect>
+
+<hr />
+
+<MudStack Style="width: 100%">
+    <MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="OnInputFileChanged" Hidden="false" Class="flex-1" InputClass="absolute mud-width-full mud-height-full overflow-hidden z-20" InputStyle="opacity:0"
+                   @ondragenter="@SetDragClass" @ondragleave="@ClearDragClass" @ondragend="@ClearDragClass"
+                    Accept=".xlsx">
+        <ButtonTemplate>
+            <MudPaper Height="300px" Outlined="true" Class="@DragClass">
+                <MudText Typo="Typo.h6">Drag and drop files here or click</MudText>
+                @foreach (var file in fileNames)
+                {
+                    <MudChip Color="Color.Dark" Text="@file"/>
+                }
+            </MudPaper>
+        </ButtonTemplate>
+    </MudFileUpload>
+    <MudToolBar DisableGutters="true" Class="gap-4">
+        <MudButton OnClick="Upload" Disabled="@(!fileNames.Any())" Color="Color.Info" Variant="Variant.Filled">Upload</MudButton>
+        <MudButton OnClick="Clear" Disabled="@(!fileNames.Any())" Color="Color.Error" Variant="Variant.Outlined">Clear</MudButton>
+        <MudSpacer/>
+        <MudButton @onclick="@(() => OpenContentDialog(DataTable))" StartIcon="@Icons.Material.Filled.FileOpen" Color="Color.Primary" Size="Size.Small" Disabled="@(!fileNames.Any())">See content</MudButton>
+    </MudToolBar>
+</MudStack>
+
+@code{
+    private static string DefaultDragClass = "relative rounded-lg border-2 border-dashed pa-4 mt-4 mud-width-full mud-height-full z-10";
+    private string DragClass = DefaultDragClass;
+    private List<string> fileNames = new List<string>();
+    private List<IBrowserFile> browserFiles = new List<IBrowserFile>();
+    public List<DataModels.Company> companies = new List<DataModels.Company>();
+    private List<string> flags = new List<string>();
+    public DataModels.Company? SelectedCompany;
+    public int CompanyId;
+
+    private List<List<string>> DataTable = new List<List<string>>();
+
+    private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
+    {
+        new BreadcrumbItem("Home", href: "#"),
+        new BreadcrumbItem("Administration", href: "/administration"),
+        new BreadcrumbItem("Part Master", href: "/parts-index"),
+        new BreadcrumbItem("Parts Upload", href: "/UploadPartMaster", disabled: true)
+    };
+
+    protected async override Task OnInitializedAsync()
+    {
+        companies = await CompanyService.GetCompanies();
+    }
+
+    private async void OnInputFileChanged(InputFileChangeEventArgs e)
+    {
+        //List<string[]> content = new List<string[]>();
+        List<string[]> IgnoredFiles = new List<string[]>();
+        string message;
+
+        if (SelectedCompany == null)
+        {
+            await JS.InvokeAsync<bool>("confirm", "Please Select a Company format");
+            return;
+        }
+
+        Regex fileExtention = new Regex(".+\\.xlsx", RegexOptions.Compiled);
+
+        ClearDragClass();
+        var files = e.GetMultipleFiles();
+        foreach (var file in files)
+        {
+            if (!fileExtention.IsMatch(file.Name))
+            {
+                IgnoredFiles.Add(new string[] { file.Name, "Wrong Type" });
+                continue;
+            }
+            //content.Clear();
+            //content = await GetDataTableFromExcel(file);
+            if (await GetDataTableFromExcel(file))
+            {
+                fileNames.Add(file.Name);
+                if (!browserFiles.Contains(file))
+                {
+                    browserFiles.Add(file);
+                }
+            }
+            else
+            {
+                message = "File structure does not match: ";
+                foreach (string flag in flags)
+                {
+                    message += $"\n {flag} Collumn missing";
+                }
+                IgnoredFiles.Add(new string[] { file.Name, message });
+            }
+        }
+        //SetDragClass();
+        //ClearDragClass();
+        if (IgnoredFiles.Count != 0)
+        {
+            string confirmMessage = $"The following files where ignored: ";
+            foreach (string[] item in IgnoredFiles)
+            {
+                confirmMessage += $"\n Name: {item[0]} \n Reason: {item[1]}";
+            }
+            await JS.InvokeAsync<bool>("confirm", confirmMessage);
+        }
+
+        StateHasChanged();
+        OpenContentDialog(DataTable);
+    }
+
+    public async Task<bool> GetDataTableFromExcel(IBrowserFile file)
+    {
+        //List<string[]> dtTable = new List<string[]>();
+        //List<string> Columns = new List<string>();
+        DataTable = new List<List<string>>();
+
+        using (Stream memStream = new MemoryStream())
+        {
+            await file.OpenReadStream(file.Size).CopyToAsync(memStream);
+            using (XLWorkbook workBook = new XLWorkbook(memStream))
+            {
+                //Read the first Sheet from Excel file.
+                IXLWorksheet workSheet = workBook.Worksheet(1);
+
+                GenerateFlags();
+
+                bool firstRow = true;
+                foreach (var row in workSheet.Rows()){
+                    List<string> rw = new List<string>();
+                    if(firstRow){
+
+                        foreach (IXLCell cell in row.Cells())
+                        {
+                            rw.Add(cell.Value.ToString());
+
+                            string lower = cell.Value.ToString().ToLower().Replace('\"'.ToString(),string.Empty);
+
+                            if (flags.Contains(lower))
+                            {
+                                flags.Remove(lower);
+                            }
+                    
+                        }
+                        firstRow = false;
+                    }
+                    else
+                    {
+                        foreach (IXLCell cell in row.Cells())
+                        {
+                            rw.Add(cell.Value.ToString());
+                        }
+                    }
+                    DataTable.Add(rw);
+                }
+
+                if (flags.Count == 0)
+                {
+                    return true;
+                }
+
+                return false;
+
+            }
+        }
+
+    }
+
+    private void GenerateFlags()
+    {
+        flags.Clear();
+
+        flags.Add("part number");
+        flags.Add("model");
+        flags.Add("staff");
+        flags.Add("item description");
+        flags.Add("supplier id");
+        flags.Add("supplier country code");
+        flags.Add("supplier name");
+        flags.Add("plant");
+        if (SelectedCompany.Flags.UsesMotherCompanyStaff)
+        {
+            flags.Add($"{SelectedCompany.CompanyName.ToLower()} staff");
+        }
+        if (SelectedCompany.Flags.UsesAditionalPartNumber)
+        {
+            flags.Add($"{SelectedCompany.CompanyName.ToLower()} part number");
+        }
+        if (SelectedCompany.Flags.UsesShop)
+        {
+            flags.Add("Shop");
+        }
+    }
+
+    private async Task Clear()
+    {
+        fileNames.Clear();
+        browserFiles.Clear();
+        ClearDragClass();
+        await Task.Delay(100);
+    }
+
+    private async void Upload()
+    {
+        using var content = new MultipartFormDataContent();
+
+        foreach (var file in browserFiles)
+        {
+            var fileContent = new StreamContent(file.OpenReadStream(509600000));
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+
+            content.Add(
+                content: fileContent,
+                name: "Files",
+                fileName: file.Name
+            );
+        }
+
+        var stringContent = new StringContent(SelectedCompany.CompanyID.ToString());
+        content.Add(
+            content: stringContent,
+            name: "CompanyId"
+        );
+
+
+        if(await FileService.UploadPartFiles(content))
+        {
+            Snackbar.Add("All files content was uploaded correctly", Severity.Success);
+        }
+        else
+        {
+            Snackbar.Add("There was an error uploading files", Severity.Error);
+        }
+    }
+
+    private void SetDragClass()
+    {
+        DragClass = $"{DefaultDragClass} mud-border-primary";
+    }
+
+    private void ClearDragClass()
+    {
+        DragClass = DefaultDragClass;
+    }
+
+    public void setCompany() => SelectedCompany = companies.FirstOrDefault(p => p.CompanyID == CompanyId);
+
+    async Task OpenContentDialog(List<List<string>> DataTable)
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("DataTable", DataTable);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Large };
+        var dialog = DialogService.Show<DocumentContent>("File Content", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+    }
+}

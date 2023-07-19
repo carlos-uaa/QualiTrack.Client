@@ -1,0 +1,136 @@
+﻿@page "/defect-categories-index"
+@inject IDefectsCategoryService DCService
+@inject IJSRuntime JS
+@inject IDialogService DialogService
+
+<PageTitle>Digital PIR | Defect Categories</PageTitle>
+<MudBreadcrumbs Class="mb-10" Items="_links">
+    <ItemTemplate Context="item">
+        <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
+    </ItemTemplate>
+</MudBreadcrumbs>
+
+@if(dataloaded)
+{
+    <div>
+        @if (defects == null)
+        {
+            <MudProgressCircular Indeterminate="true"></MudProgressCircular>
+        }
+        else if (defects.Count == 0)
+        {
+            <text>Defects List not found</text>
+        }
+        else
+        {
+            <MudTable Items="@defects" Dense=true Striped=true SortLabel="Sort By" Filter="new Func<Models.DefectsCategory,bool>(FilterFunc1)" Class="styled-table">
+                <ToolBarContent>
+                    <MudText Typo="Typo.h6">Defects Categories</MudText>
+                    <MudSpacer />
+                    <MudTextField @bind-Value="searchString1" Placeholder="Search" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0"></MudTextField>
+                </ToolBarContent>
+                <HeaderContent>
+                    <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.DefectsCategory, object>(x=>x?.DefectID)"><b style="color: white">ID</b></MudTableSortLabel></MudTh>
+                    <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.DefectsCategory, object>(x=>x?.Code)"><b style="color: white">Code</b></MudTableSortLabel></MudTh>
+                    <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.DefectsCategory, object>(x=>x?.Description)"><b style="color: white">Description</b></MudTableSortLabel></MudTh>
+                    <MudTh></MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="Plant ID">@context.DefectID</MudTd>
+                    <MudTd DataLabel="Code">@context.Code</MudTd>
+                    <MudTd DataLabel="Plant Code">@context.Description</MudTd>
+                    <MudTd>
+                        <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
+                        <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() =>
+                                DeleteDefect(context))"></MudIconButton>
+                    </MudTd>
+                </RowTemplate>
+                <PagerContent>
+                    <MudTablePager />
+                </PagerContent>
+            </MudTable>
+        }
+    </div>
+    <div>
+        <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Add" Color="Color.Tertiary" @onclick="OpenCreateDialog">New Defect Category</MudButton>
+    </div>
+
+}
+else
+{
+<MudProgressLinear Color="Color.Info" Indeterminate="true" Class="my-7" Striped="true" Size="Size.Large" />
+}
+
+@code {
+    public List<Models.DefectsCategory> defects { get; set; }
+    public Models.DefectsCategory defectToUpdate { get; set; } = new Models.DefectsCategory();
+
+    private bool dataloaded = false;
+
+    private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
+    {
+        new BreadcrumbItem("Home", href: "#"),
+        new BreadcrumbItem("Administration", href: "/administration"),
+        new BreadcrumbItem("Defect Categories", href: "/defect-categories-index", disabled: true)
+    };
+
+    private string searchString1 = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDefects();
+        dataloaded = true;
+    }
+
+    async Task LoadDefects()
+    {
+        defects = await DCService.GetDefects();
+    }
+
+
+    async Task DeleteDefect(Models.DefectsCategory defect)
+    {
+        var selectedDefect = defects.First(x => x.DefectID == defect.DefectID);
+        string confirmMessage = $"Are you sure, you want to delete the Defect {selectedDefect.DefectID}?";
+        if (await JS.InvokeAsync<bool>("confirm", confirmMessage))
+        {
+            await DCService.DeleteDefect(defect);
+            await LoadDefects();
+        }
+    }
+
+    async Task OpenCreateDialog()
+    {
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        var dialog = DialogService.Show<DefectsForm>("Create Defect Category", closeOnEscapeKey);
+        var result = await dialog.Result;
+        await LoadDefects();
+    }
+
+    async Task OpenUpdateDialog(Models.DefectsCategory defect)
+    {
+        defectToUpdate = defect;
+        var parameters = new DialogParameters();
+        parameters.Add("Defect", defect);
+        parameters.Add("ActionFlag", true);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        var dialog = DialogService.Show<DefectsForm>("Update Defect Category", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+        await LoadDefects();
+    }
+
+    private bool FilterFunc1(Models.DefectsCategory element) => FilterFunc(element, searchString1);
+
+    private bool FilterFunc(Models.DefectsCategory element, string searchString)
+    {
+        if (string.IsNullOrWhiteSpace(searchString))
+            return true;
+        if (element.Description.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        if (element.Code.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        if ($"{element.DefectID}".Contains(searchString))
+            return true;
+        return false;
+    }
+}

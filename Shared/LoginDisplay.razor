@@ -1,0 +1,93 @@
+﻿@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
+@using System.Text.Json
+@using System.Diagnostics;
+
+@inject NavigationManager Navigation
+@inject ILocalStorageService LocalStorage
+@inject IUserService UserService
+@inject SignOutSessionStateManager SignOutManager
+
+<AuthorizeView>
+    <Authorized>
+        Hello, @context.User.Identity?.Name!
+        <MudIconButton Variant="Variant.Text" Icon="@Icons.Material.Filled.Logout" Color="Color.Inherit" class="nav-link btn btn-link" @onclick="BeginLogout"></MudIconButton>
+    </Authorized>
+    <NotAuthorized>
+        <MudIconButton Variant="Variant.Text" Icon="@Icons.Material.Filled.Login" Color="Color.Inherit" class="nav-link btn btn-link" @onclick="BeginLogin"></MudIconButton>
+        You're not logged
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    [Inject] public AuthenticationStateProvider AuthenticationStateProvider { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Subscribe to the AuthenticationStateChanged event
+        AuthenticationStateProvider.AuthenticationStateChanged += AuthenticationStateChangedHandler;
+    }
+
+    private async void AuthenticationStateChangedHandler(Task<AuthenticationState> task)
+    {
+        // Get the current authentication state
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+
+        await LocalStorage.ClearAsync();
+
+        if (authState.User.Identity.IsAuthenticated)
+        {
+            // Get the user from the authentication state
+
+            //Transform all of this into a JWT, this means code here and decode wherever you may need the user loged info
+            var user = authState.User;
+
+            var userId = user.FindFirst("oid")?.Value;
+
+            var userInfo = await UserService.GetUserById(Guid.Parse(userId));
+            // Do something with the user
+            //Console.WriteLine($"Current user: {user.Identity?.Name} y su Id es {userId}");
+            //await LocalStorage.SetItemAsync("user", userId);
+            await LocalStorage.SetItemAsync("UserID", userInfo.UserID);
+            await LocalStorage.SetItemAsync("Guid", userInfo.ID);
+            await LocalStorage.SetItemAsync("UPN", userInfo.UserPrincipalName);
+            await LocalStorage.SetItemAsync("DisplayName", userInfo.DisplayName);
+            await LocalStorage.SetItemAsync("Job", userInfo.JobTitle);
+            await LocalStorage.SetItemAsync("Phone", userInfo.PhoneNumber);
+            await LocalStorage.SetItemAsync("Email", userInfo.Email);
+
+            await LocalStorage.SetItemAsync("Position", userInfo.UserType.Position);
+            if (userInfo.UserType.Position == 3 || userInfo.UserType.Position == 4)
+                await LocalStorage.SetItemAsync("RelationID", userInfo.UserType.RelationID);
+
+            await LocalStorage.SetItemAsync("PIR", userInfo.UserType.PirPermits);
+            await LocalStorage.SetItemAsync("Area", userInfo.UserType.AreasPermits);
+            await LocalStorage.SetItemAsync("Comp", userInfo.UserType.CompaniesPermits);
+            await LocalStorage.SetItemAsync("Cont", userInfo.UserType.ContactsPermits);
+            await LocalStorage.SetItemAsync("Defc", userInfo.UserType.DefectsPermits);
+            await LocalStorage.SetItemAsync("Mod", userInfo.UserType.ModelsPermits);
+            await LocalStorage.SetItemAsync("NGT", userInfo.UserType.NgTicketsPermits);
+            await LocalStorage.SetItemAsync("Part", userInfo.UserType.PartPermits);
+            await LocalStorage.SetItemAsync("Plant", userInfo.UserType.PlantsPermits);
+            await LocalStorage.SetItemAsync("Supp", userInfo.UserType.SupplierPermits);
+            await LocalStorage.SetItemAsync("Usr", userInfo.UserType.UsersPermits);
+            await LocalStorage.SetItemAsync("UsrT", userInfo.UserType.UserTypesPermits);
+        }
+        else
+        {
+            await LocalStorage.ClearAsync();
+        }
+    }
+
+    private async Task BeginLogout(MouseEventArgs args)
+    {
+        await SignOutManager.SetSignOutState();
+        Navigation.NavigateTo("authentication/logout");
+    }
+
+    private async Task BeginLogin()
+    {
+        Navigation.NavigateTo("authentication/login");
+    }
+}
+

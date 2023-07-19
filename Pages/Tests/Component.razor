@@ -1,0 +1,115 @@
+﻿@page "/test-1"
+@inject IJSRuntime JS
+<h3>Component</h3>
+
+<MudItem xs="12">
+    <MudGrid Justify="Justify.Center">
+        <MudItem xs="12"><b>Evidence Of Technical Analysis</b></MudItem>
+        <MudItem xs="3">
+            <MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="UploadFiles">
+                <ButtonTemplate Context="fileContext">
+                    <MudButton HtmlTag="label"
+                               Variant="Variant.Filled"
+                               Color="Color.Info"
+                               StartIcon="@Icons.Material.Filled.CloudUpload"
+                               for="@fileContext">
+                        Evidence
+                    </MudButton>
+                </ButtonTemplate>
+            </MudFileUpload>
+        </MudItem>
+        <MudItem xs="9">
+            <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="https://localhost:7225/Resources/123asd/1602542768908.gif" Elevation="25" Class="rounded-lg" />
+            @if (NewFiles != null || NewFiles.Count != 0)
+            {
+                <MudList>
+                    @foreach (var item in NewFiles.Select((file, index) => new { index, file }))
+                    {
+                        @if(MediaUris != null || MediaUris.Count != 0)
+                        {
+                            <MudListItem Icon="@Icons.Material.Filled.AttachFile">
+                                @item.file.Name <code>@item.file.Size bytes</code>
+                                @item.index
+                                @if (item.file.ContentType.StartsWith("image/") && MediaUris.Count != 0)
+                                {
+                                    <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@MediaUris.ElementAt(item.index)" Elevation="25" Class="rounded-lg" />
+                                }
+                                else if (item.file.ContentType.StartsWith("video/") && MediaUris.Count != 0)
+                                {
+                                    <video width="400" height="200" controls>
+                                        <source src="@MediaUris.ElementAt(item.index)">
+                                        Your browser does not support the video tag.
+                                    </video>
+                                }
+                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Cancel" Color="Color.Error" @onclick="()=>removeFiles(item.file, item.index)"></MudIconButton>
+                            </MudListItem>
+                        }
+                    }
+                </MudList>
+            }
+        </MudItem>
+    </MudGrid>
+</MudItem>
+
+@code {
+    public List<IBrowserFile> NewFiles { get; set; } = new List<IBrowserFile>();
+    public List<string> MediaUris = new List<string>();
+
+    public void removeFiles(IBrowserFile file, int index)
+    {
+        if (MediaUris.Count > 1)
+            MediaUris.RemoveAt(index);
+        else
+            MediaUris.Clear();
+
+        NewFiles.Remove(file);
+    }
+
+    private async void UploadFiles(InputFileChangeEventArgs e)
+    {
+        List<string[]> IgnoredFiles = new List<string[]>();
+
+        string message;
+
+        var files = e.GetMultipleFiles();
+        foreach (var file in files)
+        {
+            string path = Path.GetFullPath(file.Name);
+            string contentType = "";
+            if (!file.ContentType.StartsWith("image/"))
+            {
+                if (!file.ContentType.StartsWith("video/"))
+                {
+                    IgnoredFiles.Add(new string[] { file.Name, "Wrong Type" });
+                    continue;
+                }
+            }
+            //content.Clear();
+            //content = await GetDataTableFromExcel(file);
+            if (!NewFiles.Contains(file))
+            {
+                using Stream mediaStream = file.OpenReadStream(file.Size);
+                using MemoryStream ms = new();
+                await mediaStream.CopyToAsync(ms);
+
+                string MediaUri = $"data:{file.ContentType};base64,{Convert.ToBase64String(ms.ToArray())}";
+                MediaUris.Add(MediaUri);
+
+                NewFiles.Add(file);
+            }
+        }
+        //SetDragClass();
+        //ClearDragClass();
+        if (IgnoredFiles.Count != 0)
+        {
+            string confirmMessage = $"The following files where ignored: ";
+            foreach (string[] item in IgnoredFiles)
+            {
+                confirmMessage += $"\n Name: {item[0]} \n Reason: {item[1]}";
+            }
+            await JS.InvokeAsync<bool>("confirm", confirmMessage);
+        }
+
+        StateHasChanged();
+    }
+}

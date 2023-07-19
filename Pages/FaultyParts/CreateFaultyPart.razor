@@ -1,0 +1,30 @@
+﻿@page "/create-faulty-part"
+@inject IFaultyPartsService FPService
+@inject NavigationManager NavManager
+
+<PageTitle>Digital PIR | Part Issue Creation</PageTitle>
+<MudBreadcrumbs Class="mb-10" Items="_links">
+    <ItemTemplate Context="item">
+        <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
+    </ItemTemplate>
+</MudBreadcrumbs>
+
+<FaultyPartsForm txtBtn="Add Part Issue" FaultyPart="@faultyPart" OnValidSubmit="@CreateFpart"/>
+
+@code {
+    Models.FaultyPart faultyPart = new Models.FaultyPart();
+
+    private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
+    {
+        new BreadcrumbItem("Home", href: "#"),
+        new BreadcrumbItem("Administration", href: "/administration"),
+        new BreadcrumbItem("Part Issues", href: "/faulty-parts-index"),
+        new BreadcrumbItem("Part Issue Creation", href: "/create-faulty-part", disabled: true)
+    };
+
+    async Task CreateFpart()
+    {
+        await FPService.CreateFaultyPart(faultyPart);
+        NavManager.NavigateTo("faulty-parts-index");
+    }
+}

@@ -1,0 +1,37 @@
+﻿using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
+
+namespace DigitalPIR.Client.DataModels
+{
+    public class Users
+    {
+        public int UserID { get; set; }
+
+        public Guid ID { get; set; }
+
+        [Required]
+        [MaxLength(100)]
+        [StringLength(100)]
+        public string UserPrincipalName { get; set; }
+
+        [Required]
+        [MaxLength(100)]
+        [StringLength(100)]
+        public string DisplayName { get; set; }
+
+        [Required]
+        [MaxLength(100)]
+        [StringLength(100)]
+        public string JobTitle { get; set; }
+
+        [Required]
+        public string Email { get; set; }
+        public string PhoneNumber { get; set; }
+
+        public int? UserTypeID { get; set; }
+
+        public UserType? UserType { get; set; }
+        public bool IsActive { get; set; } = true;
+    }
+}

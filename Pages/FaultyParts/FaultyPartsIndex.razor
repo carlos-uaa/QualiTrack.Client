@@ -1,0 +1,462 @@
+﻿@page "/faulty-parts-index"
+@inject IFaultyPartsService FPService
+@inject ISnackbar SnackbarService
+@inject IJSRuntime JS
+@inject NavigationManager NavManager
+
+<PageTitle>Digital PIR | Part Issues</PageTitle>
+<MudBreadcrumbs Class="mb-10" Items="_links">
+    <ItemTemplate Context="item">
+        <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
+    </ItemTemplate>
+</MudBreadcrumbs>
+
+<div>
+    <div>
+        @if (faultyParts == null)
+        {
+            <MudProgressCircular Indeterminate="true"></MudProgressCircular>
+        }
+        else if(faultyParts.Count == 0)
+        {
+            <text> Part Issues not found in the database</text>
+        }
+        else
+        {
+            <MudTable Items="@faultyParts" Dense=true SortLabel="Sort By" Filter="new Func<Models.FaultyPart,bool>(FilterFunc1)" Class="styled-table flex-column">
+                <ToolBarContent>
+                    <MudText Typo="Typo.h6">Part Issues</MudText>
+                    <MudSpacer />
+                    <MudTextField @bind-Value="searchString1" Placeholder="Search" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0"></MudTextField>
+                </ToolBarContent>
+                <HeaderContent>
+                    <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.FaultyPart, object>(x=>x?.Part.PartNumber)"><b style="color: white">Part Number</b></MudTableSortLabel></MudTh>
+                    <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.FaultyPart, object>(x=>x?.Quantity)"><b style="color: white">Quantity</b></MudTableSortLabel></MudTh>
+                    <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.FaultyPart, object>(x=>x?.AreaDetected)"><b style="color: white">Responsable</b></MudTableSortLabel></MudTh>
+                    <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.FaultyPart, object>(x=>x?.Part.Model.Description)"><b style="color: white">Model</b></MudTableSortLabel></MudTh>
+                    <MudTh><b style ="color: white">Actions</b></MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd>@context.Part.PartNumber</MudTd>
+                    <MudTd>@context.Quantity</MudTd>
+                    <MudTd>@context.AreaDetected</MudTd>
+                    <MudTd>@context.Part.Model.Description</MudTd>
+                    <MudTd Style="max-width: 10vw">
+                        <MudIconButton Variant="Variant.Filled" Size="Size.Small" Icon="@Icons.Material.Filled.FilePresent" Color="Color.Primary" @onclick="(() => showForComments(context))"></MudIconButton>
+                        <MudIconButton Variant="Variant.Filled" Size="Size.Small" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="(() => sendToEdit(context.FaultyPartId))"></MudIconButton>
+                        <MudIconButton Variant="Variant.Filled" Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() =>
+                                DeleteFaultyPart(context))"></MudIconButton>
+                    </MudTd>
+                </RowTemplate>
+                <PagerContent>
+                    <MudTablePager />
+                </PagerContent>
+            </MudTable>
+        }
+        <br/>
+        <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Add" Color="Color.Tertiary" @onclick="(() => sendToCreate())">Add Part Issue</MudButton>
+    </div>
+    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForComments" Options="closeOnEscapeKey">
+        <DialogContent>
+            <MudItem xs="12" Style="text-align: center"><b>Evidence</b></MudItem>
+            <MudItem xs="12">
+                <tbody>
+                    <tr>
+                        <td class="d-flex" style="flex-direction: row; flex-wrap: wrap; justify-content: flex-start;">
+                            @if (faultyParts.Where(f => f.FaultyPartId == id).FirstOrDefault().Evidence.Count > 0)
+                            {
+                                @foreach (var file in faultyParts.Where(f => f.FaultyPartId == id).FirstOrDefault().Evidence)
+                                {
+                                    <MudPaper Class="mr-5 mt-5">
+                                        <MudItem Style="text-align:end !important">
+                                            <MudIconButton Icon="@Icons.Material.Filled.Cancel" Size="Size.Small" Color="Color.Error" @onclick="(() => RemoveEvidence(file.FileUploadId))"></MudIconButton>
+                                        </MudItem>
+                                        <MudItem Style="text-align:center" Class="d-flex justify-center flex-column align-content-center align-center mt-5">
+                                            @switch (file?.ContentType)
+                                            {
+                                                case "application/pdf":
+                                                    <img src="Images/pdf.png" Height="70" Width="70" />
+                                                    break;
+
+                                                case "application/msword":
+                                                    // Para documentos Word con extensión .doc
+                                                    <img src="Images/doc.png" Height="70" Width="70" />
+
+                                                    break;
+
+                                                case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+                                                    <img src="Images/docx.png" Height="70" Width="70" />
+
+                                                    // Para documentos Word con extensión .docx
+                                                    break;
+
+                                                case "application/vnd.ms-powerpoint":
+                                                    <img src="Images/ppt.png" Height="70" Width="70" />
+                                                    // Para presentaciones PowerPoint con extensión .ppt
+                                                    break;
+
+                                                case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+                                                    <img src="Images/pptx.png" Height="70" Width="70" />
+
+                                                    // Para presentaciones PowerPoint con extensión .pptx
+                                                    break;
+
+                                                case "application/vnd.ms-excel":
+                                                    // Para hojas de cálculo Excel con extensión .xls
+                                                    <img src="Images/xls.png" Height="70" Width="70" />
+                                                    break;
+
+                                                case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+                                                    // Para hojas de cálculo Excel con extensión .xlsx
+                                                    <img src="Images/xlsx.png" Height="70" Width="70" />
+
+                                                    break;
+
+                                                case "image/jpeg":
+                                                    <img src="Images/jpg.png" Height="70" Width="70" />
+
+                                                    // Para imágenes JPEG con extensión .jpg o .jpeg
+                                                    break;
+
+                                                case "image/png":
+                                                    // Para imágenes PNG con extensión .png
+                                                    <img src="Images/png.png" Height="70" Width="70" />
+
+                                                    break;
+
+                                                case "image/gif":
+                                                    // Para imágenes GIF con extensión .gif
+                                                    <img src="Images/gif.png" Height="70" Width="70" />
+                                                    break;
+
+                                                default:
+                                                    <img src="Images/error.png" Height="70" Width="70" />
+                                                    break;
+                                            }
+                                            <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
+                                                <MudButton @onclick="@(() => DownloadFile(file.FileUploadId, file?.FileName) )">
+                                                    <MudItem>
+                                                        <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
+                                                    </MudItem>
+                                                </MudButton>
+                                            </MudTooltip>
+                                        </MudItem>
+
+                                    </MudPaper>
+                                }
+                            }
+                            else
+                            {
+                                <span>No files uploaded yet</span>
+                            }
+                        </td>
+                    </tr>
+                </tbody>
+
+                <MudStack Style="width: 100%">
+                    <MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="OnInputFileChanged" Hidden="false" Class="flex-1" InputClass="absolute mud-width-full mud-height-full overflow-hidden z-20" InputStyle="opacity:0"
+                    @ondragenter="@SetDragClass" @ondragleave="@ClearDragClass" @ondragend="@ClearDragClass">
+                        <ButtonTemplate Context="evidence">
+                            <MudPaper Height="300px" Outlined="true" Class="@DragClass">
+                                <MudText Typo="Typo.h6">Drag and drop evidence files here or click</MudText>
+
+                                <MudGrid Class="d-flex justify-center flex-row align-content-center align-center">
+                                    @foreach (var file in fileNames)
+                                    {
+                                        <MudItem style="text-align:center" Class="d-flex justify-center flex-column align-content-center align-center">
+                                            <MudText Typo="Typo.h6">@file.message</MudText>
+
+                                            @switch (file.ftype)
+                                            {
+                                                case "application/pdf":
+                                                    <img src="Images/pdf.png" Height="70" Width="70" />
+                                                    break;
+
+                                                case "application/msword":
+                                                    // Para documentos Word con extensión .doc
+                                                    <img src="Images/doc.png" Height="70" Width="70" />
+
+                                                    break;
+
+                                                case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+                                                    <img src="Images/docx.png" Height="70" Width="70" />
+
+                                                    // Para documentos Word con extensión .docx
+                                                    break;
+
+                                                case "application/vnd.ms-powerpoint":
+                                                    <img src="Images/ppt.png" Height="70" Width="70" />
+                                                    // Para presentaciones PowerPoint con extensión .ppt
+                                                    break;
+
+                                                case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+                                                    <img src="Images/pptx.png" Height="70" Width="70" />
+
+                                                    // Para presentaciones PowerPoint con extensión .pptx
+                                                    break;
+
+                                                case "application/vnd.ms-excel":
+                                                    // Para hojas de cálculo Excel con extensión .xls
+                                                    <img src="Images/xls.png" Height="70" Width="70" />
+                                                    break;
+
+                                                case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+                                                    // Para hojas de cálculo Excel con extensión .xlsx
+                                                    <img src="Images/xlsx.png" Height="70" Width="70" />
+
+                                                    break;
+
+                                                case "image/jpeg":
+                                                    <img src="Images/jpg.png" Height="70" Width="70" />
+
+                                                    // Para imágenes JPEG con extensión .jpg o .jpeg
+                                                    break;
+
+                                                case "image/png":
+                                                    // Para imágenes PNG con extensión .png
+                                                    <img src="Images/png.png" Height="70" Width="70" />
+
+                                                    break;
+
+                                                case "image/gif":
+                                                    // Para imágenes GIF con extensión .gif
+                                                    <img src="Images/gif.png" Height="70" Width="70" />
+                                                    break;
+
+                                                default:
+                                                    <img src="Images/error.png" Height="70" Width="70" />
+                                                    break;
+                                            }
+                                            <MudButton Target="_blank"
+                                                       Variant="Variant.Text"
+                                                       Color="Color.Secondary"
+                                                       Style="text-transform:none">
+                                                @file.name
+                                            </MudButton>
+                                        </MudItem>
+                                    }
+                                </MudGrid>
+
+                            </MudPaper>
+                        </ButtonTemplate>
+                    </MudFileUpload>
+                    <MudToolBar DisableGutters="true" Class="gap-4">
+                        <MudButton StartIcon="@Icons.Material.Filled.CloudUpload" OnClick="Upload" Disabled="@(upload)" Color="Color.Info" Variant="Variant.Filled">Upload</MudButton>
+                        <MudButton OnClick="Clear" Disabled="@(!fileNames.Any() )" Color="Color.Error" Variant="Variant.Filled">Clear</MudButton>
+                    </MudToolBar>
+                </MudStack>
+            </MudItem>
+        </DialogContent>
+        <DialogActions>
+            <MudButton Color="Color.Info" OnClick="Close" Variant="Variant.Filled">Done</MudButton>
+        </DialogActions>
+    </MudDialog>
+</div>
+
+@code {
+    public List<Models.FaultyPart> faultyParts { get; set; }
+    public Models.FaultyPart fPart { get; set; } = new Models.FaultyPart();
+
+    private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
+    {
+        new BreadcrumbItem("Home", href: "#"),
+        new BreadcrumbItem("Administration", href: "/administration"),
+        new BreadcrumbItem("Part Issues", href: "/faulty-parts-index", disabled: true)
+    };
+
+    private string title = "Evidence";
+    private bool visibleForComments = false;
+    private int id;
+
+    private void showForComments(Models.FaultyPart fPart)
+    {
+        id = fPart.FaultyPartId;
+        visibleForComments = true;
+    }
+    private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth=MaxWidth.Medium};
+    void Close() {
+        id = 0;
+        visibleForComments = false;
+    }
+
+    private string searchString1 = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadFaultyParts();
+    }
+
+    async Task LoadFaultyParts()
+    {
+        faultyParts = await FPService.GetFaultyPart();
+    }
+
+    async Task DeleteFaultyPart(Models.FaultyPart fPart)
+    {
+        var selectedfPart = faultyParts.First(x => x.FaultyPartId == fPart.FaultyPartId);
+        string confirmMessage = $"Are you sure, you want to delete the Part {selectedfPart.FaultyPartId}?";
+        if (await JS.InvokeAsync<bool>("confirm", confirmMessage))
+        {
+            await FPService.DeleteFaultyPart(fPart);
+            await LoadFaultyParts();
+        }
+    }
+
+    private bool FilterFunc1(Models.FaultyPart element) => FilterFunc(element, searchString1);
+
+    private bool FilterFunc(Models.FaultyPart element, string searchString)
+    {
+        if (string.IsNullOrWhiteSpace(searchString))
+            return true;
+        if (element.Part.PartNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        if (element.Part.Model.Description.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        if (element.AreaDetected.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        if ($"{element.Quantity}".Contains(searchString))
+            return true;
+        if ($"{element.FaultyPartId}".Contains(searchString))
+            return true;
+        return false;
+    }
+
+    void sendToEdit(int id)
+    {
+        NavManager.NavigateTo($"edit-faulty-part/{id}");
+    }
+
+    void sendToCreate()
+    {
+        NavManager.NavigateTo("create-faulty-part");
+    }
+
+    private static string DefaultDragClass = "relative rounded-lg border-2 border-dashed pa-4 mt-4 mud-width-full mud-height-full z-10";
+    private string DragClass = DefaultDragClass;
+
+    private List<FileToDisplay> fileNames = new List<FileToDisplay>();
+    private List<IBrowserFile> fileNames2 = new List<IBrowserFile>();
+
+
+    private bool upload = true;
+
+    private int maxAllowedFiles = 5;
+    private long maxFileSize = long.MaxValue;
+
+    private class FileToDisplay
+    {
+        public string name { get; set; }
+        public string ftype { get; set; }
+        public string message { get; set; }
+    }
+
+    private async void RemoveEvidence(int fileUploadId)
+    {
+        var response = await FPService.RemoveEvidence(id, fileUploadId);
+        Console.WriteLine(fileUploadId);
+        if (response)
+        {
+            SnackbarService.Clear();
+            SnackbarService.Configuration.PositionClass = Defaults.Classes.Position.BottomLeft;
+            SnackbarService.Add($"Evidence removed", Severity.Info);
+            fPart = await FPService.GetFaultyPartById(id);
+            StateHasChanged();
+            faultyParts.Where(f => f.FaultyPartId == id).FirstOrDefault().Evidence.Remove(faultyParts.Where(f => f.FaultyPartId == id).FirstOrDefault().Evidence.Where(f => f.FileUploadId == fileUploadId).FirstOrDefault());
+        }
+        else
+        {
+            SnackbarService.Clear();
+            SnackbarService.Configuration.PositionClass = Defaults.Classes.Position.BottomLeft;
+            SnackbarService.Add($"Failed to remove evidence", Severity.Error);
+        }
+    }
+
+
+    private void OnInputFileChanged(InputFileChangeEventArgs e)
+    {
+        ClearDragClass();
+        fileNames.Clear();
+        fileNames2.Clear();
+        foreach (var file in e.GetMultipleFiles(maxAllowedFiles))
+        {
+            fileNames2.Add(file);
+            fileNames.Add(new FileToDisplay() { name = file.Name, ftype = file.ContentType });
+        }
+        Console.WriteLine($"{fileNames2.Count}");
+
+        upload = false;
+
+    }
+
+    private async Task Clear()
+    {
+        upload = true;
+        fileNames.Clear();
+        fileNames2.Clear();
+
+        ClearDragClass();
+        await Task.Delay(100);
+    }
+
+    private async Task Upload()
+    {
+        //Upload the files here
+        SnackbarService.Configuration.PositionClass = Defaults.Classes.Position.TopCenter;
+        //call function upload files
+        Console.WriteLine($" en carga {fileNames2.Count}");
+
+
+        foreach (var file in fileNames2)
+        {
+            using var content = new MultipartFormDataContent();
+            var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+
+            content.Add(
+                     content: fileContent,
+                     name: "\"file\"",
+                     fileName: file.Name);
+
+            var result = await FPService.UploadEvidences(content, id);
+            if (result is not null)
+            {
+                SnackbarService.Configuration.MaxDisplayedSnackbars = 10;
+                SnackbarService.Configuration.PositionClass = Defaults.Classes.Position.BottomLeft;
+                SnackbarService.Add($"{file.Name} Added evidence files to the part {id}", Severity.Info);
+                //faultyParts.Where(f => f.FaultyPartId == id).FirstOrDefault().Evidence.Add(file);
+            }
+            else
+            {
+                SnackbarService.Clear();
+                SnackbarService.Configuration.PositionClass = Defaults.Classes.Position.BottomLeft;
+                SnackbarService.Add($"Failed to upload Evidence to the Part", Severity.Error);
+                break;
+            }
+
+            StateHasChanged();
+        }
+
+        fileNames.Clear();
+        fileNames2.Clear();
+        fPart = await FPService.GetFaultyPartById(id);
+        StateHasChanged();
+
+        upload = true;
+
+    }
+
+    private void SetDragClass()
+    {
+        DragClass = $"{DefaultDragClass} mud-border-primary";
+    }
+
+    private void ClearDragClass()
+    {
+        DragClass = DefaultDragClass;
+    }
+
+    private async Task DownloadFile(int fileId, string filename)
+    {
+        await FPService.DownloadFileEvidence(fileId, filename);
+    }
+}

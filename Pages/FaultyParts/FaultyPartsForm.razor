@@ -1,0 +1,105 @@
+﻿@inject IPartsService PartsService
+@inject IModelsService ModelsService
+@inject IAreaService AreasService
+@inject IFaultyPartsService FPService
+@inject ISnackbar SnackbarService
+@inject NavigationManager NavManager
+
+
+<EditForm Model="@FaultyPart" OnValidSubmit="@OnValidSubmit" txtBtn="@txtBtn" isEdition=@isEdition>
+    @if (dataLoaded)
+    {
+        <MudCard>
+            <MudCardHeader>
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h6">Part Issue</MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+            <MudCardContent>
+                <BlazoredTypeahead SearchMethod="SearchParts" @bind-Value="@FaultyPart.Part" placeholder="Search by Part Number" PreventDefault="true">
+                    <SelectedTemplate Context="prt">@prt.PartNumber</SelectedTemplate>
+                    <ResultTemplate Context="prtlst">@prtlst.PartNumber / @prtlst.PartDescription</ResultTemplate>
+                    <NotFoundTemplate Context="huh">
+                        Sorry, there weren't any search results.
+                    </NotFoundTemplate>
+                </BlazoredTypeahead>
+                <ValidationMessage For="@(() => FaultyPart.Part)" />
+                <br />
+                <MudTextField Variant="Variant.Text" Label="Quantity" @bind-Value="@FaultyPart.Quantity" AdornmentColor="Color.Info"></MudTextField>
+                <ValidationMessage For="@(() => FaultyPart.Quantity)" />
+                <br />
+                <MudSelect T=int Label="Area" AdornmentColor="Color.Info" @bind-Value="@areaid" SelectedValuesChanged="@(()=> setArea())">
+                    @if (areas != null)
+                    {
+                        <MudSelectItem Disabled=true Value="0">select...</MudSelectItem>
+                        @foreach (var area in areas)
+                        {
+                            <MudSelectItem Value="@area.AreaID">@($"{area.Description}")</MudSelectItem>
+                        }
+                    }
+                </MudSelect>
+                <ValidationMessage For="@(() => FaultyPart.AreaDetected)" />
+                <br />                
+                <MudSwitch Label="Notify PQA" Color="Color.Info" @bind-Checked="@FaultyPart.NotifyPQA"></MudSwitch>
+            </MudCardContent>
+            <MudCardActions>
+                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Success">@txtBtn</MudButton>
+                <MudButton ButtonType="ButtonType.Reset" Variant="Variant.Outlined" OnClick="Cancel" Color="Color.Error">Cancel</MudButton>
+                <DataAnnotationsValidator />
+            </MudCardActions>
+        </MudCard>
+    }
+</EditForm>
+
+
+@code {
+    [Parameter] public Models.FaultyPart FaultyPart { get; set; }
+    [Parameter] public string txtBtn { get; set; } = "Save changes";
+    [Parameter] public bool isEdition { get; set; } = false;
+    [Parameter] public EventCallback OnValidSubmit { get; set; }
+
+    //public List<Models.PartMaster> partsMaster { get; set; }
+    public List<Models.Areas> areas { get; set; } 
+
+    public int partid;
+    public int areaid;
+
+    private bool dataLoaded = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadParts();
+        if (isEdition)
+        {
+            partid = FaultyPart.Part.PartID;
+            areaid = areas.Where(a => a.Description == FaultyPart.AreaDetected).FirstOrDefault().AreaID;
+        }
+        dataLoaded = true;
+    }
+
+    void Cancel()
+    {
+        NavManager.NavigateTo("faulty-parts-index");
+    }
+
+    async Task LoadParts()
+    {
+        areas = await AreasService.GetAreas();
+    }
+
+    private async Task<IEnumerable<Models.PartMaster>> SearchParts(string search)
+    {
+        var response = await PartsService.GetParts(1, 20, search);
+        return response.Parts;
+    }
+
+    private void Submit()
+    {
+        FPService.CreateFaultyPart(FaultyPart);
+    }
+    
+    public void setArea()
+    {
+        FaultyPart.AreaDetected = areas.Where(p => p.AreaID == areaid).FirstOrDefault().Description;
+    }
+}

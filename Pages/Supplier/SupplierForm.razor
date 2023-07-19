@@ -1,0 +1,57 @@
+﻿@using DigitalPIR.Client.Pages.Contacts
+@inject NavigationManager NavManager
+@inject ISupplierService SupplierService
+
+<EditForm Model="@supplier">
+    <MudDialog Style="width: 500px">
+        <DialogContent>
+            <MudContainer Style="max-height: 500px; overflow-y: scroll">
+                <MudTextField Label="Name" @bind-Value="@supplier.SupplierName" Variant="Variant.Text" AdornmentColor="Color.Info" />
+                <ValidationMessage For="@(()=>supplier.SupplierName)" />
+                <br>
+                <MudTextField Label="Supplier ID" @bind-Value="@supplier.SupplierNumber" Variant="Variant.Text" AdornmentColor="Color.Info" />
+                <ValidationMessage For="@(()=>supplier.SupplierNumber)" />
+                <br>
+                <MudTextField Label="Country Code" @bind-Value="@supplier.CountryCode" Variant="Variant.Text" AdornmentColor="Color.Info" />
+                <ValidationMessage For="@(()=>supplier.CountryCode)" />
+                <br>
+                <MudText Typo="Typo.h6">Contact group</MudText>
+                <ContactsForm @ref="contactsForm" contact="@supplier.Contacts"></ContactsForm>
+            </MudContainer>
+        </DialogContent>
+        <DialogActions>
+            <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info" OnClick="Submit">@ButtonText</MudButton>
+            <DataAnnotationsValidator />
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()">Cancel</MudButton>
+        </DialogActions>
+    </MudDialog>
+</EditForm>
+
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+    [Parameter] public string Title { get; set; } = "Modify Supplier Information";
+    [Parameter] public string ButtonText { get; set; } = "Save Changes";
+    [Parameter] public bool ActionFlag { get; set; } = false;
+    [Parameter] public Models.Supplier supplier { get; set; } = new Models.Supplier();
+
+    public ContactsForm contactsForm { get; set; }
+
+    public async void Submit()
+    {
+
+        if (ActionFlag)
+        {
+            supplier.Contacts = contactsForm.contact;
+            await SupplierService.UpdateSupplier(supplier);
+        }
+        else
+        {
+            supplier.Contacts = contactsForm.contact;
+            await SupplierService.CreateSupplier(supplier);
+        }
+        MudDialog.Close();
+    }
+
+    void Cancel() => MudDialog.Cancel();
+}

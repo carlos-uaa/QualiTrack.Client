@@ -1,0 +1,48 @@
+﻿<MudDialog Style="max-height: 600px; overflow-y: scroll">
+    <DialogContent>
+        @if (DataTable.Count != 0)
+        {
+            <MudSimpleTable Dense=true Class="styled-table table-striped">
+
+
+                @foreach (var item in DataTable.Select((value, index) => new { index, value }))
+                {
+                    @if (item.index == 0)
+                    {
+                        <thead>
+                            <tr>
+                                @foreach (var it in item.value)
+                                {
+                                    <MudTh>@it</MudTh>
+
+                                }
+                            </tr>
+                        </thead>
+                    }
+                    else
+                    {
+                        <Row>
+                            @foreach (var it in item.value)
+                            {
+                                <MudTd>@it</MudTd>
+                            }
+                        </Row>
+                    }
+                }
+            </MudSimpleTable>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Cancel">Close</MudButton>
+        @*<MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel">Cancel</MudButton>*@
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]MudDialogInstance MudDialog { get; set; }
+    [Parameter] public List<List<string>> DataTable { get; set; } = new List<List<string>>();
+
+    //public async void Done() => MudDialog.Close();
+
+    void Cancel() => MudDialog.Cancel();
+}

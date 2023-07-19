@@ -1,0 +1,212 @@
+﻿@inject IModelsService ModelsService
+@inject ISupplierService SupplierService
+@inject IPlantsService PlantService
+@inject IUserService UserService
+@inject ICompanyService CompanyService
+@inject NavigationManager NavManager
+
+@if(dataloaded)
+{
+    <EditForm ButtonText="@ButtonText" OnValidSubmit="@OnValidSubmit" Model="@PartDaimler">
+        <MudCard>
+            <MudCardContent>
+                <MudGrid>
+                    <MudItem xs="4">
+                        <MudTextField Label="Part Number" Variant="Variant.Text" AdornmentColor="Color.Info" @bind-Value="@PartDaimler.PartNumber"></MudTextField>
+                        <ValidationMessage For="@(() => PartDaimler.PartNumber)" />
+                    </MudItem>
+                    <MudItem xs="4">
+                        <MudTextField T="string" Label=@($"{PartDaimler.Company.CompanyName} Part Number") Disabled="@(!PartDaimler.Company.Flags.UsesAditionalPartNumber)" Variant="Variant.Text" AdornmentColor="Color.Info" @bind-Value="@PartDaimler.AditionalPartNumber"></MudTextField>
+                        <ValidationMessage For="@(() => PartDaimler.AditionalPartNumber)" />
+                    </MudItem>
+                    <MudItem xs="4">
+                        <MudSelect T="int" Label="Model" AdornmentColor="Color.Info" Placeholder="Select a Model"
+                        @bind-Value="@modelid" SelectedValuesChanged="@(() => setModel())">
+                            @if (vehicleModel != null)
+                            {
+                                <MudSelectItem Value="0" Disabled=true>select...</MudSelectItem>
+                                @foreach (var model in vehicleModel)
+                                {
+                                    @if (model.Company.CompanyID == PartDaimler.Company.CompanyID)
+                                    {
+                                        <MudSelectItem Value="@model.ModelID">@model.Code</MudSelectItem>
+                                    }
+                                }
+                            }
+                        </MudSelect>
+                        <ValidationMessage For="@(() => PartDaimler.Model)" />
+                    </MudItem>
+
+                    <MudItem xs="4">
+                        <MudSelect T="int" Label="COMPAS Staff" AdornmentColor="Color.Info" Placeholder="Select a Staff"
+                        @bind-Value="@staffid" SelectedValuesChanged="@(() => setCompasStaff())">
+                            @if (users != null)
+                            {
+                                <MudSelectItem Value="0" Disabled=true>select...</MudSelectItem>
+                                @foreach (var user in users)
+                                {
+                                    if (user.UserType.Position == 1)
+                                    {
+                                        <MudSelectItem Value="@user.UserID">@($"{user.DisplayName} / {user.UserType.Description}")</MudSelectItem>
+                                    }
+                                }
+                            }
+                        </MudSelect>
+                        <ValidationMessage For="@(() => PartDaimler.CompasStaff)" />
+                    </MudItem>
+                    <MudItem xs="4">
+                        <MudSelect T="int" Label="@(PartDaimler.Company.Flags.PositionName)" AdornmentColor="Color.Info" Placeholder="Select a PQA/SQE"
+                        @bind-Value="@pqaid" SelectedValuesChanged="@(() => setDaimlerStaff())">
+                            @if (users != null)
+                            {
+                                <MudSelectItem Disabled=true Value="0">select...</MudSelectItem>
+                                @foreach (var user in users)
+                                {
+                                    if (user.UserType.RelationID == PartDaimler.Company.CompanyID && user.UserType.Position == 3)
+                                    {
+                                        <MudSelectItem Value="@user.UserID">@($"{user.DisplayName} / {user.UserType.Description}")</MudSelectItem>
+                                    }
+                                }
+                            }
+                        </MudSelect>
+                        <ValidationMessage For="@(() => PartDaimler.MotherCompanyStaff)" />
+                    </MudItem>
+                    <MudItem xs="4">
+                        <MudTextField Label="Part Name" Variant="Variant.Text" AdornmentColor="Color.Info" @bind-Value="@PartDaimler.PartDescription"></MudTextField>
+                        <ValidationMessage For="@(() => PartDaimler.PartDescription)" />
+                    </MudItem>
+
+                    <MudItem xs="4">
+                        <MudSelect T="int" Label="Supplier" AdornmentColor="Color.Info" Placeholder="Select a Supplier"
+                        @bind-Value="@supplierid" SelectedValuesChanged="@(() => setSupplier())">
+                            @if (suppliers != null)
+                            {
+                                <MudSelectItem Disabled=true Value="0">select...</MudSelectItem>
+                                @foreach (var supplier in suppliers)
+                                {
+                                    <MudSelectItem Value="@supplier.SupplierID">@supplier.SupplierName</MudSelectItem>
+                                }
+                            }
+                        </MudSelect>
+                        <ValidationMessage For="@(() => PartDaimler.SupplierInfo)" />
+                    </MudItem>
+
+                    <MudItem xs="4">
+                        <MudSelect T="int" Label="Plant" AdornmentColor="Color.Info" Placeholder="Select a Plant"
+                        @bind-Value="@plantid" SelectedValuesChanged="@(() => setPlant())">
+                            @if (plants != null)
+                            {
+                                <MudSelectItem Disabled=true Value="0">select...</MudSelectItem>
+                                @foreach (var plant in plants)
+                                {
+                                    <MudSelectItem Value="@plant.PlantID">@plant.Code</MudSelectItem>
+                                }
+                            }
+                        </MudSelect>
+                        <ValidationMessage For="@(() => PartDaimler.Plant)" />
+                    </MudItem>
+                    <MudItem xs="4">
+                        <MudTextField Label="Shop" Disabled="@(!PartDaimler.Company.Flags.UsesShop)" Variant="Variant.Text" AdornmentColor="Color.Info" @bind-Value="@PartDaimler.Shop"></MudTextField>
+                        <ValidationMessage For="@(() => PartDaimler.Shop)" />
+                    </MudItem>
+                </MudGrid>
+            </MudCardContent>
+            <MudCardActions>
+                <MudGrid>
+                    <MudItem xs="3">
+                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Info">@ButtonText</MudButton>
+                    </MudItem>
+                    <MudItem xs="3">
+                        <MudButton ButtonType="ButtonType.Reset" Variant="Variant.Outlined" OnClick="Cancel" Color="Color.Error">Cancel</MudButton>
+                    </MudItem>
+                </MudGrid>
+                <DataAnnotationsValidator />
+            </MudCardActions>
+        </MudCard>
+    </EditForm>
+}
+else
+{
+<MudProgressLinear Color="Color.Info" Indeterminate="true" Class="my-7" Striped="true" Size="Size.Large" />
+}
+
+@code {
+    [Parameter] public Models.PartMaster PartDaimler { get; set; } = new Models.PartMaster();
+    [Parameter] public string ButtonText { get; set; } = "Save";
+    [Parameter] public EventCallback OnValidSubmit { get; set; }
+    //[Parameter] public Models.Company Company { get; set; } = new Models.Company();
+
+    public List<Models.VehicleModel> vehicleModel { get; set; }
+    public List<Models.Users> users { get; set; }
+    public List<Models.Supplier> suppliers { get; set; }
+    public List<Models.Plants> plants { get; set; }
+    //public List<Models.Company> companies { get; set; }
+
+    public int modelid;
+    public int staffid;
+    public int pqaid;
+    public int supplierid;
+    public int plantid;
+    public int companyid;
+
+    private bool dataloaded = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+        dataloaded = true;
+    }
+
+    async Task LoadData()
+    {
+        //Company.Flags.UsesShop = false;
+        //Company.Flags.UsesAditionalPartNumber = false;
+        await LoadModels();
+        await LoadUsers();
+        await LoadSuppliers();
+        await LoadPlants();
+        //await LoadCompanies();
+        if (ButtonText == "Edit Part")
+        {
+            modelid = PartDaimler.Model.ModelID;
+            staffid = 0;
+            if (PartDaimler.CompasStaff != null)
+            {
+                staffid = PartDaimler.CompasStaff.UserID;
+            }
+            pqaid = 0;
+            if (PartDaimler.MotherCompanyStaff != null)
+            {
+                staffid = PartDaimler.MotherCompanyStaff.UserID;
+            }
+
+            supplierid = PartDaimler.SupplierInfo.SupplierID;
+            plantid = PartDaimler.Plant.PlantID;
+            companyid = PartDaimler.Company.CompanyID;
+        }
+    }
+
+    async Task LoadModels() => vehicleModel = await ModelsService.GetModel();
+
+    async Task LoadUsers() => users = await UserService.GetUsers();
+
+    async Task LoadSuppliers() => suppliers = await SupplierService.GetSuppliers();
+
+    async Task LoadPlants() => plants = await PlantService.GetPlants();
+
+    //async Task LoadCompanies() => companies = await CompanyService.GetCompanies();
+
+    public void setPlant() => PartDaimler.Plant = plants.Where(p => p.PlantID == plantid).FirstOrDefault();
+
+    public void setSupplier() => PartDaimler.SupplierInfo = suppliers.Where(p => p.SupplierID == supplierid).FirstOrDefault();
+
+    public void setCompasStaff() => PartDaimler.CompasStaff = users.Where(p => p.UserID == staffid).FirstOrDefault();
+
+    public void setDaimlerStaff() => PartDaimler.MotherCompanyStaff = users.Where(p => p.UserID == pqaid).FirstOrDefault();
+
+    public void setModel() => PartDaimler.Model = vehicleModel.Where(p => p.ModelID == modelid).FirstOrDefault();
+
+    //public void setCompany() => PartDaimler.Company = companies.Where(p => p.CompanyID == companyid).FirstOrDefault();
+
+    void Cancel() => NavManager.NavigateTo("parts-index");
+}

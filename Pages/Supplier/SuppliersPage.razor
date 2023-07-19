@@ -1,0 +1,143 @@
+﻿@page "/SupplierIndex"
+@inject IJSRuntime JS
+@inject ISupplierService SupplierService
+@inject IDialogService DialogService
+@inject NavigationManager NavManager
+
+<PageTitle>Digital PIR | Suppliers</PageTitle>
+<MudBreadcrumbs Class="mb-10" Items="_links">
+    <ItemTemplate Context="item">
+        <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
+    </ItemTemplate>
+</MudBreadcrumbs>
+
+@if(dataloaded)
+{
+    <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.FileUpload" IconColor="Color.Primary" @onclick="(()=> NavToUpload())">Upload file</MudButton>
+    <MudSpacer />
+
+    @if (suppliers == null)
+    {
+        <MudProgressCircular Indeterminate="true"></MudProgressCircular>
+    }
+    else if (suppliers.Count == 0)
+    {
+        <span><b>Nothing to show</b></span>
+    }
+    else
+    {
+        <MudTable Items="@suppliers" Dense=true Striped=true SortLabel="Sort By" Filter="new Func<Models.Supplier,bool>(FilterFunc1)" Class="styled-table">
+            <ToolBarContent>
+                <MudText Typo="Typo.h6">Suppliers</MudText>
+                <MudSpacer />
+                <MudTextField @bind-Value="searchString1" Placeholder="Search" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0"></MudTextField>
+            </ToolBarContent>
+            <HeaderContent>
+                <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Supplier, object>(x=>x?.SupplierName)"><b style="color: white">Name</b></MudTableSortLabel></MudTh>
+                <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Supplier, object>(x=>x?.SupplierNumber)"><b style="color: white">Supplier ID</b></MudTableSortLabel></MudTh>
+                <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Supplier, object>(x=>x?.CountryCode)"><b style="color: white">Country Code</b></MudTableSortLabel></MudTh>
+                <MudTh></MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd>@context.SupplierName</MudTd>
+                <MudTd>@context.SupplierNumber</MudTd>
+                <MudTd>@context.CountryCode</MudTd>
+                <MudTd>
+                    <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
+                    <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() =>
+                    DeleteSupplier(context))"></MudIconButton>
+                </MudTd>
+            </RowTemplate>
+            <PagerContent>
+                <MudTablePager />
+            </PagerContent>
+        </MudTable>
+        <br />
+    }
+    <MudButton @onclick="OpenCreateDialog" Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Add" Color="Color.Tertiary">New Supplier</MudButton>
+}
+else
+{
+<MudProgressLinear Color="Color.Info" Indeterminate="true" Class="my-7" Striped="true" Size="Size.Large" />
+}
+
+@code {
+    private SupplierForm  CreateModal { get; set; }
+    private SupplierForm  UpdateModal { get; set; }
+    public List<Models.Supplier> suppliers { get; set; }
+    public Models.Supplier updatesupplier { get; set; } = new Models.Supplier();
+
+    private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
+    {
+        new BreadcrumbItem("Home", href: "#"),
+        new BreadcrumbItem("Administration", href: "/administration"),
+        new BreadcrumbItem("Suppliers", href: "/SupplierIndex", disabled: true)
+    };
+
+    public string searchString1 = "";
+    private bool dataloaded = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadSuppliers();
+        dataloaded = true;
+    }
+
+    async Task LoadSuppliers()
+    {
+        suppliers = await SupplierService.GetSuppliers();
+    }
+
+    async Task OpenCreateDialog()
+    {
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        var dialog = DialogService.Show<SupplierForm>("Create Supplier", closeOnEscapeKey);
+        var result = await dialog.Result;
+        await LoadSuppliers();
+    }
+
+    async Task OpenUpdateDialog(Models.Supplier supplier)
+    {
+        updatesupplier = supplier;
+        var parameters = new DialogParameters();
+        parameters.Add("supplier", supplier);
+        parameters.Add("ActionFlag", true);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        var dialog = DialogService.Show<SupplierForm>("Update Supplier", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+        await LoadSuppliers();
+    }
+
+    private bool FilterFunc1(Models.Supplier element) => FilterFunc(element, searchString1);
+
+    private bool FilterFunc(Models.Supplier element, string searchString)
+    {
+        if (string.IsNullOrWhiteSpace(searchString))
+            return true;
+        if (element.SupplierName.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        if (element.SupplierNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        if ($"{element.SupplierID}".Contains(searchString))
+            return true;
+        return false;
+    }
+
+    async Task DeleteSupplier(Models.Supplier toDelete)
+    {
+        string confirmMessage = $"Are you sure you want to delete the supplier {toDelete.SupplierName}?";
+        if (await JS.InvokeAsync<bool>("confirm", confirmMessage))
+        {
+            var response = await SupplierService.DeleteSupplier(toDelete);
+            if(response)
+            {
+                suppliers.Remove(toDelete);
+            } 
+        }
+    }
+
+    private void NavToUpload()
+    {
+        NavManager.NavigateTo("UploadSuppliers");
+    }
+}

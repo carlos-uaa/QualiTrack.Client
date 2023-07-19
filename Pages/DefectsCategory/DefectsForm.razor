@@ -1,0 +1,40 @@
+﻿@inject IDefectsCategoryService DCService
+
+<EditForm Model="@Defect" Title="@Title" TxtBtn="@TxtBtn">
+    <MudDialog>
+        <DialogContent>
+            <MudTextField Label="Code" @bind-Value="@Defect.Code" />
+            <ValidationMessage For="@(() => Defect.Code)"></ValidationMessage>
+            <MudTextField Label="Description" @bind-Value="@Defect.Description" />
+            <ValidationMessage For="@(() => Defect.Description)"></ValidationMessage>
+        </DialogContent>
+        <DialogActions>
+            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit">@TxtBtn</MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel">Cancel</MudButton>
+            <DataAnnotationsValidator />
+        </DialogActions>
+    </MudDialog>
+</EditForm>
+
+@code{
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+    [Parameter] public Models.DefectsCategory Defect { get; set; } = new Models.DefectsCategory();
+    [Parameter] public string TxtBtn { get; set; } = "Save Changes";
+    [Parameter] public String Title { get; set; } = "Defect Information";
+    [Parameter] public bool ActionFlag { get; set; } = false;
+
+    public async void Submit()
+    {
+        if (ActionFlag)
+        {
+            await DCService.UpdateDefect(Defect);
+        }
+        else
+        {
+            await DCService.CreateDefect(Defect);
+        }
+        MudDialog.Close();
+    }
+
+    void Cancel() => MudDialog.Cancel();
+}

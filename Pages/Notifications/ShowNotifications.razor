@@ -1,0 +1,400 @@
+﻿@page "/show-notifications"
+@inject INotificationService NotiService
+@inject IPartsService PartService
+@inject IPIRService PirService
+@inject IUserService UserService
+@inject ILocalStorageService LocalStorage
+@inject IJSRuntime JS
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+@inject INGTicketService NGService
+@inject NavigationManager NavManager
+@using System.Net
+@using System.Text
+@using DigitalPIR.Client.Pages.PIR
+
+<PageTitle>Notifications</PageTitle>
+
+@if(Notifications == null)
+{
+    <MudProgressCircular Indeterminate="true"></MudProgressCircular>
+}
+else if(Notifications.Count == 0)
+{
+    <MudCard>
+    <MudCardContent>
+            <MudText>You don't have any notificatios... Yet</MudText>
+    </MudCardContent>
+    <MudCardActions>
+            <MudButton Variant="Variant.Outlined" Color="Color.Info" OnClick="Ok">Close</MudButton>
+    </MudCardActions>
+    </MudCard>
+}
+else
+{
+    <MudDialog DisableSidePadding="true" >
+        <DialogContent>
+            <MudContainer Style="max-height: 500px; overflow-y: scroll">
+                @foreach(var notification in Notifications)
+                {
+                    @if (!notification.IsAccepted)
+                    {
+                        <MudCard Elevation="3" Style="max-height: 500px; overflow-y: scroll; max-width: 800px; overflow-x: scroll">
+                            <MudCardHeader>
+                                <CardHeaderContent>
+                                    <MudText Typo="Typo.subtitle1">@notification.NotificationType</MudText>
+                                </CardHeaderContent>
+                                <CardHeaderActions>
+                                    <MudText Typo="Typo.subtitle1" Color="Color.Info">@notification.EntryDate.ToString("dd/MM/yy")</MudText>
+                                </CardHeaderActions>
+                            </MudCardHeader>
+                            <MudCardContent>
+                                @if (notification.NotificationType == "NotGood")
+                                {
+                                    var relation = parts.FirstOrDefault(p => p.PartID == notification.TargetRelation);
+                                    <MudCardContent>
+                                        <MudText>
+                                            Report about the part with the Part Number
+                                            @relation.PartNumber
+                                            (notification to @UsrDspNme)
+                                        </MudText>
+                                    </MudCardContent>
+                                    <MudCardActions>
+                                        <MudSpacer />
+                                        <MudButton Variant="Variant.Outlined" Color="Color.Warning" OnClick="@(() => NavToPir())">Rise a new PIR</MudButton>
+                                        <MudSpacer />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read"
+                                        @onclick="@(() => updateStatus(notification))" />
+                                        <MudSpacer />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => Delete(notification, relation.PartNumber))" />
+                                        <MudSpacer />
+                                    </MudCardActions>
+                                }
+                                else if (notification.NotificationType == "PIR")
+                                {
+                                    var relation = pirs.FirstOrDefault(p=>p.PIRID == notification.TargetRelation);
+                                    <MudCardContent>
+                                        <MudText>
+                                            A new PIR was created with the control number
+                                            @relation.ControlNumber
+                                        </MudText>
+                                    </MudCardContent>
+                                    <MudCardActions>
+                                        <MudSpacer />
+                                        <MudSpacer />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read"
+                                        @onclick="@(() => updateStatus(notification))" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => Delete(notification, relation.ControlNumber))" />
+                                    </MudCardActions>
+                                }
+                                else if (notification.NotificationType == "RevisionError")
+                                {
+                                    var relation = pirs.FirstOrDefault(p=>p.PIRID == notification.TargetRelation);
+                                    <MudCardContent>
+                                        <MudText>
+                                            An error was detected in the pir
+                                            @relation.ControlNumber,
+                                            Description: @notification.Message
+                                        </MudText>
+                                    </MudCardContent>
+                                    <MudCardActions>
+                                        <MudSpacer />
+                                        <MudSpacer />
+                                        <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Color="Color.Info" @onclick="@(() => See(notification.TargetRelation))" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read"
+                                        @onclick="@(() => updateStatus(notification))" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => Delete(notification, relation.ControlNumber))" />
+                                    </MudCardActions>
+                                }
+                                else if (notification.NotificationType == "RejectedPIR")
+                                {
+                                    var relation = pirs.FirstOrDefault(p=>p.PIRID == notification.TargetRelation);
+                                    <MudCardContent>
+                                        <MudText>
+                                            The PIR
+                                            @relation.ControlNumber was Rejected by @notification.MadeBy<br/>
+                                            Reason: @notification.Message
+                                        </MudText>
+                                    </MudCardContent>
+                                    <MudCardActions>
+                                        <MudSpacer />
+                                        <MudSpacer />
+                                        <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Color="Color.Info" @onclick="@(() => See(notification.TargetRelation))" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read"
+                                        @onclick="@(() => updateStatus(notification))" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => Delete(notification, relation.ControlNumber))" />
+                                    </MudCardActions>
+                                }
+                                else if (notification.NotificationType == "LimitDate")
+                                {
+                                    var relation = pirs.FirstOrDefault(p=>p.PIRID == notification.TargetRelation);
+                                    <MudCardContent>
+                                        <MudText>
+                                            The PIR
+                                            @relation.ControlNumber <br />
+                                            Reason: @notification.Message
+                                        </MudText>
+                                    </MudCardContent>
+                                    <MudCardActions>
+                                        <MudSpacer />
+                                        <MudSpacer />
+                                        <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Color="Color.Info" @onclick="@(() => See(notification.TargetRelation))" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read"
+                                        @onclick="@(() => updateStatus(notification))" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => Delete(notification, relation.ControlNumber))" />
+                                    </MudCardActions>
+                                }
+                                else if (notification.NotificationType == "ForRevision")
+                                {
+                                    var relation = pirs.FirstOrDefault(p=>p.PIRID == notification.TargetRelation);
+                                    <MudCardContent>
+                                        <MudText>
+                                            The PIR
+                                            @relation.ControlNumber <br />
+                                            Reason: @notification.Message
+                                        </MudText>
+                                    </MudCardContent>
+                                    <MudCardActions>
+                                        <MudSpacer />
+                                        <MudSpacer />
+                                        <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Color="Color.Info" @onclick="@(() => ForRevision(notification.TargetRelation))" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read"
+                                        @onclick="@(() => updateStatus(notification))" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => Delete(notification, relation.ControlNumber))" />
+                                    </MudCardActions>
+                                }
+                                else if (notification.NotificationType == "ForRevisionMC")
+                                {
+                                    var relation = pirs.FirstOrDefault(p => p.PIRID == notification.TargetRelation);
+                                    <MudCardContent>
+                                        <MudText>
+                                            @notification.Message <br/> Control Number:
+                                            @relation.ControlNumber <br />
+                                        </MudText>
+                                    </MudCardContent>
+                                    <MudCardActions>
+                                        <MudSpacer />
+                                        <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Color="Color.Info" @onclick="@(() => ForRevisionMC(notification.TargetRelation))" />
+                                        <MudSpacer/>
+                                        <MudButton Variant=Variant.Outlined Color="Color.Primary" @onclick="@(() => Received(notification.TargetRelation))" />
+                                        <MudSpacer />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read"
+                                            @onclick="@(() => updateStatus(notification))" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => Delete(notification, relation.ControlNumber))" />
+                                    </MudCardActions>
+                                }
+                                else if (notification.NotificationType == "MotherCOmpanyAware")
+                                {
+                                    var pir = pirs.FirstOrDefault(p => p.PIRID == notification.TargetRelation);
+                                    <MudCardContent>
+                                        <MudText>
+                                            The Mother Company received your PIR revision about the PIR 
+                                            @pir.ControlNumber <br />
+                                            Reason: @notification.Message
+                                        </MudText>
+                                    </MudCardContent>
+                                    <MudCardActions>
+                                        <MudSpacer />
+                                        <MudSpacer />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read"
+                                        @onclick="@(() => updateStatus(notification))" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => Delete(notification, pir.ControlNumber))" />
+                                    </MudCardActions>
+                                }
+                                else if (notification.NotificationType == "TicketAccepted")
+                                {
+                                    <MudCardContent>
+                                        <MudText>
+                                            The NG Ticket @notification.TargetRelation was accepted you need to move the NG part to quarantine area.
+                                            @if(Days(notification.EntryDate) <= 24)
+                                            {
+                                                <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Success" Dense="true" Class="my-2">@Days(notification.EntryDate)</MudAlert>
+                                            }
+                                            else
+                                            {
+                                                <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Error" Dense="true" Class="my-2">@Days(notification.EntryDate) hours elapsed</MudAlert>
+                                            }
+                                        </MudText>
+                                    </MudCardContent>
+                                    <MudCardActions>
+                                        <MudSpacer />
+                                        <MudSpacer />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read"
+                                        @onclick="@(() => updateStatus(notification))" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => Delete(notification, notification.NotificationType))" />
+                                    </MudCardActions>
+                                }
+                                else if (notification.NotificationType == "TicketRejection")
+                                {
+                                    <MudCardContent>
+                                        <MudText>
+                                            The NG Ticket @notification.TargetRelation was rejected by @notification.MadeBy
+                                            Reason: @notification.Message
+                                        </MudText>
+                                    </MudCardContent>
+                                    <MudCardActions>
+                                        <MudSpacer />
+                                        <MudSpacer />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read"
+                                        @onclick="@(() => updateStatus(notification))" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => Delete(notification, notification.NotificationType))" />
+                                    </MudCardActions>
+                                }
+                            </MudCardContent>
+                        </MudCard>
+                    }
+                }
+                @if(notifications == 0)
+                {
+                    <MudText>You don't have any notificatios... Yet</MudText>
+                }
+            </MudContainer>
+        </DialogContent>
+        <DialogActions>
+            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Ok">Close</MudButton>
+        </DialogActions>
+    </MudDialog>
+}
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+
+    public List<Models.Notification> Notifications { get; set; }
+    public List<Models.PartMaster> parts { get; set; } = new List<Models.PartMaster>();
+    //public List<Models.Users> users { get; set; }
+    public List<Models.PIR> pirs { get; set; }  = new List<Models.PIR>();
+    public List<Models.NGTicket> tickets { get; set; }  = new List<Models.NGTicket>();
+    private string UsrDspNme { get; set; }
+    private bool Loading = false;
+    private bool IsAccepted = false;
+    private int notifications = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Loading = true;
+        await loadData();
+        Loading = false;
+    }
+
+    async Task loadData()
+    {
+        UsrDspNme = await LocalStorage.GetItemAsync<string>("DisplayName");
+        Notifications = await NotiService.GetNotification(await LocalStorage.GetItemAsync<int>("UserID"));
+        notifications = 0;
+        foreach(var noti in Notifications)
+        {
+            if(noti.NotificationType == "NotGood")
+            {
+                parts.Add(await PartService.GetPartById(noti.TargetRelation));
+            }
+            else
+            {
+                pirs.Add(await PirService.GetPIRById(noti.TargetRelation));
+            }
+
+            if(noti.IsAccepted == false)
+            {
+                notifications++;
+            }
+        }
+    }
+
+    private void Ok() => MudDialog.Close();
+
+    private async void Delete(Models.Notification notification, string name)
+    {
+        var selectedNoti = Notifications.First(x => x.NotificationID == notification.NotificationID);
+
+        string confirmMessage = $"Are you sure, you want to delete the Notification about the ";
+        if (notification.NotificationType == "NotGood")
+            confirmMessage += $"PART {name}?";
+        else
+            confirmMessage += $"PIR {name}?";
+
+        if (await JS.InvokeAsync<bool>("confirm", confirmMessage))
+        {
+            await NotiService.DeleteNotification(notification);
+            await loadData();
+            StateHasChanged();
+        }
+    }
+
+    private async void updateStatus(Models.Notification notification)
+    {
+        //notification.IsAccepted = true;
+        //await NotiService.UpdateNotification(notification);
+        if(await NotiService.UpdateRead(notification.NotificationID, 1))
+        {
+            Notifications.Remove(notification);
+            await loadData();
+        }
+        StateHasChanged();
+    }
+
+    //private void NavToPir()
+    //{
+    //    MudDialog.Close();
+    //    NavManager.NavigateTo("pir-form");
+    //}
+    async Task NavToPir()
+    {
+        MudDialog.Close();
+        var parameters = new DialogParameters();
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        var dialog = DialogService.Show<CompanySelection>("Select Company", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+    }
+
+    async Task See(int relation)
+    {
+        MudDialog.Close();
+        NavManager.NavigateTo($"edit-PIR/{relation}");
+    }
+
+    async Task ForRevision(int relation)
+    {
+        MudDialog.Close();
+        NavManager.NavigateTo($"pir-COMPAS-Revision/{relation}");
+    }
+
+    async Task ForRevisionMC(int relation)
+    {
+        MudDialog.Close();
+        NavManager.NavigateTo($"pir-MotherCompany-Revision/{relation}");
+    }
+
+    async Task Received(int relation)
+    {
+        Models.PIR pir = await PirService.GetPIRById(relation);
+        Models.Notification noti = new Models.Notification();
+        noti.EntryDate = DateTime.Today;
+        noti.Message = "The mother company is aware of the PIR ";
+        noti.MadeBy = await LocalStorage.GetItemAsync<string>("DisplayName");
+        noti.NotificationType = "MotherCOmpanyAware";
+        noti.TargetRelation = relation;
+        noti.StaffId = pir.HistoryGroup.Last().UserID;
+
+        Models.PIR_ActionHistory action = new Models.PIR_ActionHistory();
+        action.Date = noti.EntryDate;
+        action.ActionType = 10;
+        action.EditedBy = await UserService.GetUserById(await LocalStorage.GetItemAsync<Guid>("ID"));
+        action.Pir = await PirService.GetPIRById(relation);
+        action.Type = 0;
+
+        if(await NotiService.CreateNotificationWMessage(noti) != null && await PirService.CreateActionHistory(action))
+        {
+            Snackbar.Add("The Comaps Staff was notified correctly", Severity.Success);
+        }
+        else
+        {
+            Snackbar.Add("There was an error sending the notification to Compas Staff", Severity.Error);
+        }
+    }
+
+    private int Days(DateTime date)
+    {
+        int days;
+        days = (int)(DateTime.Now - date).TotalHours;
+        return days;
+    }
+}

@@ -1,0 +1,14 @@
+﻿using DigitalPIR.Client.DataModels;
+using DigitalPIR.Client.DTOs;
+
+namespace DigitalPIR.Client.Services.PartsService
+{
+    public interface IPartsService
+    {
+        Task<PartPaginationDto> GetParts(int page, int size, string? filter = null, int? splrID = null);
+        Task<PartMaster> GetPartById(int partId);
+        Task<PartMaster> CreatePart(PartMaster part);
+        Task<PartMaster> UpdatePart(PartMaster part);
+        Task<bool> DeletePart(PartMaster part);
+    }
+}

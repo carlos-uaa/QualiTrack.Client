@@ -1,0 +1,64 @@
+﻿@page "/login"
+@using System.Text.RegularExpressions
+@using DigitalPIR.Client.Pages.Notifications
+@using System.ComponentModel.DataAnnotations
+@inject NavigationManager NavManager
+@inject IDialogService DialogService
+
+<style>
+    a:link, a:visited {
+        background-color: #348285;
+        color: black;
+        padding: 14px 25px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    a:hover, a:active {
+        background-color: cadetblue;
+    }
+</style>
+
+<MudPaper Class="pa-16 ma-2" Elevation="3" Style="border-color: #1976D2">
+    <MudGrid>
+        <MudItem xs="12" sm="7">
+            <MudPaper Class="pa-4">
+                <p border>
+                    <LoginDisplay/>
+                </p>
+            </MudPaper>
+            <MudPaper Class="pa-4 mt-4">
+                <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" DisableElevation="true" OnClick="@(() => Console.WriteLine("Dont remember the password"))">Forgot my password</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Tertiary" StartIcon="@Icons.Material.Filled.NotificationAdd" OnClick="navigation">Create Notification</MudButton>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+</MudPaper>
+
+@code {
+    private string pass = "password123";
+    bool success;
+    string[] errors = { };
+    MudTextField<string> pwField1;
+    MudForm form;
+
+    private string PasswordMatch(string arg)
+    {
+        if (pwField1.Value != arg)
+            return "Password don't match";
+        return null;
+    }
+
+    private void ForgotPassword() => Console.WriteLine("Forgot Password");
+
+    private void NavToHome() => NavManager.NavigateTo("home");
+
+    async Task navigation()
+    {
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        var dialog = DialogService.Show<CreateNotiication>("New Notification", closeOnEscapeKey);
+        var result = await dialog.Result;
+        StateHasChanged();
+    }
+}

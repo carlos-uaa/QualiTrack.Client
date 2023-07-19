@@ -1,0 +1,151 @@
+﻿@using System.ComponentModel.DataAnnotations
+@inject IPartsService PartsService
+@inject IUserService UserService
+@inject ICompanyService CompanyService
+@inject NavigationManager NavManager
+
+
+@if (loaded)
+{
+    <MudDialog>
+        <DialogContent>
+            <MudContainer Style="max-height: 80vh">
+                <MudGrid>
+                    <MudItem xs="6">
+                        <label><b>Part Number</b></label>
+                        <MudTextField Margin="Margin.Dense" Value="@part.PartNumber" ReadOnly="true" Variant="Variant.Text" AdornmentColor="Color.Info" />
+                    </MudItem>
+                    <MudItem xs="6">
+                        @if (company.Flags.UsesAditionalPartNumber)
+                        {
+                            <label><b>@company.CompanyName Part Number</b></label>
+                            <MudTextField Margin="Margin.Dense" Value="@part.AditionalPartNumber" ReadOnly="true" Variant="Variant.Text" />
+                        }
+                    </MudItem>
+                    <MudItem xs="6">
+                        <label><b>Part Name</b></label>
+                        <MudTextField Margin="Margin.Dense" Value="@part.PartDescription" ReadOnly="true" Variant="Variant.Text" />
+                    </MudItem>
+                    <MudItem xs="6">
+                        <label><b>Plant</b></label>
+                        @if (part.Plant != null)
+                        {
+                            <MudTextField Margin="Margin.Dense" Value="@part.Plant.Code" Variant="Variant.Text" ReadOnly="true" Color="Color.Info" />
+                        }
+                        else
+                        {
+                            <MudTextField Margin="Margin.Dense" Value="@("-No Plant Related-")" Variant="Variant.Text" ReadOnly="true" Color="Color.Info" />
+                        }
+                    </MudItem>
+                    <MudItem xs="6">
+                        <label><b>Company</b></label>
+                        <MudTextField Margin="Margin.Dense" Value="@part.Company.CompanyName" ReadOnly="true" Variant="Variant.Text" />
+                    </MudItem>
+
+                    <MudItem xs="6">
+                        <label><b>Model</b></label>
+                        <MudTextField Margin="Margin.Dense" Value="@part.Model.Code" ReadOnly="true" Variant="Variant.Text" />
+                    </MudItem>
+                    <MudItem xs="6">
+                        <label><b>COMPAS Staff</b></label>
+                        @if (part.CompasStaff != null)
+                        {
+                            <MudTextField Margin="Margin.Dense" Value="@part.CompasStaff.DisplayName" ReadOnly="true" Variant="Variant.Text" Color="Color.Info" />
+                        }
+                        else
+                        {
+                            <MudTextField Margin="Margin.Dense" Value="@NoUsrRltn" ReadOnly="true" Variant="Variant.Text" Color="Color.Info" />
+                        }
+                        
+                    </MudItem>
+                    <MudItem xs="6">
+                        @if (company.Flags.UsesMotherCompanyStaff)
+                        {
+                            <label><b>@company.Flags.PositionName</b></label>
+                            @if (part.MotherCompanyStaff != null)
+                            {
+                                <MudTextField Margin="Margin.Dense" Value="@part.MotherCompanyStaff.DisplayName" ReadOnly="true" Variant="Variant.Text" Color="Color.Info" />
+                            }
+                            else
+                            {
+                                <MudTextField Margin="Margin.Dense" Value="@NoUsrRltn" ReadOnly="true" Variant="Variant.Text" Color="Color.Info" />
+                            }
+                            
+                        }
+                    </MudItem>
+                    
+                    <MudItem xs="6">
+                        <label><b>Supplier ID</b></label>
+                        <MudTextField Margin="Margin.Dense" Value="@part.SupplierInfo.SupplierNumber" Variant="Variant.Text" ReadOnly="true" Color="Color.Info" />
+                    </MudItem>
+                    <MudItem xs="6">
+                        <label><b>Supplier Name</b></label>
+                        <MudTextField Margin="Margin.Dense" Value="@part.SupplierInfo.SupplierName" Variant="Variant.Text" ReadOnly="true" Color="Color.Info" />
+                    </MudItem>
+                    <MudItem xs="6">
+                        <label><b>Supplier Country</b></label>
+                        <MudTextField Margin="Margin.Dense" Value="@part.SupplierInfo.CountryCode" Variant="Variant.Text" ReadOnly="true" Color="Color.Info" />
+                    </MudItem>
+                    <MudItem xs="6">
+                        <label><b>Shop</b></label>
+                        @if (company.Flags.UsesShop)
+                        {
+                            @if (part.Shop != null)
+                            {
+                                <MudTextField Margin="Margin.Dense" Value="@part.Shop" Variant="Variant.Text" ReadOnly="true" Color="Color.Info" />
+                            }
+                            else
+                            {
+                                <MudTextField Margin="Margin.Dense" Value="@("-Empty-")" Variant="Variant.Text" ReadOnly="true" Color="Color.Info" />
+                            }
+                        }
+                    </MudItem>
+                </MudGrid>
+                <br/>
+            </MudContainer>
+        </DialogContent>
+        <DialogActions>
+            <MudButton @onclick="@(() => cancel())" Variant="Variant.Text" Color="Color.Info">Close</MudButton>
+        </DialogActions>
+    </MudDialog>
+}
+else
+{
+<MudProgressLinear Color="Color.Info" Indeterminate="true" Class="my-7" Striped="true" Size="Size.Large" />
+}
+
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+    [Parameter] public int partID { get; set; } = 0;
+    public Models.PartMaster part = new Models.PartMaster();
+    public Models.Company company = new Models.Company();
+    //public List<Models.PartMaster> parts { get; set; }
+    //public List<Models.Users> users { get; set; }
+    //public List<Models.Company> companies { get; set; }
+
+    public string NoUsrRltn = "No staff is related"; 
+
+    private bool loaded = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await loadData();
+        //await assignData();
+        loaded = true;
+    }
+
+    //async Task assignData()
+    //{
+    //    part = parts.Where(p => p.PartID == partID).FirstOrDefault();
+    //    company = companies.Where(c => c.CompanyID == part.Company.CompanyID).FirstOrDefault();
+    //}
+
+    async Task loadData()
+    {
+        part = await PartsService.GetPartById(partID);
+        company = await CompanyService.GetCompanyById(part.Company.CompanyID);
+    }
+
+    public void cancel() => MudDialog.Close();
+}

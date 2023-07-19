@@ -1,0 +1,45 @@
+﻿@page "/"
+@inject NavigationManager NavManager
+@inject IDialogService DialogService
+@using DigitalPIR.Client.Pages.Notifications
+
+<PageTitle>Digital PIR | Home</PageTitle>
+<MudBreadcrumbs Class="mb-10" Items="_links">
+    <ItemTemplate Context="item">
+        <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
+    </ItemTemplate>
+</MudBreadcrumbs>
+
+<MudGrid>
+
+    <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
+        <MudPaper Style="width: 100%">
+            <MudButton Href="administration" FullWidth=true Class="d-flex justify-center">
+                <MudItem style="text-align:center">
+                    <img src="Images/configurations.png" Height="100" Width="100" />
+                    <MudText Color="Color.Info">Administration</MudText>
+                </MudItem>
+            </MudButton>
+        </MudPaper>
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
+        <MudPaper Style="width: 100%">
+            <MudButton Href="pir-page" FullWidth=true Class="d-flex justify-center">
+                <MudItem style="text-align:center">
+                    <img src="Images/PIRdoc.png" Height="100" Width="100" />
+                    <MudText Color="Color.Info">PIRs</MudText>
+                </MudItem>
+            </MudButton>
+        </MudPaper>
+    </MudItem>
+
+</MudGrid>
+
+
+@code{
+    private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
+    {
+        new BreadcrumbItem("Home", href: "#", disabled: true)
+    }; 
+}

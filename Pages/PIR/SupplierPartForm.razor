@@ -1,0 +1,17 @@
+﻿<EditForm Model="@Supplier">
+    <MudGrid>
+        <MudItem xs="4">
+            <MudTextField Label="Name" Value="Supplier.SupplierName" ReadOnly=true AdornmentColor="Color.Info" Class="mr-4" />
+        </MudItem>
+        <MudItem xs="4">
+            <MudTextField Label="Code" Value="Supplier.SupplierNumber" ReadOnly=true AdornmentColor="Color.Info" Class="mr-4" />
+        </MudItem>
+        <MudItem xs="4">
+            <MudTextField Label="Country" Value="Supplier.CountryCode" ReadOnly=true AdornmentColor="Color.Info" Class="mr-4" />
+        </MudItem>
+    </MudGrid>
+</EditForm>
+
+@code {
+    [Parameter]public Models.Supplier Supplier { get; set; } = new Models.Supplier();
+}

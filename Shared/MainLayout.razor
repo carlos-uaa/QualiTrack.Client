@@ -1,0 +1,133 @@
+﻿@inject NavigationManager NavManager
+@inject IDialogService DialogService
+@inject INotificationService NotiService
+@inject IUserService UserService
+@using DigitalPIR.Client.Pages.Login
+@inject ILocalStorageService LocalStorage
+@using DigitalPIR.Client.Pages.Notifications
+@using System.Timers;
+@inherits LayoutComponentBase
+
+@*@attribute [Authorize]*@
+
+<MudThemeProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+@*<AuthorizeView>
+    <NotAuthorized>
+        <Login/>
+    </NotAuthorized>
+    <Authorized>*@
+        <MudLayout>
+            <MudAppBar Elevation="0" Color="Color.Info">
+                <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" />
+                <MudSpacer />
+                @if(!_drawerOpen){
+                    <MudText Typo="Typo.h6" Color="Color.Inherit"><b>Digital PIR</b></MudText>
+                    <MudSpacer />
+                }
+                <AuthorizeView>
+                    <Authorized>
+                        <MudBadge Visible=@visible Content="@notificationsRemaining" Color="Color.Error" Overlap="true" Class="mx-6 my-4">
+                            <MudIconButton Color="Color.Inherit" Edge="Edge.End" Icon="@Icons.Material.Filled.CircleNotifications" OnClick="OpenDialog" />
+                        </MudBadge>
+                    </Authorized>
+                </AuthorizeView>
+                <LoginDisplay/>
+                <MudImage Src="/images/icon_compas.png" Width="40" Height="40" Elevation="25" Class="ml-3" />
+            </MudAppBar>
+            <MudDrawer @bind-Open="_drawerOpen" Elevation="3" >
+                <MudDrawerHeader Class="sidebar" >
+                    <MudText Typo="Typo.h6"><b>Digital PIR</b></MudText>
+                </MudDrawerHeader>
+                <NavMenu />
+            </MudDrawer>
+            <MudMainContent>
+                <MudContainer Class="mt-2 px-8" MaxWidth="MaxWidth.False">
+                    @Body
+                </MudContainer>
+            </MudMainContent>
+        </MudLayout>
+   @*</Authorized>
+</AuthorizeView>*@
+
+@code {
+    bool _drawerOpen = true;
+    public int notificationsRemaining = 0;
+    public bool visible = false;
+
+    public List<Models.Notification> Notifications { get; set; }
+    private bool Loading = false;
+
+    private System.Timers.Timer _timer;
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        //await LocalStorage.ClearAsync();
+        //string userId = "6434b364-c1ba-41cb-a445-961fa8a6ab41";
+        //var userInfo = await UserService.GetUserById(Guid.Parse(userId));
+        //await LocalStorage.SetItemAsync("UserID", userInfo.UserID);
+        //await LocalStorage.SetItemAsync("Guid", userInfo.ID);
+        //await LocalStorage.SetItemAsync("UPN", userInfo.UserPrincipalName);
+        //await LocalStorage.SetItemAsync("DisplayName", userInfo.DisplayName);
+        //await LocalStorage.SetItemAsync("Job", userInfo.JobTitle);
+        //await LocalStorage.SetItemAsync("Phone", userInfo.PhoneNumber);
+        //await LocalStorage.SetItemAsync("Email", userInfo.Email);
+
+        //await LocalStorage.SetItemAsync("Permition", userInfo.UserType.Position);
+        //if (userInfo.UserType.Position == 3 || userInfo.UserType.Position == 4)
+        //    await LocalStorage.SetItemAsync("RelationID", userInfo.UserType.RelationID);
+
+        await loadNotifications();
+        _timer = new();
+        _timer.Interval = 300000;
+        _timer.Elapsed += async (object? sender, ElapsedEventArgs e) =>
+        {
+            await InvokeAsync(StateHasChanged);
+            await loadNotifications();
+        };
+        _timer.Enabled = true;
+    }
+
+    private async Task loadNotifications()
+    {
+        var uid = await LocalStorage.GetItemAsync<int?>("UserID");
+        if(uid != null)
+        {
+            Notifications = await NotiService.GetNotification(uid.Value);
+
+            notificationsRemaining = 0;
+            @foreach (var noti in Notifications)
+            {
+                if (noti.IsAccepted == false)
+                {
+                    notificationsRemaining++;
+                }
+            }
+            if (notificationsRemaining > 0)
+            {
+                visible = true;
+            }
+            else
+            {
+                visible = false;
+            }
+        }
+    }
+
+    void DrawerToggle()
+    {   
+        _drawerOpen = !_drawerOpen;
+    }
+
+    async Task OpenDialog()
+    {
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+
+        DialogService.Show<ShowNotifications>("Notifications", closeOnEscapeKey);
+        StateHasChanged();
+        await loadNotifications();
+    }
+}

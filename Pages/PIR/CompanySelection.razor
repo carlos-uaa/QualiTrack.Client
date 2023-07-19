@@ -1,0 +1,51 @@
+﻿@inject ICompanyService CompanyService
+@inject NavigationManager NavManager
+
+@if (loadData)
+{
+    <MudDialog>
+        <DialogContent>
+            <MudSelect T=int Label="Company" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@id" SelectedValuesChanged="setCompany">
+                <MudSelectItem Disabled="true" Value="0">Select a Company</MudSelectItem>
+                @foreach (var type in companies)
+                {
+                    <MudSelectItem Value="type.CompanyID">@($"{type.CompanyName}")</MudSelectItem>
+                }
+            </MudSelect>
+        </DialogContent>
+        <DialogActions>
+            <MudButton Disabled="@(!selectedCompany)" Variant="Variant.Filled" Color="Color.Info" OnClick="Submit">Confirm</MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel">Cancel</MudButton>
+        </DialogActions>
+    </MudDialog>
+}
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+    public Models.PIR pir { get; set; } = new Models.PIR();
+    public List<Models.Company> companies { get; set; }
+
+    public int id = 0;
+    public bool selectedCompany = false;
+    public bool loadData = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        companies = await CompanyService.GetCompanies();
+        loadData = true;
+    }
+
+    public async void Submit()
+    {
+        MudDialog.Close();
+        NavManager.NavigateTo($"pir-form/{id}");
+    }
+
+    void Cancel() => MudDialog.Cancel();
+
+    public void setCompany()
+    {
+        pir.Company = companies.Where(c => c.CompanyID == id).FirstOrDefault();
+        selectedCompany = true;
+    }
+}

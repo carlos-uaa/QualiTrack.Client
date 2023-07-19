@@ -1,0 +1,95 @@
+﻿@inject HttpClient Http
+@inject NavigationManager NavManager
+@inject IUserService UserService
+
+
+@if (dataloaded)
+{
+    <EditForm Model="@user">
+        <MudDialog>
+            <DialogContent>
+                <MudTextField Label="Principal Name" @bind-Value="@user.UserPrincipalName" Variant="Variant.Text" AdornmentColor="Color.Info" />
+                <ValidationMessage For="@(()=>user.UserPrincipalName)" />
+                <br>
+                <MudTextField Label="Display Name" @bind-Value="@user.DisplayName" Variant="Variant.Text" AdornmentColor="Color.Info" />
+                <ValidationMessage For="@(()=>user.DisplayName)" />
+                <br>
+                <MudTextField Label="E-mail" @bind-Value="@user.Email" Variant="Variant.Text" AdornmentColor="Color.Info" />
+                <ValidationMessage For="@(()=>user.Email)" />
+                <br>
+                <MudTextField Label="Phone Number" @bind-Value="@user.PhoneNumber" Variant="Variant.Text" AdornmentColor="Color.Info" />
+                <ValidationMessage For="@(()=>user.PhoneNumber)" />
+                <br>
+                <MudTextField Label="Job Title" @bind-Value="@user.JobTitle" Variant="Variant.Text" AdornmentColor="Color.Info" />
+                <ValidationMessage For="@(()=>user.JobTitle)" />
+                <br>
+                <MudSelect T="int" Label="User Type" AdornmentColor="Color.Info" Variant="Variant.Text" Placeholder="Select an User Type"
+                @bind-Value="@id" SelectedValuesChanged="setType">
+                    @if (types != null)
+                    {
+                        <MudSelectItem Disabled=true Value="0">select...</MudSelectItem>
+                        @foreach (var type in types)
+                        {
+                            <MudSelectItem Value="@type.UserTypeID">@type.Description</MudSelectItem>
+                        }
+                    }
+                </MudSelect>
+            </DialogContent>
+            <DialogActions>
+                <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info" OnClick="Submit">@ButtonText</MudButton>
+                <DataAnnotationsValidator />
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()">Cancel</MudButton>
+            </DialogActions>
+        </MudDialog>
+    </EditForm>
+}
+else
+{
+<MudProgressLinear Color="Color.Info" Indeterminate="true" Class="my-7" Striped="true" Size="Size.Large" />
+}
+
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+    [Parameter] public string Title { get; set; } = "Modify User Information";
+    [Parameter] public string ButtonText { get; set; } = "Save Changes";
+    [Parameter] public bool ActionFlag { get; set; } = false;
+    [Parameter] public Models.Users user { get; set; } = new Models.Users();
+    [Parameter] public List<Models.UserType> types { get; set; } = new List<Models.UserType>();
+
+    public int id = 0;
+    public bool dataloaded = false;
+    protected override async Task OnInitializedAsync()
+    {
+        if (ActionFlag)
+        {
+            if(user.UserType != null){
+                id = user.UserType.UserTypeID;
+            }
+        }
+        types = await UserService.GetUserTypes();
+        dataloaded = true;
+    }
+
+    public void setType()
+    {
+        user.UserTypeID = id;
+        user.UserType = types.Where(p => p.UserTypeID == id).FirstOrDefault();
+    }
+
+    public async void Submit()
+    {
+
+        if (ActionFlag)
+        {
+            await UserService.UpdateUser(user);
+        }
+        else
+        {
+            await UserService.CreateUser(user);
+        }
+        MudDialog.Close();
+    }
+
+    void Cancel() => MudDialog.Cancel();
+}

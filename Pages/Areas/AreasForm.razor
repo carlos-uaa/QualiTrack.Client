@@ -1,0 +1,80 @@
+﻿@inject IAreaService AreaService
+
+@if(dataloaded)
+{
+    <EditForm Model="@Area" Title="@Title" TxtBtn="@TxtBtn">
+        <MudDialog>
+            <DialogContent>
+                <MudTextField Label="Code" @bind-Value="@Area.Code" />
+                <ValidationMessage For="@(() => Area.Code)"></ValidationMessage>
+                <MudTextField Label="Description" @bind-Value="@Area.Description" />
+                <ValidationMessage For="@(() => Area.Description)"></ValidationMessage>
+                @*<MudSwitch Label="Area Status" @bind-Checked="@Area.IsActive" Color="Color.Info" />
+                <ValidationMessage For="@(() => Area.IsActive)"></ValidationMessage>*@
+            </DialogContent>
+            <DialogActions>
+                <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit">@TxtBtn</MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel">Cancel</MudButton>
+                <DataAnnotationsValidator />
+            </DialogActions>
+        </MudDialog>
+    </EditForm>
+}
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+    [Parameter] public Models.Areas Area { get; set; } = new Models.Areas();
+    [Parameter] public string TxtBtn { get; set; } = "Save Changes";
+    [Parameter] public String Title { get; set; } = "Defect Information";
+    [Parameter] public bool ActionFlag { get; set; } = false;
+
+    public List<Models.Areas> areas { get; set; }
+    private bool exist = false;
+    private bool dataloaded = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+        dataloaded = true;
+    }
+
+    async Task LoadData()
+    {
+        areas = await AreaService.GetAreas();
+    }
+
+    public async void Submit()
+    {
+        if (ActionFlag)
+        {
+            foreach(var area in areas)
+            {
+                if(Area.Code == area.Code && area.AreaID != Area.AreaID)
+                {
+                    exist = true;
+                }
+            }
+            if (!exist)
+            {
+                await AreaService.UpdateArea(Area);
+            }
+        }
+        else
+        {
+            foreach (var area in areas)
+            {
+                if (Area.Code == area.Code)
+                {
+                    exist = true;
+                }
+            }
+            if (!exist)
+            {
+                await AreaService.CreateArea(Area);
+            }
+        }
+        MudDialog.Close();
+    }
+
+    void Cancel() => MudDialog.Cancel();
+}

@@ -1,0 +1,334 @@
+﻿@page "/NgTickets"
+@inject INGTicketService TicketService
+@inject IJSRuntime JS
+@inject IDialogService DialogService
+@inject NavigationManager NavManager
+@inject ILocalStorageService LocalStorage
+@inject IModelsService ModelService
+@inject ISnackbar Snackbar
+
+<PageTitle>Digital PIR | NG Tickets</PageTitle>
+<MudBreadcrumbs Class="mb-10" Items="_links">
+    <ItemTemplate Context="item">
+        <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
+    </ItemTemplate>
+</MudBreadcrumbs>
+
+@if (dataloaded)
+{
+    <MudTable ServerData="@(new Func<TableState, Task<TableData<DataModels.NGTicket>>>(LoadTickets))"
+              Dense=true SortLabel="SortBy" Class="styled-table table-striped" @ref="table">
+        <ToolBarContent>
+                    <MudSelect T="string" Label="Model" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.DirectionsCar" AdornmentColor="Color.Info" Placeholder="Select a Model" Class="mt-3" AnchorOrigin="Origin.BottomCenter"
+                               Value="searchString1" ValueChanged="value => ChangeString(value)">
+                        <MudSelectItem Value="@empty">All</MudSelectItem>
+                        @foreach (var model in Models)
+                        {
+                            if (model.IsActive)
+                            {
+                                <MudSelectItem Value="model.Code">@model.Code / @model.Description</MudSelectItem>
+                            }
+                        }
+                    </MudSelect>
+                    <MudSpacer />
+                    <MudTextField @bind-Value="searchString1" OnKeyUp="@Enter" Label="Search" Adornment="Adornment.Start" IconSize="Size.Medium"></MudTextField>
+                    <MudIconButton @onclick="EmptyString" Variant="Variant.Filled" Size="Size.Small" Icon="@Icons.Material.Filled.Clear" Color="Color.Error"></MudIconButton>
+                    <MudSpacer />
+                    @if(NgPerms.Create)
+                    {
+                        <MudButton @onclick="OpenCreateDialog" Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Add" Color="Color.Tertiary">New Ticket</MudButton>
+                    }
+        </ToolBarContent>
+        <HeaderContent>
+            <MudTh><MudTableSortLabel SortLabel="pn_field" T="DataModels.NGTicket">Part Number</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortLabel="md_field" T="DataModels.NGTicket">Model</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortLabel="jt_field" T="DataModels.NGTicket">Judgement</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortLabel="st_field" T="DataModels.NGTicket">Status</MudTableSortLabel></MudTh>
+            <MudTh>Actions</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd>@context.Part</MudTd>
+            <MudTd>@context.Model</MudTd>
+            @if(context.Status == 0)
+            {
+                <td colspan="2" style="text-align:center;">Draft</td>
+            }
+            else
+            {
+                <MudTd>
+                    @switch (context.Judgement)
+                    {
+                        case 1:
+                            <span>Accepter</span>
+                            break;
+                        case 2:
+                            <span>Rejected</span>
+                            break;
+                        default:
+                            <span>Under Revition</span>
+                            break;
+                    }
+                </MudTd>
+                <MudTd>
+                    @switch (context.Status)
+                    {
+                        case 1:
+
+                            @if (context.Judgement == 0)
+                            {
+                                <span>
+                                    @if ((context.MovePartsDate - DateTime.Now).Value.Hours <= 24)
+                                    {
+                                        <span>In Time to Judge</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Late to Judge</span>
+                                    }
+                                </span>
+                            }
+                            else if (context.Judgement == 2)
+                            {
+                                <span> Ticket Judged </span>
+                            }
+                            break;
+                        case 2:
+                            <span>
+                                @if ((context.MovePartsDate - DateTime.Now).Value.Hours <= 24)
+                                {
+                                    <span>In Time to Move Parts</span>
+                                }
+                                else
+                                {
+                                    <span>Late to Move Parts</span>
+                                }
+                            </span>
+                            break;
+                        case 3:
+                            <span>Parts Moved</span>
+                            break;
+                    }
+                </MudTd>
+            }
+            <MudTd Class="d-flex">
+                <MudMenu Size="Size.Small" StartIcon="@Icons.Material.Filled.Construction" Variant="Variant.Outlined" Color="Color.Primary" EndIcon="@Icons.Material.Filled.ExpandMore" Dense=true>
+
+                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Info" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>NavToInfo(context)"> Ticket Info</MudMenuItem>
+                    @if((Position == 1 || Position == 2 || Position == 0) && context.Status == 1){
+                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>NavToInfo(context, true)"> Accept/Reject</MudMenuItem>
+                    }
+
+                    @if ((Position == 0 || Position == 8) && context.Status == 2)
+                    {
+                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>MoveParts(context)">Set as parts already moved</MudMenuItem>
+                    }
+                    
+                    @if (NgPerms.Update)
+                    {
+                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" IconColor="Color.Info" @onclick="()=>OpenUpdateDialog(context)">Edit Ticket</MudMenuItem>
+                    }
+                    @if (NgPerms.Deactivate)
+                    {
+                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Size="Size.Small" IconColor="Color.Error" @onclick="@(() =>
+                            DeleteTicket(context))">Delete Ticket</MudMenuItem>
+                    }
+                </MudMenu>
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText>No matching records found</MudText>
+        </NoRecordsContent>
+        <LoadingContent>
+            <MudText>Loading...</MudText>
+        </LoadingContent>
+        <PagerContent>
+            <MudTablePager />
+        </PagerContent>
+    </MudTable>
+}
+
+@code {
+    private List<NGTicket> Tickets { get; set; }
+    private Permits NgPerms { get; set; }
+    private Models.Users current { get; set; } = new Models.Users();
+    private List<Models.VehicleModel> Models { get; set; }
+    private int Position { get; set; }
+
+    private DateTime? filterStart = null;
+    private DateTime? filterEnd = null;
+
+    private bool dataloaded { get; set; }
+    private MudTable<DataModels.NGTicket> table;
+
+    private string empty = string.Empty;
+    private string searchString1 = "";
+
+    private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
+    {
+        new BreadcrumbItem("Home", href: "#"),
+        new BreadcrumbItem("NG Tickets", href: "/NgTickets", disabled: true)
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+        dataloaded = true;
+    }
+
+    protected async Task LoadData()
+    {
+        NgPerms = await LocalStorage.GetItemAsync<Permits>("NGT");
+        current.DisplayName = await LocalStorage.GetItemAsync<string>("DisplayName");
+        current.UserID = await LocalStorage.GetItemAsync<int>("UserID");
+        Position = await LocalStorage.GetItemAsync<int>("Position");
+        Models = await ModelService.GetModel();
+
+    }
+
+    async Task<TableData<DataModels.NGTicket>> LoadTickets(TableState state)
+    {
+        DTOs.TicketPaginationDto response = new DTOs.TicketPaginationDto();
+
+        switch (Position)
+        {
+            case 0:
+                response = await TicketService.GetAll(state.Page + 1, state.PageSize, searchString1, filterStart, filterEnd);
+                break;
+            case 8:
+                response = await TicketService.GetAllReady(state.Page + 1, state.PageSize, searchString1, filterStart, filterEnd);
+                break;
+            case 1:
+            case 2: 
+            case 5:
+                response = await TicketService.GetTicketsByUsr(current.UserID, Position, state.Page + 1, state.PageSize, searchString1, filterStart, filterEnd);
+                break;
+        }
+
+        switch (state.SortLabel)
+        {
+            case "pn_field":
+                response.Tickets = response.Tickets.OrderByDirection(state.SortDirection, o => o.Part).ToList();
+                break;
+            case "md_field":
+                response.Tickets = response.Tickets.OrderByDirection(state.SortDirection, o => o.Model).ToList();
+                break;
+            case "jt_field":
+                response.Tickets = response.Tickets.OrderByDirection(state.SortDirection, o => o.Judgement).ToList();
+                break;
+            case "st_field":
+                response.Tickets = response.Tickets.OrderByDirection(state.SortDirection, o => o.Status).ToList();
+                break;
+        }
+
+        var pps = response.Tickets.ToArray();
+
+        return new TableData<Models.NGTicket>() { Items = pps, TotalItems = response.TotalCount };
+    }
+
+    public async Task searchReset() => searchString1 = "";
+
+    public void Enter(KeyboardEventArgs e)
+    {
+        if (e.Code == "Enter" || e.Code == "NumpadEnter")
+        {
+            table.ReloadServerData();
+        }
+    }
+
+    public void ChangeString(string value)
+    {
+        searchString1 = value;
+        table.ReloadServerData();
+    }
+
+    async Task EmptyString(){
+        searchString1 = string.Empty;
+        table.ReloadServerData();
+    }
+
+    async Task OpenCreateDialog()
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("UserID", current.UserID);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium };
+        var dialog = DialogService.Show<NGForm>($"Create NG Ticket", parameters, closeOnEscapeKey );
+        var result = await dialog.Result;
+        await table.ReloadServerData();
+    }
+
+    async Task OpenUpdateDialog(Models.NGTicket tkt)
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("UserID", current.UserID);
+        parameters.Add("TickID", tkt.TicketID);
+        parameters.Add("UpdateFlag", true);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        var dialog = DialogService.Show<NGForm>($"Update NG Ticket", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+        await table.ReloadServerData();
+    }
+
+    async Task DeleteTicket(Models.NGTicket ticket)
+    {
+        string confirmMessage = $"Are you sure, you want to delete the Ticket?";
+        if (await JS.InvokeAsync<bool>("confirm", confirmMessage))
+        {
+            if(await TicketService.DeleteTicket(ticket.TicketID))
+            {
+                Snackbar.Add("The ticket has been deleted ", Severity.Success);
+
+                await table.ReloadServerData();
+
+                return;
+            }
+
+            Snackbar.Add("There was an error deleting the ticket ", Severity.Error);
+            //await LoadParts();
+
+        }
+    }
+    private async Task NavToInfo(Models.NGTicket ticket, bool action = false)
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("Action", action);
+        parameters.Add("TickID", ticket.TicketID);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium};
+        var dialog = DialogService.Show<NGTickets.TicketInfo>($"NG Ticket", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+        await table.ReloadServerData();
+    }
+
+    private async Task MoveParts(Models.NGTicket ticket)
+    {
+        //Upload the files here
+        Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+        //call function upload files
+
+        using var content = new MultipartFormDataContent();
+
+        content.Add(content: new StringContent(3.ToString()), name: "Status");
+
+        bool result;
+
+
+        content.Add(content: new StringContent(ticket.TicketID.ToString()), name: "TicketID");
+        result = await TicketService.ChangeStatus(content);
+
+        if (result)
+        {
+            Snackbar.Configuration.MaxDisplayedSnackbars = 10;
+            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+            Snackbar.Add($"Action Successfull", Severity.Info);
+        }
+        else
+        {
+            Snackbar.Clear();
+            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+            Snackbar.Add($"Action Failed", Severity.Error);
+        }
+
+        await table.ReloadServerData();
+    }
+
+}
+

@@ -1,0 +1,122 @@
+﻿@using System.ComponentModel.DataAnnotations
+@inject IPartsService PartsService
+@inject IUserService UserService
+@inject INotificationService NotiService
+@inject ILocalStorageService LocalStorage
+@inject NavigationManager NavManager
+
+@if(dataloaded)
+{
+    <EditForm Model="@notification" partID="@partID" OnValidSubmit="OnValidSubmit">
+        <MudDialog>
+            <DialogContent>
+                <MudGrid>
+                    <MudItem xs="12">
+                        <MudTextField Label="MadeBy" Value="@userLoged" Disabled=true />
+                        <MudTextField Label="Entry Date" Value="date" Disabled=true />
+                        <BlazoredTypeahead SearchMethod="SearchParts" TValue="Models.PartMaster" TItem="Models.PartMaster"
+                                Value="part"
+                                ValueChanged="SelectedPartChanged" 
+                                ValueExpression="@(() => part)"
+                                placeholder="Search by Part Number" PreventDefault="true">
+                            <SelectedTemplate Context="slpart">@slpart.PartNumber</SelectedTemplate>
+                            <ResultTemplate Context="partlist">@partlist.PartNumber / @partlist.PartDescription</ResultTemplate>
+                            <NotFoundTemplate Context="huh">
+                                Sorry, there weren't any search results.
+                            </NotFoundTemplate>
+                        </BlazoredTypeahead>
+                        <br />
+                        <MudSelect T="int" SelectedValuesChanged="@(() => setUser())" Label="Staff" Class="mt-3" @bind-Value="@userID">
+                            <MudSelectItem Value="0" Disabled=true>select...</MudSelectItem>
+                            @if (users != null)
+                            {
+                                @foreach (var user in users)
+                                {
+                                    @if (user.UserType.Position == 1)
+                                    {
+                                        <MudSelectItem Value="@user.UserID">@($"{user.DisplayName} / {user.UserType.Description}") </MudSelectItem>
+                                    }
+                                }
+                            }
+                        </MudSelect>
+                    </MudItem>
+                </MudGrid>
+            </DialogContent>
+            <DialogActions>
+                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Info">Notificate</MudButton>
+                <MudButton ButtonType="ButtonType.Reset" @onclick="@(() => cancel())" Variant="Variant.Outlined" Color="Color.Error">Cancel</MudButton>
+                <DataAnnotationsValidator />
+            </DialogActions>
+        </MudDialog>
+    </EditForm>
+}
+else
+{
+<MudProgressLinear Color="Color.Info" Indeterminate="true" Class="my-7" Striped="true" Size="Size.Large" />
+}
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+    [Parameter] public int partID { get; set; } = 0;
+    public Models.Notification notification = new Models.Notification();
+    private string userLoged = "Guest";
+
+    //public List<Models.PartMaster> parts { get; set; }
+    //private int partID;
+    public Models.PartMaster part { get; set; }
+
+    public List<Models.Users> users { get; set; }
+    private int userID;
+
+    public string date;
+    private bool dataloaded = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+        dataloaded = true;
+    }
+
+    private async Task LoadData()
+    {
+        notification.EntryDate = DateTime.Now.Date;
+        var temp = await LocalStorage.GetItemAsync<string>("DisplayName");
+        userLoged = string.IsNullOrEmpty(temp) ? temp : "Guest";
+        date = notification.EntryDate.ToString("yyyy-MM-dd");
+        notification.IsAccepted = false;
+        notification.MadeBy = userLoged;
+        users = await UserService.GetUsers();
+        if (partID > 0)
+        {
+            part = await PartsService.GetPartById(partID);
+            notification.TargetRelation = part.PartID;
+        }
+        notification.NotificationType = "NotGood";
+    }
+
+    private async Task<IEnumerable<Models.PartMaster>> SearchParts(string search)
+    {
+        var response = await PartsService.GetParts(1, 20, search);
+        return response.Parts;
+    }
+
+    private async Task SelectedPartChanged(Models.PartMaster slpart)
+    {
+        part = slpart;
+        notification.TargetRelation = part.PartID;
+    }
+
+    async Task OnValidSubmit()
+    {   
+        Console.WriteLine("Notification Succesfully created");
+        await NotiService.CreateNotification(notification);
+        MudDialog.Close();
+    }
+
+    public void setUser()
+    {
+        notification.StaffId = users.Where(p => p.UserID == userID).FirstOrDefault().UserID;
+    }
+
+    public void cancel() => MudDialog.Close();
+}

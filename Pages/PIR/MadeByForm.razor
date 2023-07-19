@@ -1,0 +1,17 @@
+﻿<EditForm Model="@User">
+    <MudGrid>
+        <MudItem xs="4">
+            <MudTextField Label="Made By" Value="User.DisplayName" Disabled=true AdornmentColor="Color.Info" Class="mr-4" />
+        </MudItem>
+        <MudItem xs="4">
+            <MudTextField Label="Job Title" Value="User.JobTitle" Disabled=true AdornmentColor="Color.Info" Class="mr-4" />
+        </MudItem>
+        <MudItem xs="4">
+            <MudTextField Label="Group" Value="User.UserID" Disabled=true AdornmentColor="Color.Info" Class="mr-4" />
+        </MudItem>
+    </MudGrid>
+</EditForm>
+
+@code {
+    [Parameter]public Models.Users User { get; set; } = new Models.Users();
+}

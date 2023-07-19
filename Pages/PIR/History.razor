@@ -1,0 +1,92 @@
+﻿@inject IPIRService PirService
+@inject NavigationManager NavManager
+@inject ISnackbar Snackbar
+
+<MudDialog>
+    <DialogContent>
+        @if (historyOfPir == null)
+        {
+            <MudProgressCircular Indeterminate="true"></MudProgressCircular>
+        }
+        else if (historyOfPir.Count == 0)
+        {
+            <text>Can't find a history for this Report'</text>
+        }
+        else
+        {
+            <MudTable Items="@historyOfPir" Striped=true Class="styled-table">
+                <HeaderContent>
+                    <MudTh><b style="color: white">Author</b></MudTh>
+                    <MudTh><b style="color: white">Action</b></MudTh>
+                    <MudTh><b style="color: white">Date</b></MudTh>
+                    <MudTh><b style="color: white">Message</b></MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    @if(context.Pir.PIRID == pir.PIRID)
+                    {
+                        <MudTd>@context.EditedBy.DisplayName / @context.EditedBy.UserType.Description</MudTd>
+                        <MudTd>@action(context.ActionType)</MudTd>
+                        <MudTd>@context.Date.ToString("dd/MM/yyyy")</MudTd>
+                        <MudTd>@context.Message</MudTd>
+                    }
+                </RowTemplate>
+                <PagerContent>
+                    <MudTablePager />
+                </PagerContent>
+            </MudTable>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" OnClick="Cancel">Close</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+    [Parameter] public Models.PIR pir { get; set; } = new Models.PIR();
+
+    private List<Models.PIR_ActionHistory> actionsHistory { get; set; }
+    private List<Models.PIR_ActionHistory> historyOfPir { get; set; } = new List<Models.PIR_ActionHistory>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        actionsHistory = await PirService.GetHistory();
+        await setHistory();
+    }
+
+    private async Task setHistory()
+    {
+        foreach (var action in actionsHistory)
+        {
+            if (action.Pir.PIRID == pir.PIRID)
+            {
+                historyOfPir.Add(action);
+            }
+        }
+    }
+
+    private string action(int code)
+    {
+        string text = "";
+        switch (code)
+        {
+            case 0: text = "Created"; break;
+            case 1: text = "Edited"; break;
+            case 2: text = "Reviewed"; break;
+            case 3: text = "Supplier Access"; break;
+            case 4: text = "Aproved (supplier)"; break;
+            case 5: text = "Rejected (supplier)"; break;
+            case 6: text = "Edited (supplier)"; break;
+            case 7: text = "Parts Sent"; break;
+            case 8: text = "Completed"; break;
+            case 9: text = "Sent to Revision(COMPAS)"; break;
+            case 10: text = "Mother Company aware"; break;
+            case 11: text = "Documentation"; break;
+            case 12: text = "Set to 3rd Level Escalation"; break;
+        }
+
+        return text;
+    }
+
+    void Cancel() => MudDialog.Cancel();
+}

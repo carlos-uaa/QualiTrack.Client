@@ -1,0 +1,273 @@
+﻿using DigitalPIR.Client.DataModels;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using Microsoft.JSInterop;
+using MudBlazor;
+using System.Net.Http.Json;
+using System.Text;
+using System.Text.Json;
+
+namespace DigitalPIR.Client.Services.PIRService
+{
+    public class PIRService : IPIRService
+    {
+        private readonly HttpClient _http;
+        private readonly JsonSerializerOptions _options;
+        private readonly IJSRuntime _js;
+
+        public PIRService(HttpClient http, IJSRuntime jSRuntime)
+        {
+            _http = http;
+            _options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            _js = jSRuntime;
+        }
+        public async Task<int> CreatePIR(MultipartFormDataContent request)
+        {
+            var response = await _http.PostAsync("PIRs",request);
+            if (response.IsSuccessStatusCode)
+            {
+                var resp = response.Content;
+                var pir = Int32.Parse(resp.ReadAsStringAsync().Result);
+                return pir;
+            }
+            else
+            {
+                return -1;
+            }
+        }
+
+        public async Task<bool> CreateActionHistory(PIR_ActionHistory request)
+        {
+            var parameters = new
+            {
+                HistoryID = 0,
+                PirID = request.Pir.PIRID,
+                EditedByID = request.EditedBy.UserID,
+                Type = request.Type,
+                ActionType = request.ActionType,
+                Message = request.Message,
+                Date = request.Date
+            };
+            var json = JsonSerializer.Serialize(parameters);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            var response = await _http.PostAsync("PIRs/ActionHistory", content);
+            return response.IsSuccessStatusCode;
+
+        }
+
+        public async Task<int> GetTimeStatus(int pirId)
+        {
+            return await _http.GetFromJsonAsync<int>($"PIRs/TimingStatus");
+        }
+
+        public async Task<bool> LogicDeletePIR(PIR pir)
+        {
+            var response = await _http.DeleteAsync($"PIRs/{pir.PIRID}");
+            return response.IsSuccessStatusCode;
+        }
+
+        public async Task<bool> DeletePIR(PIR pir)
+        {
+            var response = await _http.DeleteAsync($"PIRs/Remove/{pir.PIRID}");
+            return response.IsSuccessStatusCode;
+        }
+
+        public async Task<PIR> GetPIRById(int pirId)
+        {
+            var response = await _http.GetAsync($"PIRs/{pirId}");
+            if (response.IsSuccessStatusCode)
+            {
+                var content = await response.Content.ReadAsStringAsync();
+
+                var pir = JsonSerializer.Deserialize<PIR>(content, _options);
+                return pir;
+            }
+            await _js.InvokeVoidAsync("alert", $"Error : {response.Content.ReadAsStringAsync().Result}");
+            return null;
+        }
+
+        public async Task<List<PIR>> GetPIRs()
+        {
+            return await _http.GetFromJsonAsync<List<PIR>>($"PIRs");
+        }
+
+        public async Task<List<string>> GetPIRsCtrl(int cpId, string? filter = null)
+        {
+            return await _http.GetFromJsonAsync<List<string>>($"PIRs/CTRLNMBRs/{cpId}?filter={filter}");
+        }
+
+        public async Task<List<PIR>> GetPIRsByUser(int id)
+        {
+            return await _http.GetFromJsonAsync<List<PIR>>($"PIRs/ToUser/{id}");
+        }
+
+        public async Task<List<PIR>> GetInactivePIRs()
+        {
+            return await _http.GetFromJsonAsync<List<PIR>>("PIRs/Inactives");
+        }
+
+        public async Task<string> GetQR(int pirId)
+        {
+            var response = await _http.GetAsync($"PIRs/QR/{pirId}");
+            if (response.IsSuccessStatusCode)
+            {
+                var content = await response.Content.ReadAsStringAsync();
+                return content;
+            }
+            await _js.InvokeVoidAsync("alert", $"Error : {response.Content.ReadAsStringAsync().Result}");
+            return null;
+        }
+
+        public async Task<List<PIR_ActionHistory>> GetHistory()
+        {
+            return await _http.GetFromJsonAsync<List<PIR_ActionHistory>>("PIRs/ActionHistory");
+        }
+
+        public async Task<bool> UpdatePIR(MultipartFormDataContent request)
+        {
+            var response = await _http.PutAsync("PIRs", request);
+            return response.IsSuccessStatusCode;
+        }
+
+        public async Task<bool> UpdateStatus(int id, int status)
+        {
+            //var content = new MultipartFormDataContent();
+            //content.Add(content: new StringContent(id.ToString(), Encoding.UTF8, "application/json"), name: "PIRID");
+            //content.Add(content: new StringContent(status.ToString(), Encoding.UTF8, "application/json"), name: "state");
+            var content = new StringContent($"{{\"PIRID\":{id},\"state\":{status}}}", Encoding.UTF8, "application/json");
+            var response = await _http.PatchAsync("PIRs",content);
+
+            return response.IsSuccessStatusCode;
+        }
+
+        public async Task<bool> UpdateFollowStatus(int id, int status, int UserID)
+        {
+            var parameters = new
+            {
+                PIRID = id,
+                state = status,
+                UserID = UserID
+            };
+            var json = JsonSerializer.Serialize(parameters);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            var response = await _http.PatchAsync("PIRs/FollowUpStatus", content);
+
+            return response.IsSuccessStatusCode;
+        }
+
+        public async Task<bool> RemoveEvidence(int pirId, int fileUploadId)
+        {
+            var response = await _http.PostAsJsonAsync($"PIRs/{pirId}/evidence/remove", fileUploadId);
+
+            if (response.StatusCode == System.Net.HttpStatusCode.OK)
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        public async Task<bool> RemovePSDocumentation(int pirId, int fileUploadId)
+        {
+            var response = await _http.PostAsJsonAsync($"PIRs/{pirId}/documentation/ps/remove", fileUploadId);
+
+            if (response.StatusCode == System.Net.HttpStatusCode.OK)
+            {
+                return true;
+            }
+
+            return false;
+        }
+        public async Task<bool> RemoveCDCPDocumentation(int pirId, int fileUploadId)
+        {
+            var response = await _http.PostAsJsonAsync($"PIRs/{pirId}/documentation/cdcp/remove", fileUploadId);
+
+            if (response.StatusCode == System.Net.HttpStatusCode.OK)
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        public async Task<bool> UpdateLimitDay(int id, int addDays)
+        {
+            var content = new StringContent($"{{\"PIRID\":{id},\"addDays\":{addDays}}}", Encoding.UTF8, "application/json");
+            var response = await _http.PatchAsync("PIRs/LimitDate", content);
+
+            return response.IsSuccessStatusCode;
+        }
+
+        public async Task<bool> UpdateIfNotified(int id, bool state)
+        {
+            var parameters = new
+            {
+                PIRID = id,
+                state = state
+            };
+
+            var json = JsonSerializer.Serialize(parameters);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            var response = await _http.PatchAsync("PIRs/LimitDate/Notified", content);
+
+            return response.IsSuccessStatusCode;
+        }
+
+        public async Task<bool> Update3rdLevelEscalation(int id, bool state)
+        {
+            var parameters = new
+            {
+                PIRID = id,
+                state = state
+            };
+
+            var json = JsonSerializer.Serialize(parameters);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            var response = await _http.PatchAsync("PIRs/3rdLevelEscalation", content);
+
+            return response.IsSuccessStatusCode;
+        }
+
+        public async Task<PIR> Get8Ds (int id)
+        {
+            var response = await _http.GetAsync($"PIRs/8D/{id}");
+            if (response.IsSuccessStatusCode)
+            {
+                var content = await response.Content.ReadAsStringAsync();
+
+                var pir = JsonSerializer.Deserialize<PIR>(content, _options);
+                return pir;
+            }
+            await _js.InvokeVoidAsync("alert", $"Error : {response.Content.ReadAsStringAsync().Result}");
+            return null;
+        }
+
+        public async Task<bool> Upload8Ds (MultipartFormDataContent request)
+        {
+            var response = await _http.PostAsync($"Files/Upload8D", request);
+            if (response.IsSuccessStatusCode)
+            {
+                //var content = await response.Content.ReadAsStringAsync();
+
+                //var pir = JsonSerializer.Deserialize<PIR>(content, _options);
+                return true;
+            }
+            await _js.InvokeVoidAsync("alert", $"Error : {response.Content.ReadAsStringAsync().Result}");
+            return false;
+        }
+
+        public async Task<bool> UpdatePartsReturn(int id, int returnState)
+        {
+            var parameters = new
+            {
+                PIRID = id,
+                state = returnState
+            };
+
+            var json = JsonSerializer.Serialize(parameters);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            var response = await _http.PatchAsync("PIRs/PartsReturn", content);
+
+            return response.IsSuccessStatusCode;
+        }
+    }
+}

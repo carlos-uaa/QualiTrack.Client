@@ -1,0 +1,82 @@
+﻿@inject ICompanyService CompanyService
+@inject IUserService TypeService
+
+<EditForm Model="@Company" Title="@Title" TxtBtn="@TxtBtn">
+    <MudDialog>
+        <DialogContent>
+            <MudTextField Label="Name" @bind-Value="@Company.CompanyName" Variant="Variant.Text" AdornmentColor="Color.Info" />
+            <ValidationMessage For="@(() => Company.CompanyName)"></ValidationMessage>
+            <br />
+            <MudTextField @bind-Value="@Company.Description" MaxLength="200" HelperText="Max lenght: 200 characters" Immediate="true" Label="Description" Variant="Variant.Text" />
+            <ValidationMessage For="@(() => Company.Description)"></ValidationMessage>
+            <br />
+            <MudRadioGroup @bind-SelectedOption="Company.IsActive">
+                <MudRadio Option=true Color="Color.Info">Active</MudRadio>
+                <MudRadio Option=false Color="Color.Info">Inactive</MudRadio>
+            </MudRadioGroup>
+            <br />
+            <MudText>Flags</MudText>
+            <MudSwitch Label="Uses Aditional Part number" @bind-Checked="@Company.Flags.UsesAditionalPartNumber" Color="Color.Info" /><br />
+            <MudSwitch Label="Uses Shop" @bind-Checked="@Company.Flags.UsesShop" Color="Color.Info" /><br />
+            <MudSwitch Label="Uses Company Staff" @bind-Checked="@Company.Flags.UsesMotherCompanyStaff" Color="Color.Info" /><br />
+            <MudSwitch Label="Uses PIR Extra Options" @bind-Checked="@Company.Flags.UsesPIRExtraOptions" Color="Color.Info" /><br />
+            <MudSwitch Label="Uses Reviewed Parts Order" @bind-Checked="@Company.Flags.UsesReviewdPartsOrder" Color="Color.Info" /><br />
+            <MudSwitch Label="Uses TRIM" @bind-Checked="@Company.Flags.UsesTRIM" Color="Color.Info" /><br />
+            <MudSwitch Label="Shows Administrative Charge" @bind-Checked="@Company.Flags.ShowsAdministrativeCharge" Color="Color.Info" />
+
+            @if (Company.Flags.UsesMotherCompanyStaff)
+            {
+                <MudTextField Label="Select a name for the engineers" Margin="Margin.Dense" Variant="Variant.Text" @bind-Value="@Company.Flags.PositionName" />
+            }
+
+        </DialogContent>
+        <DialogActions>
+            <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info" OnClick="Submit">@TxtBtn</MudButton>
+            <DataAnnotationsValidator />
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()">Cancel</MudButton>
+        </DialogActions>
+    </MudDialog>
+</EditForm>
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+    [Parameter] public Models.Company Company { get; set; } = new Models.Company { Flags = new Models.CompanyDataFlags() };
+    [Parameter] public string TxtBtn { get; set; } = "Save Changes";
+    [Parameter] public String Title { get; set; } = "Company Information";
+    [Parameter] public bool ActionFlag { get; set; } = false;
+
+    private List<Models.UserType> types { get; set; }
+    private Models.UserType companyType = new Models.UserType();
+
+    protected override async Task OnInitializedAsync()
+    {
+        types = await TypeService.GetUserTypes();
+        if (ActionFlag)
+        {
+            companyType = types.Where(t => t.Description == Company.CompanyName).FirstOrDefault();
+        }
+    }
+
+    public async void Submit()
+    {
+
+        if (ActionFlag)
+        {
+            await CompanyService.UpdateCompany(Company);
+            companyType.IsActive = Company.IsActive;
+            companyType.Description = Company.CompanyName;
+            await TypeService.UpdateUserType(companyType);
+        }
+        else
+        {
+            await CompanyService.CreateCompany(Company);
+            companyType.IsActive = Company.IsActive;
+            companyType.Description = Company.CompanyName;
+            await TypeService.CreateUserType(companyType);
+        }
+        MudDialog.Close();
+    }
+
+    void Cancel() => MudDialog.Cancel();
+
+}

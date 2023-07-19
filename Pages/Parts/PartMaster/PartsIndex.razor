@@ -1,0 +1,312 @@
+﻿@page "/parts-index"
+@using DigitalPIR.Client.Pages.Notifications
+@inject IPartsService PartsService
+@inject ICompanyService CompanyService
+@inject IJSRuntime JS
+@inject IDialogService DialogService
+@inject NavigationManager NavManager
+
+<PageTitle>Digital PIR | Part Master</PageTitle>
+<MudBreadcrumbs Class="mb-10" Items="_links">
+    <ItemTemplate Context="item">
+        <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
+    </ItemTemplate>
+</MudBreadcrumbs>
+
+@if(dataloaded)
+{
+    <MudTable ServerData="@(new Func<TableState, Task<TableData<DataModels.PartMaster>>>(LoadParts))"
+        Dense=true SortLabel="SortBy" Class="styled-table table-striped" @ref="table">
+        <ToolBarContent>
+            <br />
+            <MudGrid class="d-flex flex-column justify-center align-self-center">
+                <MudItem class="d-flex justify-center align-self-center ">
+                    <MudText Typo="Typo.h6" Class="align-item-center center">Part Master</MudText>
+                </MudItem><MudSpacer />
+                <MudItem Class="d-flex">
+                    <MudSelect T="string" Label="Company" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Factory" AdornmentColor="Color.Info" Placeholder="Select a Company" Class="mt-3" AnchorOrigin="Origin.BottomCenter"
+                        Value="searchString1" ValueChanged="value => ChangeString(value)">
+                        <MudSelectItem Value="@empty">All</MudSelectItem>
+                        @foreach (var company in companies)
+                        {
+                            if (company.IsActive)
+                            {
+                                <MudSelectItem Value="company.CompanyName">@company.CompanyName</MudSelectItem>
+                            }
+                        }
+                    </MudSelect>
+                    <MudSpacer />
+                    <MudToggleIconButton Class="mt-3" @bind-Toggled=@searchbar Icon="@Icons.Material.Filled.Search" Color="@Color.Default"
+                                         ToggledIcon="@Icons.Material.Filled.Search" ToggledColor="@Color.Info" />
+                    @if (searchbar)
+                    {
+                        <MudTextField Style="transition-delay: 2s" @bind-Value="searchString1" OnKeyUp="@Enter" Label="Search" Adornment="Adornment.Start" IconSize="Size.Medium"></MudTextField>
+                    }
+                    <MudSpacer />
+                    <MudSpacer />
+                    <MudSpacer />
+                    <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.FileUpload" IconColor="Color.Primary" @onclick="(()=> NavToUpload())">Upload file</MudButton>
+                    <MudSpacer />
+                    <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" IconColor="Color.Tertiary" @onclick="(()=> NavToCreate())">New Part</MudButton>
+                </MudItem>
+            </MudGrid>
+        </ToolBarContent>
+        <HeaderContent>
+            <MudTh><MudTableSortLabel SortLabel="pn_field" T="DataModels.PartMaster">Part Number</MudTableSortLabel></MudTh>
+            @*<MudTh><MudTableSortLabel SortBy="new Func<Models.PartMaster, object>(x=>x?.AditionalPartNumber)">Addit Part Number</MudTableSortLabel></MudTh>*@
+            <MudTh><MudTableSortLabel SortLabel="cp_field" T="DataModels.PartMaster">Company</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortLabel="md_field" T="DataModels.PartMaster">Model</MudTableSortLabel></MudTh>
+            @*<MudTh><MudTableSortLabel SortBy="new Func<Models.PartMaster, object>(x=>x?.CompasStaff.DisplayName)">Staff</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortBy="new Func<Models.PartMaster, object>(x=>x?.MotherCompanyStaff.DisplayName)">PQE</MudTableSortLabel></MudTh>*@
+            <MudTh><MudTableSortLabel SortLabel="na_field" T="DataModels.PartMaster">Name</MudTableSortLabel></MudTh>
+            @*<MudTh><MudTableSortLabel SortBy="new Func<Models.PartMaster, object>(x=>x?.SupplierInfo.SupplierNumber)">Supp Number</MudTableSortLabel></MudTh>*@
+            <MudTh><MudTableSortLabel SortLabel="sp_field" T="DataModels.PartMaster">Supp Name</MudTableSortLabel></MudTh>
+            @* <MudTh><MudTableSortLabel SortBy="new Func<Models.PartMaster, object>(x=>x?.SupplierInfo.CountryCode)">Supp Country</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortBy="new Func<Models.PartMaster, object>(x=>x?.Plant.Code)">Plant</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortBy="new Func<Models.PartMaster, object>(x=>x?.Shop)">Shop</MudTableSortLabel></MudTh>*@
+            <MudTh>Actions</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd>@context.PartNumber</MudTd>
+            @*<MudTd>@context.AditionalPartNumber</MudTd>*@
+            <MudTd>@context.Company.CompanyName</MudTd>
+            <MudTd>@context.Model.Code</MudTd>
+            @*<MudTd>@context.CompasStaff.DisplayName</MudTd>
+    <MudTd>@context.MotherCompanyStaff.DisplayName</MudTd>*@
+            <MudTd>@context.PartDescription</MudTd>
+            @*<MudTd>@context.SupplierInfo.SupplierNumber</MudTd>*@
+            <MudTd>@context.SupplierInfo.SupplierName</MudTd>
+            @*<MudTd>@context.SupplierInfo.CountryCode</MudTd>
+    <MudTd>@context.Plant.Code</MudTd>
+    <MudTd>@context.Shop</MudTd>*@
+            <MudTd Class="d-flex">
+                <MudMenu Size="Size.Small" StartIcon="@Icons.Material.Filled.Construction" Variant="Variant.Outlined" Color="Color.Primary" EndIcon="@Icons.Material.Filled.ExpandMore" Dense=true>
+                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Info" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>OpenCreateDialog4(context)"> Part Info</MudMenuItem>
+                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>OpenCreateDialog(context)"> Update MC Engineer</MudMenuItem>
+                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Warning" @onclick="()=>OpenCreateDialog2(context)">Update PQA</MudMenuItem>
+                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Report" Size="Size.Small" IconColor="Color.Secondary" @onclick="()=>OpenCreateDialog3(context)">Report Part</MudMenuItem>
+                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" IconColor="Color.Info" @onclick="()=>NavToUpdate(context)">Edit Part</MudMenuItem>
+                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Size="Size.Small" IconColor="Color.Error" @onclick="@(() =>
+                        DeletePart(context))">Delete Part</MudMenuItem>
+                </MudMenu>
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText>No matching records found</MudText>
+        </NoRecordsContent>
+        <LoadingContent>
+            <MudText>Loading...</MudText>
+        </LoadingContent>
+        <PagerContent>
+            <MudTablePager/>
+        </PagerContent>
+    </MudTable>
+    <br>
+}
+else
+{
+<MudProgressLinear Color="Color.Info" Indeterminate="true" Class="my-7" Striped="true" Size="Size.Large" />
+}
+
+@code {
+    public List<Models.PartMaster> Parts { get; set; }
+    public List<Models.Company> companies { get; set; }
+    public Models.PartMaster parToUpdate { get; set; } = new Models.PartMaster();
+
+    private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
+    {
+        new BreadcrumbItem("Home", href: "#"),
+        new BreadcrumbItem("Administration", href: "/administration"),
+        new BreadcrumbItem("Part Master", href: "/parts-index", disabled: true)
+    };
+
+    private string searchString1;
+    private const string empty = "";
+    public int idtoedit;
+    public bool filter = false;
+    public bool searchbar = false;
+    public bool dataloaded = false;
+
+    //Pagination options
+    private MudTable<DataModels.PartMaster> table;
+    public int pages = 0;
+    public int CurrentPage = 1;
+
+    protected override async Task OnInitializedAsync()
+    {
+        companies = await CompanyService.GetCompanies();
+        await searchReset();
+        //await LoadParts();
+        dataloaded = true;
+    }
+
+    public async Task searchReset() => searchString1 = "";
+
+    //async Task LoadParts()
+    //{
+    //    DTOs.PartPaginationDto response;
+
+    //    if(string.IsNullOrEmpty(searchString1))
+    //        response = await PartsService.GetParts(CurrentPage, 15, searchString1);
+    //    else
+    //        response = await PartsService.GetParts(CurrentPage, 15);
+
+    //    Parts = response.Parts;
+    //    pages = response.TotalCount;
+    //}
+
+    async Task<TableData<DataModels.PartMaster>> LoadParts(TableState state)
+    {
+        DTOs.PartPaginationDto response;
+
+        if(!string.IsNullOrEmpty(searchString1))
+        {
+            response = await PartsService.GetParts(state.Page + 1, state.PageSize, searchString1);
+        }
+        else
+        {
+            response = await PartsService.GetParts(state.Page + 1, state.PageSize);
+        }
+
+        switch (state.SortLabel)
+        {
+            case "pn_field": 
+                response.Parts = response.Parts.OrderByDirection(state.SortDirection, o=>o.PartNumber).ToList();
+            break;
+            case "cp_field": 
+                response.Parts = response.Parts.OrderByDirection(state.SortDirection, o=>o.Company.CompanyName).ToList();
+            break;
+            case "md_field": 
+                response.Parts = response.Parts.OrderByDirection(state.SortDirection, o=>o.Model.Code).ToList();
+            break;
+            case "na_field": 
+                response.Parts = response.Parts.OrderByDirection(state.SortDirection, o=>o.PartDescription).ToList();
+            break;
+            case "sp_field":
+                response.Parts = response.Parts.OrderByDirection(state.SortDirection, o=>o.SupplierInfo.SupplierName).ToList();
+            break;
+        }
+
+        Console.WriteLine(state.SortLabel);
+
+        var pps = response.Parts.ToArray();
+
+        Console.WriteLine($"{response.Parts.Count}+{response.TotalCount}");
+
+        return new TableData<Models.PartMaster>() { Items = pps, TotalItems = response.TotalCount };
+    }
+
+    public void Enter(KeyboardEventArgs e)
+    {
+        if (e.Code == "Enter" || e.Code == "NumpadEnter")
+        {
+            table.ReloadServerData();
+        }
+    }
+
+    public void ChangeString(string value)
+    {
+        searchString1 = value;
+        table.ReloadServerData();
+    }
+
+    async Task DeletePart(Models.PartMaster part)
+    {
+        var selectedPart = Parts.First(x => x.PartID == part.PartID);
+        string confirmMessage = $"Are you sure, you want to delete the Part {selectedPart.PartNumber}?";
+        if (await JS.InvokeAsync<bool>("confirm", confirmMessage))
+        {
+            await PartsService.DeletePart(part);
+            //await LoadParts();
+            await table.ReloadServerData();
+        }
+    }
+
+    private void NavToUpload()
+    {
+        NavManager.NavigateTo("UploadPartMaster");
+    }
+    private void NavToUpdate(Models.PartMaster part)
+    {
+        NavManager.NavigateTo($"edit-part/{part.PartID}");
+    }
+    private void NavToCreate()
+    {
+        NavManager.NavigateTo("add-part");
+    }
+
+    //private bool FilterFunc1(Models.PartMaster element) => FilterFunc(element, searchString1);
+
+    //private bool FilterFunc(Models.PartMaster element, string searchString)
+    //{
+    //    if (string.IsNullOrWhiteSpace(searchString))
+    //        return true;
+    //    if (element.PartNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+    //        return true;
+    //    if (element.PartDescription.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+    //        return true;
+    //    if (element.Plant.Code.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+    //        return true;
+    //    if (element.SupplierInfo.SupplierName.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+    //        return true;
+    //    if (element.Model.Description.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+    //        return true;
+    //    if (element.Company.CompanyName.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+    //        return true;
+    //    //if (element.AditionalPartNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+    //    //    return true;
+    //    if (element.CompasStaff.DisplayName.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+    //        return true;
+    //    if (element.MotherCompanyStaff.DisplayName.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+    //        return true;
+    //    if (element.SupplierInfo.CountryCode.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+    //        return true;
+    //    if (element.SupplierInfo.SupplierNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+    //        return true;
+    //    return false;
+    //}
+
+    async Task OpenCreateDialog(Models.PartMaster part)
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("Part", part);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        var dialog = DialogService.Show<EditSQE>($"Update Engineer", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+        await table.ReloadServerData();
+        //await LoadParts();
+    }
+
+    async Task OpenCreateDialog2(Models.PartMaster part)
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("Part", part);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        var dialog = DialogService.Show<EditCOMPASStaff>("Update COMPAS Staff", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+        await table.ReloadServerData();
+        //await LoadParts();
+    }
+
+    async Task OpenCreateDialog3(Models.PartMaster part)
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("partID", part.PartID);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        var dialog = DialogService.Show<CreateNotiication>("New Notification", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+        await table.ReloadServerData();
+        //await LoadParts();
+    }
+
+    async Task OpenCreateDialog4(Models.PartMaster part)
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("partID", part.PartID);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.ExtraSmall, FullWidth = true };
+        var dialog = DialogService.Show<FullPartInfo>("Full Part Information", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+        await table.ReloadServerData();
+        //await LoadParts();
+    }
+}

@@ -1,0 +1,47 @@
+﻿@inject IPlantsService PlantsService
+
+<EditForm Model="@Plant" Title="@Title" TxtBtn="@TxtBtn">
+    <MudDialog>
+        <DialogContent>
+            <MudTextField T="string" Label="Code" @bind-Value="@Plant.Code" AdornmentColor="Color.Info"></MudTextField>
+            <ValidationMessage For="@(() => Plant.Description)" />
+
+            <MudTextField T="string" Label="Description" @bind-Value="@Plant.Description" AdornmentColor="Color.Info"></MudTextField>
+            <ValidationMessage For="@(() => Plant.Description)" />
+
+            <MudRadioGroup @bind-SelectedOption="@Plant.IsActive">
+                <MudRadio Option=true Color="Color.Info">Active</MudRadio>
+                <MudRadio Option=false Color="Color.Info">Inactive</MudRadio>
+            </MudRadioGroup>
+            <ValidationMessage For="@(() => Plant.Description)" />
+        </DialogContent>
+        <DialogActions>
+            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit">@TxtBtn</MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel">Cancel</MudButton>
+            <DataAnnotationsValidator />
+        </DialogActions>
+    </MudDialog>
+</EditForm>
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+    [Parameter] public Models.Plants Plant { get; set; } = new Models.Plants();
+    [Parameter] public string TxtBtn { get; set; } = "Save";
+    [Parameter] public String Title { get; set; } = "Plant Information";
+    [Parameter] public bool ActionFlag { get; set; } = false;
+
+    public async void Submit()
+    {
+        if (ActionFlag)
+        {
+            await PlantsService.UpdatePlant(Plant);
+        }
+        else
+        {
+            await PlantsService.CreatePlant(Plant);
+        }
+        MudDialog.Close();
+    }
+
+    void Cancel() => MudDialog.Cancel();
+}

@@ -1,0 +1,243 @@
+﻿@inject IFileService FilesServices
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+@inject IPartStatusService PartStatusService
+
+@if (dataLoaded)
+{
+    <!-- All Statuses content dialog -->
+    <MudDialog>
+        <DialogContent>
+            <MudField Label="Control Number" DisableUnderLine="true" Variant="Variant.Text">@CtrlNmbr</MudField>
+            <MudTable Items="@PartStatuses" T="Entry" Dense="true" Striped=true SortLabel="SortBy" Class="stnm" OnRowClick="@OnRowClick" Hover="true">
+                <HeaderContent>
+                    <MudTh>Status</MudTh>
+                    <MudTh>Date</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd Class="cursor-pointer">
+                    @switch(context.Status.StatusStep){
+                        case 0:
+                            <span>Pir sent to @context.Status.Responsible.DisplayName</span>
+                            break;
+                        case 1:
+                            <span>
+                                Parts Disposition: 
+                                @switch(context.Status.Pir.ScrapAt){
+                                    case 3:
+                                        <b>Return by truck</b>
+                                        break;
+                                    case 4:
+                                        <b>Pick up by supplier</b>
+                                        break;
+                                    case 5:
+                                        <b>Return by shipping account</b>
+                                        break;
+                                    case 6:
+                                        <b>Return by container</b>
+                                        break;
+                                    case 7:
+                                        <b>Scrap at COMPAS</b>
+                                        break;
+                                    case 8:
+                                        <b>Return by dollies</b>
+                                        break;
+                                    case 9:
+                                        <b>Return by Airfreight</b>
+                                        break;
+                                }
+                            </span>
+                            break;
+                        case 2:
+                            <span>PS Made by: @context.Status.Responsible.DisplayName</span>
+                            break;
+                        case 3:
+                            <span>Parts shipment documentation Made by: @context.Status.Responsible.DisplayName</span>
+                            break;
+                        case 4:
+                            <span>Parts Moved to Reception</span>
+                            break;
+                        case 5:
+                            <span>Parts have been packaged</span>
+                            break;
+                        case 6:
+                            <span>Parts have been sent</span>
+                            break;
+                    }
+                    </MudTd>
+                    <MudTd Class="cursor-pointer">@context.Status.Date</MudTd>
+                </RowTemplate>
+                <ChildRowContent>
+                    @if (context.showData)
+                    {
+                        <MudTd colspan="2">
+                        <MudGrid>
+                            <MudItem xs="12" Style="max-height: 250px; overflow-y: scroll;">
+                                <tbody>
+                                    <tr>
+                                        <td class="d-flex" style="flex-direction: row; flex-wrap: wrap; justify-content: flex-start;">
+                                            @if (context.Status.Files.Count > 0)
+                                            {
+                                                @foreach (var file in context.Status.Files)
+                                                {
+                                                    <MudItem xs="1" Style="text-align:center" Class="d-flex mt-2">
+                                                        @switch (file?.ContentType)
+                                                        {
+                                                            case "application/pdf":
+                                                                <MudImage Src="Images/pdf.png" Height="25" Width="25" />
+                                                                break;
+
+                                                            case "application/msword":
+                                                                // Para documentos Word con extensión .doc
+                                                                <MudImage Src="Images/doc.png" Height="25" Width="25" />
+
+                                                                break;
+
+                                                            case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+                                                                <MudImage Src="Images/docx.png" Height="25" Width="25" />
+
+                                                                // Para documentos Word con extensión .docx
+                                                                break;
+
+                                                            case "application/vnd.ms-powerpoint":
+                                                                <MudImage Src="Images/ppt.png" Height="25" Width="25" />
+                                                                // Para presentaciones PowerPoint con extensión .ppt
+                                                                break;
+
+                                                            case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+                                                                <MudImage Src="Images/pptx.png" Height="25" Width="25" />
+
+                                                                // Para presentaciones PowerPoint con extensión .pptx
+                                                                break;
+
+                                                            case "application/vnd.ms-excel":
+                                                                // Para hojas de cálculo Excel con extensión .xls
+                                                                <MudImage Src="Images/xls.png" Height="25" Width="25" />
+                                                                break;
+
+                                                            case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+                                                                // Para hojas de cálculo Excel con extensión .xlsx
+                                                                <MudImage Src="Images/xlsx.png" Height="25" Width="25" />
+
+                                                                break;
+
+                                                            case "image/jpeg":
+                                                                <MudImage Src="Images/jpg.png" Height="25" Width="25" />
+
+                                                                // Para imágenes JPEG con extensión .jpg o .jpeg
+                                                                break;
+
+                                                            case "image/png":
+                                                                // Para imágenes PNG con extensión .png
+                                                                <MudImage Src="Images/png.png" Height="25" Width="25" />
+
+                                                                break;
+
+                                                            case "image/gif":
+                                                                // Para imágenes GIF con extensión .gif
+                                                                <MudImage Src="Images/gif.png" Height="25" Width="25" />
+                                                                break;
+
+                                                            default:
+                                                                <MudImage src="Images/error.png" Height="25" Width="25" />
+                                                                break;
+                                                        }
+                                                    </MudItem>
+                                                    <MudItem xs="10">
+                                                        <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
+                                                            <MudButton @onclick="@(() => DownloadFile(file.FileUploadId, file?.FileName) )">
+                                                                <MudItem>
+                                                                    <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
+                                                                </MudItem>
+                                                            </MudButton>
+                                                        </MudTooltip>
+                                                    </MudItem>
+                                                    <MudItem xs="1" Class="mt-2" Style="text-align:end !important">
+                                                        <MudIconButton Icon="@Icons.Material.Filled.Cancel" Size="Size.Small" Color="Color.Error" @onclick="(() => RemoveFile(file.FileUploadId, context.Status))"></MudIconButton>
+                                                    </MudItem>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <span>No files uploaded yet</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </MudItem>
+                        </MudGrid>
+                        </MudTd>
+                    }
+                </ChildRowContent>
+            </MudTable>
+        </DialogContent>
+        <DialogActions>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()">Cancel</MudButton>
+        </DialogActions>
+    </MudDialog>
+    <!-- End Area -->
+}
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+    [Parameter] public int pirId { get; set; }
+    [Parameter] public string CtrlNmbr { get; set; }
+
+    public List<Entry> PartStatuses { get; set; } = new List<Entry>();
+
+    private bool dataLoaded = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+        dataLoaded = true;
+    }
+
+    public async Task LoadData()
+    {
+        var PS = await PartStatusService.getPirPartStatuses(pirId);
+        foreach(var p in PS)
+        {
+            PartStatuses.Add( new Entry { Status = p });
+        }
+    }
+
+    void Cancel() => MudDialog.Cancel();
+
+    public class Entry
+    {
+        public Models.PartStatus Status { get; set; }
+        public bool showData { get; set; } = false;
+    }
+
+    void OnRowClick(TableRowClickEventArgs<Entry> args)
+    {
+        PartStatuses.Where(p=>p.Status.StatusID != args.Item.Status.StatusID).ToList().ForEach(s => s.showData = false);
+        args.Item.showData = !args.Item.showData;
+    }
+
+    private async Task DownloadFile(int fileId, string filename)
+    {
+        await FilesServices.DownloadFileEvidence(fileId, filename, 2, CtrlNmbr);
+    }
+
+    private async void RemoveFile(int fileUploadId, PartStatus sts)
+    {
+        var response = await PartStatusService.DeleteFile(sts.StatusID, fileUploadId, CtrlNmbr);
+        if (response)
+        {
+            Snackbar.Clear();
+            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+            Snackbar.Add($"File removed", Severity.Info);
+            sts.Files.RemoveAll(p => p.FileUploadId == fileUploadId);
+            StateHasChanged();
+        }
+        else
+        {
+            Snackbar.Clear();
+            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+            Snackbar.Add($"Failed to remove the file", Severity.Error);
+        }
+    }
+
+}

@@ -1,0 +1,287 @@
+﻿@inject NavigationManager NavManager
+@inject IUserService UserService
+@inject IDialogService DialogService
+@inject ISnackbar SnackbarService
+
+
+<EditForm Model="@type">
+    <MudDialog>
+        <DialogContent>
+            <MudTextField Label="Description" @bind-Value="@type.Description" Variant="Variant.Text" AdornmentColor="Color.Info" />
+            <ValidationMessage For="@(()=>type.Description)" />
+            <br>
+            @if (ActionFlag)
+            {
+                <MudSwitch Label="Status" @bind-Checked="@type.IsActive" Color="Color.Info" /><br />
+            }
+            @if(!useTemplate)
+            {
+                <MudGrid>
+                        <MudItem><MudButton Class="mt-2 ml-2" Variant="Variant.Filled" Color="Color.Primary" @onclick="()=> useTemplate = true">Use Template</MudButton></MudItem>
+                        <MudSpacer/>
+                        <MudItem><MudButton Class="mt-2 ml-2" @onclick="OpenPermitsDialog" Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.FactCheck" Color="Color.Tertiary">Custom Permits</MudButton></MudItem>
+                </MudGrid>
+            }
+            else
+            {
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.FactCheck" @onclick="()=> useTemplate = false">Use Custom Permits</MudButton>
+            }
+            <br/>
+            @if (useTemplate)
+            {
+                <MudSelect T=int Label="Template" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@type.Position">
+                    <MudSelectItem Disabled="true" Value="0">Select a Template</MudSelectItem>
+                    <MudSelectItem Value = "0">Admin</MudSelectItem>
+                    <MudSelectItem Value = "1">PQA Engineer/Staff</MudSelectItem>
+                    <MudSelectItem Value = "2">PQA Technician</MudSelectItem>
+                    <MudSelectItem Value = "3">Mother Company Staff</MudSelectItem>
+                    <MudSelectItem Value = "4">Supplier</MudSelectItem>
+                    <MudSelectItem Value = "5">VQA / VA / Production</MudSelectItem>
+                    <MudSelectItem Value = "6">Claim Management</MudSelectItem>
+                    <MudSelectItem Value = "7">IBL</MudSelectItem>
+                    <MudSelectItem Value = "8">Material Handling</MudSelectItem>
+                    <MudSelectItem Value = "9">Production Controller</MudSelectItem>
+                    <MudSelectItem Value = "10">Receiving</MudSelectItem>
+                </MudSelect>
+                
+            }     
+            else
+            {
+                <MudSelect T=int Label="Position" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@type.Position">
+                    <MudSelectItem Disabled="true" Value="0">Select a Position</MudSelectItem>
+                    <MudSelectItem Value = "0">Admin</MudSelectItem>
+                    <MudSelectItem Value = "1">PQA Engineer/Staff</MudSelectItem>
+                    <MudSelectItem Value = "2">PQA Technician</MudSelectItem>
+                    <MudSelectItem Value = "3">Mother Company Staff</MudSelectItem>
+                    <MudSelectItem Value = "4">Supplier</MudSelectItem>
+                    <MudSelectItem Value = "5">VQA / VA / Production</MudSelectItem>
+                    <MudSelectItem Value = "6">Claim Management</MudSelectItem>
+                    <MudSelectItem Value = "7">IBL</MudSelectItem>
+                    <MudSelectItem Value = "8">Material Handling</MudSelectItem>
+                    <MudSelectItem Value = "9">Production Controller</MudSelectItem>
+                    <MudSelectItem Value = "10">Receiving</MudSelectItem>
+                </MudSelect>
+
+            }
+            @switch (type.Position)
+            {
+                case 0:
+                case 1:
+                case 2:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                    type.RelationID = null;
+                    break;
+                case 3:
+                    <MudSelect T=int Label="Company" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@compId">
+                        <MudSelectItem Disabled="true" Value="0">Select a Company</MudSelectItem>
+                        @foreach (var company in companies)
+                        {
+                            <MudSelectItem Value="company.CompanyID">@($"{company.CompanyName}")</MudSelectItem>
+                        }
+                    </MudSelect>
+                    break;
+                case 4:
+                    <MudSelect T=int Label="Supplier" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@supId">
+                        <MudSelectItem Disabled="true" Value="0">Select a Supplier</MudSelectItem>
+                        @foreach (var supplier in suppliers)
+                        {
+                            <MudSelectItem Value="supplier.SupplierID">@($"{supplier.SupplierName}")</MudSelectItem>
+                        }
+                    </MudSelect>
+                    break;
+            }
+        </DialogContent>
+        <DialogActions>
+            <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info" OnClick="Submit">@ButtonText</MudButton>
+            <DataAnnotationsValidator />
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()">Cancel</MudButton>
+        </DialogActions>
+    </MudDialog>
+</EditForm>
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+    [Parameter] public string Title { get; set; } = "Modify Type Information";
+    [Parameter] public string ButtonText { get; set; } = "Save Changes";
+    [Parameter] public bool ActionFlag { get; set; }
+    [Parameter] public Models.UserType type { get; set; } = new Models.UserType();
+    [Parameter] public List<Models.Company> companies { get; set; }
+    [Parameter] public List<Models.Supplier> suppliers { get; set; }
+
+    public bool useTemplate = true;
+
+    //public int template { get; set; } = -1;
+
+    public int compId;
+    public int supId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+        StateHasChanged();
+    }
+
+    async Task LoadData()
+    {
+        if(ActionFlag)
+        {
+            useTemplate = false;
+
+            type = await UserService.GetUserTypeById(type.UserTypeID);
+            if(type==null)
+            {
+                SnackbarService.Clear();
+                SnackbarService.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+                SnackbarService.Add($"Failed to retrive type info", Severity.Error);
+                Cancel();
+                return;
+            }
+        }
+        type.AreasPermits ??= new DataModels.Permits();
+        type.CompaniesPermits ??= new DataModels.Permits();
+        type.ContactsPermits ??= new DataModels.Permits();
+        type.DefectsPermits ??= new DataModels.Permits();
+        type.ModelsPermits ??= new DataModels.Permits();
+        type.NgTicketsPermits ??= new DataModels.Permits();
+        type.PartPermits ??= new DataModels.Permits();
+        type.PirPermits ??= new DataModels.Permits();
+        type._8DPermits ??= new DataModels.Permits();
+        type.PlantsPermits ??= new DataModels.Permits();
+        type.SupplierPermits ??= new DataModels.Permits();
+        type.UsersPermits ??= new DataModels.Permits();
+        type.UserTypesPermits ??= new DataModels.Permits();
+    }
+
+    private void SelectedOption(int template)
+    {
+        type.Position = 0;
+        switch(template){
+            case 0:
+                type._8DPermits.set(1, 1, 1, 1, 1);
+                type.AreasPermits.set(1, 1, 1, 1, 1);    type.CompaniesPermits.set(1, 1, 1, 1, 1);
+                type.ContactsPermits.set(1, 1, 1, 1, 1); type.DefectsPermits.set(1, 1, 1, 1, 1);
+                type.ModelsPermits.set(1, 1, 1, 1, 1);   type.NgTicketsPermits.set(1, 1, 1, 1, 1);
+                type.PartPermits.set(1, 1, 1, 1, 1);     type.PirPermits.set(1, 1, 1, 1, 1);
+                type.PlantsPermits.set(1, 1, 1, 1, 1);   type.SupplierPermits.set(1, 1, 1, 1, 1);
+                type.UsersPermits.set(1, 1, 1, 1, 1);    type.UserTypesPermits.set(1, 1, 1, 1, 1);
+                break;
+            case 1:
+                type.PirPermits.set(1,1,1,0,0);
+                type.Position = 1;
+                break;
+            case 2:
+                type._8DPermits.set(1, 1, 1, 1, 1);
+                type.AreasPermits.set(0, 0, 0, 0, 0);    type.CompaniesPermits.set(0, 0, 0, 0, 0);
+                type.ContactsPermits.set(0, 0, 0, 0, 0); type.DefectsPermits.set(0, 0, 0, 0, 0);
+                type.ModelsPermits.set(0, 0, 0, 0, 0);   type.NgTicketsPermits.set(0, 0, 0, 0, 0);
+                type.PartPermits.set(0, 0, 0, 0, 0);     type.PirPermits.set(1, 1, 1, 0, 0);
+                type.PlantsPermits.set(0, 0, 0, 0, 0);   type.SupplierPermits.set(0, 0, 0, 0, 0);
+                type.UsersPermits.set(0, 0, 0, 0, 0);    type.UserTypesPermits.set(0, 0, 0, 0, 0);
+                type.Position = 2;
+                break;
+            case 3:
+                type.PirPermits.set(1, 0, 0, 0, 0);
+                type.Position = 3;
+                break;
+            case 4:
+                type.PirPermits.set(1, 0, 0, 0, 0);
+                type.Position = 4;
+                break;
+            case 5:
+                type.NgTicketsPermits.set(1, 1, 1, 1, 0);
+                type.Position = 5;
+                break;
+            case 6: 
+                type.PirPermits.set(1, 0, 0, 0, 0);
+                type.Position = 6; 
+                break;
+            case 7:
+                type.PirPermits.set(1, 0, 0, 0, 0);
+                type.Position = 7; 
+                break;
+            case 8:
+                type.PirPermits.set(1, 0, 0, 0, 0);
+                type.NgTicketsPermits.set(1, 0, 0, 0, 0);
+                type.Position = 8; 
+                break;
+            case 9:
+                type.PirPermits.set(1, 0, 0, 0, 0);
+                type.Position = 9; 
+                break;
+            case 10:
+                type.PirPermits.set(1, 0, 0, 0, 0);
+                type.Position = 10;
+                break;
+        }
+
+        // call your stuff
+    }
+
+    public void ParametersSaved(int[,] perms)
+    {
+        type.AreasPermits.set(perms[0, 0], perms[0, 1], perms[0, 2], perms[0, 3], perms[0, 4]);    type.CompaniesPermits.set(perms[1, 0], perms[1, 1], perms[1, 2], perms[1, 3], perms[1, 4]);
+        type.ContactsPermits.set(perms[2, 0], perms[2, 1], perms[2, 2], perms[2, 3], perms[2, 4]); type.DefectsPermits.set(perms[3, 0], perms[3, 1], perms[3, 2], perms[3, 3], perms[3, 4]);
+        type.ModelsPermits.set(perms[4, 0], perms[4, 1], perms[4, 2], perms[4, 3], perms[4, 4]);   type.NgTicketsPermits.set(perms[5, 0], perms[5, 1], perms[5, 2], perms[5, 3], perms[5, 4]);
+        type.PartPermits.set(perms[6, 0], perms[6, 1], perms[6, 2], perms[6, 3], perms[6, 4]);     type.PirPermits.set(perms[7, 0], perms[7, 1], perms[7, 2], perms[7, 3], perms[7, 4]);
+        type.PlantsPermits.set(perms[8, 0], perms[8, 1], perms[8, 2], perms[8, 3], perms[8, 4]);   type.SupplierPermits.set(perms[9, 0], perms[9, 1], perms[9, 2], perms[9, 3], perms[9, 4]);
+        type.UsersPermits.set(perms[10, 0], perms[10, 1], perms[10, 2], perms[10, 3], perms[10, 4]);    type.UserTypesPermits.set(perms[11, 0], perms[11, 1], perms[11, 2], perms[11, 3], perms[11, 4]);
+        type._8DPermits.set(perms[12, 0], perms[12, 1], perms[12, 2], perms[12, 3], perms[12, 4]);
+        return;
+    }
+
+    public async void Submit()
+    {
+        if (useTemplate)
+            SelectedOption(type.Position);
+        switch (type.Position)
+        {
+            case 3: 
+                if(compId == 0)
+                {
+                    SnackbarService.Add("Select a Company", Severity.Warning);
+                    return;
+                }
+                    
+                type.RelationID = compId; 
+                break;
+            case 4:
+                if (supId == 0)
+                {
+                    SnackbarService.Add("Select a Supplier", Severity.Warning);
+                    return;
+                }
+
+                type.RelationID = supId; 
+                break;
+        }
+        if (ActionFlag)
+        {
+            await UserService.UpdateUserType(type);
+        }
+        else
+        {
+            await UserService.CreateUserType(type);
+        }
+        MudDialog.Close();
+    }
+
+    void Cancel() => MudDialog.Cancel();
+
+    async Task OpenPermitsDialog()
+    {
+        useTemplate = false;
+        var parameters = new DialogParameters();
+        parameters.Add("ClickSave", ParametersSaved);
+        if(type!=null)
+            parameters.Add("type", type);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium};
+        var dialog = DialogService.Show<CustomPermits>("Permits", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+        return;
+    }
+}

@@ -1,0 +1,357 @@
+﻿@inject IFileService FilesServices
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+@inject IPartStatusService PartStatusService
+
+@if (dataLoaded)
+{
+    <!-- Specific D content dialog -->
+    <MudDialog>
+        <DialogContent>
+            <MudGrid>
+                <MudItem xs="4">
+                    <MudField Label="Control Number" DisableUnderLine="true" Variant="Variant.Text">@CtrlNmbr</MudField>
+                </MudItem>
+                <MudItem xs="4">
+                    @switch (PrtSts.StatusStep)
+                    {
+                        case 0:
+                            <MudField Label="Status" DisableUnderLine="true" Variant="Variant.Text">Pir Sent to @PrtSts.Responsible.DisplayName</MudField>
+                            break;
+                        case 1:
+                            <MudField Label="Status" DisableUnderLine="true" Variant="Variant.Text">
+                                Parts Disposition: 
+                                @switch(PrtSts.Pir.ScrapAt){
+                                    case 3:
+                                        <b>Return by truck</b>
+                                        break;
+                                    case 4:
+                                        <b>Pick up by supplier</b>
+                                        break;
+                                    case 5:
+                                        <b>Return by shipping account</b>
+                                        break;
+                                    case 6:
+                                        <b>Return by container</b>
+                                        break;
+                                    case 7:
+                                        <b>Scrap at COMPAS</b>
+                                        break;
+                                    case 8:
+                                        <b>Return by dollies</b>
+                                        break;
+                                    case 9:
+                                        <b>Return by Airfreight</b>
+                                        break;
+                                }
+                            </MudField>
+                            break;
+                        case 2:
+                            <MudField Label="Status" DisableUnderLine="true" Variant="Variant.Text">PS Made by: @PrtSts.Responsible.DisplayName</MudField>
+                            break;
+                        case 3:
+                            <MudField Label="Status" DisableUnderLine="true" Variant="Variant.Text">Parts shipment documentation Made by: @PrtSts.Responsible.DisplayName</MudField>
+                            break;
+                        case 4:
+                            <MudField Label="Status" DisableUnderLine="true" Variant="Variant.Text">Parts Moved to Reciving area</MudField>
+                            break;
+                        case 5:
+                            <MudField Label="Status" DisableUnderLine="true" Variant="Variant.Text">Parts have been packaged</MudField>
+                            break;
+                        case 6:
+                            <MudField Label="Status" DisableUnderLine="true" Variant="Variant.Text">Parts have been sent</MudField>
+                            break;
+
+                    }
+                </MudItem>
+                <MudItem xs="4">
+                    <MudField Label="Date" DisableUnderLine="true" Variant="Variant.Text">@PrtSts.Date</MudField>
+                </MudItem>
+            </MudGrid>
+            <br/>
+            <MudField DisableUnderLine="true" Variant="Variant.Text">Parts</MudField>
+            <MudItem xs="12">
+                <MudTable Items="@PrtSts.Pir.Parts" Dense="true" Striped=true SortLabel="SortBy" Filter="new Func<Models.ReviewedParts,bool>(FilterFunc1)" Class="stnm">
+                    <HeaderContent>
+                        <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.PartInfo.PartNumber)"><b style="color: white">Part Number</b></MudTableSortLabel></MudTh>
+                        <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.PartInfo.PartDescription)"><b style="color: white">Part Name</b></MudTableSortLabel></MudTh>
+                        <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.PDSN_RAN_VIN)"><b style="color: white">PDSN/RAN/VIN</b></MudTableSortLabel></MudTh>
+                        @*@if (company.Flags.UsesTRIM)
+                        {
+                            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.VIN_TRIM)"><b style="color: white">VIN/TRIM</b></MudTableSortLabel></MudTh>
+                        }*@
+                        @*@if (company.Flags.UsesReviewdPartsOrder)
+                        {
+                            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.Order)"><b style="color: white">Order</b></MudTableSortLabel></MudTh>
+                        }*@
+                        <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.Tally.Inspected)"><b style="color: white">Inspected</b></MudTableSortLabel></MudTh>
+                        <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.Tally.Reworked_Scraped)"><b style="color: white">Repair</b></MudTableSortLabel></MudTh>
+                        <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.Tally.Rejected)"><b style="color: white">Scrap</b></MudTableSortLabel></MudTh>
+                        <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.Tally.Accepted)"><b style="color: white">Accepted</b></MudTableSortLabel></MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                       @* @if (company.Flags.UsesAditionalPartNumber)
+                        {
+                            <MudTd>@context.PartInfo.AditionalPartNumber</MudTd>
+                        }*@
+                        <MudTd>@context.PartInfo.PartNumber </MudTd>
+                        <MudTd Style="overflow-x: scroll;">@context.PartInfo.PartDescription</MudTd>
+                        <MudTd>@context.PDSN_RAN_VIN</MudTd>
+                        @*@if (company.Flags.UsesTRIM)
+                        {
+                            <MudTd>@context.VIN_TRIM</MudTd>
+                        }
+                        @if (company.Flags.UsesReviewdPartsOrder)
+                        {
+                            <MudTd>@context.Order</MudTd>
+                        }*@
+                        <MudTd>@context.Tally.Inspected</MudTd>
+                        <MudTd>@context.Tally.Reworked_Scraped</MudTd>
+                        <MudTd>@context.Tally.Rejected</MudTd>
+                        <MudTd>@context.Tally.Accepted</MudTd>
+                    </RowTemplate>
+                </MudTable>
+            </MudItem>
+            <br/>
+            <MudField DisableUnderLine="true" Variant="Variant.Text">Auxiliary Files</MudField>
+            <MudGrid>
+                <MudItem xs="12" Style="max-height: 250px; overflow-y: scroll;">
+                    <tbody>
+                        <tr>
+                            <td class="d-flex" style="flex-direction: row; flex-wrap: wrap; justify-content: flex-start;">
+                                @if (PrtSts.Files.Count > 0)
+                                {
+                                    @foreach (var file in PrtSts.Files)
+                                    {
+                                        <MudItem xs="1" Style="text-align:center" Class="d-flex mt-2">
+                                            @switch (file?.ContentType)
+                                            {
+                                                case "application/pdf":
+                                                    <MudImage Src="Images/pdf.png" Height="25" Width="25" />
+                                                    break;
+
+                                                case "application/msword":
+                                                    // Para documentos Word con extensión .doc
+                                                    <MudImage Src="Images/doc.png" Height="25" Width="25" />
+
+                                                    break;
+
+                                                case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+                                                    <MudImage Src="Images/docx.png" Height="25" Width="25" />
+
+                                                    // Para documentos Word con extensión .docx
+                                                    break;
+
+                                                case "application/vnd.ms-powerpoint":
+                                                    <MudImage Src="Images/ppt.png" Height="25" Width="25" />
+                                                    // Para presentaciones PowerPoint con extensión .ppt
+                                                    break;
+
+                                                case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+                                                    <MudImage Src="Images/pptx.png" Height="25" Width="25" />
+
+                                                    // Para presentaciones PowerPoint con extensión .pptx
+                                                    break;
+
+                                                case "application/vnd.ms-excel":
+                                                    // Para hojas de cálculo Excel con extensión .xls
+                                                    <MudImage Src="Images/xls.png" Height="25" Width="25" />
+                                                    break;
+
+                                                case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+                                                    // Para hojas de cálculo Excel con extensión .xlsx
+                                                    <MudImage Src="Images/xlsx.png" Height="25" Width="25" />
+
+                                                    break;
+
+                                                case "image/jpeg":
+                                                    <MudImage Src="Images/jpg.png" Height="25" Width="25" />
+
+                                                    // Para imágenes JPEG con extensión .jpg o .jpeg
+                                                    break;
+
+                                                case "image/png":
+                                                    // Para imágenes PNG con extensión .png
+                                                    <MudImage Src="Images/png.png" Height="25" Width="25" />
+
+                                                    break;
+
+                                                case "image/gif":
+                                                    // Para imágenes GIF con extensión .gif
+                                                    <MudImage Src="Images/gif.png" Height="25" Width="25" />
+                                                    break;
+
+                                                default:
+                                                    <MudImage src="Images/error.png" Height="25" Width="25" />
+                                                    break;
+                                            }
+                                        </MudItem>
+                                        <MudItem xs="10">
+                                            <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
+                                                <MudButton @onclick="@(() => DownloadFile(file.FileUploadId, file?.FileName) )">
+                                                    <MudItem>
+                                                        <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
+                                                    </MudItem>
+                                                </MudButton>
+                                            </MudTooltip>
+                                        </MudItem>
+                                        <MudItem xs="1" Class="mt-2" Style="text-align:end !important">
+                                            <MudIconButton Icon="@Icons.Material.Filled.Cancel" Size="Size.Small" Color="Color.Error" @onclick="(() => RemoveFile(file.FileUploadId))"></MudIconButton>
+                                        </MudItem>
+                                    }
+                                }
+                                else
+                                {
+                                    <span>No files uploaded yet</span>
+                                }
+                            </td>
+                        </tr>
+                    </tbody>
+                </MudItem>
+            </MudGrid>
+        </DialogContent>
+        <DialogActions>
+            @if (PrtSts.StatusStep >= 3 && PrtSts.StatusStep < 5)
+            {
+                <MudButton Color="Color.Success" OnClick="@(() => CreatePartStatus())" ButtonType="ButtonType.Submit" Variant="Variant.Filled">Mark as @message</MudButton>
+            }
+            <MudButton Color="Color.Primary" OnClick="@(() => OpenUploadDialog())" ButtonType="ButtonType.Submit" Variant="Variant.Filled">Upload Files</MudButton>
+            <MudButton Color="Color.Info" OnClick="@(() => OpenHistoryDialog())" ButtonType="ButtonType.Submit" Variant="Variant.Filled">Open Status History</MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()">Cancel</MudButton>
+        </DialogActions>
+    </MudDialog>
+    <!-- End Area -->
+}
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+    [Parameter] public int pirId { get; set; }
+    [Parameter] public string CtrlNmbr { get; set; }
+    Models.PartStatus PrtSts { get; set; }
+    private bool dataLoaded = false;
+    private string message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+        dataLoaded = true;
+    }
+
+    public async Task LoadData()
+    {
+        PrtSts = await PartStatusService.getLatest(pirId);
+        PrtSts.Pir.ControlNumber = CtrlNmbr;
+        PrtSts.Pir.PIRID = pirId;
+
+        switch (PrtSts.StatusStep)
+        {
+            case 3:
+                message = "parts moved to reciving area";
+                break;
+            case 4:
+                message = "parts already packed";
+                break;
+        }
+
+    }
+
+    void Cancel() => MudDialog.Cancel();
+
+    async Task OpenHistoryDialog()
+    {
+
+        var parameters = new DialogParameters();
+        parameters.Add("pirId", pirId);
+        parameters.Add("CtrlNmbr", CtrlNmbr);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        var dialog = DialogService.Show<StatusHistoryDialog>("History", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+    }
+
+    async Task OpenUploadDialog()
+    {
+
+        var parameters = new DialogParameters();
+        parameters.Add("PrtSts", PrtSts);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        var dialog = DialogService.Show<PartStatusUpload>("Upload Auxiliary Files", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+
+        await LoadData();
+        StateHasChanged();
+    }
+
+    async Task CreatePartStatus()
+    {
+        using var content = new MultipartFormDataContent();
+        content.Add(content: new StringContent(pirId.ToString()), name: "Pir");
+        content.Add(content: new StringContent(CtrlNmbr), name: "CtrlNmbr");
+        //content.Add(content: new StringContent(action.EditedBy.UserID.ToString()), name: "Responsible");
+        content.Add(content: new StringContent(DateTime.Now.ToString()), name: "Date");
+        content.Add(content: new StringContent((PrtSts.StatusStep+1).ToString()), name: "StatusStep");
+
+        if(await PartStatusService.Create(content))
+        {
+            Snackbar.Clear();
+            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+            Snackbar.Add($"Status Updated Successfully", Severity.Success);
+        }
+
+        await LoadData();
+        StateHasChanged();
+    }
+
+    private async Task DownloadFile(int fileId, string filename)
+    {
+        await FilesServices.DownloadFileEvidence(fileId, filename, 2, CtrlNmbr);
+    }
+
+    private async void RemoveFile(int fileUploadId)
+    {
+        var response = await PartStatusService.DeleteFile(PrtSts.StatusID, fileUploadId, CtrlNmbr);
+        if (response)
+        {
+            Snackbar.Clear();
+            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+            Snackbar.Add($"File removed", Severity.Info);
+            PrtSts.Files.RemoveAll(p => p.FileUploadId == fileUploadId);
+            StateHasChanged();
+        }
+        else
+        {
+            Snackbar.Clear();
+            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+            Snackbar.Add($"Failed to remove the file", Severity.Error);
+        }
+    }
+
+    public string searchString1 = "";
+
+    private bool FilterFunc1(Models.ReviewedParts element) => FilterFunc(element, searchString1);
+
+    private bool FilterFunc(Models.ReviewedParts element, string searchString)
+    {
+        if (string.IsNullOrWhiteSpace(searchString))
+            return true;
+        //if (pir.Model.Company.Flags.UsesAditionalPartNumber)
+        //{
+        //    if (element.PartInfo.AditionalPartNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+        //        return true;
+        //}
+        if (element.PartInfo.PartNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        if (element.PDSN_RAN_VIN.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        if (element.VIN_TRIM.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        if ($"{element.Tally.Accepted}".Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        if ($"{element.Tally.Rejected}".Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        if ($"{element.Tally.Reworked_Scraped}".Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        if ($"{element.Tally.Inspected}".Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        return false;
+    }
+}

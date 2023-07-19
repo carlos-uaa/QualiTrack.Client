@@ -1,0 +1,48 @@
+﻿@page "/edit-faulty-part/{fpNumber:int}"
+@inject IFaultyPartsService FPService
+@inject NavigationManager NavManager
+
+<PageTitle>Digital PIR | Part Issue Edit</PageTitle>
+<MudBreadcrumbs Class="mb-10" Items="_links">
+    <ItemTemplate Context="item">
+        <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
+    </ItemTemplate>
+</MudBreadcrumbs>
+
+@if(ready){
+    <FaultyPartsForm txtBtn="Edit Part Issue" OnValidSubmit="@ModifyPart" FaultyPart="@fPart" isEdition=true />
+}
+
+@code {
+    [Parameter] public int fpNumber { get; set; }
+    Models.FaultyPart fPart = new Models.FaultyPart();
+    List<Models.FaultyPart> faultyParts { get; set; }
+
+    bool ready = false;
+
+    private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
+    {
+        new BreadcrumbItem("Home", href: "#"),
+        new BreadcrumbItem("Administration", href: "/administration"),
+        new BreadcrumbItem("Part Issues", href: "/faulty-parts-index"),
+        new BreadcrumbItem("Part Issue Edit", href: "/edit-faulty-part/{fpNumber:int}", disabled: true)
+    };
+
+    protected async override Task OnParametersSetAsync()
+    {
+        await LoadData();
+        ready = true;
+    }
+
+    private async Task LoadData()
+    {
+        faultyParts = await FPService.GetFaultyPart();
+        fPart = faultyParts.Where(f => f.FaultyPartId == fpNumber).FirstOrDefault();
+    }
+
+    async Task ModifyPart()
+    {
+        await FPService.UpdateFaultyPart(fPart);
+        NavManager.NavigateTo("faulty-parts-index");
+    }
+}

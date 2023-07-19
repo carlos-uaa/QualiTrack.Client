@@ -1,0 +1,206 @@
+﻿@page "/alerts-time-index"
+@inject IAlertTimeLimitService AlertsService
+@inject IJSRuntime JS
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+@inject IUserService UserService
+@inject ILocalStorageService LocalStorage
+@inject NavigationManager NavManager
+@using DigitalPIR.Client.Data_Models.PIR_Models
+
+<PageTitle>Digital PIR | Areas </PageTitle>
+<MudBreadcrumbs Class="mb-10" Items="_links">
+    <ItemTemplate Context="item">
+        <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
+    </ItemTemplate>
+</MudBreadcrumbs>
+
+@if (dataloaded)
+{
+    <MudTable Items="@alertTimeLimits" Dense=true Striped=true SortLabel="Sort By" Filter="new Func<AlertTimeLimits,bool>(FilterFunc1)" Class="styled-table">
+        <ToolBarContent>
+            <MudSpacer />
+            <MudText Typo="Typo.h6">Alert Time Limits</MudText>
+            <MudSpacer />
+            <MudTextField @bind-Value="searchString1" Placeholder="Search" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0"></MudTextField>
+            <MudSpacer />
+        </ToolBarContent>
+        <HeaderContent>
+            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<AlertTimeLimits, object>(x=>x?.AlertTimeID)"><b style="color: white">Item</b></MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<AlertTimeLimits, object>(x=>x?.Concept)"><b style="color: white">Concept</b></MudTableSortLabel></MudTh>
+            <MudTh Style="align-content: center"><MudTableSortLabel Style="color: white" SortBy="new Func<AlertTimeLimits, object>(x=>x?.OnTime)"><b style="color: white">On Time</b></MudTableSortLabel></MudTh>
+            <MudTh Style="align-content: center"><b style="color: white">Delay</b></MudTh>
+            <MudTh Style="align-content: center"><MudTableSortLabel Style="color: white" SortBy="new Func<AlertTimeLimits, object>(x=>x?.Overdue)"><b style="color: white">Overdue</b></MudTableSortLabel></MudTh>
+            @if(Position == 0)
+            {
+                <MudTh>Update</MudTh>
+            }
+        </HeaderContent>
+        <RowTemplate>
+            @if (alertTimeLimits == null)
+            {
+                <MudProgressCircular Indeterminate="true"></MudProgressCircular>
+            }
+            else if (alertTimeLimits.Count == 0)
+            {
+                <text>Areas List Empty</text>
+            }
+            else
+            {
+                <MudTd>@context.AlertTimeID</MudTd>
+                <MudTd>@context.Concept</MudTd>
+                <MudTd><MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Success" Dense="true" Class="my-2">≤@context.OnTime hrs</MudAlert></MudTd>
+                <MudTd><MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Warning" Dense="true" Class="my-2">@Delay(context)</MudAlert></MudTd>
+                <MudTd><MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Error" Dense="true" Class="my-2">>@context.Overdue hrs</MudAlert></MudTd>
+                @if(Position == 0)
+                {
+                    <MudTd>
+                        <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
+                    </MudTd>
+                }
+            }
+        </RowTemplate>
+        <PagerContent>
+            <MudTablePager />
+        </PagerContent>
+    </MudTable>
+
+    <MudDialog IsVisible="visibleForForm" Options="closeOnEscapeKey">
+        <DialogContent>
+            <MudGrid>
+                <MudItem xs="12" Style="text-align: center"><MudText Typo="Typo.h6">@alertForForm.Concept</MudText></MudItem>
+                <MudItem xs="4">
+                    <MudNumericField T="int?" Label="On Time" @bind-Value="@alertForForm.OnTime" Margin="Margin.Dense" Variant="Variant.Text"/>
+                </MudItem>
+                <MudItem xs="4">
+                    <MudTextField T="string" Disabled="true" Label="Delay" @bind-Value="@delayedForForm" Margin="Margin.Dense" Variant="Variant.Text" />
+                </MudItem>
+                <MudItem xs="4">
+                    <MudNumericField T="int?" Label="Overdue" @bind-Value="@alertForForm.Overdue" Margin="Margin.Dense" Variant="Variant.Text" />
+                </MudItem>
+            </MudGrid>
+        </DialogContent>
+        <DialogActions>
+            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit">Done</MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel">Cancel</MudButton>
+        </DialogActions>
+    </MudDialog>
+}
+else
+{
+    <MudProgressLinear Color="Color.Info" Indeterminate="true" Class="my-7" Striped="true" Size="Size.Large" />
+}
+
+@code {
+    List<AlertTimeLimits> alertTimeLimits { get; set; }
+    AlertTimeLimits alertForForm { get; set; } = new AlertTimeLimits();
+    private bool dataloaded = false;
+    private bool visibleForForm = false;
+    private int Position;
+
+    private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
+    {
+        new BreadcrumbItem("Home", href: "#"),
+        new BreadcrumbItem("Administration", href: "/administration"),
+        new BreadcrumbItem("Areas", href: "/alerts-time-index", disabled: true)
+    };
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+        dataloaded = true;
+    }
+
+    private async Task LoadData()
+    {
+        alertTimeLimits = await AlertsService.GetAlertLimitTimes();
+        Position = await LocalStorage.GetItemAsync<int>("Position");
+
+    }
+
+    private string Delay(AlertTimeLimits alert)
+    {
+        string forDelayed = "";
+
+        if ((alert.OnTime - alert.Overdue) == 0)
+        {
+            forDelayed = "-";
+        }
+        else
+        {
+            forDelayed = $">{alert.OnTime}/≤{alert.Overdue} hrs";
+        }
+
+        return forDelayed;
+    }
+
+    private string searchString1 = "";
+
+    private bool FilterFunc1(AlertTimeLimits element) => FilterFunc(element, searchString1);
+
+    private bool FilterFunc(AlertTimeLimits element, string searchString)
+    {
+        if (string.IsNullOrWhiteSpace(searchString))
+            return true;
+        if (element.AlertTimeID.ToString().Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        if (element.Concept.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        if (element.OnTime.ToString().Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        if (element.Overdue.ToString().Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        return false;
+    }
+
+    private string delayedForForm = "";
+    private int? beforeOnTime = 0;
+    private int? beforeOverdue = 0;
+    private void OpenUpdateDialog(AlertTimeLimits timeLimits)
+    {
+        visibleForForm = true;
+        alertForForm = timeLimits;
+        delayedForForm = Delay(timeLimits);
+        beforeOnTime = timeLimits.OnTime;
+        beforeOverdue = timeLimits.Overdue;
+    }
+
+    private void Cancel()
+    {
+        visibleForForm = false;
+        delayedForForm = "";
+        alertForForm = new AlertTimeLimits();
+        beforeOnTime = 0;
+        beforeOverdue = 0;
+    }
+    private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small };
+    private async Task Submit()
+    {
+        if(alertForForm.OnTime > alertForForm.Overdue)
+        {
+            Snackbar.Add($"The value for Overdue can't be lower than the OnTime Value. Please Veryfy it", Severity.Warning);
+            alertForForm.OnTime = beforeOnTime;
+            alertForForm.Overdue = beforeOverdue;
+
+        }
+        else if(alertForForm.OnTime == null || alertForForm.Overdue == null)
+        {
+            Snackbar.Add($"The values can't be empty.", Severity.Warning);
+            alertForForm.OnTime = beforeOnTime;
+            alertForForm.Overdue = beforeOverdue;
+        }
+        else
+        {
+            if (await AlertsService.UpdateAlertLimitTime(alertForForm) != null)
+            {
+                Snackbar.Add($"Correctly Alert Time Limit Update", Severity.Info);
+            }
+            else
+            {
+                Snackbar.Add($"An error ocurred while updating the Time Limits", Severity.Error);
+            }
+            Cancel();
+        }
+    }
+}

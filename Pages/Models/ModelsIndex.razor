@@ -1,0 +1,158 @@
+﻿@page "/models-index"
+@using System.Text.Json;
+@inject IJSRuntime JS
+@inject IModelsService ModelsService
+@inject IDialogService DialogService
+
+<PageTitle>Digital PIR | Models</PageTitle>
+<MudBreadcrumbs Class="mb-10" Items="_links">
+    <ItemTemplate Context="item">
+        <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
+    </ItemTemplate>
+</MudBreadcrumbs>
+
+@if(dataloaded)
+{
+    <div>
+        <div>
+            <br />
+            @if (vehicleModel == null)
+            {
+                <MudProgressCircular Indeterminate="true"></MudProgressCircular>
+            }
+            else if (vehicleModel.Count == 0)
+            {
+                <text>Models not found in the database</text>
+            }
+            else
+            {
+                <MudTable Items="@vehicleModel" Striped=true Filter="new Func<Models.VehicleModel,bool>(FilterFunc1)" class="styled-table">
+                    <ToolBarContent>
+                        <MudText Typo="Typo.h6">Vehicle Models</MudText>
+                        <MudSpacer />
+                        <MudTextField @bind-Value="searchString1" Placeholder="Search" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0"></MudTextField>
+                    </ToolBarContent>
+                    <HeaderContent>
+                        <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.VehicleModel, object>(x=>x?.ModelID)"><b style="color: white"> ID</b></MudTableSortLabel></MudTh>
+                        <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.VehicleModel, object>(x=>x?.Code)"><b style="color: white"> Code</b></MudTableSortLabel></MudTh>
+                        <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.VehicleModel, object>(x=>x?.Description)"><b style="color: white"> Description</b></MudTableSortLabel></MudTh>
+                        <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.VehicleModel, object>(x=>x?.Company)"><b style="color: white"> Company</b></MudTableSortLabel></MudTh>
+                        <MudTh><b style="color: white"> Status</b></MudTh>
+                        <MudTh></MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd>@context.ModelID</MudTd>
+                        <MudTd>@context.Code</MudTd>
+                        <MudTd>@context.Description</MudTd>
+                        <MudTd>@context.Company.CompanyName</MudTd>
+                        <MudTd>
+                            @if (context.IsActive == true)
+                            {
+
+                                <b>Active</b>
+                            }
+                            else
+                            {
+                                <b>Inactive</b>
+                            }
+                        </MudTd>
+                        <MudTd>
+                            <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
+                            <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() =>
+                                DeleteModel(context))"></MudIconButton>
+                        </MudTd>
+                    </RowTemplate>
+                    <PagerContent>
+                        <MudTablePager />
+                    </PagerContent>
+                </MudTable>
+            }
+        </div>
+        <br /><br />
+        <div>
+            <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Add" Color="Color.Tertiary" @onclick="OpenCreateDialog">Add new model</MudButton>
+        </div>
+    </div>
+}
+else
+{
+<MudProgressLinear Color="Color.Info" Indeterminate="true" Class="my-7" Striped="true" Size="Size.Large" />
+}
+
+
+@code {
+    public List<Models.VehicleModel> vehicleModel { get; set; }
+    private ModelForm CreateModal { get; set; }
+    private ModelForm UpdateModal { get; set; }
+    public Models.VehicleModel modelToUpdate { get; set; } = new Models.VehicleModel();
+
+    private bool dataloaded = false;
+
+    private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
+    {
+        new BreadcrumbItem("Home", href: "#"),
+        new BreadcrumbItem("Administration", href: "/administration"),
+        new BreadcrumbItem("Models", href: "/models-index", disabled: true)
+    };
+
+    private string searchString1 = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadModels();
+        dataloaded = true;
+    }
+
+    async Task LoadModels()
+    {
+        vehicleModel = await ModelsService.GetModel();
+    }
+
+    async Task DeleteModel(Models.VehicleModel model)
+    {
+        var selectedModel = vehicleModel.First(x => x.ModelID == model.ModelID);
+        string confirmMessage = $"Are you sure, you want to delete the Model {selectedModel.Code}?";
+        if(await JS.InvokeAsync<bool>("confirm", confirmMessage))
+        {
+            await ModelsService.DeleteModel(model);
+            await LoadModels();
+        }
+    }
+
+    async Task OpenCreateDialog()
+    {
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        var dialog = DialogService.Show<ModelForm>("Create Model", closeOnEscapeKey);
+        var result = await dialog.Result;
+        await LoadModels();
+    }
+
+    async Task OpenUpdateDialog(Models.VehicleModel model)
+    {
+        modelToUpdate = model;
+        var parameters = new DialogParameters();
+        parameters.Add("VehicleModel", model);
+        parameters.Add("ActionFlag", true);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        var dialog = DialogService.Show<ModelForm>("Update Model", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+        await LoadModels();
+    }
+
+    private bool FilterFunc1(Models.VehicleModel element) => FilterFunc(element, searchString1);
+
+    private bool FilterFunc(Models.VehicleModel element, string searchString)
+    {
+        if (string.IsNullOrWhiteSpace(searchString))
+            return true;
+        if (element.Description.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        if (element.Company.CompanyName.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        if (element.Code.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        if ($"{element.ModelID}".Contains(searchString))
+            return true;
+        return false;
+    }
+}

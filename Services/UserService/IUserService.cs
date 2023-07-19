@@ -1,0 +1,20 @@
+﻿using DigitalPIR.Client.DataModels;
+
+namespace DigitalPIR.Client.Services.UserService
+{
+    public interface IUserService
+    {
+        Task<List<Users>?> GetUsers();
+        Task<List<Users>?> GetTechAndEngi(string search);
+        Task<Users> GetUserById(Guid id);
+        Task<Users> CreateUser(Users user);
+        Task<Users?> UpdateUser(Users user);
+        Task<bool> DeleteUser(Users user);
+
+        Task<List<UserType>?> GetUserTypes();
+        Task<UserType> GetUserTypeById(int id);
+        Task<UserType> CreateUserType(UserType type);
+        Task<UserType?> UpdateUserType(UserType type);
+        Task<bool> DeleteUserType(UserType type);
+    }
+}

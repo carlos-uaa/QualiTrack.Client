@@ -1,0 +1,48 @@
+﻿@inject IPIRService PirService
+@inject NavigationManager NavManager
+@inject ISnackbar Snackbar
+
+<MudDialog>
+    <DialogContent>
+        <MudRadioGroup @bind-SelectedOption="@pir.Status">
+            <MudGrid>
+                <MudItem xs="4">
+                    <MudRadio Size="Size.Small" Color="Color.Info" Class="mt-3" Option=0>New</MudRadio>
+                </MudItem>
+                <MudItem xs="4">
+                    <MudRadio Size="Size.Small" Color="Color.Info" Class="mt-3" Option=1>Continuation</MudRadio>
+                </MudItem>
+                <MudItem xs="4">
+                    <MudRadio Size="Size.Small" Color="Color.Info" Class="mt-3" Option=2>Recurrent</MudRadio>
+                </MudItem>
+            </MudGrid>
+        </MudRadioGroup>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit">Save</MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel">Cancel</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+    [Parameter] public Models.PIR pir { get; set; } = new Models.PIR();
+
+    //protected override async Task OnInitializedAsync(){}
+
+    public async void Submit()
+    {
+        if (await PirService.UpdateStatus(pir.PIRID, pir.Status))
+        {
+            Snackbar.Add("The PIR was Updated Succesfully ", Severity.Success);
+            NavManager.NavigateTo("pir-page");
+        }
+        else
+        {
+            Snackbar.Add("There was an error updating the PIR ", Severity.Error);
+        }
+        MudDialog.Close();
+    }
+
+    void Cancel() => MudDialog.Cancel();
+}

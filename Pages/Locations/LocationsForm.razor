@@ -1,0 +1,81 @@
+﻿@inject ILocationsService LocationsService
+@using DigitalPIR.Client.Data_Models
+
+@if (dataloaded)
+{
+    <EditForm Model="@Location" Title="@Title" TxtBtn="@TxtBtn">
+        <MudDialog>
+            <DialogContent>
+                <MudTextField Label="Code" @bind-Value="@Location.Code" />
+                <ValidationMessage For="@(() => Location.Code)"></ValidationMessage>
+                <MudTextField Label="Description" @bind-Value="@Location.Description" />
+                <ValidationMessage For="@(() => Location.Description)"></ValidationMessage>
+                @*<MudSwitch Label="Area Status" @bind-Checked="@Area.IsActive" Color="Color.Info" />
+            <ValidationMessage For="@(() => Area.IsActive)"></ValidationMessage>*@
+            </DialogContent>
+            <DialogActions>
+                <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit">@TxtBtn</MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel">Cancel</MudButton>
+                <DataAnnotationsValidator />
+            </DialogActions>
+        </MudDialog>
+    </EditForm>
+}
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+    [Parameter] public Locations Location { get; set; } = new Locations();
+    [Parameter] public string TxtBtn { get; set; } = "Save Changes";
+    [Parameter] public String Title { get; set; } = "Location Information";
+    [Parameter] public bool ActionFlag { get; set; } = false;
+
+    public List<Locations> locations { get; set; }
+    private bool exist = false;
+    private bool dataloaded = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+        dataloaded = true;
+    }
+
+    async Task LoadData()
+    {
+        locations = await LocationsService.GetLocations();
+    }
+
+    public async void Submit()
+    {
+        if (ActionFlag)
+        {
+            foreach (var location in locations)
+            {
+                if (Location.Code == location.Code && location.LocationID != Location.LocationID)
+                {
+                    exist = true;
+                }
+            }
+            if (!exist)
+            {
+                await LocationsService.UpdateLocation(Location);
+            }
+        }
+        else
+        {
+            foreach (var location in locations)
+            {
+                if (Location.Code == location.Code)
+                {
+                    exist = true;
+                }
+            }
+            if (!exist)
+            {
+                await LocationsService.CreateLocation(Location);
+            }
+        }
+        MudDialog.Close();
+    }
+
+    void Cancel() => MudDialog.Cancel();
+}

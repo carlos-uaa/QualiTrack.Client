@@ -1,0 +1,30 @@
+﻿
+namespace DigitalPIR.Client.DataModels
+{
+    public class NGTicket
+    {
+        public int TicketID { get; set; }
+
+        public string? Part { get; set; }
+        public string? Model { get; set; }
+
+        public ResourceUri? Evidence { get; set; }
+        public FileUpload? File4M { get; set; }
+
+        public List<FileUpload>? Attachments { get; set; }
+
+        public Users? MadeBy { get; set; }
+        public Users? To { get; set; }
+
+        public int Judgement { get; set; }
+
+        public int Status { get; set; }
+        public DateTime? JudgeDate { get; set; } = DateTime.Now;
+        public DateTime? MovePartsDate { get; set; } = DateTime.Now;
+
+        public string? Reason { get; set; } 
+
+        public bool IsActive { get; set; } = true;
+
+    }
+}

@@ -1,0 +1,96 @@
+﻿@inject IModelsService ModelsService
+@inject ICompanyService CompanyService
+@inject IModelsService ModelService
+
+@if(dataloaded)
+{
+    <EditForm ButtonText="@ButtonText" Model="@VehicleModel" Title="@Title">
+        <MudDialog>
+            <DialogContent>
+                <MudTextField Variant="Variant.Text" Label="Code" @bind-Value="@VehicleModel.Code"></MudTextField>
+                <ValidationMessage For="@(() => VehicleModel.Code)" />
+                <br />
+                <MudTextField Variant="Variant.Text" Label="Description" @bind-Value="@VehicleModel.Description"></MudTextField>
+                <ValidationMessage For="@(() => VehicleModel.Description)" />
+                <br />
+                <MudText>Status: </MudText><br />
+                <MudRadioGroup @bind-SelectedOption="@VehicleModel.IsActive">
+                    <MudRadio Option=true Color="Color.Info">Active</MudRadio>
+                    <MudRadio Option=false Color="Color.Info">Inactive</MudRadio>
+                </MudRadioGroup>
+                <ValidationMessage For="@(() => VehicleModel.IsActive)" /> <br />
+                <MudSelect T=int Label="Company" AdornmentColor="Color.Info" @bind-Value="id" SelectedValuesChanged="setCompany"
+                           Variant="Variant.Text" Placeholder="Select an User Type">
+                    @if (companies != null)
+                    {
+                        <MudSelectItem Value="0" Disabled=true>select...</MudSelectItem>
+                        @foreach (var company in companies)
+                        {
+                            <MudSelectItem Value="@company.CompanyID">@company.CompanyName</MudSelectItem>
+                        }
+                    }
+                </MudSelect>
+                <ValidationMessage For="@(() => VehicleModel.Company)" />
+            </DialogContent>
+            <DialogActions>
+                <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit">@ButtonText</MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel">Cancel</MudButton>
+                <DataAnnotationsValidator />
+            </DialogActions>
+        </MudDialog>
+    </EditForm>
+}
+else
+{
+<MudProgressLinear Color="Color.Info" Indeterminate="true" Class="my-7" Striped="true" Size="Size.Large" />
+}
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+    [Parameter] public Models.VehicleModel VehicleModel { get; set; } = new Models.VehicleModel();
+    [Parameter] public String ButtonText { get; set; } = "Save Changes";
+    [Parameter] public String Title { get; set; } = "Model Information";
+    [Parameter] public bool ActionFlag { get; set; } = false;
+
+    public List<Models.Company> companies { get; set; }
+    public int id = 0;
+    private bool dataloaded = false;
+
+    public async void Submit()
+    {
+        if (ActionFlag)
+        {
+            VehicleModel.Company = companies.Where(p => p.CompanyID == id).FirstOrDefault();
+            await ModelService.UpdateModel(VehicleModel);
+        }
+        else
+        {
+            await ModelService.CreateModel(VehicleModel);
+        }
+        MudDialog.Close();
+    }
+
+    void Cancel() => MudDialog.Cancel();
+
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (ActionFlag)
+        {
+            id = VehicleModel.Company.CompanyID;
+        }
+        await loadCompanies();
+        dataloaded = true;
+    }
+
+    async Task loadCompanies()
+    {
+        companies = await CompanyService.GetCompanies();
+    }
+
+    public void setCompany()
+    {
+        VehicleModel.Company = companies.Where(p => p.CompanyID == id).FirstOrDefault();
+    }
+}

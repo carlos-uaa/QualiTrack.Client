@@ -1,0 +1,180 @@
+﻿@inject IPIRService PirService
+@inject IFileService FilesServices
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+
+@if(Loaded){
+    <!-- Specific D content dialog -->
+    <MudDialog>
+        <DialogContent>
+            <label><b>@message</b></label>
+            <tbody>
+                <tr>
+                    <td class="d-flex" style="flex-direction: row; flex-wrap: wrap; justify-content: center;">
+                        @if (currentFile != null)
+                        {
+                            <MudGrid>
+                                <MudItem Class="d-flex justify-content-between" Style="align-items: center;">
+                                    <MudPaper Class="mr-5 mt-5">
+                                        <MudItem Style="text-align:center" Class="d-flex justify-center flex-column align-content-center align-center mt-5">
+                                            @switch (currentFile.ContentType)
+                                            {
+                                                case "application/pdf":
+                                                    <img src="Images/pdf.png" Height="70" Width="70" />
+                                                    break;
+
+                                                case "application/msword":
+                                                    // Para documentos Word con extensión .doc
+                                                    <img src="Images/doc.png" Height="70" Width="70" />
+
+                                                    break;
+
+                                                case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+                                                    <img src="Images/docx.png" Height="70" Width="70" />
+
+                                                    // Para documentos Word con extensión .docx
+                                                    break;
+
+                                                case "application/vnd.ms-powerpoint":
+                                                    <img src="Images/ppt.png" Height="70" Width="70" />
+                                                    // Para presentaciones PowerPoint con extensión .ppt
+                                                    break;
+
+                                                case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+                                                    <img src="Images/pptx.png" Height="70" Width="70" />
+
+                                                    // Para presentaciones PowerPoint con extensión .pptx
+                                                    break;
+
+                                                case "application/vnd.ms-excel":
+                                                    // Para hojas de cálculo Excel con extensión .xls
+                                                    <img src="Images/xls.png" Height="70" Width="70" />
+                                                    break;
+
+                                                case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+                                                    // Para hojas de cálculo Excel con extensión .xlsx
+                                                    <img src="Images/xlsx.png" Height="70" Width="70" />
+
+                                                    break;
+
+                                                case "image/jpeg":
+                                                    <img src="Images/jpg.png" Height="70" Width="70" />
+
+                                                    // Para imágenes JPEG con extensión .jpg o .jpeg
+                                                    break;
+
+                                                case "image/png":
+                                                    // Para imágenes PNG con extensión .png
+                                                    <img src="Images/png.png" Height="70" Width="70" />
+
+                                                    break;
+
+                                                case "image/gif":
+                                                    // Para imágenes GIF con extensión .gif
+                                                    <img src="Images/gif.png" Height="70" Width="70" />
+                                                    break;
+
+                                                default:
+                                                    <img src="Images/error.png" Height="70" Width="70" />
+                                                    break;
+                                            }
+                                            <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
+                                                <MudButton @onclick="@(() => DownloadFile(currentFile.FileUploadId, currentFile.FileName) )">
+                                                    <MudItem>
+                                                        <MudChip Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@currentFile.FileName" Color="Color.Info" />
+                                                    </MudItem>
+                                                </MudButton>
+                                            </MudTooltip>
+
+                                        </MudItem>
+                                    </MudPaper>
+                                </MudItem>
+                            </MudGrid>
+                        }
+                        else
+                        {
+                            <span>No files uploaded yet</span>
+                        }
+                    </td>
+                </tr>
+            </tbody>
+        </DialogContent>
+        <DialogActions>
+            @if (pir.Plan.InitialFile != null || pir.Plan.FinalFile != null)
+            {
+                <MudButton Color="Color.Info" OnClick="@(() => OpenFileDialog(false))" ButtonType="ButtonType.Submit" Variant="Variant.Filled">Modify current file</MudButton>
+            }
+            @if (pir.Plan.status != 2)
+            {
+                <MudButton Color="Color.Info" OnClick="@(() => OpenFileDialog())" ButtonType="ButtonType.Submit" Variant="Variant.Filled">Upload File</MudButton>
+            }
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()">Cancel</MudButton>
+        </DialogActions>
+    </MudDialog>
+    <!-- End Area -->
+}
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+    [Parameter] public int pirId { get; set; }
+    [Parameter] public string CtrlNmb { get; set; }
+
+    private bool Loaded { get; set; } = false;
+
+    public DataModels.FileUpload? currentFile { get; set; }
+
+    public DataModels.PIR pir { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+        Loaded = true;
+    }
+
+    private async Task LoadData()
+    {
+        pir = await PirService.Get8Ds(pirId);
+        if (pir.Plan != null)
+        {
+            switch (pir.Plan.status)
+            {
+                case 1: 
+                    currentFile = pir.Plan.InitialFile;
+                    message = "Initial Upload";
+                break;
+                case 2: 
+                    currentFile = pir.Plan.FinalFile;
+                    message = "Final Upload";
+                break;
+            }
+        }
+        else
+        {
+            pir.Plan = new Models._8D();
+            message = "New Upload";
+        }
+    }
+
+    private bool ChangeState = true;
+
+    public string message = "";
+
+    void Cancel() => MudDialog.Cancel();
+
+    async Task OpenFileDialog(bool ChangeStateFlag = true)
+    {
+        ChangeState = ChangeStateFlag;
+
+        var parameters = new DialogParameters();
+        parameters.Add("pirId", pirId);
+        parameters.Add("ChangeState", ChangeState);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        var dialog = DialogService.Show<_8D.Upload8DForm>("8D's", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+    }
+
+    private async Task DownloadFile(int fileId, string filename)
+    {
+        await FilesServices.DownloadFileEvidence(fileId, filename, 1, CtrlNmb);
+    }
+}

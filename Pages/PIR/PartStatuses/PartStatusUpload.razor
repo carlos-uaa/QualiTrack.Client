@@ -1,0 +1,229 @@
+﻿@inject IFileService FilesServices
+@inject ISnackbar Snackbar
+@inject IPartStatusService PartStatusService
+
+<!-- All Statuses content dialog -->
+<MudDialog>
+    <DialogContent>
+        <MudGrid>
+            <MudItem xs="12" Style="max-height: 380px;">
+                <MudStack Style="width: 100%">
+                    <MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="OnInputFileChanged" Hidden="false" Class="flex-1" InputClass="absolute mud-width-full mud-height-full overflow-hidden z-20" InputStyle="opacity:0"
+                    @ondragenter="@SetDragClass" @ondragleave="@ClearDragClass" @ondragend="@ClearDragClass">
+                        <ButtonTemplate Context="evidence">
+                            <MudPaper Height="300px" Outlined="true" Class="@DragClass">
+                                <MudText Typo="Typo.h6">Drag and drop evidence files here or click</MudText>
+
+                                <MudGrid Class="d-flex justify-center flex-row align-content-center align-center">
+                                    @foreach (var file in fileNames)
+                                    {
+                                        <MudItem style="text-align:center" Class="d-flex justify-center flex-column align-content-center align-center">
+                                            <MudText Typo="Typo.h6">@file.message</MudText>
+
+                                            @switch (file.ftype)
+                                            {
+                                                case "application/pdf":
+                                                    <img src="Images/pdf.png" Height="70" Width="70" />
+                                                    break;
+
+                                                case "application/msword":
+                                                    // Para documentos Word con extensión .doc
+                                                    <img src="Images/doc.png" Height="70" Width="70" />
+
+                                                    break;
+
+                                                case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+                                                    <img src="Images/docx.png" Height="70" Width="70" />
+
+                                                    // Para documentos Word con extensión .docx
+                                                    break;
+
+                                                case "application/vnd.ms-powerpoint":
+                                                    <img src="Images/ppt.png" Height="70" Width="70" />
+                                                    // Para presentaciones PowerPoint con extensión .ppt
+                                                    break;
+
+                                                case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+                                                    <img src="Images/pptx.png" Height="70" Width="70" />
+
+                                                    // Para presentaciones PowerPoint con extensión .pptx
+                                                    break;
+
+                                                case "application/vnd.ms-excel":
+                                                    // Para hojas de cálculo Excel con extensión .xls
+                                                    <img src="Images/xls.png" Height="70" Width="70" />
+                                                    break;
+
+                                                case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+                                                    // Para hojas de cálculo Excel con extensión .xlsx
+                                                    <img src="Images/xlsx.png" Height="70" Width="70" />
+
+                                                    break;
+
+                                                case "image/jpeg":
+                                                    <img src="Images/jpg.png" Height="70" Width="70" />
+
+                                                    // Para imágenes JPEG con extensión .jpg o .jpeg
+                                                    break;
+
+                                                case "image/png":
+                                                    // Para imágenes PNG con extensión .png
+                                                    <img src="Images/png.png" Height="70" Width="70" />
+
+                                                    break;
+
+                                                case "image/gif":
+                                                    // Para imágenes GIF con extensión .gif
+                                                    <img src="Images/gif.png" Height="70" Width="70" />
+                                                    break;
+
+                                                default:
+                                                    <img src="Images/error.png" Height="70" Width="70" />
+                                                    break;
+                                            }
+                                            <MudButton Target="_blank"
+                                                       Variant="Variant.Text"
+                                                       Color="Color.Secondary"
+                                                       Style="text-transform:none">
+                                                @file.name
+                                            </MudButton>
+                                        </MudItem>
+                                    }
+                                </MudGrid>
+
+                            </MudPaper>
+                        </ButtonTemplate>
+                    </MudFileUpload>
+                    <MudToolBar DisableGutters="true" Class="gap-4">
+                        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.CloudUpload" OnClick="Upload" Disabled="@(upload)" Color="Color.Info" Variant="Variant.Filled">Upload</MudButton>
+                        <MudButton Size="Size.Small" OnClick="Clear" Disabled="@(!fileNames.Any() )" Color="Color.Error" Variant="Variant.Filled">Clear</MudButton>
+                    </MudToolBar>
+                </MudStack>
+            </MudItem>
+        </MudGrid>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()">Cancel</MudButton>
+    </DialogActions>
+</MudDialog>
+<!-- End Area -->
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+    [Parameter] public Models.PartStatus PrtSts { get; set; }
+
+    private static string DefaultDragClass = "relative rounded-lg border-2 border-dashed pa-4 mt-4 mud-width-full mud-height-full z-10";
+    private string DragClass = DefaultDragClass;
+
+    private List<FileToDisplay> fileNames = new List<FileToDisplay>();
+    private List<IBrowserFile> fileNames2 = new List<IBrowserFile>();
+
+    private int maxAllowedFiles = 5;
+    private long maxFileSize = long.MaxValue;
+
+    private bool upload = true;
+
+    private void OnInputFileChanged(InputFileChangeEventArgs e)
+    {
+        if(!(fileNames.Count + e.FileCount > maxAllowedFiles))
+        {
+            foreach (var file in e.GetMultipleFiles(5))
+            {
+                fileNames2.Add(file);
+                fileNames.Add(new FileToDisplay() { name = file.Name, ftype = file.ContentType });
+            }
+        }
+        else
+        {
+            Snackbar.Configuration.MaxDisplayedSnackbars = 10;
+            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+            Snackbar.Add($"Max file count (5) exceded", Severity.Warning);
+        }
+
+        upload = false;
+
+    }
+
+    private async Task Clear()
+    {
+        upload = true;
+        fileNames.Clear();
+        fileNames2.Clear();
+
+        ClearDragClass();
+        await Task.Delay(100);
+    }
+
+    private async Task Upload()
+    {
+        //Upload the files here
+        Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+        //call function upload files
+        Console.WriteLine($" en carga {fileNames2.Count}");
+
+        using var content = new MultipartFormDataContent();
+
+        foreach (var file in fileNames2)
+        {
+
+            var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+
+            content.Add(
+                     content: fileContent,
+                     name: "Files",
+                     fileName: file.Name); 
+
+        }
+
+        content.Add(content: new StringContent(PrtSts.StatusID.ToString()), name: "StatusId");
+        content.Add(content: new StringContent(PrtSts.Pir.PIRID.ToString()), name: "Pir");
+        content.Add(content: new StringContent(PrtSts.Pir.ControlNumber), name: "CtrlNmbr");
+        if(PrtSts.Responsible != null)
+            content.Add(content: new StringContent(PrtSts.Responsible.UserID.ToString()), name: "Responsible");
+        content.Add(content: new StringContent(PrtSts.Date.ToString()), name: "Date");
+        content.Add(content: new StringContent(PrtSts.StatusStep.ToString()), name: "StatusStep");
+
+        var result = await PartStatusService.Update(content);
+        if (result)
+        {
+            Snackbar.Configuration.MaxDisplayedSnackbars = 10;
+            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+            Snackbar.Add($"Documents succesfully uploaded", Severity.Info);
+        }
+        else
+        {
+            Snackbar.Clear();
+            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+            Snackbar.Add($"Failed to upload Documents to Part Status", Severity.Error);
+        }
+
+        fileNames.Clear();
+        fileNames2.Clear();
+        StateHasChanged();
+
+        Cancel();
+
+        upload = true;
+
+    }
+
+    private void SetDragClass()
+    {
+        DragClass = $"{DefaultDragClass} mud-border-primary";
+    }
+
+    private void ClearDragClass()
+    {
+        DragClass = DefaultDragClass;
+    }
+
+    void Cancel() => MudDialog.Cancel();
+
+    private class FileToDisplay
+    {
+        public string name { get; set; }
+        public string ftype { get; set; }
+        public string message { get; set; }
+    }
+}

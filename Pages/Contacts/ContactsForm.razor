@@ -1,0 +1,101 @@
+﻿@using System.Collections.ObjectModel;
+@inject IContactGroupService ContactGroupService
+@inject IUserService UserService
+
+@if(dataloaded)
+{
+    <MudGrid>
+        <MudItem xs="10">
+            <MudTextField Label="Description" @bind-Value="@contact.Description" Variant="Variant.Text" AdornmentColor="Color.Info" />
+            <ValidationMessage For="@(()=>contact.Description)" />
+        </MudItem>
+        <MudItem xs="2">
+            <MudIconButton Color="Color.Info" Icon="@Icons.Material.Filled.Add" Size="Size.Medium"
+                           OnClick="@(()=>addEntry())" />
+        </MudItem>
+
+        @foreach (var item in contact.Contacts.Select((value, index) => new { index, value }))
+        {
+
+            <MudItem xs="10">
+                <MudSelect ValueExpression="@(()=>item.value.UserID)" Placeholder="Select a contact" Label="Contact"
+                           AdornmentColor="Color.Info" Value="@item.value.UserID" ValueChanged="@((int id)=>setUser(item.index, id))">
+                    @if (users != null)
+                    {
+                        <MudSelectItem Disabled=true Value="0">select...</MudSelectItem>
+                        @foreach (var single in users)
+                        {
+                            <MudSelectItem Value="@single.UserID">@single.UserPrincipalName</MudSelectItem>
+                        }
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="2">
+                <MudIconButton Color="Color.Error" Icon="@Icons.Material.Filled.Remove" Size="Size.Medium"
+                               OnClick="@(()=>removeEntry(item))" />
+            </MudItem>
+        }
+    </MudGrid>
+}
+else
+{
+<MudProgressLinear Color="Color.Info" Indeterminate="true" Class="my-7" Striped="true" Size="Size.Large" />
+}
+
+@code {
+    public List<Models.Users> users { get; set; }
+    [Parameter] public Models.ContactGroup contact { get; set; }
+
+    //public override async Task SetParametersAsync(ParameterView parameters)
+    //{
+    //    if(contact.Contacts == null)
+    //    {
+    //        contact.Contacts = new List<Models.Users>();
+    //        contact.Contacts.Add(new Models.Users());
+    //    }
+
+    //    await base.SetParametersAsync(parameters);
+    //}
+    private bool dataloaded = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (contact == null)
+        {
+            contact = new Models.ContactGroup();
+            contact.Contacts = new List<Models.Users>();
+            contact.Contacts.Add(new Models.Users());
+        }
+        users = await UserService.GetUsers();
+        dataloaded = true;
+    }
+
+    public void addEntry(){
+        contact.Contacts.Add(new Models.Users());
+    }
+
+    public void removeEntry(dynamic item)
+    {
+        if(contact.Contacts.Count > 1)
+        {
+            contact.Contacts.Remove(item.value);
+        }
+        else
+        {
+            contact.Contacts = new List<Models.Users>();
+            contact.Contacts.Add(new Models.Users());
+        }
+    }
+
+    public void setUser(int index, int id)
+    {
+        var usr = users.FirstOrDefault(e=>e.UserID == id);
+
+        var ContactsAsList = contact.Contacts as List<Models.Users>;
+
+        if (ContactsAsList != null)
+        {
+            ContactsAsList[index] = usr;
+        }
+    }
+}

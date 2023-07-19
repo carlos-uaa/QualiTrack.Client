@@ -1,0 +1,27 @@
+﻿@page "/whatsapp"
+
+<h3>WhatsAppTestPage</h3>
+
+<MudTextField T="string" Label="Here your Name"></MudTextField>
+<MudTextField T="string" Label="Here the Company"></MudTextField>
+<MudTextField T="string" Label="Name of destinatary"></MudTextField>
+<MudTextField T="string" Label="Message"></MudTextField>
+<MudTextField T="string" Label="Here the Phone"></MudTextField>
+
+<MudButton>Submit Message</MudButton>
+
+@code {
+    private string? Message;
+    private string? Number;
+    private string? Name;
+    private string? DestinyName;
+    private string? Company;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Message = "";
+        Company = "";
+        Name = "";
+        Number = "52";
+    }
+}
