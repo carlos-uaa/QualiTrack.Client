@@ -10270,11 +10270,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\carlo\\Source\\Repos\\DigitalPIR.Client.Proveedores\\DigitalPIR.Client.csproj",
+      "projectUniqueName": "C:\\Users\\carlo\\Source\\Repos\\DigitalPIR.Client.Planta\\DigitalPIR.Client.csproj",
       "projectName": "DigitalPIR.Client",
-      "projectPath": "C:\\Users\\carlo\\Source\\Repos\\DigitalPIR.Client.Proveedores\\DigitalPIR.Client.csproj",
+      "projectPath": "C:\\Users\\carlo\\Source\\Repos\\DigitalPIR.Client.Planta\\DigitalPIR.Client.csproj",
       "packagesPath": "C:\\Users\\carlo\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\carlo\\Source\\Repos\\DigitalPIR.Client.Proveedores\\obj\\",
+      "outputPath": "C:\\Users\\carlo\\Source\\Repos\\DigitalPIR.Client.Planta\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

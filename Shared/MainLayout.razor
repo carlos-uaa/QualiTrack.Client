@@ -2,6 +2,7 @@
 @inject IDialogService DialogService
 @inject INotificationService NotiService
 @inject IUserService UserService
+@inject IJSRuntime js
 @using DigitalPIR.Client.Pages.Login
 @inject ILocalStorageService LocalStorage
 @using DigitalPIR.Client.Pages.Notifications
@@ -21,21 +22,23 @@
     <Authorized>*@
         <MudLayout>
             <MudAppBar Elevation="0" Color="Color.Info">
-                <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" />
-                <MudSpacer />
+        @if (logged)
+        {
+            <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" />
+
+        }
+        <MudSpacer />
                 @if(!_drawerOpen){
                     <MudText Typo="Typo.h6" Color="Color.Inherit"><b>Digital PIR</b></MudText>
                     <MudSpacer />
                 }
-                <AuthorizeView>
-                    <Authorized>
-                        <MudBadge Visible=@visible Content="@notificationsRemaining" Color="Color.Error" Overlap="true" Class="mx-6 my-4">
-                            <MudIconButton Color="Color.Inherit" Edge="Edge.End" Icon="@Icons.Material.Filled.CircleNotifications" OnClick="OpenDialog" />
-                        </MudBadge>
-                    </Authorized>
-                </AuthorizeView>
-                <LoginDisplay/>
-                <MudImage Src="/images/icon_compas.png" Width="40" Height="40" Elevation="25" Class="ml-3" />
+                @if (logged)
+                {
+                    <MudBadge Visible=@visible Content="@notificationsRemaining" Color="Color.Error" Overlap="true" Class="mx-6 my-4">
+                        <MudIconButton Color="Color.Inherit" Edge="Edge.End" Icon="@Icons.Material.Filled.CircleNotifications" OnClick="OpenDialog" />
+                    </MudBadge>
+                }
+        <MudImage Src="/images/icon_compas.png" Width="40" Height="40" Elevation="25" Class="ml-3" />
             </MudAppBar>
             <MudDrawer @bind-Open="_drawerOpen" Elevation="3" >
                 <MudDrawerHeader Class="sidebar" >
@@ -53,9 +56,10 @@
 </AuthorizeView>*@
 
 @code {
-    bool _drawerOpen = true;
+    bool _drawerOpen = false;
     public int notificationsRemaining = 0;
     public bool visible = false;
+    public bool logged = false;
 
     public List<Models.Notification> Notifications { get; set; }
     private bool Loading = false;
@@ -79,7 +83,7 @@
         //await LocalStorage.SetItemAsync("Permition", userInfo.UserType.Position);
         //if (userInfo.UserType.Position == 3 || userInfo.UserType.Position == 4)
         //    await LocalStorage.SetItemAsync("RelationID", userInfo.UserType.RelationID);
-
+        logged = await HasPropertyAsync();
         await loadNotifications();
         _timer = new();
         _timer.Interval = 300000;
@@ -90,6 +94,9 @@
         };
         _timer.Enabled = true;
     }
+
+    private async Task<bool> HasPropertyAsync()
+        => await js.InvokeAsync<bool>("localStorage.hasOwnProperty", "user");
 
     private async Task loadNotifications()
     {

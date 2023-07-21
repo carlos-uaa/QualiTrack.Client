@@ -16,5 +16,7 @@ namespace DigitalPIR.Client.Services.UserService
         Task<UserType> CreateUserType(UserType type);
         Task<UserType?> UpdateUserType(UserType type);
         Task<bool> DeleteUserType(UserType type);
+        Task<UserNotFound> CreateUnregisteredUser(UserNotFound _newUser);
+        Task<Users> GetUserByObjectIdWithCollections(string ObjectId);
     }
 }

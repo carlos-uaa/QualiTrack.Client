@@ -44,10 +44,6 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQXJlYXNcRmlsZUNvbnRlbnQucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Authentication.razor]
-build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQXV0aGVudGljYXRpb24ucmF6b3I=
-build_metadata.AdditionalFiles.CssScope = 
-
 [C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Companies/CompaniesIndex.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tcGFuaWVzXENvbXBhbmllc0luZGV4LnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
@@ -310,14 +306,6 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/WhatsAppTest/WhatsAppTestPage.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcV2hhdHNBcHBUZXN0XFdoYXRzQXBwVGVzdFBhZ2UucmF6b3I=
-build_metadata.AdditionalFiles.CssScope = 
-
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Shared/LoginDisplay.razor]
-build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXExvZ2luRGlzcGxheS5yYXpvcg==
-build_metadata.AdditionalFiles.CssScope = 
-
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Shared/RedirectToLogin.razor]
-build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXFJlZGlyZWN0VG9Mb2dpbi5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Shared/SurveyPrompt.razor]

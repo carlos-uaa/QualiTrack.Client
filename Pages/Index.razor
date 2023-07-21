@@ -1,45 +1,271 @@
 ﻿@page "/"
+@using System.Text.RegularExpressions
+@using System.ComponentModel.DataAnnotations
+@using DigitalPIR.Client.DataModels
+
+@inject ILocalStorageService LocalStorage
+@inject IJSRuntime js
+@inject ILoginService UserLoginService
+@inject IUserService UsersService
 @inject NavigationManager NavManager
 @inject IDialogService DialogService
-@using DigitalPIR.Client.Pages.Notifications
+@inject ISnackbar Snackbar
 
-<PageTitle>Digital PIR | Home</PageTitle>
-<MudBreadcrumbs Class="mb-10" Items="_links">
-    <ItemTemplate Context="item">
-        <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
-    </ItemTemplate>
-</MudBreadcrumbs>
 
-<MudGrid>
+@if (logged)
+{
+    <PageTitle>Digital PIR | Home</PageTitle>
+    <MudBreadcrumbs Class="mb-10" Items="_links">
+        <ItemTemplate Context="item">
+            <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
+        </ItemTemplate>
+    </MudBreadcrumbs>
 
-    <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
-        <MudPaper Style="width: 100%">
-            <MudButton Href="administration" FullWidth=true Class="d-flex justify-center">
-                <MudItem style="text-align:center">
-                    <img src="Images/configurations.png" Height="100" Width="100" />
-                    <MudText Color="Color.Info">Administration</MudText>
-                </MudItem>
-            </MudButton>
-        </MudPaper>
-    </MudItem>
+    <MudGrid>
 
-    <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
-        <MudPaper Style="width: 100%">
-            <MudButton Href="pir-page" FullWidth=true Class="d-flex justify-center">
-                <MudItem style="text-align:center">
-                    <img src="Images/PIRdoc.png" Height="100" Width="100" />
-                    <MudText Color="Color.Info">PIRs</MudText>
-                </MudItem>
-            </MudButton>
-        </MudPaper>
-    </MudItem>
+        <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
+            <MudPaper Style="width: 100%">
+                <MudButton Href="administration" FullWidth=true Class="d-flex justify-center">
+                    <MudItem style="text-align:center">
+                        <img src="Images/configurations.png" Height="100" Width="100" />
+                        <MudText Color="Color.Info">Administration</MudText>
+                    </MudItem>
+                </MudButton>
+            </MudPaper>
+        </MudItem>
 
-</MudGrid>
+        <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
+            <MudPaper Style="width: 100%">
+                <MudButton Href="pir-page" FullWidth=true Class="d-flex justify-center">
+                    <MudItem style="text-align:center">
+                        <img src="Images/PIRdoc.png" Height="100" Width="100" />
+                        <MudText Color="Color.Info">PIRs</MudText>
+                    </MudItem>
+                </MudButton>
+            </MudPaper>
+        </MudItem>
+
+    </MudGrid>
+}
+else
+{
+    @*Title*@
+    <PageTitle>Supervisor Mobility | Login</PageTitle>
+    @*Breadcrumb links*@
+    <MudBreadcrumbs Class="mb-5" Items="_login">
+        <ItemTemplate Context="item">
+            <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
+        </ItemTemplate>
+    </MudBreadcrumbs>
+    @* Login Form*@
+    <EditForm Model="_userLogin" OnValidSubmit="Login">
+        <DataAnnotationsValidator />
+        <MudGrid Justify="Justify.Center" Style="margin-bottom: 70px">
+            <MudSimpleTable Style="overflow-x: auto;" Bordered=true Outlined=false Elevation="0">
+                <tbody>
+                    <tr>
+                        <td style="text-align:center">
+
+
+                            <MudItem Style="text-align:center">
+                                <MudImage Src="Images/Logo.png" Alt="Logo image" Style="max-height: 110px" Fluid=true Class="align-center justify-center"> </MudImage>
+                            </MudItem>
+                            <MudPaper Elevation="3">
+                                <MudText Typo="Typo.h6" Class="pt-5 mt-5">
+                                    Login
+                                </MudText>
+                                <MudTextField @bind-Value="_userLogin.Username" Class="mt-5 pl-10 pr-10" Label=Username Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Filled.Person" OnAdornmentClick="OpenDeleteDialog"></MudTextField>
+                                <ValidationMessage For="@(() => _userLogin.Username)" style="color: red; font-size: 12px" />
+                                <MudTextField @bind-Value="_userLogin.Password" Class="mt-5 pl-10 pr-10" Label=Password Variant="Variant.Outlined" Margin="Margin.Dense" InputType="@PasswordInput" Adornment="Adornment.End" AdornmentIcon="@PasswordInputIcon" OnAdornmentClick="ButtonTestclick" AdornmentAriaLabel="Show Password"></MudTextField>
+                                <ValidationMessage For="@(() => _userLogin.Password)" style="color: red; font-size: 12px" />
+                                <MudButton Disabled="@_processing" Class="mt-10 mb-10" Variant="Variant.Filled" Color="Color.Info" ButtonType="ButtonType.Submit">
+                                    @if (_processing)
+                                    {
+                                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                                        <MudText Class="ms-2">Authenticating</MudText>
+                                    }
+                                    else
+                                    {
+                                        <MudText>Sing In</MudText>
+                                    }
+                                </MudButton>
+                            </MudPaper>
+                        </td>
+                    </tr>
+                </tbody>
+            </MudSimpleTable>
+        </MudGrid>
+    </EditForm>
+}
+
+<MudDialog @bind-IsVisible="visibleText" Options="dialogTextOptions">
+    <DialogContent>
+        <MudText Typo="Typo.h6">Help</MudText>
+        <MudText Class="mt-4 mb-4">
+            Enter the Active Directory Username
+        </MudText>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="CloseModal" Variant="Variant.Filled">Accept</MudButton>
+    </DialogActions>
+</MudDialog>
 
 
 @code{
-    private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
+    private List<BreadcrumbItem> _links;
+
+    private List<BreadcrumbItem> _login;
+
+    public bool logged = false;
+
+    private bool _processing = false;
+    public string username;
+    public string password;
+
+    //User
+    private string json = string.Empty;
+    public DataModels.Users user = new();
+
+    public DataModels.UserLogin _userLogin = new();
+
+    async Task ProcessSomething()
     {
-        new BreadcrumbItem("Home", href: "#", disabled: true)
-    }; 
+        _processing = true;
+        await Task.Delay(2000);
+        _processing = false;
+    }
+
+    public double? Amount { get; set; }
+    public int? Weight { get; set; }
+    public string Password { get; set; } = "superstrong123";
+
+    bool isShow;
+    InputType PasswordInput = InputType.Password;
+    string PasswordInputIcon = Icons.Material.Filled.VisibilityOff;
+
+    protected async override Task OnInitializedAsync()
+    {
+        _login = new List<BreadcrumbItem>
+            {
+                new BreadcrumbItem("Login", href: "#", disabled: true)
+            };
+
+        _links = new List<BreadcrumbItem>
+            {
+                new BreadcrumbItem("Home", href: "#", disabled: true)
+            };
+
+        logged = await HasPropertyAsync();
+        if (logged)
+        {
+
+            await GetUserAsync();
+            StateHasChanged();
+        }
+    }
+
+    private async Task<bool> HasPropertyAsync()
+        => await js.InvokeAsync<bool>("localStorage.hasOwnProperty", "user");
+
+    private async Task GetUserAsync()
+    {
+        if (!await TryGetAsync())
+        {
+            user = new();
+        }
+    }
+
+    private async Task<bool> TryGetAsync()
+    {
+        bool hasProperty = await HasPropertyAsync();
+        if (hasProperty)
+        {
+            user = await LocalStorage.GetItemAsync<DataModels.Users>("User");
+        }
+        return hasProperty;
+    }
+
+
+    void ButtonTestclick()
+    {
+        if (isShow)
+        {
+            isShow = false;
+            PasswordInputIcon = Icons.Material.Filled.VisibilityOff;
+            PasswordInput = InputType.Password;
+        }
+        else
+        {
+            isShow = true;
+            PasswordInputIcon = Icons.Material.Filled.Visibility;
+            PasswordInput = InputType.Text;
+        }
+    }
+
+    private async Task Login()
+    {
+
+        _processing = true;
+        var result = await UserLoginService.LoginAD(_userLogin.Username, _userLogin.Password);
+
+
+        if (result != null)
+        {
+
+
+            user = await UsersService.GetUserByObjectIdWithCollections(result.userPrincipalName);
+
+            if (user != null)
+            {
+
+                Snackbar.Clear();
+                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.BottomLeft;
+                Snackbar.Add($"Welcome Back {user.DisplayName}", Severity.Info);
+                logged = true;
+
+                var userInfo = await UsersService.GetUserById(user.ID);
+                await LocalStorage.SetItemAsync<DataModels.Users>("User", userInfo);
+
+                StateHasChanged();
+
+            }
+            else
+            {
+
+                UserNotFound newUser = new();
+                newUser.Name = result.displayName;
+                newUser.ObjectId = result.userPrincipalName;
+                newUser.IsActive = true;
+
+                var response = await UsersService.CreateUnregisteredUser(newUser);
+                if (response != null)
+                {
+                    Snackbar.Clear();
+                    Snackbar.Configuration.PositionClass = Defaults.Classes.Position.BottomLeft;
+                    Snackbar.Add("Unregistered User Added To Database For Admin", Severity.Info);
+                }
+                else
+                    await js.InvokeVoidAsync("alert", "Error, on create user please call your admin!"); // Alert
+
+                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.BottomLeft;
+                Snackbar.Add("User Not Found Please Contact Your Admin", Severity.Warning);
+            }
+        }
+        else
+        {
+            Snackbar.Clear();
+            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.BottomLeft;
+            Snackbar.Add("Error With Username Password Does Not Match", Severity.Error);
+        }
+        _processing = false;
+
+    }
+
+    private bool visibleText = false;
+    private void OpenDeleteDialog()
+    {
+        visibleText = true;
+    }
+    void CloseModal() => visibleText = false;
+    private DialogOptions dialogTextOptions = new() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, Position = DialogPosition.TopCenter };
 }

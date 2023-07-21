@@ -19,6 +19,7 @@ global using DigitalPIR.Client.Services.AreasService;
 global using DigitalPIR.Client.Services.LocationsService;
 global using DigitalPIR.Client.Services.AlertTimeLimitsService;
 global using DigitalPIR.Client.Services.NGTicketsService;
+global using DigitalPIR.Client.Services.LoginService;
 
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
@@ -34,13 +35,6 @@ builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("http://
 //builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("http://10.91.117.12:10203/") });
 
 builder.Services.AddBlazoredLocalStorage();
-
-builder.Services.AddMsalAuthentication(options =>
-{
-    builder.Configuration.Bind("AzureAd", options.ProviderOptions.Authentication);
-    options.ProviderOptions.DefaultAccessTokenScopes
-        .Add("https://graph.microsoft.com/User.Read");
-});
 
 builder.Services.AddMudServices();
 builder.Services.AddScoped<IDefectsCategoryService, DefectsCategoryService>();
@@ -62,6 +56,7 @@ builder.Services.AddScoped<ILocationsService, LocationService>();
 builder.Services.AddScoped<IPartStatusService, PartStatusService>();
 builder.Services.AddScoped<INGTicketService, NGTicketService>();
 builder.Services.AddScoped<IAlertTimeLimitService, AlertTimeLimitService>();
+builder.Services.AddScoped<ILoginService, LoginService>();
 
 await builder.Build().RunAsync();
 

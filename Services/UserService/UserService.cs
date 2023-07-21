@@ -1,4 +1,5 @@
 ﻿using DigitalPIR.Client.DataModels;
+using Microsoft.JSInterop;
 using System.Net.Http.Json;
 using System.Text.Json;
 
@@ -8,11 +9,13 @@ namespace DigitalPIR.Client.Services.UserService
     {
         private readonly HttpClient _http;
         private readonly JsonSerializerOptions _options;
+        private readonly IJSRuntime _js;
 
-        public UserService(HttpClient http)
+        public UserService(HttpClient http, IJSRuntime  jSRuntime)
         {
             _http = http;
             _options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            _js = jSRuntime;
         }
 
         public async Task<List<Users>?> GetUsers()
@@ -35,6 +38,36 @@ namespace DigitalPIR.Client.Services.UserService
             var response = await _http.PostAsJsonAsync("User", user);
             user = await response.Content.ReadFromJsonAsync<Users>();
             return user;
+        }
+
+        public async Task<UserNotFound> CreateUnregisteredUser(UserNotFound _newUser)
+        {
+            var response = await _http.PostAsJsonAsync($"UserNotFound", _newUser);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var newUser = await response.Content.ReadFromJsonAsync<UserNotFound>();
+                return newUser;
+            }
+            else
+            {
+                await _js.InvokeVoidAsync("alert", $"Error Upload Data error: {response.Content.ReadAsStringAsync().Result}");
+            }
+
+            return null;
+
+        }
+
+        public async Task<Users> GetUserByObjectIdWithCollections(string ObjectId)
+        {
+            var response = await _http.GetAsync($"Users/ByObjectId?ObjectId={ObjectId}&collections=true");
+            if (response.IsSuccessStatusCode)
+            {
+                var content = await response.Content.ReadFromJsonAsync<Users>();
+                return content;
+            }
+
+            return null;
         }
 
         public async Task<Users?> UpdateUser(Users user)
