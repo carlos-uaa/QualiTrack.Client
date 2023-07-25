@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "oY7AojAX0uTPKBwVWPYCmjjd0+s1XptBkZyuQSRogAeoL7RI7QKloivWClcdQlSfXvg80G9tTMGCEZzAQyz6Rw==",
+  "dgSpecHash": "auUHjSB0zJErPNbDC+h0BomSE3VX7wvFVVmKknMRYiyjLIRZ0NMZxjchXhqv9EEC6nHqGZx9AYIXdk2MOFMXmg==",
   "success": true,
-  "projectFilePath": "C:\\Users\\carlo\\Source\\Repos\\DigitalPIR.Client.Planta\\DigitalPIR.Client.csproj",
+  "projectFilePath": "C:\\Users\\carlo\\source\\repos\\DigitalPIR.Client.Planta\\DigitalPIR.Client.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\carlo\\.nuget\\packages\\blazored.localstorage\\4.3.0\\blazored.localstorage.4.3.0.nupkg.sha512",
     "C:\\Users\\carlo\\.nuget\\packages\\blazored.typeahead\\4.7.0\\blazored.typeahead.4.7.0.nupkg.sha512",

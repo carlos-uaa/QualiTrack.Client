@@ -3,6 +3,7 @@
 @inject INotificationService NotiService
 @inject IUserService UserService
 @inject IJSRuntime js
+@inject NavigationManager Navigation
 @using DigitalPIR.Client.Pages.Login
 @inject ILocalStorageService LocalStorage
 @using DigitalPIR.Client.Pages.Notifications
@@ -22,11 +23,7 @@
     <Authorized>*@
         <MudLayout>
             <MudAppBar Elevation="0" Color="Color.Info">
-        @if (logged)
-        {
             <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" />
-
-        }
         <MudSpacer />
                 @if(!_drawerOpen){
                     <MudText Typo="Typo.h6" Color="Color.Inherit"><b>Digital PIR</b></MudText>
@@ -34,10 +31,16 @@
                 }
                 @if (logged)
                 {
+                    <MudMenu Class="mr-10" StartIcon="@Icons.Material.Filled.Person" Label="@user.DisplayName" Color="Color.Inherit" Style="color:white" AnchorOrigin="Origin.BottomCenter" TransformOrigin="Origin.TopCenter">
+                        <MudMenuItem Icon="@Icons.Material.Filled.Logout" IconColor="Color.Error" @onclick="BeginLogout">
+                            Log out
+                        </MudMenuItem>
+                    </MudMenu>
                     <MudBadge Visible=@visible Content="@notificationsRemaining" Color="Color.Error" Overlap="true" Class="mx-6 my-4">
                         <MudIconButton Color="Color.Inherit" Edge="Edge.End" Icon="@Icons.Material.Filled.CircleNotifications" OnClick="OpenDialog" />
                     </MudBadge>
                 }
+                
         <MudImage Src="/images/icon_compas.png" Width="40" Height="40" Elevation="25" Class="ml-3" />
             </MudAppBar>
             <MudDrawer @bind-Open="_drawerOpen" Elevation="3" >
@@ -62,6 +65,8 @@
     public bool logged = false;
 
     public List<Models.Notification> Notifications { get; set; }
+    public DataModels.Users user = new();
+
     private bool Loading = false;
 
     private System.Timers.Timer _timer;
@@ -84,6 +89,14 @@
         //if (userInfo.UserType.Position == 3 || userInfo.UserType.Position == 4)
         //    await LocalStorage.SetItemAsync("RelationID", userInfo.UserType.RelationID);
         logged = await HasPropertyAsync();
+        if (logged)
+        {
+
+            await GetUserAsync();
+            
+            StateHasChanged();
+        }
+
         await loadNotifications();
         _timer = new();
         _timer.Interval = 300000;
@@ -93,10 +106,29 @@
             await loadNotifications();
         };
         _timer.Enabled = true;
+        StateHasChanged();
     }
 
     private async Task<bool> HasPropertyAsync()
         => await js.InvokeAsync<bool>("localStorage.hasOwnProperty", "user");
+
+    private async Task GetUserAsync()
+    {
+        if (!await TryGetAsync())
+        {
+            user = new();
+        }
+    }
+
+    private async Task<bool> TryGetAsync()
+    {
+        bool hasProperty = await HasPropertyAsync();
+        if (hasProperty)
+        {
+            user = await LocalStorage.GetItemAsync<DataModels.Users>("user");
+        }
+        return hasProperty;
+    }
 
     private async Task loadNotifications()
     {
@@ -136,5 +168,22 @@
         DialogService.Show<ShowNotifications>("Notifications", closeOnEscapeKey);
         StateHasChanged();
         await loadNotifications();
+    }
+
+    private async Task BeginLogout()
+    {
+        await LogOut();
+        Navigation.NavigateTo("/", true);
+    }
+
+    private async Task LogOut()
+    {
+        if (await HasPropertyAsync())
+        {
+            await js.InvokeAsync<string>("localStorage.removeItem", "user");
+
+        }
+
+        user.DisplayName = "Log in";
     }
 }

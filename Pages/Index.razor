@@ -86,7 +86,7 @@ else
                                     }
                                     else
                                     {
-                                        <MudText>Sing In</MudText>
+                                        <MudText>Sign In</MudText>
                                     }
                                 </MudButton>
                             </MudPaper>
@@ -180,7 +180,7 @@ else
         bool hasProperty = await HasPropertyAsync();
         if (hasProperty)
         {
-            user = await LocalStorage.GetItemAsync<DataModels.Users>("User");
+            user = await LocalStorage.GetItemAsync<DataModels.Users>("user");
         }
         return hasProperty;
     }
@@ -224,7 +224,7 @@ else
                 logged = true;
 
                 var userInfo = await UsersService.GetUserById(user.ID);
-                await LocalStorage.SetItemAsync<DataModels.Users>("User", userInfo);
+                await LocalStorage.SetItemAsync<DataModels.Users>("user", userInfo);
 
                 StateHasChanged();
 

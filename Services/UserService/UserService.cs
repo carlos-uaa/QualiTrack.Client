@@ -60,7 +60,7 @@ namespace DigitalPIR.Client.Services.UserService
 
         public async Task<Users> GetUserByObjectIdWithCollections(string ObjectId)
         {
-            var response = await _http.GetAsync($"Users/ByObjectId?ObjectId={ObjectId}&collections=true");
+            var response = await _http.GetAsync($"User/ByObjectId?ObjectId={ObjectId}&collections=true");
             if (response.IsSuccessStatusCode)
             {
                 var content = await response.Content.ReadFromJsonAsync<Users>();
