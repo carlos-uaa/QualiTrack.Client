@@ -7,6 +7,9 @@
 @inject IFileService FileService
 @inject IJSRuntime JS
 @inject IDialogService DialogService
+@inject ILocalStorageService LocalStorage
+@inject NavigationManager NavManager
+
 
 <PageTitle>Digital PIR | Parts Upload</PageTitle>
 <MudBreadcrumbs Class="mb-10" Items="_links">
@@ -75,6 +78,20 @@
 
     protected async override Task OnInitializedAsync()
     {
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
+
+        Models.Users Logged = await LocalStorage.GetItemAsync<Models.Users>("User");
+
+        if (!Logged.UserType.PartPermits.Create || !Logged.UserType.PartPermits.View)
+        {
+            Snackbar.Add("You do not have permition to see this page", Severity.Error);
+            await JS.InvokeVoidAsync("history.back");
+        }
+
         companies = await CompanyService.GetCompanies();
     }
 
@@ -131,6 +148,8 @@
                 confirmMessage += $"\n Name: {item[0]} \n Reason: {item[1]}";
             }
             await JS.InvokeAsync<bool>("confirm", confirmMessage);
+
+            return;
         }
 
         StateHasChanged();

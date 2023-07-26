@@ -2,6 +2,9 @@
 @inject IDefectsCategoryService DCService
 @inject IJSRuntime JS
 @inject IDialogService DialogService
+@inject ISnackbar Snackbar
+@inject ILocalStorageService LocalStorage
+@inject NavigationManager NavManager
 
 <PageTitle>Digital PIR | Defect Categories</PageTitle>
 <MudBreadcrumbs Class="mb-10" Items="_links">
@@ -40,9 +43,15 @@
                     <MudTd DataLabel="Code">@context.Code</MudTd>
                     <MudTd DataLabel="Plant Code">@context.Description</MudTd>
                     <MudTd>
-                        <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
-                        <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() =>
+                        @if (perms.Update)
+                        {
+                            <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
+                        }
+                        @if (perms.Deactivate)
+                        {
+                            <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() =>
                                 DeleteDefect(context))"></MudIconButton>
+                        }
                     </MudTd>
                 </RowTemplate>
                 <PagerContent>
@@ -51,9 +60,12 @@
             </MudTable>
         }
     </div>
-    <div>
-        <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Add" Color="Color.Tertiary" @onclick="OpenCreateDialog">New Defect Category</MudButton>
-    </div>
+    @if (perms.Create)
+    {
+        <div>
+            <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Add" Color="Color.Tertiary" @onclick="OpenCreateDialog">New Defect Category</MudButton>
+        </div>
+    }
 
 }
 else
@@ -66,6 +78,9 @@ else
     public Models.DefectsCategory defectToUpdate { get; set; } = new Models.DefectsCategory();
 
     private bool dataloaded = false;
+
+    private Models.Users Logged;
+    private Models.Permits perms;
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -84,6 +99,21 @@ else
 
     async Task LoadDefects()
     {
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
+
+        Logged = await LocalStorage.GetItemAsync<Models.Users>("User");
+        perms = Logged.UserType.DefectsPermits;
+
+        if (!perms.View)
+        {
+            Snackbar.Add("You do not have permition to see this page", Severity.Error);
+            await JS.InvokeVoidAsync("history.back");
+        }
+
         defects = await DCService.GetDefects();
     }
 

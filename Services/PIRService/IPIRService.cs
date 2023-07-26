@@ -1,12 +1,14 @@
-﻿namespace DigitalPIR.Client.Services.PIRService
+﻿using DigitalPIR.Client.DTOs;
+
+namespace DigitalPIR.Client.Services.PIRService
 {
     public interface IPIRService
     {
-        Task<List<PIR>> GetPIRs();
+        Task<PirPaginationDto> GetPIRs(int page, int size, int StsFilter, int? FollowSts = null, string? filter = null, DateTime? start = null, DateTime? end = null);
         Task<List<string>> GetPIRsCtrl(int cpId, string? filter = null);
         Task<int> GetTimeStatus(int pirId);
-        Task<List<PIR>> GetPIRsByUser(int id);
-        Task<List<PIR>> GetInactivePIRs();
+        Task<PirPaginationDto> GetPIRsByUser(int id, int page, int size, int StsFilter, int? FollowSts = null, string? filter = null, DateTime? start = null, DateTime? end = null);
+        Task<PirPaginationDto> GetInactivePIRs(int page, int size, int StsFilter, string? filter = null, DateTime? start = null, DateTime? end = null);
         Task<string> GetQR(int id);
         Task<PIR> GetPIRById(int pirId);
         Task<int> CreatePIR(MultipartFormDataContent request);

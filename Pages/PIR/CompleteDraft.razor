@@ -11,6 +11,7 @@
 @inject NavigationManager NavManager
 @inject IJSRuntime JS
 @inject ISnackbar SnackbarService
+@inject ILocalStorageService LocalStorage
 
 <PageTitle>Digital PIR | Edit Draft</PageTitle>
 <MudBreadcrumbs Class="mb-10" Items="_links">
@@ -774,7 +775,7 @@
 @code {
     [Parameter] public int pirID { get; set; }
 
-    private List<Models.PIR> pirs { get; set; }
+    //private List<Models.PIR> pirs { get; set; }
     //private List<Models.PartMaster> parts { get; set; }
     //private List<Models.Company> companies { get; set; }
     //private List<Models.Supplier> suppliers { get; set; }
@@ -831,7 +832,21 @@
 
     async Task LoadData()
     {
-        pirs = await PirService.GetPIRs();
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            SnackbarService.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
+
+        Models.Users Logged = await LocalStorage.GetItemAsync<Models.Users>("User");
+
+        if (!Logged.UserType.PirPermits.Create)
+        {
+            SnackbarService.Add("You do not have permition to see this page", Severity.Error);
+            await JS.InvokeVoidAsync("history.back");
+        }
+
+        //pirs = await PirService.GetPIRs();
         models = await ModelService.GetModel();
         areas = await AreaService.GetAreas();
         defects = await DefectsService.GetDefects();
@@ -1056,23 +1071,23 @@
 
         if(nullables == 0)
         {
-            if (pirs.Count != 0)
-            {
-                LastCN = LastCN + pirs.Where(p => p.ControlNumber.Length > 5 && p.ControlNumber.Substring(1, 2).Contains(year) && p.Status != 3).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
+            //if (pirs.Count != 0)
+            //{
+            //    LastCN = LastCN + pirs.Where(p => p.ControlNumber.Length > 5 && p.ControlNumber.Substring(1, 2).Contains(year) && p.Status != 3).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
 
-                string[] LastConsecutive = LastCN.Split("-");
-                //LastConsecutive = LastCN.Substring(6, 9);
-                LastCNInt = Int32.Parse(LastConsecutive[1]);
-                LastCNInt++;
-                consecutive = LastCNInt.ToString().PadLeft(4, '0');
-            }
-            else
-            {
-                consecutive = "0001";
-            }
+            //    string[] LastConsecutive = LastCN.Split("-");
+            //    //LastConsecutive = LastCN.Substring(6, 9);
+            //    LastCNInt = Int32.Parse(LastConsecutive[1]);
+            //    LastCNInt++;
+            //    consecutive = LastCNInt.ToString().PadLeft(4, '0');
+            //}
+            //else
+            //{
+            //    consecutive = "0001";
+            //}
 
-            pir.ControlNumber = pir.ControlNumber + "-" + consecutive;
-            content.Add(content: new StringContent(pir.ControlNumber),name: "pir.ControlNumber");
+            //pir.ControlNumber = pir.ControlNumber + "-" + consecutive;
+            //content.Add(content: new StringContent(pir.ControlNumber),name: "pir.ControlNumber");
 
             if (await PirService.UpdatePIR(content))
             {

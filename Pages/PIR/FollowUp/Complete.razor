@@ -6,6 +6,7 @@
 @inject INotificationService NotiService
 @inject NavigationManager NavManager
 @inject ISnackbar Snackbar
+@inject IJSRuntime JS
 @inject ILocalStorageService LocalStorage
 
 <PageTitle>Digital PIR | Complete PIR</PageTitle>
@@ -677,7 +678,7 @@
     Models.PIR pir { get; set; } = new Models.PIR();
     public string searchString1 = "";
     public string status = "";
-    public string userLoged = "ADuser";
+    private Models.Users userLoged;
     public string error = "You need to insert a description of the error";
     public bool dataLoaded = false;
     public bool scrap = false;
@@ -700,7 +701,20 @@
 
     private async Task LoadData()
     {
-        userLoged = await LocalStorage.GetItemAsync<string>("DisplayName");
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
+
+        userLoged = await LocalStorage.GetItemAsync<Models.Users>("User");
+
+        if (!userLoged.UserType.PirPermits.View || !userLoged.UserType.PirExtras.CanMarkAsPirComplete)
+        {
+            Snackbar.Add("You do not have permition to see this page", Severity.Error);
+            await JS.InvokeVoidAsync("history.back");
+        }
+
         pir = await PirService.GetPIRById(pirId);
         if (pir.Status == 0)
         {
@@ -731,13 +745,13 @@
         Models.PIR_ActionHistory action = new PIR_ActionHistory
             {
                 Pir = pir,
-                EditedBy = new Models.Users { UserID = await LocalStorage.GetItemAsync<int>("UserID") },
+                EditedBy = new Models.Users { UserID = userLoged.UserID },
                 Type = 0,
                 ActionType = 8,
                 Message = $"PIR Correctly Completed",
                 Date = DateTime.Now
             };
-        if (await PirService.UpdateFollowStatus(pir.PIRID, 6, await LocalStorage.GetItemAsync<int>("UserID")))
+        if (await PirService.UpdateFollowStatus(pir.PIRID, 6, userLoged.UserID))
         {
             await PirService.CreateActionHistory(action);
             Snackbar.Add("The PIR was correctly Completed ", Severity.Success);

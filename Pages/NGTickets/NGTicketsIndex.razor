@@ -33,6 +33,17 @@
                     <MudSpacer />
                     <MudTextField @bind-Value="searchString1" OnKeyUp="@Enter" Label="Search" Adornment="Adornment.Start" IconSize="Size.Medium"></MudTextField>
                     <MudIconButton @onclick="EmptyString" Variant="Variant.Filled" Size="Size.Small" Icon="@Icons.Material.Filled.Clear" Color="Color.Error"></MudIconButton>
+                    @if (current.UserType.NgTicketsExtras.CanMarkAsPartsMovedToWarehouse)
+                    {
+                        <MudSpacer />
+                        <MudButton @onclick="ShowReady" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.CheckCircle" Color="Color.Success">Show Ready</MudButton>
+                    }
+                    @if(ready)
+                    {
+                        <MudSpacer />
+                        <MudButton @onclick="ShowReady" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.CheckCircle" Color="Color.Success">Show All</MudButton>
+                    }
+
                     <MudSpacer />
                     @if(NgPerms.Create)
                     {
@@ -59,13 +70,13 @@
                     @switch (context.Judgement)
                     {
                         case 1:
-                            <span>Accepter</span>
+                            <span>Accepted</span>
                             break;
                         case 2:
                             <span>Rejected</span>
                             break;
                         default:
-                            <span>Under Revition</span>
+                            <span>Under Revision</span>
                             break;
                     }
                 </MudTd>
@@ -114,11 +125,12 @@
                 <MudMenu Size="Size.Small" StartIcon="@Icons.Material.Filled.Construction" Variant="Variant.Outlined" Color="Color.Primary" EndIcon="@Icons.Material.Filled.ExpandMore" Dense=true>
 
                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Info" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>NavToInfo(context)"> Ticket Info</MudMenuItem>
-                    @if((Position == 1 || Position == 2 || Position == 0) && context.Status == 1){
+                    @if (current.UserType.NgTicketsExtras.CanAnalyzeNgTickets && context.Status == 1)
+                    {
                         <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>NavToInfo(context, true)"> Accept/Reject</MudMenuItem>
                     }
 
-                    @if ((Position == 0 || Position == 8) && context.Status == 2)
+                    @if (current.UserType.NgTicketsExtras.CanMarkAsPartsMovedToWarehouse && context.Status == 2)
                     {
                         <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>MoveParts(context)">Set as parts already moved</MudMenuItem>
                     }
@@ -150,12 +162,14 @@
 @code {
     private List<NGTicket> Tickets { get; set; }
     private Permits NgPerms { get; set; }
-    private Models.Users current { get; set; } = new Models.Users();
+    private Models.Users current;
     private List<Models.VehicleModel> Models { get; set; }
-    private int Position { get; set; }
+    //private int Position { get; set; }
 
     private DateTime? filterStart = null;
     private DateTime? filterEnd = null;
+
+    private bool ready;
 
     private bool dataloaded { get; set; }
     private MudTable<DataModels.NGTicket> table;
@@ -177,10 +191,22 @@
 
     protected async Task LoadData()
     {
-        NgPerms = await LocalStorage.GetItemAsync<Permits>("NGT");
-        current.DisplayName = await LocalStorage.GetItemAsync<string>("DisplayName");
-        current.UserID = await LocalStorage.GetItemAsync<int>("UserID");
-        Position = await LocalStorage.GetItemAsync<int>("Position");
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
+
+        current = await LocalStorage.GetItemAsync<Models.Users>("User");
+
+        NgPerms = current.UserType.NgTicketsPermits;
+
+        if (!NgPerms.View)
+        {
+            Snackbar.Add("You do not have permition to see this page", Severity.Error);
+            await JS.InvokeVoidAsync("history.back");
+        }
+
         Models = await ModelService.GetModel();
 
     }
@@ -189,19 +215,17 @@
     {
         DTOs.TicketPaginationDto response = new DTOs.TicketPaginationDto();
 
-        switch (Position)
+        if(current.UserType.Position == 0)
         {
-            case 0:
-                response = await TicketService.GetAll(state.Page + 1, state.PageSize, searchString1, filterStart, filterEnd);
-                break;
-            case 8:
-                response = await TicketService.GetAllReady(state.Page + 1, state.PageSize, searchString1, filterStart, filterEnd);
-                break;
-            case 1:
-            case 2: 
-            case 5:
-                response = await TicketService.GetTicketsByUsr(current.UserID, Position, state.Page + 1, state.PageSize, searchString1, filterStart, filterEnd);
-                break;
+            response = await TicketService.GetAll(state.Page + 1, state.PageSize, searchString1, filterStart, filterEnd);
+        }
+        else if(current.UserType.NgTicketsPermits.Create || current.UserType.NgTicketsExtras.CanAnalyzeNgTickets)
+        {
+            response = await TicketService.GetTicketsByUsr(current.UserID, state.Page + 1, state.PageSize, searchString1, filterStart, filterEnd);
+        }
+        else if(ready || current.UserType.NgTicketsExtras.CanMarkAsPartsMovedToWarehouse)
+        {
+            response = await TicketService.GetAllReady(state.Page + 1, state.PageSize, searchString1, filterStart, filterEnd);
         }
 
         switch (state.SortLabel)
@@ -243,6 +267,11 @@
 
     async Task EmptyString(){
         searchString1 = string.Empty;
+        table.ReloadServerData();
+    }
+
+    async Task ShowReady(){
+        ready = !ready;
         table.ReloadServerData();
     }
 

@@ -211,7 +211,7 @@
                         <MudItem xs="12">
                             <MudGrid>
                                 <MudItem xs="4">
-                                    <MudTextField Label="Made By" Value="@userName" Disabled=true />
+                                    <MudTextField Label="Made By" Value="@loged.DisplayName" Disabled=true />
                                     <br />
                                     @*if (selectCreator)
                                     {
@@ -486,9 +486,9 @@
 
     public string date;
     public int modelid;
-    public string userName;
-    public int? position;
-    public int? madeById;
+    private Models.Users loged;
+    //public int? position;
+    //public int? madeById;
     public int staffid;
     public int companyStaffid;
     public int supplierid;
@@ -537,7 +537,7 @@
     public List<Models.Supplier> suppliers { get; set; }
     public List<Models.DefectsCategory> defects { get; set; }
     //public List<Models.Company> companies { get; set; }
-    public List<Models.PIR> pirs { get; set; }
+    //public List<Models.PIR> pirs { get; set; }
     public List<Models.Areas> areas { get; set; }
     public Models.PartMaster partTofill { get; set; } = new Models.PartMaster();
     public Models.Supplier contacts { get; set; } = new Models.Supplier();
@@ -555,10 +555,22 @@
     }
 
     async Task LoadData(){
-        userName = await LocalStorage.GetItemAsync<string>("DisplayName");
-        madeById = await LocalStorage.GetItemAsync<int?>("UserID");
-        position = await LocalStorage.GetItemAsync<int?>("Position");
-        if(position==1 || position ==0){
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
+
+        loged = await LocalStorage.GetItemAsync<Models.Users>("User");
+
+        if (!loged.UserType.PirPermits.View || !loged.UserType.PirPermits.Create)
+        {
+            Snackbar.Add("You do not have permition to see this page", Severity.Error);
+            await JS.InvokeVoidAsync("history.back");
+        }
+
+
+        if(loged.UserType.PirExtras.CanUpdateTally){
             isPQA = true;
         }
 
@@ -579,27 +591,27 @@
         user = await UserService.GetUsers();
         suppliers = await SupplierService.GetSuppliers();
         defects = await DFService.GetDefects();
-        pirs = await PirService.GetPIRs();
+        //pirs = await PirService.GetPIRs();
         //companies = await CompanyService.GetCompanies();
         areas = await AreaService.GetAreas();
 
         year = pir.Date.Value.ToString("yy");
 
         //LastCN = ControlNumber.Where(c => c.Substring(1, 2).Contains(year)).Last();
-        if (pirs.Where(p=>p.Status != 3).Count() != 0)
-        {
-            LastCN = LastCN + pirs.Where(p => p.ControlNumber.Substring(1, 2).Contains(year) && p.Status != 3).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
+        //if (pirs.Where(p=>p.Status != 3).Count() != 0)
+        //{
+        //    LastCN = LastCN + pirs.Where(p => p.ControlNumber.Substring(1, 2).Contains(year) && p.Status != 3).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
 
-            string[] LastConsecutive = LastCN.Split("-");
-            //LastConsecutive = LastCN.Substring(6, 9);
-            LastCNInt = Int32.Parse(LastConsecutive[1]);
-            LastCNInt++;
-            consecutive = LastCNInt.ToString().PadLeft(4, '0');
-        }
-        else
-        {
-            consecutive = "0001";
-        }
+        //    string[] LastConsecutive = LastCN.Split("-");
+        //    //LastConsecutive = LastCN.Substring(6, 9);
+        //    LastCNInt = Int32.Parse(LastConsecutive[1]);
+        //    LastCNInt++;
+        //    consecutive = LastCNInt.ToString().PadLeft(4, '0');
+        //}
+        //else
+        //{
+        //    consecutive = "0001";
+        //}
 
         pir.Company = await CompanyService.GetCompanyById(companyid);
         selectedCompany = true;
@@ -685,9 +697,9 @@
         if(pir.PreviousPIR != null)
             content.Add(content: new StringContent(pir.PreviousPIR),name: "pir.PreviousPIR");
         content.Add(content: new StringContent(pir.Date.ToString()),name: "pir.Date");
-        if(madeById != null)
+        if(loged != null)
         {
-            content.Add(content: new StringContent(madeById.Value.ToString()), name: "pir.MadeByUserID");
+            content.Add(content: new StringContent(loged.UserID.ToString()), name: "pir.MadeByUserID");
         }
         else
         {
@@ -780,7 +792,7 @@
             if (newPir != -1)
             {
                 Snackbar.Add("The PIR was Created Succesfully ", Severity.Success);
-                notification.MadeBy = await LocalStorage.GetItemAsync<string>("DisplayName");
+                notification.MadeBy = loged.DisplayName;
                 notification.IsAccepted = false;
                 notification.EntryDate = pir.Date.Value;
                 notification.StaffId = user.Where(u => u.UserID == pir.Staff.UserID).FirstOrDefault().UserID;
@@ -873,9 +885,9 @@
         if (pir.PreviousPIR != null)
             content.Add(content: new StringContent(pir.PreviousPIR), name: "pir.PreviousPIR");
         content.Add(content: new StringContent(pir.Date.ToString()), name: "pir.Date");
-        if (madeById != null)
+        if (loged != null)
         {
-            content.Add(content: new StringContent(madeById.Value.ToString()), name: "pir.MadeByUserID");
+            content.Add(content: new StringContent(loged.UserID.ToString()), name: "pir.MadeByUserID");
         }
         content.Add(content: new StringContent(pir.Staff.UserID.ToString()), name: "pir.StaffUserID");
 
@@ -1022,11 +1034,11 @@
     }
 
     public void setModel() => pir.Model = models.Where(m => m.ModelID == modelid).FirstOrDefault();
-    public void setPrevPir() => pir.PreviousPIR = pirs.Where(m => m.PIRID == pirid).FirstOrDefault().ControlNumber;
-    public void setUser() {
-        pir.MadeBy = user.Where(m => m.UserID == madeById).FirstOrDefault();
-        selectCreator = true;
-    }
+    //public void setPrevPir() => pir.PreviousPIR = pirs.Where(m => m.PIRID == pirid).FirstOrDefault().ControlNumber;
+    //public void setUser() {
+    //    pir.MadeBy = user.Where(m => m.UserID == loged).FirstOrDefault();
+    //    selectCreator = true;
+    //}
     public void setStaff() => pir.Staff = user.Where(m => m.UserID == staffid).FirstOrDefault();
     public void setCOMPASStaff() => partTofill.CompasStaff = user.Where(m => m.UserID == relationid).FirstOrDefault();
     public void setCompanyStaff() => pir.Staff = user.Where(m => m.UserID == companyStaffid).FirstOrDefault();

@@ -4,6 +4,9 @@
 @inject IJSRuntime JS
 @inject IDialogService DialogService
 @inject NavigationManager NavManager
+@inject ISnackbar Snackbar
+@inject ILocalStorageService LocalStorage
+
 
 <PageTitle>Digital PIR | Locations </PageTitle>
 <MudBreadcrumbs Class="mb-10" Items="_links">
@@ -50,9 +53,15 @@
                     }
                 </MudTd>
                 <MudTd>
-                    <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
-                    <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() =>
+                    @if (perms.Update)
+                    {
+                        <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
+                    }
+                    @if (perms.Deactivate)
+                    {
+                        <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() =>
                                     DeleteLocation(context))"></MudIconButton>
+                    }
                 </MudTd>
             }
         </RowTemplate>
@@ -60,7 +69,10 @@
             <MudTablePager />
         </PagerContent>
     </MudTable>
-    <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Add" Color="Color.Tertiary" @onclick="OpenCreateDialog">New Location</MudButton>
+    @if (perms.Create)
+    {
+        <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Add" Color="Color.Tertiary" @onclick="OpenCreateDialog">New Location</MudButton>
+    }
 }
 else
 {
@@ -73,6 +85,9 @@ else
     public Locations locationToUpdate { get; set; } = new Locations();
 
     private bool dataloaded = false;
+
+    private Models.Users Logged;
+    private Models.Permits perms;
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -96,6 +111,22 @@ else
 
     async Task LoadLocations()
     {
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
+
+        Logged = await LocalStorage.GetItemAsync<Models.Users>("User");
+        perms = Logged.UserType.LocationPermits;
+
+        if (!perms.View)
+        {
+            Snackbar.Add("You do not have permition to see this page", Severity.Error);
+            await JS.InvokeVoidAsync("history.back");
+        }
+
+
         locations = await LocationsService.GetLocations();
     }
 

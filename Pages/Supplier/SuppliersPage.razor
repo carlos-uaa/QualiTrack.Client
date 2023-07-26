@@ -3,6 +3,8 @@
 @inject ISupplierService SupplierService
 @inject IDialogService DialogService
 @inject NavigationManager NavManager
+@inject ISnackbar Snackbar
+@inject ILocalStorageService LocalStorage
 
 <PageTitle>Digital PIR | Suppliers</PageTitle>
 <MudBreadcrumbs Class="mb-10" Items="_links">
@@ -43,9 +45,15 @@
                 <MudTd>@context.SupplierNumber</MudTd>
                 <MudTd>@context.CountryCode</MudTd>
                 <MudTd>
-                    <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
-                    <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() =>
-                    DeleteSupplier(context))"></MudIconButton>
+                    @if (perms.Update)
+                    {
+                        <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
+                    }
+                    @if (perms.Deactivate)
+                    {
+                        <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() =>
+                        DeleteSupplier(context))"></MudIconButton>
+                    }
                 </MudTd>
             </RowTemplate>
             <PagerContent>
@@ -54,7 +62,10 @@
         </MudTable>
         <br />
     }
-    <MudButton @onclick="OpenCreateDialog" Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Add" Color="Color.Tertiary">New Supplier</MudButton>
+    @if (perms.Create)
+    {
+        <MudButton @onclick="OpenCreateDialog" Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Add" Color="Color.Tertiary">New Supplier</MudButton>
+    }
 }
 else
 {
@@ -66,6 +77,9 @@ else
     private SupplierForm  UpdateModal { get; set; }
     public List<Models.Supplier> suppliers { get; set; }
     public Models.Supplier updatesupplier { get; set; } = new Models.Supplier();
+
+    private Models.Users Logged;
+    private Models.Permits perms;
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -85,6 +99,21 @@ else
 
     async Task LoadSuppliers()
     {
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
+
+        Logged = await LocalStorage.GetItemAsync<Models.Users>("User");
+        perms = Logged.UserType.SupplierPermits;
+
+        if (!perms.View)
+        {
+            Snackbar.Add("You do not have permition to see this page", Severity.Error);
+            await JS.InvokeVoidAsync("history.back");
+        }
+
         suppliers = await SupplierService.GetSuppliers();
     }
 

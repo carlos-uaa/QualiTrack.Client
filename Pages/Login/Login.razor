@@ -5,21 +5,9 @@
 @inject NavigationManager NavManager
 @inject IDialogService DialogService
 
-<style>
-    a:link, a:visited {
-        background-color: #348285;
-        color: black;
-        padding: 14px 25px;
-        text-align: center;
-        text-decoration: none;
-        display: inline-block;
-    }
 
-    a:hover, a:active {
-        background-color: cadetblue;
-    }
-</style>
 
+<MudThemeProvider @ref="@_mudThemeProvider" @bind-IsDarkMode="@_isDarkMode" />
 <MudPaper Class="pa-16 ma-2" Elevation="3" Style="border-color: #1976D2">
     <MudGrid>
         <MudItem xs="12" sm="7">
@@ -59,6 +47,25 @@
         DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
         var dialog = DialogService.Show<CreateNotiication>("New Notification", closeOnEscapeKey);
         var result = await dialog.Result;
+        StateHasChanged();
+    }
+
+    private bool _isDarkMode;
+    private MudThemeProvider _mudThemeProvider;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _isDarkMode = await _mudThemeProvider.GetSystemPreference();
+            //await _mudThemeProvider.WatchSystemPreference(OnSystemPreferenceChanged);
+            StateHasChanged();
+        }
+    }
+
+    private async Task OnSystemPreferenceChanged(bool newValue)
+    {
+        _isDarkMode = newValue;
         StateHasChanged();
     }
 }

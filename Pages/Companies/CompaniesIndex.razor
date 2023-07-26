@@ -2,6 +2,9 @@
 @inject ICompanyService CService
 @inject IJSRuntime JS
 @inject IDialogService DialogService
+@inject ISnackbar Snackbar
+@inject ILocalStorageService LocalStorage
+@inject NavigationManager NavManager
 
 <PageTitle>Digital PIR | Companies</PageTitle>
 <MudBreadcrumbs Class="mb-10" Items="_links">
@@ -52,9 +55,15 @@
                             }
                         </MudTd>
                         <MudTd>
-                            <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
-                            <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() =>
+                            @if (perms.Update)
+                            {
+                                <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
+                            }
+                            @if (perms.Deactivate)
+                            {
+                                <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() =>
                                 DeleteCompany(context))"></MudIconButton>
+                            }
                         </MudTd>
                     </RowTemplate>
                     <PagerContent>
@@ -66,7 +75,10 @@
             <br />
         }
     </div>
-    <MudButton @onclick="OpenCreateDialog" Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Add" Color="Color.Tertiary">Create Company</MudButton>
+    @if (perms.Create)
+    {
+        <MudButton @onclick="OpenCreateDialog" Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Add" Color="Color.Tertiary">Create Company</MudButton>
+    }
 }
 else
 {
@@ -78,6 +90,9 @@ else
     public Models.Company companyToUpdate { get; set; } = new Models.Company();
 
     private bool dataloaded = false;
+
+    private Models.Users Logged;
+    private Models.Permits perms;
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -96,6 +111,21 @@ else
 
     async Task LoadCompanies()
     {
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
+
+        Logged = await LocalStorage.GetItemAsync<Models.Users>("User");
+        perms = Logged.UserType.CompaniesPermits;
+
+        if (!perms.View)
+        {
+            Snackbar.Add("You do not have permition to see this page", Severity.Error);
+            await JS.InvokeVoidAsync("history.back");
+        }
+
         Companies = await CService.GetCompanies();
     }
 

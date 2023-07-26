@@ -495,7 +495,7 @@
     Models.PIR pir { get; set; } = new Models.PIR();
     public string searchString1 = "";
     public string status = "";
-    public string userLoged = "ADuser";
+    private Models.Users userLoged;
     public string error = "You need to insert a description of the error";
     public bool dataLoaded = false;
     public bool scrap = false;
@@ -518,7 +518,10 @@
 
     private async Task LoadData()
     {
-        userLoged = await LocalStorage.GetItemAsync<string>("DisplayName");
+        if (!await LocalStorage.ContainKeyAsync("User"))
+            return;
+
+        userLoged = await LocalStorage.GetItemAsync<Models.Users>("User");
         
         pir = await PirService.GetPIRById(pirId);
         if (pir.Status == 0)
@@ -548,7 +551,7 @@
     public async Task NotificateError()
     {
         notification.EntryDate = DateTime.Now;
-        notification.MadeBy = await LocalStorage.GetItemAsync<string>("DisplayName");
+        notification.MadeBy = userLoged.DisplayName;
         notification.NotificationType = "RevisionError";
         notification.TargetRelation = pir.PIRID;
         notification.StaffId = pir.MadeBy.UserID;
@@ -570,7 +573,7 @@
         Models.PIR_ActionHistory action = new PIR_ActionHistory
             {
                 Pir = pir,
-                EditedBy = new Models.Users { UserID = await LocalStorage.GetItemAsync<int>("UserID") },
+                EditedBy = new Models.Users { UserID = userLoged.UserID },
                 Type = 0,
                 ActionType = 2,
                 Message = $"Reject in {pir.Company.CompanyName} Revision",
@@ -585,13 +588,13 @@
         Models.PIR_ActionHistory action = new PIR_ActionHistory
             {
                 Pir = pir,
-                EditedBy = new Models.Users { UserID = await LocalStorage.GetItemAsync<int>("UserID") },
+                EditedBy = new Models.Users { UserID = userLoged.UserID },
                 Type = 0,
                 ActionType = 2,
                 Message = $"Success {pir.Company.CompanyName} Revision",
                 Date = DateTime.Now
             };
-        if (await PirService.UpdateFollowStatus(pir.PIRID, 2, await LocalStorage.GetItemAsync<int>("UserID")))
+        if (await PirService.UpdateFollowStatus(pir.PIRID, 2, userLoged.UserID ))
         {
             await PirService.CreateActionHistory(action);
             Snackbar.Add("The Revision was correctly finished ", Severity.Success);

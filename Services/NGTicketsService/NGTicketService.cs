@@ -32,9 +32,9 @@ namespace DigitalPIR.Client.Services.NGTicketsService
             return await _http.GetFromJsonAsync<NGTicket>($"NGTickets/{tid}");
         }
 
-        public async Task<TicketPaginationDto> GetTicketsByUsr(int uid, int position, int page, int size, string? filter = null, DateTime? start = null, DateTime? end = null)
+        public async Task<TicketPaginationDto> GetTicketsByUsr(int uid, int page, int size, string? filter = null, DateTime? start = null, DateTime? end = null)
         {
-            return await _http.GetFromJsonAsync<TicketPaginationDto>($"NGTickets?position={position}&&uid={uid}&&page={page}&&entries={size}&&filter={filter}&&start={start}&&end={end}");
+            return await _http.GetFromJsonAsync<TicketPaginationDto>($"NGTickets?uid={uid}&&page={page}&&entries={size}&&filter={filter}&&start={start}&&end={end}");
         }
 
         public async Task<bool> CreateTicket(MultipartFormDataContent content)

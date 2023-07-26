@@ -75,21 +75,23 @@
                             }
                             else
                             {
-                                @if (EvidenceUri != null )
+                                @if (EvidenceUri != null)
                                 {
                                     <MudListItem Icon="@Icons.Material.Filled.AttachFile">
-                                        @if (NewEvidence.ContentType.StartsWith("image/"))
-                                        {
-                                            <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@EvidenceUri" Elevation="25" Class="rounded-lg" />
+                                        @if(NewEvidence != null){
+                                            @if (NewEvidence.ContentType.StartsWith("image/"))
+                                            {
+                                                <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@EvidenceUri" Elevation="25" Class="rounded-lg" />
+                                            }
+                                            else if (NewEvidence.ContentType.StartsWith("video/"))
+                                            {
+                                                <video width="400" height="200" controls>
+                                                    <source src="@EvidenceUri">
+                                                    Your browser does not support the video tag.
+                                                </video>
+                                            }
                                         }
-                                        else if (NewEvidence.ContentType.StartsWith("video/"))
-                                        {
-                                            <video width="400" height="200" controls>
-                                                <source src="@EvidenceUri">
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        }
-                                        <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Cancel" Color="Color.Error" @onclick="@(()=>EvidenceUri = null)"></MudIconButton>
+                                        <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Cancel" Color="Color.Error" @onclick="@(()=>Clear())"></MudIconButton>
                                         <!--Este de aqui nomas remueve el que se haya cargado del lado cliente-->
                                     </MudListItem>
                                 }
@@ -622,12 +624,16 @@
 
     private async Task Clear2()
     {
-        if(TickID != null)
+        if(TickID != null && Ticket.File4M != null)
         {
             if(await JS.InvokeAsync<bool>("confirm", "This will delete previous uploaded 4M file"))
             {
                 old4M = true;
                 Ticket.File4M = null;
+            }
+            else
+            {
+                return;                
             }
         }
 
@@ -641,19 +647,23 @@
 
     private async Task Clear()
     {
-        if(TickID != null)
+        if(TickID != null && Ticket.Evidence != null)
         {
             if(await JS.InvokeAsync<bool>("confirm", "This will delete previous uploaded evidence"))
             {
                 oldEvidence = true;
                 Ticket.Evidence = null;
             }
+            else
+            {
+                return;                
+            }
         }
 
         NewEvidence = null;
         EvidenceUri = null;
 
-        upload = true;
+        StateHasChanged();
         await Task.Delay(100);
     }
 

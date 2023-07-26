@@ -24,6 +24,16 @@ namespace DigitalPIR.Client.DataModels
         public Permits SupplierPermits { get; set; }
         public Permits UsersPermits { get; set; }
         public Permits UserTypesPermits { get; set; }
+        public Permits AlertTimePermits { get; set; }
+        public Permits LocationPermits { get; set; }
+
+        public PirExtraPermits PirExtras { get; set; }
+        public PartStatusExtraPermits PartStatusExtras { get; set; }
+        public NgTicketsExtraPermits NgTicketsExtras { get; set; }
+
+        public DirectivesPermits Directives { get; set; }
+
+        public int? WhenCanPirsBeSeen { get; set; }
 
         public int Position { get; set; }
 
@@ -31,5 +41,69 @@ namespace DigitalPIR.Client.DataModels
 
         [Required]
         public bool IsActive { get; set; } = true;
+    }
+
+    public class PirExtraPermits
+    {
+        public bool CanSendToStaff { get; set; }
+        public bool CanAnalyzeStaff { get; set; }
+        public bool CanUpdateTally { get; set; }
+        public bool CanAnalyzeSupplier { get; set; }
+        public bool CanUploadPS { get; set; }
+        public bool CanUploadCdCp { get; set; }
+        public bool CanMarkAsSendParts { get; set; }
+        public bool CanMarkAsPirComplete { get; set; }
+        public bool CanMarkAsEscalation { get; set; }
+        public bool CanAnalyze8DFiles { get; set; }
+
+        public void set(int S, int A, int UT, int AS, int UP, int UC, int SP, int PC, int E, int A8)
+        {
+            CanSendToStaff = Convert.ToBoolean(S);
+            CanAnalyzeStaff = Convert.ToBoolean(A);
+            CanUpdateTally = Convert.ToBoolean(UT);
+            CanAnalyzeSupplier = Convert.ToBoolean(AS);
+            CanUploadPS = Convert.ToBoolean(UP);
+            CanUploadCdCp = Convert.ToBoolean(UC);
+            CanMarkAsSendParts = Convert.ToBoolean(SP);
+            CanMarkAsPirComplete = Convert.ToBoolean(PC);
+            CanMarkAsEscalation = Convert.ToBoolean(E);
+            CanAnalyze8DFiles = Convert.ToBoolean(A8);
+        }
+    }
+
+    public class PartStatusExtraPermits
+    {
+        public bool CanMarkAsPartsMovedToReciving { get; set; }
+        public bool CanMarkAsPartsPacked { get; set; }
+        public bool CanUploadFiles { get; set; }
+
+        public void set(int PM, int PP, int CU)
+        {
+            CanMarkAsPartsMovedToReciving = Convert.ToBoolean(PM);
+            CanMarkAsPartsPacked = Convert.ToBoolean(PP);
+            CanUploadFiles = Convert.ToBoolean(CU);
+        }
+    }
+
+    public class NgTicketsExtraPermits
+    {
+        public bool CanAnalyzeNgTickets { get; set; }
+        public bool CanMarkAsPartsMovedToWarehouse { get; set; }
+
+        public void set(int A, int MM)
+        {
+            CanAnalyzeNgTickets = Convert.ToBoolean(A);
+            CanMarkAsPartsMovedToWarehouse = Convert.ToBoolean(MM);
+        }
+    }
+
+    public class DirectivesPermits
+    {
+        public bool CanUpdateDates { get; set; }
+
+        public void set(int D)
+        {
+            CanUpdateDates = Convert.ToBoolean(D);
+        }
     }
 }

@@ -9,6 +9,7 @@
 @inject ISnackbar Snackbar
 @inject ILocalStorageService LocalStorage
 @inject IPartStatusService PartStatus
+@inject IJSRuntime JS
 
 <PageTitle>Digital PIR | Send Parts</PageTitle>
 <MudBreadcrumbs Class="mb-10" Items="_links">
@@ -680,6 +681,8 @@
     public bool scrap = false;
     public bool visibleForNoti = false;
 
+    private Models.Users Logged;
+
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -697,6 +700,20 @@
 
     private async Task LoadData()
     {
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
+
+        Logged = await LocalStorage.GetItemAsync<Models.Users>("User");
+
+        if (!Logged.UserType.PirPermits.View || !Logged.UserType.PirExtras.CanMarkAsSendParts)
+        {
+            Snackbar.Add("You do not have permition to see this page", Severity.Error);
+            await JS.InvokeVoidAsync("history.back");
+        }
+
         pir = await PirService.GetPIRById(pirId);
         if (pir.Status == 0)
         {
@@ -724,10 +741,11 @@
 
     public async Task RevisionFinished()
     {
+
         Models.PIR_ActionHistory action = new PIR_ActionHistory
         {
             Pir = pir,
-            EditedBy = new Models.Users { UserID = await LocalStorage.GetItemAsync<int>("UserID") },
+            EditedBy = new Models.Users { UserID = Logged.UserID },
             Type = 0,
             ActionType = 7,
             Message = $"Success Parts Semt",
@@ -735,14 +753,14 @@
         };
 
         Models.Notification noti = new Models.Notification();
-        noti.MadeBy = new Models.Users { UserID = await LocalStorage.GetItemAsync<int>("UserID") }.DisplayName;
+        noti.MadeBy = Logged.DisplayName;
         noti.NotificationType = "LogisticNotification";
         noti.EntryDate = DateTime.Now;
         noti.TargetRelation = pir.PIRID;
         noti.Message = $"The PIR {pir.ControlNumber} is ready to star the parts sent process";
         //noti.StaffId = 
 
-        if (await PirService.UpdateFollowStatus(pir.PIRID, 5, await LocalStorage.GetItemAsync<int>("UserID")))
+        if (await PirService.UpdateFollowStatus(pir.PIRID, 5, Logged.UserID))
         {
             await PirService.CreateActionHistory(action);
 

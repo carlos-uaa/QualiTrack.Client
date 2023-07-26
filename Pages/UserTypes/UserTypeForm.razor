@@ -29,19 +29,22 @@
             <br/>
             @if (useTemplate)
             {
-                <MudSelect T=int Label="Template" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@type.Position">
-                    <MudSelectItem Disabled="true" Value="0">Select a Template</MudSelectItem>
-                    <MudSelectItem Value = "0">Admin</MudSelectItem>
-                    <MudSelectItem Value = "1">PQA Engineer/Staff</MudSelectItem>
-                    <MudSelectItem Value = "2">PQA Technician</MudSelectItem>
-                    <MudSelectItem Value = "3">Mother Company Staff</MudSelectItem>
-                    <MudSelectItem Value = "4">Supplier</MudSelectItem>
-                    <MudSelectItem Value = "5">VQA / VA / Production</MudSelectItem>
-                    <MudSelectItem Value = "6">Claim Management</MudSelectItem>
-                    <MudSelectItem Value = "7">IBL</MudSelectItem>
-                    <MudSelectItem Value = "8">Material Handling</MudSelectItem>
-                    <MudSelectItem Value = "9">Production Controller</MudSelectItem>
-                    <MudSelectItem Value = "10">Receiving</MudSelectItem>
+                <MudSelect T=int? Label="Template" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@template">
+                    <MudSelectItem T=int? Disabled="true" Value="null">Select a Template</MudSelectItem>
+                    <MudSelectItem T=int? Value = "0">Admin</MudSelectItem>
+                    <MudSelectItem T=int? Value = "1">PQA Engineer/Staff</MudSelectItem>
+                    <MudSelectItem T=int? Value = "2">PQA Technician</MudSelectItem>
+                    <MudSelectItem T=int? Value = "3">Mother Company Staff</MudSelectItem>
+                    <MudSelectItem T=int? Value = "4">Supplier</MudSelectItem>
+                    <MudSelectItem T=int? Value = "5">VQA</MudSelectItem>
+                    <MudSelectItem T=int? Value = "5">VA</MudSelectItem>
+                    <MudSelectItem T=int? Value = "5">Production</MudSelectItem>
+                    <MudSelectItem T=int? Value = "6">Claim Management</MudSelectItem>
+                    <MudSelectItem T=int? Value = "7">IBL</MudSelectItem>
+                    <MudSelectItem T=int? Value = "8">Material Handling</MudSelectItem>
+                    <MudSelectItem T=int? Value = "9">Production Controller</MudSelectItem>
+                    <MudSelectItem T=int? Value = "10">Receiving</MudSelectItem>
+                    <MudSelectItem T=int? Value="11">PQA NG CONTROLLER</MudSelectItem>
                 </MudSelect>
                 
             }     
@@ -49,17 +52,20 @@
             {
                 <MudSelect T=int Label="Position" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@type.Position">
                     <MudSelectItem Disabled="true" Value="0">Select a Position</MudSelectItem>
-                    <MudSelectItem Value = "0">Admin</MudSelectItem>
-                    <MudSelectItem Value = "1">PQA Engineer/Staff</MudSelectItem>
-                    <MudSelectItem Value = "2">PQA Technician</MudSelectItem>
-                    <MudSelectItem Value = "3">Mother Company Staff</MudSelectItem>
-                    <MudSelectItem Value = "4">Supplier</MudSelectItem>
-                    <MudSelectItem Value = "5">VQA / VA / Production</MudSelectItem>
-                    <MudSelectItem Value = "6">Claim Management</MudSelectItem>
-                    <MudSelectItem Value = "7">IBL</MudSelectItem>
-                    <MudSelectItem Value = "8">Material Handling</MudSelectItem>
-                    <MudSelectItem Value = "9">Production Controller</MudSelectItem>
-                    <MudSelectItem Value = "10">Receiving</MudSelectItem>
+                    <MudSelectItem T=int? Value="0">Admin</MudSelectItem>
+                    <MudSelectItem T=int? Value="1">PQA Engineer/Staff</MudSelectItem>
+                    <MudSelectItem T=int? Value="2">PQA Technician</MudSelectItem>
+                    <MudSelectItem T=int? Value="3">Mother Company Staff</MudSelectItem>
+                    <MudSelectItem T=int? Value="4">Supplier</MudSelectItem>
+                    <MudSelectItem T=int? Value="5">VQA</MudSelectItem>
+                    <MudSelectItem T=int? Value="5">VA</MudSelectItem>
+                    <MudSelectItem T=int? Value="5">Production</MudSelectItem>
+                    <MudSelectItem T=int? Value="6">Claim Management</MudSelectItem>
+                    <MudSelectItem T=int? Value="7">IBL</MudSelectItem>
+                    <MudSelectItem T=int? Value="8">Material Handling</MudSelectItem>
+                    <MudSelectItem T=int? Value="9">Production Controller</MudSelectItem>
+                    <MudSelectItem T=int? Value="10">Receiving</MudSelectItem>
+                    <MudSelectItem T=int? Value="11">PQA NG CONTROLLER</MudSelectItem>
                 </MudSelect>
 
             }
@@ -95,6 +101,21 @@
                     </MudSelect>
                     break;
             }
+            @if(!useTemplate)
+            {
+                <MudSelect T=int? Label="When Can The Role See PIRS" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@type.WhenCanPirsBeSeen">
+                    <MudSelectItem T=int? Disabled="true" Value="null">Select a Status</MudSelectItem>
+                    <MudSelectItem T=int? Value="0">When Created</MudSelectItem>
+                    <MudSelectItem T=int? Value="1">When Sent to Staff</MudSelectItem>
+                    <MudSelectItem T=int? Value="3">When Sent to Supplier</MudSelectItem>
+                    <MudSelectItem T=int? Value="2">When it's ready to upload PS documentation</MudSelectItem>
+                    <MudSelectItem T=int? Value="10">When it's ready to upload CDCP documentation</MudSelectItem>
+                    <MudSelectItem T=int? Value="4">When it's ready to Send Parts'</MudSelectItem>
+                    <MudSelectItem T=int? Value="5">When parts are sent</MudSelectItem>
+                    <MudSelectItem T=int? Value="6">When it's completed'</MudSelectItem>
+                    <MudSelectItem T=int? Disabled="true" Value="null">Won't see PIRS</MudSelectItem>
+                </MudSelect>
+            }
         </DialogContent>
         <DialogActions>
             <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info" OnClick="Submit">@ButtonText</MudButton>
@@ -115,7 +136,7 @@
 
     public bool useTemplate = true;
 
-    //public int template { get; set; } = -1;
+    public int? template { get; set; } = null;
 
     public int compId;
     public int supId;
@@ -155,6 +176,12 @@
         type.SupplierPermits ??= new DataModels.Permits();
         type.UsersPermits ??= new DataModels.Permits();
         type.UserTypesPermits ??= new DataModels.Permits();
+        type.AlertTimePermits ??= new DataModels.Permits();
+        type.LocationPermits ??= new DataModels.Permits();
+        type.PirExtras ??= new DataModels.PirExtraPermits();
+        type.PartStatusExtras ??= new DataModels.PartStatusExtraPermits();
+        type.NgTicketsExtras ??= new DataModels.NgTicketsExtraPermits();
+        type.Directives ??= new DataModels.DirectivesPermits();
     }
 
     private void SelectedOption(int template)
@@ -169,60 +196,104 @@
                 type.PartPermits.set(1, 1, 1, 1, 1);     type.PirPermits.set(1, 1, 1, 1, 1);
                 type.PlantsPermits.set(1, 1, 1, 1, 1);   type.SupplierPermits.set(1, 1, 1, 1, 1);
                 type.UsersPermits.set(1, 1, 1, 1, 1);    type.UserTypesPermits.set(1, 1, 1, 1, 1);
+                type.AlertTimePermits.set(1, 1, 1, 1, 1);type.LocationPermits.set(1, 1, 1, 1, 1);
+                type.PirExtras.set(1,1,1,1,1,1,1,1,1,1); type.PartStatusExtras.set(1,1,1); type.NgTicketsExtras.set(1,1);
+                type.WhenCanPirsBeSeen = 0;
                 break;
             case 1:
-                type.PirPermits.set(1,1,1,0,0);
+                type.PirPermits.set(1,1,1,0,0); type.PirExtras.set(1,1,1,0,0,0,0,0,0,0); type.NgTicketsExtras.set(1,0);
+
+                ResetPerms(Pir: false, PE: false, NGE: false);
+
+                type.WhenCanPirsBeSeen = 1;
                 type.Position = 1;
                 break;
             case 2:
-                type._8DPermits.set(1, 1, 1, 1, 1);
-                type.AreasPermits.set(0, 0, 0, 0, 0);    type.CompaniesPermits.set(0, 0, 0, 0, 0);
-                type.ContactsPermits.set(0, 0, 0, 0, 0); type.DefectsPermits.set(0, 0, 0, 0, 0);
-                type.ModelsPermits.set(0, 0, 0, 0, 0);   type.NgTicketsPermits.set(0, 0, 0, 0, 0);
-                type.PartPermits.set(0, 0, 0, 0, 0);     type.PirPermits.set(1, 1, 1, 0, 0);
-                type.PlantsPermits.set(0, 0, 0, 0, 0);   type.SupplierPermits.set(0, 0, 0, 0, 0);
-                type.UsersPermits.set(0, 0, 0, 0, 0);    type.UserTypesPermits.set(0, 0, 0, 0, 0);
-                type.Position = 2;
+                type.PirPermits.set(1,1,1,0,0); type.NgTicketsExtras.set(1,0); type.PirExtras.set(1,0,0,0,0,0,0,0,0,0);
+
+                ResetPerms(Pir:false, NGE: false, PE: false);
+
+                type.WhenCanPirsBeSeen = 0;
+                type.Position = 1;
                 break;
             case 3:
                 type.PirPermits.set(1, 0, 0, 0, 0);
+
+                ResetPerms(Pir: false);
+
+                type.WhenCanPirsBeSeen = 3;
                 type.Position = 3;
                 break;
             case 4:
-                type.PirPermits.set(1, 0, 0, 0, 0);
+                type.PirPermits.set(1, 0, 0, 0, 0); type.PirExtras.set(0,0,0,1,0,0,0,0,0,0);
+
+                ResetPerms(Pir: false, PE: false);
+
+                type.WhenCanPirsBeSeen = 3;
                 type.Position = 4;
                 break;
             case 5:
                 type.NgTicketsPermits.set(1, 1, 1, 1, 0);
-                type.Position = 5;
+
+                ResetPerms(NgTkt: false);
+
+                type.WhenCanPirsBeSeen = 6;
+                type.Position = 1;
                 break;
             case 6: 
-                type.PirPermits.set(1, 0, 0, 0, 0);
-                type.Position = 6; 
+                type.PirPermits.set(1, 0, 0, 0, 0); type.PirExtras.set(0, 0, 0, 0, 1, 0, 0, 0, 0, 0);
+
+                ResetPerms(Pir: false, PE: false);
+
+                type.WhenCanPirsBeSeen = 3;
+                type.Position = 1; 
                 break;
             case 7:
-                type.PirPermits.set(1, 0, 0, 0, 0);
-                type.Position = 7; 
+                type.PirPermits.set(1, 0, 0, 0, 0); type.PirExtras.set(0, 0, 0, 0, 1, 1, 0, 0, 0, 0);
+
+                ResetPerms(Pir: false, PE: false);
+
+                type.WhenCanPirsBeSeen = 2;
+                type.Position = 1; 
                 break;
             case 8:
-                type.PirPermits.set(1, 0, 0, 0, 0);
-                type.NgTicketsPermits.set(1, 0, 0, 0, 0);
-                type.Position = 8; 
+                type.PirPermits.set(1, 0, 0, 0, 0); type.NgTicketsPermits.set(1, 0, 0, 0, 0);
+
+                ResetPerms(Pir: false, NgTkt: false);
+
+                type.WhenCanPirsBeSeen = 0;
+                type.Position = 1; 
                 break;
             case 9:
                 type.PirPermits.set(1, 0, 0, 0, 0);
-                type.Position = 9; 
+
+                ResetPerms(Pir: false);
+
+                type.WhenCanPirsBeSeen = 3;
+                type.Position = 1; 
                 break;
             case 10:
+                type.PirPermits.set(1, 0, 0, 0, 0); type.PirExtras.set(0, 0, 0, 0, 1, 1, 0, 0, 0, 0);
+
+                ResetPerms(Pir: false, PE: false);
+
+                type.WhenCanPirsBeSeen = 2;
+                type.Position = 1;
+                break;
+            case 11:
                 type.PirPermits.set(1, 0, 0, 0, 0);
-                type.Position = 10;
+
+                ResetPerms(Pir: false);
+
+                type.WhenCanPirsBeSeen = 10;
+                type.Position = 1;
                 break;
         }
 
         // call your stuff
     }
 
-    public void ParametersSaved(int[,] perms)
+    public void ParametersSaved(int[,] perms, Models.PirExtraPermits PiE, Models.PartStatusExtraPermits PsE, Models.NgTicketsExtraPermits NgE)
     {
         type.AreasPermits.set(perms[0, 0], perms[0, 1], perms[0, 2], perms[0, 3], perms[0, 4]);    type.CompaniesPermits.set(perms[1, 0], perms[1, 1], perms[1, 2], perms[1, 3], perms[1, 4]);
         type.ContactsPermits.set(perms[2, 0], perms[2, 1], perms[2, 2], perms[2, 3], perms[2, 4]); type.DefectsPermits.set(perms[3, 0], perms[3, 1], perms[3, 2], perms[3, 3], perms[3, 4]);
@@ -230,14 +301,27 @@
         type.PartPermits.set(perms[6, 0], perms[6, 1], perms[6, 2], perms[6, 3], perms[6, 4]);     type.PirPermits.set(perms[7, 0], perms[7, 1], perms[7, 2], perms[7, 3], perms[7, 4]);
         type.PlantsPermits.set(perms[8, 0], perms[8, 1], perms[8, 2], perms[8, 3], perms[8, 4]);   type.SupplierPermits.set(perms[9, 0], perms[9, 1], perms[9, 2], perms[9, 3], perms[9, 4]);
         type.UsersPermits.set(perms[10, 0], perms[10, 1], perms[10, 2], perms[10, 3], perms[10, 4]);    type.UserTypesPermits.set(perms[11, 0], perms[11, 1], perms[11, 2], perms[11, 3], perms[11, 4]);
-        type._8DPermits.set(perms[12, 0], perms[12, 1], perms[12, 2], perms[12, 3], perms[12, 4]);
+        type._8DPermits.set(perms[12, 0], perms[12, 1], perms[12, 2], perms[12, 3], perms[12, 4]); type.AlertTimePermits.set(perms[13, 0], perms[13, 1], perms[13, 2], perms[13, 3], perms[13, 4]);
+        type.LocationPermits.set(perms[14, 0], perms[14, 1], perms[14, 2], perms[14, 3], perms[14, 4]);
+
+        type.PirExtras = PiE; type.PartStatusExtras = PsE; type.NgTicketsExtras = NgE;
         return;
     }
 
     public async void Submit()
     {
         if (useTemplate)
-            SelectedOption(type.Position);
+        {
+            if(template != null)
+            {
+                SelectedOption(template.Value);
+            }
+            else
+            {
+                SnackbarService.Add("Select a Template", Severity.Warning);
+                return;
+            }
+        }
         switch (type.Position)
         {
             case 3: 
@@ -246,7 +330,7 @@
                     SnackbarService.Add("Select a Company", Severity.Warning);
                     return;
                 }
-                    
+
                 type.RelationID = compId; 
                 break;
             case 4:
@@ -283,5 +367,26 @@
         var dialog = DialogService.Show<CustomPermits>("Permits", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         return;
+    }
+
+    void ResetPerms(bool Pir = true, bool _8D = true, bool Part = true, bool Areas = true, bool Comp = true, bool Cont = true, bool Defec = true, bool NgTkt = true, bool Models = true, bool Plants = true, bool Supp = true, bool Users = true, bool Types = true, bool Alert = true, bool PE = true, bool PSE = true, bool NGE = true)
+    {
+        if (Pir){ type.PirPermits.set(0, 0, 0, 0, 0); }
+        if (_8D){ type._8DPermits.set(0, 0, 0, 0, 0); }
+        if (Part){ type.PartPermits.set(0, 0, 0, 0, 0); }
+        if (Areas){ type.AreasPermits.set(0, 0, 0, 0, 0); }
+        if (Comp){ type.CompaniesPermits.set(0, 0, 0, 0, 0); }
+        if (Cont){ type.ContactsPermits.set(0, 0, 0, 0, 0); }
+        if (Defec){ type.DefectsPermits.set(0, 0, 0, 0, 0); }
+        if (NgTkt){ type.NgTicketsPermits.set(0, 0, 0, 0, 0); }
+        if (Models){ type.ModelsPermits.set(0, 0, 0, 0, 0); }
+        if (Plants){ type.PlantsPermits.set(0, 0, 0, 0, 0); }
+        if (Supp){ type.PlantsPermits.set(0, 0, 0, 0, 0); }
+        if (Users){ type.UsersPermits.set(0, 0, 0, 0, 0); }
+        if (Types){ type.UserTypesPermits.set(0, 0, 0, 0, 0); }
+        if (Alert){ type.AlertTimePermits.set(0, 0, 0, 0, 0); }
+        if (PE){ type.PirExtras.set(0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }
+        if (PSE){ type.PartStatusExtras.set(0, 0, 0); }
+        if (NGE) { type.NgTicketsExtras.set(0, 0); }
     }
 }

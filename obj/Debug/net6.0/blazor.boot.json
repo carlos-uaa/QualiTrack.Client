@@ -234,13 +234,13 @@
       "mscorlib.dll": "sha256-C3gpWQMELcHYfrHU\/1agQUvWTtSNs9Ul2suMxcKFnIc=",
       "netstandard.dll": "sha256-CgGkoZQx73t3qchcsu85kgBcgrjNEOiudArOwKNb18k=",
       "System.Private.CoreLib.dll": "sha256-6nUSjiT7okMlkN897OnDypwppYuK7JxTahOClXkAuwE=",
-      "DigitalPIR.Client.dll": "sha256-heztQTwRmK2L5XH4o6E9BnC9FS+aj3OV8hxTgo3jYbg="
+      "DigitalPIR.Client.dll": "sha256-PSWv7jb0DQLxK+uhcF8gmHPxlcw1g2gAddJB+D7exdE="
     },
     "extensions": null,
     "lazyAssembly": null,
     "libraryInitializers": null,
     "pdb": {
-      "DigitalPIR.Client.pdb": "sha256-8BZWPyO92Ndsv2u0A+gTtx7uTIz6qpD7WkZZIZILSTI="
+      "DigitalPIR.Client.pdb": "sha256-xlUGdEhdMp\/af8zmcUoCo2zOIRAvByuy2b9Mzb4y3Ys="
     },
     "runtime": {
       "dotnet.6.0.16.8gp3630q7x.js": "sha256-GT2gK+GjOisRXJY+9yh6H8s6K\/KDIsaFMFIgWvAnttY=",

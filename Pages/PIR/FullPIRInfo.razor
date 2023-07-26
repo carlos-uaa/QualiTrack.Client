@@ -4,6 +4,9 @@
 @inject ICompanyService CompanyService
 @inject IFileService FilesServices
 @inject NavigationManager NavManager
+@inject IJSRuntime JS
+@inject ISnackbar Snackbar
+@inject ILocalStorageService LocalStorage
 
 <PageTitle>Digital PIR | Full PIR</PageTitle>
 <MudBreadcrumbs Class="mb-10" Items="_links">
@@ -702,6 +705,20 @@
 
     private async Task LoadData()
     {
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
+
+        Models.Users Logged = await LocalStorage.GetItemAsync<Models.Users>("User");
+
+        if (!Logged.UserType.PirPermits.View)
+        {
+            Snackbar.Add("You do not have permition to see this page", Severity.Error);
+            await JS.InvokeVoidAsync("history.back");
+        }
+
         pir = await PirService.GetPIRById(pirId);
         if(pir.Status == 0)
         {

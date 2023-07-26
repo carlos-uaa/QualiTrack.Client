@@ -2870,8 +2870,6 @@ C:\Users\carlo\Source\Repos\DigitalPIR.Client.Planta\obj\Debug\net6.0\build-gz\g
 C:\Users\carlo\Source\Repos\DigitalPIR.Client.Planta\obj\Debug\net6.0\build-gz\c+tLNm7x.gz
 C:\Users\carlo\Source\Repos\DigitalPIR.Client.Planta\obj\Debug\net6.0\build-gz\o9f9jWTH.gz
 C:\Users\carlo\Source\Repos\DigitalPIR.Client.Planta\obj\Debug\net6.0\build-gz\7nE9wiPj.gz
-C:\Users\carlo\Source\Repos\DigitalPIR.Client.Planta\obj\Debug\net6.0\build-gz\Eu5bVwg+.gz
-C:\Users\carlo\Source\Repos\DigitalPIR.Client.Planta\obj\Debug\net6.0\build-gz\MXS077Jz.gz
 C:\Users\carlo\Source\Repos\DigitalPIR.Client.Planta\obj\Debug\net6.0\build-gz\ulRAt3iS.gz
 C:\Users\carlo\Source\Repos\DigitalPIR.Client.Planta\obj\Debug\net6.0\blazor.boot.json
 C:\Users\carlo\Source\Repos\DigitalPIR.Client.Planta\obj\Debug\net6.0\staticwebassets\msbuild.DigitalPIR.Client.Microsoft.AspNetCore.StaticWebAssets.props
@@ -2890,3 +2888,5 @@ C:\Users\carlo\Source\Repos\DigitalPIR.Client.Planta\obj\Debug\net6.0\DigitalPIR
 C:\Users\carlo\Source\Repos\DigitalPIR.Client.Planta\obj\Debug\net6.0\refint\DigitalPIR.Client.dll
 C:\Users\carlo\Source\Repos\DigitalPIR.Client.Planta\obj\Debug\net6.0\DigitalPIR.Client.pdb
 C:\Users\carlo\Source\Repos\DigitalPIR.Client.Planta\obj\Debug\net6.0\ref\DigitalPIR.Client.dll
+C:\Users\carlo\source\repos\DigitalPIR.Client.Planta\obj\Debug\net6.0\build-gz\VAaJnoFx.gz
+C:\Users\carlo\source\repos\DigitalPIR.Client.Planta\obj\Debug\net6.0\build-gz\bt0pvQVy.gz

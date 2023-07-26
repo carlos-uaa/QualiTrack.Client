@@ -264,7 +264,7 @@ else
     //public List<Models.Users> users { get; set; }
     public List<Models.PIR> pirs { get; set; }  = new List<Models.PIR>();
     public List<Models.NGTicket> tickets { get; set; }  = new List<Models.NGTicket>();
-    private string UsrDspNme { get; set; }
+    private Models.Users UsrDspNme;
     private bool Loading = false;
     private bool IsAccepted = false;
     private int notifications = 0;
@@ -278,8 +278,16 @@ else
 
     async Task loadData()
     {
-        UsrDspNme = await LocalStorage.GetItemAsync<string>("DisplayName");
-        Notifications = await NotiService.GetNotification(await LocalStorage.GetItemAsync<int>("UserID"));
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
+
+        UsrDspNme = await LocalStorage.GetItemAsync<Models.Users>("User");
+
+
+        Notifications = await NotiService.GetNotification(UsrDspNme.UserID);
         notifications = 0;
         foreach(var noti in Notifications)
         {
@@ -369,7 +377,7 @@ else
         Models.Notification noti = new Models.Notification();
         noti.EntryDate = DateTime.Today;
         noti.Message = "The mother company is aware of the PIR ";
-        noti.MadeBy = await LocalStorage.GetItemAsync<string>("DisplayName");
+        noti.MadeBy = UsrDspNme.DisplayName;
         noti.NotificationType = "MotherCOmpanyAware";
         noti.TargetRelation = relation;
         noti.StaffId = pir.HistoryGroup.Last().UserID;
@@ -377,7 +385,7 @@ else
         Models.PIR_ActionHistory action = new Models.PIR_ActionHistory();
         action.Date = noti.EntryDate;
         action.ActionType = 10;
-        action.EditedBy = await UserService.GetUserById(await LocalStorage.GetItemAsync<Guid>("ID"));
+        action.EditedBy = UsrDspNme;
         action.Pir = await PirService.GetPIRById(relation);
         action.Type = 0;
 

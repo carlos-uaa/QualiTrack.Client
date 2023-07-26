@@ -5,6 +5,7 @@
 @inject ISnackbar Snackbar
 @inject IAreasFileService FileService
 @inject IJSRuntime JS
+@inject ILocalStorageService LocalStorage
 @inject IDialogService DialogService
 @inject NavigationManager NavManager
 
@@ -55,6 +56,29 @@
         new BreadcrumbItem("Areas", href: "/areas-index"),
         new BreadcrumbItem("Areas Upload", href: "/areas-upload", disabled: true)
     };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAreas();
+    }
+
+    async Task LoadAreas()
+    {
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
+
+        Models.Users Logged = await LocalStorage.GetItemAsync<Models.Users>("User");
+
+        if (!Logged.UserType.AreasPermits.View || !Logged.UserType.AreasPermits.Create)
+        {
+            Snackbar.Add("You do not have permition to see this page", Severity.Error);
+            await JS.InvokeVoidAsync("history.back");
+        }
+
+    }
 
     private async void OnInputFileChanged(InputFileChangeEventArgs e)
     {

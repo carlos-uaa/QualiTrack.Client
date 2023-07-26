@@ -2,6 +2,9 @@
 @inject IPartsService PartsService
 @inject ICompanyService CompanyService
 @inject NavigationManager NavManager
+@inject IJSRuntime JS
+@inject ISnackbar Snackbar
+@inject ILocalStorageService LocalStorage
 
 <PageTitle>Digital PIR | Part Edit</PageTitle>
 <MudBreadcrumbs Class="mb-10" Items="_links">
@@ -36,6 +39,20 @@
 
     protected async override Task OnParametersSetAsync()
     {
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
+
+        Models.Users Logged = await LocalStorage.GetItemAsync<Models.Users>("User");
+
+        if (!Logged.UserType.PartPermits.View || !Logged.UserType.PartPermits.Update)
+        {
+            Snackbar.Add("You do not have permition to see this page", Severity.Error);
+            await JS.InvokeVoidAsync("history.back");
+        }
+
         part = await PartsService.GetPartById(Pnumber);
         //company = await CompanyService.GetCompanyById(part.Company.CompanyID);
         companyCheck = true;

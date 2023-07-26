@@ -1,4 +1,5 @@
 ﻿using DigitalPIR.Client.DataModels;
+using DigitalPIR.Client.DTOs;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using Microsoft.JSInterop;
 using MudBlazor;
@@ -85,9 +86,9 @@ namespace DigitalPIR.Client.Services.PIRService
             return null;
         }
 
-        public async Task<List<PIR>> GetPIRs()
+        public async Task<PirPaginationDto> GetPIRs(int page, int size, int StsFilter, int? FollowSts = null, string? filter = null, DateTime? start = null, DateTime? end = null)
         {
-            return await _http.GetFromJsonAsync<List<PIR>>($"PIRs");
+            return await _http.GetFromJsonAsync<PirPaginationDto>($"PIRs?page={page}&&entries={size}&&StsFilter={StsFilter}&&FollowSts={FollowSts}&&filter={filter}&&start={start}&&end={end}");
         }
 
         public async Task<List<string>> GetPIRsCtrl(int cpId, string? filter = null)
@@ -95,14 +96,14 @@ namespace DigitalPIR.Client.Services.PIRService
             return await _http.GetFromJsonAsync<List<string>>($"PIRs/CTRLNMBRs/{cpId}?filter={filter}");
         }
 
-        public async Task<List<PIR>> GetPIRsByUser(int id)
+        public async Task<PirPaginationDto> GetPIRsByUser(int id, int page, int size, int StsFilter, int? FollowSts = null, string? filter = null, DateTime? start = null, DateTime? end = null)
         {
-            return await _http.GetFromJsonAsync<List<PIR>>($"PIRs/ToUser/{id}");
+            return await _http.GetFromJsonAsync<PirPaginationDto>($"PIRs/ToUser/{id}?page={page}&&entries={size}&&StsFilter={StsFilter}&&FollowSts={FollowSts}&&filter={filter}&&start={start}&&end={end}");
         }
 
-        public async Task<List<PIR>> GetInactivePIRs()
+        public async Task<PirPaginationDto> GetInactivePIRs(int page, int size, int StsFilter, string? filter = null, DateTime? start = null, DateTime? end = null)
         {
-            return await _http.GetFromJsonAsync<List<PIR>>("PIRs/Inactives");
+            return await _http.GetFromJsonAsync<PirPaginationDto>($"PIRs/Inactives?page={page}&&entries={size}&&StsFilter={StsFilter}&&filter={filter}&&start={start}&&end={end}");
         }
 
         public async Task<string> GetQR(int pirId)

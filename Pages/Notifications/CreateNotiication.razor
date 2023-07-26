@@ -12,7 +12,7 @@
             <DialogContent>
                 <MudGrid>
                     <MudItem xs="12">
-                        <MudTextField Label="MadeBy" Value="@userLoged" Disabled=true />
+                        <MudTextField Label="MadeBy" Value="@userLoged.DisplayName" Disabled=true />
                         <MudTextField Label="Entry Date" Value="date" Disabled=true />
                         <BlazoredTypeahead SearchMethod="SearchParts" TValue="Models.PartMaster" TItem="Models.PartMaster"
                                 Value="part"
@@ -59,7 +59,7 @@ else
     [CascadingParameter] MudDialogInstance MudDialog { get; set; }
     [Parameter] public int partID { get; set; } = 0;
     public Models.Notification notification = new Models.Notification();
-    private string userLoged = "Guest";
+    private Models.Users userLoged;
 
     //public List<Models.PartMaster> parts { get; set; }
     //private int partID;
@@ -79,12 +79,16 @@ else
 
     private async Task LoadData()
     {
+        if(!await LocalStorage.ContainKeyAsync("User"))
+            return;
+
         notification.EntryDate = DateTime.Now.Date;
-        var temp = await LocalStorage.GetItemAsync<string>("DisplayName");
-        userLoged = string.IsNullOrEmpty(temp) ? temp : "Guest";
+
+        userLoged = await LocalStorage.GetItemAsync<Models.Users>("User");
+
         date = notification.EntryDate.ToString("yyyy-MM-dd");
         notification.IsAccepted = false;
-        notification.MadeBy = userLoged;
+        notification.MadeBy = userLoged.DisplayName;
         users = await UserService.GetUsers();
         if (partID > 0)
         {

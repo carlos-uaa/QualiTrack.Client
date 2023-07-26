@@ -29,7 +29,8 @@
 
     @if(table == 0)
     {
-        <MudTable Items="@Pirs.Where(p => p.IsActive == true)" Dense=true Striped=true SortLabel="SortBy" Filter="new Func<Models.PIR,bool>(FilterFunc1)" Class="styled-table">
+        <MudTable ServerData="@(new Func<TableState, Task<TableData<DataModels.PIR>>>(LoadPirs))"
+            SortLabel="SortBy" Class="styled-table table-striped" @ref="MainTable">
             <ToolBarContent>
                 <MudToggleIconButton Class="mt-3" @bind-Toggled=@filter Icon="@Icons.Material.Filled.FilterAlt" Color="@Color.Default" Size="Size.Small"
                             ToggledIcon="@Icons.Material.Filled.FilterAltOff" ToggledSize="Size.Small"/>
@@ -37,7 +38,7 @@
                 
                     @if (filter)
                     {
-                        <MudSelect T="int" Label="Status" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Flag" AdornmentColor="Color.Warning" Placeholder="Select a Status" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@statusId" SelectedValuesChanged="FilterStatus">
+                        <MudSelect T="int" Label="Status" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Flag" AdornmentColor="Color.Warning" Placeholder="Select a Status" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@statusId" SelectedValuesChanged="ReloadTable">
                             <MudSelectItem Value="4">All</MudSelectItem>
                             <MudSelectItem Value="0">New</MudSelectItem>
                             <MudSelectItem Value="1">Continuation</MudSelectItem>
@@ -45,7 +46,7 @@
                             <MudSelectItem Value="3">Draft</MudSelectItem>
                         </MudSelect>
                         <MudSpacer />
-                        <MudSelect T="int" Label="Made By" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Person" Placeholder="Select a User" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@userId" SelectedValuesChanged="FilterUsers">
+                        <MudSelect T="int" Label="Made By" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Person" Placeholder="Select a User" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@userId" SelectedValuesChanged="ReloadTable">
                             <MudSelectItem Value="0" >All</MudSelectItem>
                             @foreach(var usr in Users)
                             {
@@ -58,9 +59,9 @@
                         
                         <MudDivider DividerType="DividerType.Inset" Vertical=true/>
                         <MudSpacer />
-                        <MudDatePicker Placeholder="dd/mm/yyyy" @bind-Date="@filterDateInit" Label="Date" Color="Color.Info" AdornmentColor="Color.Info" Style="max-width: 12vw" Variant="Variant.Outlined" Margin="Margin.Dense" Class="pt-2" PickerClosed="FilterDates" />
+                        <MudDatePicker Placeholder="dd/mm/yyyy" @bind-Date="@filterDateInit" Label="Date" Color="Color.Info" AdornmentColor="Color.Info" Style="max-width: 12vw" Variant="Variant.Outlined" Margin="Margin.Dense" Class="pt-2" PickerClosed="ReloadTable" />
                         <MudSpacer />
-                        <MudDatePicker Placeholder="dd/mm/yyyy" @bind-Date="@filterDateFin" Label="Date" Color="Color.Tertiary" AdornmentColor="Color.Tertiary" Style="max-width: 12vw" Variant="Variant.Outlined" Margin="Margin.Dense" Class="pt-2" PickerClosed="FilterDates" />
+                    <MudDatePicker Placeholder="dd/mm/yyyy" @bind-Date="@filterDateFin" Label="Date" Color="Color.Tertiary" AdornmentColor="Color.Tertiary" Style="max-width: 12vw" Variant="Variant.Outlined" Margin="Margin.Dense" Class="pt-2" PickerClosed="ReloadTable" />
                         <MudSpacer />
                         <MudTooltip Text="Clear filters" Arrow="true" Placement="Placement.Left" Color="Color.Error">
                         <MudIconButton Icon="@Icons.Material.Filled.Backspace" Size="Size.Small" Color="Color.Error" @onclick="(() => ClearFilters())" Class="mr-0"></MudIconButton>
@@ -72,11 +73,11 @@
                                         ToggledIcon="@Icons.Material.Filled.Search" ToggledColor="@Color.Info" />
                         @if (searchbar)
                         {
-                            <MudTextField Style="transition-delay: 2s" @bind-Value="searchString1" Label="Search" Adornment="Adornment.Start" IconSize="Size.Medium"></MudTextField>
+                            <MudTextField Style="transition-delay: 2s" @bind-Value="searchString1" OnKeyUp="@Enter" Label="Search" Adornment="Adornment.Start" IconSize="Size.Medium"></MudTextField>
                         }
                         <MudSpacer />
                         <MudItem Style="justify-content: end" Class="ml-auto">
-                            @if(permition != null && permition.Delete){
+                            @if(permition.Delete){
                                 <MudIconButton @onclick="@(() => table = 2)" Icon="@Icons.Material.Filled.FolderDelete" Color="Color.Error" Class="mr-4" />
                             }
                             <MudButton @onclick="@(() => table = 0)" StartIcon="@Icons.Material.Filled.Assignment" Color="Color.Info" Class="mr-4">All</MudButton>
@@ -88,143 +89,143 @@
                     }
             </ToolBarContent>
             <HeaderContent>
-                <MudTh Style="text-align: center"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.PIR, object>(x=>x?.ControlNumber)"><b style="color: white">Control Number</b></MudTableSortLabel></MudTh>
-                <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.PIR, object>(x=>x?.Status)"><b style="color: white">Status</b></MudTableSortLabel></MudTh>
-                <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.PIR, object>(x=>x?.MadeBy)"><b style="color: white">Made By</b></MudTableSortLabel></MudTh>
-                <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.PIR, object>(x=>x?.Date)"><b style="color: white">Date</b></MudTableSortLabel></MudTh>
-                <MudTh Style="text-align: center"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.PIR, object>(x=>x?.FollowUpStatus)"><b style="color: white">FollowUp</b></MudTableSortLabel></MudTh>
+                <MudTh Style="text-align: center"><MudTableSortLabel Style="color: white" SortLabel="cn_field" T="DataModels.PIR"><b style="color: white">Control Number</b></MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel Style="color: white" SortLabel="st_field" T="DataModels.PIR"><b style="color: white">Status</b></MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel Style="color: white" SortLabel="mb_field" T="DataModels.PIR"><b style="color: white">Made By</b></MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel Style="color: white" SortLabel="dt_field" T="DataModels.PIR"><b style="color: white">Date</b></MudTableSortLabel></MudTh>
+                <MudTh Style="text-align: center"><MudTableSortLabel Style="color: white" SortLabel="fu_field" T="DataModels.PIR"><b style="color: white">FollowUp</b></MudTableSortLabel></MudTh>
                 <MudTh><b style="color: white">Actions</b></MudTh>
             </HeaderContent>
             <RowTemplate>
-                @if (Pirs == null)
+                
+                @if (context._3rdLevelEscalation)
                 {
-                    <MudProgressCircular Indeterminate="true"></MudProgressCircular>
-                }
-                else if (Pirs.Count == 0)
-                {
-                    <text> PIRS not found in Database</text>
+                    int days = (int)(DateTime.Now - context._3rdLevelEscalationDate).TotalDays;
+                    <MudTd Style="text-align: center">
+                            
+                        <MudBadge Content="days.ToString()" Bordered="true" Color="Color.Warning" Class="mx-6 my-4">
+                            @context.ControlNumber
+                        </MudBadge>
+                    </MudTd>
                 }
                 else
                 {
-                    @if (context._3rdLevelEscalation)
-                    {
-                        int days = (int)(DateTime.Now - context._3rdLevelEscalationDate).TotalDays;
-                        <MudTd Style="text-align: center">
-                            
-                            <MudBadge Content="days.ToString()" Bordered="true" Color="Color.Warning" Class="mx-6 my-4">
-                                @context.ControlNumber
-                            </MudBadge>
-                        </MudTd>
-                    }
-                    else
-                    {
-                        <MudTd Style="text-align: center">@context.ControlNumber</MudTd>
-                    }
-                    <MudTd>
-                        @if (context.Status == 0)
-                        {
-                            <MudText Color="Color.Success">New</MudText>
-                        }
-                        else if (context.Status == 1)
-                        {
-                            <MudText Color="Color.Warning">Continuation</MudText>
-                        }
-                        else if (context.Status == 2)
-                        {
-                            <MudText Color="Color.Error">Recurrent</MudText>
-                        }
-                        else if (context.Status == 3)
-                        {
-                            <MudText Color="Color.Info">Draft</MudText>
-                        }
-                    </MudTd>
-                    <MudTd>@Users.Where(u => u.UserID == context.MadeBy.UserID).FirstOrDefault().DisplayName</MudTd>
-                    <MudTd>@context.Date.Value.ToString("dd/MM/yyyy")</MudTd>
-                    <MudTd>
-                        @if (TimeStatus(context) == 1 || context.FollowUpStatus == 6)
-                        {
-                            <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Success" Dense="true" Class="my-2">@followUp(context)</MudAlert>
-                        }
-                        else if (TimeStatus(context) == 2)
-                        {
-                            <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Warning" Dense="true" Class="my-2">@followUp(context)</MudAlert>
-                        }
-                        else if (TimeStatus(context) == 3)
-                        {
-                            <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Error" Dense="true" Class="my-2">@followUp(context)</MudAlert>
-                        }
-                    </MudTd>
-                    <MudTd>
-                            <MudMenu Size="Size.Small" StartIcon="@Icons.Material.Filled.Construction" Variant="Variant.Outlined" Color="Color.Primary" EndIcon="@Icons.Material.Filled.ExpandMore" Dense=true>
-                                @if (context.Status == 3)
-                                {
-                                    @if (permition.Update)
-                                    {
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" IconColor="Color.Info" @onclick="()=>CompleteDraft(context)">Edit PIR</MudMenuItem>
-                                    }
-                                    @if (permition.Deactivate)
-                                    {
-                                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Size="Size.Small" IconColor="Color.Error" @onclick="@(() => DeletePIR(context))">Delete PIR</MudMenuItem>
-                                    }
-                                }
-                                else
-                                {
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Info" Size="Size.Small" IconColor="Color.Warning" @onclick="()=>NavToPIR(context)">Full Info</MudMenuItem>
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.History" Size="Size.Small" IconColor="Color.Default" @onclick="()=>OpenCreateDialog2(context)">History</MudMenuItem>
-                                    @if ((context.FollowUpStatus == 0 || context.FollowUpStatus == 8) && (Position == 2 || Position == 0 || Position == 1))
-                                    {
-                                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.ArrowOutward" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>SendToRevisionCOMPAS(context)">Send to Revision</MudMenuItem>
-                                    }
-                                    @if (context.FollowUpStatus == 1)
-                                    {
-                                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.FactCheck" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>AnalysisMC(context)">Analysis(MC)</MudMenuItem>
-                                    }
-                                    @if (context.FollowUpStatus == 2 && (Position==6 || Position==0 || Position==7))
-                                    {
-                                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.UploadFile" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>CreatePSDocumentation(context)">Create PS Documentation</MudMenuItem>
-                                    }
-                                    @if (context.FollowUpStatus == 3 && (Position == 4 || Position == 0))
-                                    {
-                                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>Acceptation(context)">Supplier Revision</MudMenuItem>
-                                    }
-                                    @if (context.FollowUpStatus == 4)
-                                    {
-                                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.AssignmentReturn" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>SendParts(context)">Send Parts</MudMenuItem>
-                                    }
-                                    @if (context.FollowUpStatus == 5)
-                                    {
-                                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Recommend" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>Complete(context)">Complete</MudMenuItem>
-                                    }
-                                    @if (context.FollowUpStatus == 7)
-                                    {
-                                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.ContentPasteSearch" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>AnalysisCOMPAS(context)">Analysis (COMPAS)</MudMenuItem>
-                                    }
-                                    @if (context.FollowUpStatus == 10 && (Position==6 || Position==0 || Position==7))
-                                    {
-                                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.UploadFile" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>CreateCDCPDocumentation(context)">Create CDCP Documentation</MudMenuItem>
-                                    }
-                                    @if(permition.Update){
-                                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Flag" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>OpenCreateDialog(context)">Change Status</MudMenuItem>
-                                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" IconColor="Color.Info" @onclick="()=>NavToUpdate(context)">Edit PIR</MudMenuItem>
-                                    }
-                                    @if(Position == 0)
-                                    {
-                                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.IntegrationInstructions" Size="Size.Small" IconColor="Color.Dark" @onclick="@(() => Open3rdEcalatiopnDialog(context))">Set in 3rd Level Escalation</MudMenuItem>
-                                    }
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.AccountTree" Size="Size.Small" IconColor="Color.Error" @onclick="@(() => Open8DDialog(context))">Add 8D info</MudMenuItem>
-                                    @if(context.FollowUpStatus != 0)
-                                    {
-                                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.LinearScale" Size="Size.Small" IconColor="Color.Primary" @onclick="@(() => OpenPSDialog(context))">Part Status</MudMenuItem>
-                                    }
-                                    @if (permition.Deactivate)
-                                    {
-                                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Size="Size.Small" IconColor="Color.Error" @onclick="@(() => DeletePIR(context))">Delete PIR</MudMenuItem>
-                                    }
-                                }
-                        </MudMenu>
-                    </MudTd>
+                    <MudTd Style="text-align: center">@context.ControlNumber</MudTd>
                 }
+                <MudTd>
+                    @if (context.Status == 0)
+                    {
+                        <MudText Color="Color.Success">New</MudText>
+                    }
+                    else if (context.Status == 1)
+                    {
+                        <MudText Color="Color.Warning">Continuation</MudText>
+                    }
+                    else if (context.Status == 2)
+                    {
+                        <MudText Color="Color.Error">Recurrent</MudText>
+                    }
+                    else if (context.Status == 3)
+                    {
+                        <MudText Color="Color.Info">Draft</MudText>
+                    }
+                </MudTd>
+                <MudTd>@context.MadeBy.DisplayName</MudTd>
+                <MudTd>@context.Date.Value.ToString("dd/MM/yyyy")</MudTd>
+                <MudTd>
+                    @if (TimeStatus(context) == 1 || context.FollowUpStatus == 6)
+                    {
+                        <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Success" Dense="true" Class="my-2">@followUp(context)</MudAlert>
+                    }
+                    else if (TimeStatus(context) == 2)
+                    {
+                        <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Warning" Dense="true" Class="my-2">@followUp(context)</MudAlert>
+                    }
+                    else if (TimeStatus(context) == 3)
+                    {
+                        <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Error" Dense="true" Class="my-2">@followUp(context)</MudAlert>
+                    }
+                </MudTd>
+                <MudTd>
+                        <MudMenu Size="Size.Small" StartIcon="@Icons.Material.Filled.Construction" Variant="Variant.Outlined" Color="Color.Primary" EndIcon="@Icons.Material.Filled.ExpandMore" Dense=true>
+                            @if (context.Status == 3)
+                            {
+                                @if (permition.Update)
+                                {
+                                <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" IconColor="Color.Info" @onclick="()=>CompleteDraft(context)">Edit PIR</MudMenuItem>
+                                }
+                                @if (permition.Deactivate)
+                                {
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Size="Size.Small" IconColor="Color.Error" @onclick="@(() => DeletePIR(context))">Delete PIR</MudMenuItem>
+                                }
+                            }
+                            else
+                            {
+                                <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Info" Size="Size.Small" IconColor="Color.Warning" @onclick="()=>NavToPIR(context)">Full Info</MudMenuItem>
+                                <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.History" Size="Size.Small" IconColor="Color.Default" @onclick="()=>OpenCreateDialog2(context)">History</MudMenuItem>
+                                @if ((context.FollowUpStatus == 0 || context.FollowUpStatus == 8) && Extras.CanSendToStaff)
+                                {
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.ArrowOutward" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>SendToRevisionCOMPAS(context)">Send to Revision</MudMenuItem>
+                                }
+                                @if (context.FollowUpStatus == 1)
+                                {
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.FactCheck" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>AnalysisMC(context)">Analysis(MC)</MudMenuItem>
+                                }
+                                @if (context.FollowUpStatus == 2 && Extras.CanUploadPS)
+                                {
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.UploadFile" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>CreatePSDocumentation(context)">Create PS Documentation</MudMenuItem>
+                                }
+                                @if (context.FollowUpStatus == 3 && Extras.CanAnalyzeSupplier)
+                                {
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>Acceptation(context)">Accept</MudMenuItem>
+                                }
+                                @if (context.FollowUpStatus == 4 && Extras.CanMarkAsSendParts)
+                                {
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.AssignmentReturn" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>SendParts(context)">Send Parts</MudMenuItem>
+                                }
+                                @if (context.FollowUpStatus == 5 && Extras.CanMarkAsPirComplete)
+                                {
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Recommend" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>Complete(context)">Complete</MudMenuItem>
+                                }
+                                @if (context.FollowUpStatus == 7 && Extras.CanAnalyzeStaff)
+                                {
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.ContentPasteSearch" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>AnalysisCOMPAS(context)">Analysis (COMPAS)</MudMenuItem>
+                                }
+                                @if (context.FollowUpStatus == 10 && Extras.CanUploadCdCp)
+                                {
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.UploadFile" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>CreateCDCPDocumentation(context)">Create CDCP Documentation</MudMenuItem>
+                                }
+                                @if (permition.Update && context.FollowUpStatus == 8)
+                                {
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Flag" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>OpenCreateDialog(context)">Change Status</MudMenuItem>
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" IconColor="Color.Info" @onclick="()=>NavToUpdate(context)">Edit PIR</MudMenuItem>
+                                }
+                                @if (Extras.CanMarkAsEscalation)
+                                {
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.IntegrationInstructions" Size="Size.Small" IconColor="Color.Dark" @onclick="@(() => Open3rdEcalatiopnDialog(context))">Set in 3rd Level Escalation</MudMenuItem>
+                                }
+                                @if (LoggedUser.UserType._8DPermits.View)
+                                {
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.AccountTree" Size="Size.Small" IconColor="Color.Error" @onclick="@(() => Open8DDialog(context))">8D Documentation</MudMenuItem>
+                                }
+                                @if(context.FollowUpStatus != 0)
+                                {
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.LinearScale" Size="Size.Small" IconColor="Color.Primary" @onclick="@(() => OpenPSDialog(context))">Part Status</MudMenuItem>
+                                }
+                                @if (permition.Deactivate)
+                                {
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Size="Size.Small" IconColor="Color.Error" @onclick="@(() => DeletePIR(context))">Delete PIR</MudMenuItem>
+                                }
+                            }
+                    </MudMenu>
+                </MudTd>
             </RowTemplate>
+            <NoRecordsContent>
+                <MudText>No matching records found</MudText>
+            </NoRecordsContent>
+            <LoadingContent>
+                <MudText>Loading...</MudText>
+            </LoadingContent>
             <PagerContent>
                 <MudTablePager />
             </PagerContent>
@@ -232,7 +233,8 @@
     }
     else if(table == 1)
     {
-        <MudTable Items="@Pirs.Where(p => p.FollowUpStatus == 4 && p.IsActive == true)" Dense=true Striped=true SortLabel="SortBy" Filter="new Func<Models.PIR,bool>(FilterFunc1)" Class="styled-table">
+        <MudTable ServerData="@(new Func<TableState, Task<TableData<DataModels.PIR>>>(LoadPirs))"
+            SortLabel="SortBy" Class="styled-table table-striped" @ref="MainTable">
             <ToolBarContent>
                 <MudToggleIconButton Class="mt-3" @bind-Toggled=@filter Icon="@Icons.Material.Filled.FilterAlt" Color="@Color.Default" Size="Size.Small"
                              ToggledIcon="@Icons.Material.Filled.FilterAltOff" ToggledSize="Size.Small" />
@@ -240,7 +242,7 @@
 
                 @if (filter)
                 {
-                    <MudSelect T="int" Label="Status" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Flag" AdornmentColor="Color.Warning" Placeholder="Select a Status" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@statusId" SelectedValuesChanged="FilterStatus">
+                    <MudSelect T="int" Label="Status" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Flag" AdornmentColor="Color.Warning" Placeholder="Select a Status" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@statusId" SelectedValuesChanged="ReloadTable">
                         <MudSelectItem Value="4">All</MudSelectItem>
                         <MudSelectItem Value="0">New</MudSelectItem>
                         <MudSelectItem Value="1">Continuation</MudSelectItem>
@@ -248,7 +250,7 @@
                         <MudSelectItem Value="3">Draft</MudSelectItem>
                     </MudSelect>
                     <MudSpacer />
-                    <MudSelect T="int" Label="Made By" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Person" Placeholder="Select a User" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@userId" SelectedValuesChanged="FilterUsers">
+                    <MudSelect T="int" Label="Made By" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Person" Placeholder="Select a User" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@userId" SelectedValuesChanged="ReloadTable">
                         <MudSelectItem Value="0">All</MudSelectItem>
                         @foreach (var usr in Users)
                         {
@@ -259,9 +261,9 @@
                         }
                     </MudSelect>
                     <MudSpacer />
-                    <MudDatePicker Placeholder="dd/mm/yyyy" @bind-Date="@filterDateInit" Label="Date" Color="Color.Info" AdornmentColor="Color.Info" Style="max-width: 12vw" Variant="Variant.Outlined" Margin="Margin.Dense" Class="pt-2" PickerClosed="FilterDates" />
+                    <MudDatePicker Placeholder="dd/mm/yyyy" @bind-Date="@filterDateInit" Label="Date" Color="Color.Info" AdornmentColor="Color.Info" Style="max-width: 12vw" Variant="Variant.Outlined" Margin="Margin.Dense" Class="pt-2" PickerClosed="ReloadTable" />
                     <MudSpacer />
-                    <MudDatePicker Placeholder="dd/mm/yyyy" @bind-Date="@filterDateFin" Label="Date" Color="Color.Tertiary" AdornmentColor="Color.Tertiary" Style="max-width: 12vw" Variant="Variant.Outlined" Margin="Margin.Dense" Class="pt-2" PickerClosed="FilterDates" />
+                    <MudDatePicker Placeholder="dd/mm/yyyy" @bind-Date="@filterDateFin" Label="Date" Color="Color.Tertiary" AdornmentColor="Color.Tertiary" Style="max-width: 12vw" Variant="Variant.Outlined" Margin="Margin.Dense" Class="pt-2" PickerClosed="ReloadTable" />
                     <MudSpacer />
                     <MudTooltip Text="Clear filters" Arrow="true" Placement="Placement.Left" Color="Color.Error">
                         <MudIconButton Icon="@Icons.Material.Filled.Backspace" Size="Size.Small" Color="Color.Error" @onclick="(() => ClearFilters())" Class="mr-0"></MudIconButton>
@@ -277,33 +279,28 @@
                     }
                     <MudSpacer />
                     <MudItem Style="justify-content: end" Class="ml-auto">
-                        <MudIconButton @onclick="@(() => table = 2)" Icon="@Icons.Material.Filled.FolderDelete" Color="Color.Error" Class="mr-4" />
+                        @if(permition.Delete){
+                            <MudIconButton @onclick="@(() => table = 2)" Icon="@Icons.Material.Filled.FolderDelete" Color="Color.Error" Class="mr-4" />
+                        }
                         <MudButton @onclick="@(() => table = 0)" StartIcon="@Icons.Material.Filled.Assignment" Color="Color.Info" Class="mr-4">All</MudButton>
                         <MudButton @onclick="@(() => table = 1)" StartIcon="@Icons.Material.Filled.AssignmentLate" Class="mr-4">Parts Status</MudButton>
-                        <MudButton @onclick="@(()=>NavToCreate())" StartIcon="@Icons.Material.Filled.Add" IconColor="Color.Tertiary">Create</MudButton>
+                        @if(permition.Create){
+                            <MudButton @onclick="@(()=>NavToCreate())" StartIcon="@Icons.Material.Filled.Add" IconColor="Color.Tertiary">Create</MudButton>
+                        }
                     </MudItem>
                 }
             </ToolBarContent>
         <HeaderContent>
-            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.PIR, object>(x=>x?.ControlNumber)"><b style="color: white">Control Number</b></MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.PIR, object>(x=>x?.Date)"><b style="color: white">Creation Date</b></MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.PIR, object>(x=>x?.LastMoveDate)"><b style="color: white">Acceptation Date</b></MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortLabel="cn_field" T="DataModels.PIR"><b style="color: white">Control Number</b></MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortLabel="cd_field" T="DataModels.PIR"><b style="color: white">Creation Date</b></MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortLabel="ad_field" T="DataModels.PIR"><b style="color: white">Acceptation Date</b></MudTableSortLabel></MudTh>
             @*<MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.PIR, object>(x=>x?.LimitDate)"><b style="color: white">Limit Date</b></MudTableSortLabel></MudTh>*@
             <MudTh><b style="color: white">Remainig Time</b></MudTh>
             <MudTh><b style="color: white">Status</b></MudTh>
             <MudTh><b style="color: white">Actions</b></MudTh>
         </HeaderContent>
         <RowTemplate>
-            @if (Pirs == null)
-            {
-                <MudProgressCircular Indeterminate="true"></MudProgressCircular>
-            }
-            else if (Pirs.Count == 0)
-            {
-                <text> PIRS not found in Database</text>
-            }
-            else
-            {
+            
 
                 @if (context._3rdLevelEscalation)
                 {
@@ -359,8 +356,13 @@
                         }
                     </MudMenu>
                 </MudTd>
-            }
             </RowTemplate>
+            <NoRecordsContent>
+                <MudText>No matching records found</MudText>
+            </NoRecordsContent>
+            <LoadingContent>
+                <MudText>Loading...</MudText>
+            </LoadingContent>
             <PagerContent>
                 <MudTablePager />
             </PagerContent>
@@ -368,7 +370,8 @@
     }
     else if(table == 2)
     {
-        <MudTable Items="@InactivePirs" Dense=true Striped=true SortLabel="SortBy" Filter="new Func<Models.PIR,bool>(FilterFunc1)" Class="styled-table">
+        <MudTable Dense=true ServerData="@(new Func<TableState, Task<TableData<DataModels.PIR>>>(LoadPirs))"
+                  SortLabel="SortBy" Class="styled-table table-striped" @ref="MainTable">
             <ToolBarContent>
                 <MudToggleIconButton Class="mt-3" @bind-Toggled=@filter Icon="@Icons.Material.Filled.FilterAlt" Color="@Color.Default" Size="Size.Small"
                             ToggledIcon="@Icons.Material.Filled.FilterAltOff" ToggledSize="Size.Small"/>
@@ -376,7 +379,7 @@
                 
                     @if (filter)
                     {
-                        <MudSelect T="int" Label="Status" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Flag" AdornmentColor="Color.Warning" Placeholder="Select a Status" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@statusId" SelectedValuesChanged="FilterStatus">
+                        <MudSelect T="int" Label="Status" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Flag" AdornmentColor="Color.Warning" Placeholder="Select a Status" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@statusId" SelectedValuesChanged="ReloadTable">
                             <MudSelectItem Value="4">All</MudSelectItem>
                             <MudSelectItem Value="0">New</MudSelectItem>
                             <MudSelectItem Value="1">Continuation</MudSelectItem>
@@ -384,7 +387,7 @@
                             <MudSelectItem Value="3">Draft</MudSelectItem>
                         </MudSelect>
                         <MudSpacer />
-                        <MudSelect T="int" Label="Made By" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Person" Placeholder="Select a User" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@userId" SelectedValuesChanged="FilterUsers">
+                        <MudSelect T="int" Label="Made By" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Person" Placeholder="Select a User" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@userId" SelectedValuesChanged="ReloadTable">
                             <MudSelectItem Value="0" >All</MudSelectItem>
                             @foreach(var usr in Users)
                             {
@@ -395,9 +398,9 @@
                             }
                         </MudSelect>
                         <MudSpacer />
-                        <MudDatePicker Placeholder="dd/mm/yyyy" @bind-Date="@filterDateInit" Label="Date" Color="Color.Info" AdornmentColor="Color.Info" Style="max-width: 12vw" Variant="Variant.Outlined" Margin="Margin.Dense" Class="pt-2" PickerClosed="FilterDates" />
+                        <MudDatePicker Placeholder="dd/mm/yyyy" @bind-Date="@filterDateInit" Label="Date" Color="Color.Info" AdornmentColor="Color.Info" Style="max-width: 12vw" Variant="Variant.Outlined" Margin="Margin.Dense" Class="pt-2" PickerClosed="ReloadTable" />
                         <MudSpacer />
-                    <MudDatePicker Placeholder="dd/mm/yyyy" @bind-Date="@filterDateFin" Label="Date" Color="Color.Tertiary" AdornmentColor="Color.Tertiary" Style="max-width: 12vw" Variant="Variant.Outlined" Margin="Margin.Dense" Class="pt-2" PickerClosed="FilterDates" />
+                    <MudDatePicker Placeholder="dd/mm/yyyy" @bind-Date="@filterDateFin" Label="Date" Color="Color.Tertiary" AdornmentColor="Color.Tertiary" Style="max-width: 12vw" Variant="Variant.Outlined" Margin="Margin.Dense" Class="pt-2" PickerClosed="ReloadTable" />
                     <MudSpacer />
                         <MudTooltip Text="Clear filters" Arrow="true" Placement="Placement.Left" Color="Color.Error">
                         <MudIconButton Icon="@Icons.Material.Filled.Backspace" Size="Size.Small" Color="Color.Error" @onclick="(() => ClearFilters())" Class="mr-0"></MudIconButton>
@@ -413,32 +416,26 @@
                         }
                         <MudSpacer />
                         <MudItem Style="justify-content: end" Class="ml-auto">
-                            <MudIconButton @onclick="@(() => table = 2)" Icon="@Icons.Material.Filled.FolderDelete" Color="Color.Error" Class="mr-4" />
+                            @if(permition.Delete){
+                                <MudIconButton @onclick="@(() => table = 2)" Icon="@Icons.Material.Filled.FolderDelete" Color="Color.Error" Class="mr-4" />
+                            }
                             <MudButton @onclick="@(() => table = 0)" StartIcon="@Icons.Material.Filled.Assignment" Color="Color.Info" Class="mr-4">All</MudButton>
                             <MudButton @onclick="@(() => table = 1)" StartIcon="@Icons.Material.Filled.AssignmentLate" Class="mr-4">Parts Status</MudButton>
-                            <MudButton @onclick="@(()=>NavToCreate())" StartIcon="@Icons.Material.Filled.Add" IconColor="Color.Tertiary">Create</MudButton>
+                            @if(permition.Create){
+                                <MudButton @onclick="@(()=>NavToCreate())" StartIcon="@Icons.Material.Filled.Add" IconColor="Color.Tertiary">Create</MudButton>
+                            }
                         </MudItem>
                     }
             </ToolBarContent>
             <HeaderContent>
-                <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.PIR, object>(x=>x?.ControlNumber)"><b style="color: white">Control Number</b></MudTableSortLabel></MudTh>
-                <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.PIR, object>(x=>x?.Status)"><b style="color: white">Status</b></MudTableSortLabel></MudTh>
-                <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.PIR, object>(x=>x?.MadeBy)"><b style="color: white">Made By</b></MudTableSortLabel></MudTh>
-                <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.PIR, object>(x=>x?.Date)"><b style="color: white">Date</b></MudTableSortLabel></MudTh>
-                <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.PIR, object>(x=>x?.FollowUpStatus)"><b style="color: white">FollowUp</b></MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel Style="color: white" SortLabel="cn_field" T="DataModels.PIR"><b style="color: white">Control Number</b></MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel Style="color: white" SortLabel="st_field" T="DataModels.PIR"><b style="color: white">Status</b></MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel Style="color: white" SortLabel="mb_field" T="DataModels.PIR"><b style="color: white">Made By</b></MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel Style="color: white" SortLabel="dt_field" T="DataModels.PIR"><b style="color: white">Date</b></MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel Style="color: white" SortLabel="fu_field" T="DataModels.PIR"><b style="color: white">FollowUp</b></MudTableSortLabel></MudTh>
                 <MudTh><b style="color: white">Actions</b></MudTh>
             </HeaderContent>
             <RowTemplate>
-                @if (Pirs == null)
-                {
-                    <MudProgressCircular Indeterminate="true"></MudProgressCircular>
-                }
-                else if (Pirs.Count == 0)
-                {
-                    <text> PIRS not found in Database</text>
-                }
-                else
-                {
 
                     @if (context._3rdLevelEscalation)
                     {
@@ -468,7 +465,7 @@
                             <MudText Color="Color.Info">Draft</MudText>
                         }
                     </MudTd>
-                    <MudTd>@Users.Where(u => u.UserID == context.MadeBy.UserID).FirstOrDefault().DisplayName</MudTd>
+                    <MudTd>context.MadeBy.DisplayName</MudTd>
                     <MudTd>@context.Date.Value.ToString("dd/MM/yyyy")</MudTd>
                     <MudTd>@followUp(context)</MudTd>
                     <MudTd>
@@ -478,8 +475,13 @@
                             <MudIconButton Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" @onclick="@(() => DeletePIRPermanently(context))"/>
                         }
                     </MudTd>
-                }
             </RowTemplate>
+            <NoRecordsContent>
+                <MudText>No matching records found</MudText>
+            </NoRecordsContent>
+            <LoadingContent>
+                <MudText>Loading...</MudText>
+            </LoadingContent>
             <PagerContent>
                 <MudTablePager />
             </PagerContent>
@@ -538,18 +540,26 @@ else
 </MudDialog>*@
 
 @code{
-    public List<Models.PIR> Pirs { get; set; }
+    //public List<Models.PIR> Pirs { get; set; }
     public List<Models.PIR> InactivePirs { get; set; }
-    public List<Models.PIR> AllPirs { get; set; }
+    //public List<Models.PIR> AllPirs { get; set; }
     public List<Models.Users> Users { get; set; }
     public List<Models.Notification> notifications { get; set; }
     public List<AlertTimeLimits> timeLimits { get; set; }
 
+    private MudTable<DataModels.PIR> MainTable;
+
     private string searchString1 = "";
     private string requiredError = "This field is necessary to continue";
+
     private DataModels.Permits permition;
-    private int Position;
-    private int UID;
+    private DataModels.PirExtraPermits Extras;
+
+    //private int Position;
+    //private int UID;
+
+    private Models.Users LoggedUser;
+
     private int statusId = 4;
     private int userId = 0;
     public DateTime? filterDateInit = null;
@@ -577,24 +587,93 @@ else
     {
         //int? temp = await LocalStorage.GetItemAsync<int?>("Permition");
 
-        permition = await LocalStorage.GetItemAsync<DataModels.Permits>("PIR");
-        Position = await LocalStorage.GetItemAsync<int>("Position");
-        UID = await LocalStorage.GetItemAsync<int>("UserID");
-
-        Users = await UserService.GetUsers();
-        if(Position == 0)
+        if (!await LocalStorage.ContainKeyAsync("User"))
         {
-            AllPirs = await PirService.GetPIRs();
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
+
+
+        LoggedUser = await LocalStorage.GetItemAsync<Models.Users>("User");
+
+        permition = LoggedUser.UserType.PirPermits;
+        Extras = LoggedUser.UserType.PirExtras;
+
+        if (!permition.View)
+        {
+            Snackbar.Add("You do not have permition to see this page", Severity.Error);
+            await JS.InvokeVoidAsync("history.back");
+        }
+
+        //InactivePirs = await PirService.GetInactivePIRs();
+        timeLimits = await AlertService.GetAlertLimitTimes();
+        notifications = await NotiService.GetNotification(LoggedUser.UserID);
+    }
+
+    async Task<TableData<DataModels.PIR>> LoadPirs(TableState state)
+    {
+        DTOs.PirPaginationDto response = new DTOs.PirPaginationDto();
+
+        if(table == 2)
+        {
+            response = await PirService.GetInactivePIRs(state.Page + 1, state.PageSize, statusId, searchString1, filterDateInit, filterDateFin);
+        }
+        else if (LoggedUser.UserType.Position == 0)
+        {
+            response = await PirService.GetPIRs(state.Page + 1, state.PageSize, statusId, table == 1? 4:null, searchString1, filterDateInit, filterDateFin);
         }
         else
         {
-            AllPirs = await PirService.GetPIRsByUser(UID);
+            response = await PirService.GetPIRsByUser(LoggedUser.UserID, state.Page + 1, state.PageSize, statusId, table == 1? 4:null, searchString1, filterDateInit, filterDateFin);
         }
 
-        InactivePirs = await PirService.GetInactivePIRs();
-        timeLimits = await AlertService.GetAlertLimitTimes();
-        notifications = await NotiService.GetNotification(await LocalStorage.GetItemAsync<int>("UserID"));
-        Pirs = AllPirs;
+        switch (state.SortLabel)
+        {
+            case "cn_field":
+                response.Pirs = response.Pirs.OrderByDirection(state.SortDirection, o => o.ControlNumber).ToList();
+                break;
+            case "st_field":
+                response.Pirs = response.Pirs.OrderByDirection(state.SortDirection, o => o.Status).ToList();
+                break;
+            case "mb_field":
+                response.Pirs = response.Pirs.OrderByDirection(state.SortDirection, o => o.MadeBy.DisplayName).ToList();
+                break;
+            case "dt_field":
+                response.Pirs = response.Pirs.OrderByDirection(state.SortDirection, o => o.Date).ToList();
+                break;
+            case "fu_field":
+                response.Pirs = response.Pirs.OrderByDirection(state.SortDirection, o => o.FollowUpStatus).ToList();
+                break;
+            case "cd_field":
+                response.Pirs = response.Pirs.OrderByDirection(state.SortDirection, o => o.Date).ToList();
+                break;
+            case "ad_field":
+                response.Pirs = response.Pirs.OrderByDirection(state.SortDirection, o => o.LastMoveDate).ToList();
+                break;
+        }
+
+        var pps = response.Pirs.ToArray();
+
+        return new TableData<Models.PIR>() { Items = pps, TotalItems = response.TotalCount };
+    }
+
+    public void Enter(KeyboardEventArgs e)
+    {
+        if (e.Code == "Enter" || e.Code == "NumpadEnter")
+        {
+            MainTable.ReloadServerData();
+        }
+    }
+
+    public void ChangeString(string value)
+    {
+        searchString1 = value;
+        MainTable.ReloadServerData();
+    }
+
+    private void ReloadTable()
+    {
+        MainTable.ReloadServerData();
     }
 
     private int RemainingHours(Models.PIR context)
@@ -649,51 +728,8 @@ else
         filterDateInit = null;
         filterDateFin = null;
 
-        Pirs = AllPirs;
-    }
-
-    private void FilterStatus()
-    {
-        if(statusId != 4)
-        {
-            Pirs = AllPirs.Where(p => p.Status == statusId).ToList();
-        }
-        else
-        {
-            Pirs = AllPirs;
-        }
-        userId = 0;
-        filterDateInit = null;
-        filterDateFin = null;
-    }
-
-    private void FilterUsers()
-    {
-        if(statusId != 0)
-        {
-            Pirs = AllPirs.Where(p => p.MadeBy.UserID == userId).ToList();
-        }
-        else
-        {
-            Pirs = AllPirs;
-        }
-        statusId = 4;
-        filterDateInit = null;
-        filterDateFin = null;
-    }
-
-    private void FilterDates()
-    {
-        if (filterDateInit != null && filterDateFin != null)
-        {
-            Pirs = AllPirs.Where(p => p.Date >= filterDateInit && p.Date <= filterDateFin).ToList();
-        }
-        else
-        {
-            Pirs = AllPirs;
-        }
-        statusId = 4;
-        userId = 0;
+        searchString1 = string.Empty;
+        MainTable.ReloadServerData();
     }
 
     //public async Task LateDates()
@@ -749,14 +785,13 @@ else
 
     async Task DeletePIR(Models.PIR pir)
     {
-        var selectedPIR = Pirs.First(x => x.PIRID == pir.PIRID);
-        string confirmMessage = $"Are you sure, you want to delete the PIR {selectedPIR.ControlNumber}?";
+        string confirmMessage = $"Are you sure, you want to delete the PIR {pir.ControlNumber}?";
         if (await JS.InvokeAsync<bool>("confirm", confirmMessage))
         {
             await PirService.LogicDeletePIR(pir);
             foreach(var noti in notifications)
             {
-                if (noti.NotificationType == "PIR" && noti.TargetRelation == selectedPIR.PIRID)
+                if (noti.NotificationType == "PIR" && noti.TargetRelation == pir.PIRID)
                 {
                     await NotiService.DeleteNotification(noti);
                 }
@@ -767,14 +802,13 @@ else
 
     async Task DeletePIRPermanently(Models.PIR pir)
     {
-        var selectedPIR = InactivePirs.First(x => x.PIRID == pir.PIRID);
-        string confirmMessage = $"Are you sure, you want to delete permanently the PIR {selectedPIR.ControlNumber}?";
+        string confirmMessage = $"Are you sure, you want to delete permanently the PIR {pir.ControlNumber}?";
         if (await JS.InvokeAsync<bool>("confirm", confirmMessage))
         {
             await PirService.DeletePIR(pir);
             foreach (var noti in notifications)
             {
-                if (noti.NotificationType == "PIR" && noti.TargetRelation == selectedPIR.PIRID)
+                if (noti.NotificationType == "PIR" && noti.TargetRelation == pir.PIRID)
                 {
                     await NotiService.DeleteNotification(noti);
                 }
@@ -799,6 +833,7 @@ else
             case 8: text="Returned"; break;
             case 9: text="Rejected"; break;
             case 10: text=$"Creation Of CDCP Documentaiton"; break;
+                //case 11: text = $"Third Level Escalation {(DateTime.Now - context.LastMoveDate).TotalDays}"; break;
         }
         return text;
     }
@@ -952,7 +987,7 @@ else
 
 
         //Models.Notification noti = new Models.Notification();
-        int loggedUsr = await LocalStorage.GetItemAsync<int>("UserID");
+        //Models.Users loggedUsr = await LocalStorage.GetItemAsync<Models.Users>("User");
         //noti.StaffId = staffID;
         //noti.MadeBy = Users.Where(u => u.UserID == loggedUsr).FirstOrDefault().UserPrincipalName;
         //noti.EntryDate = DateTime.Now;
@@ -962,18 +997,18 @@ else
 
 
         Models.PIR_ActionHistory action = new Models.PIR_ActionHistory();
-        action.Pir = Pirs.Where(p => p.PIRID == selectedPIR.PIRID).FirstOrDefault();
-        action.EditedBy = Users.Where(u => u.UserID == loggedUsr).FirstOrDefault();
+        action.Pir = selectedPIR;
+        action.EditedBy = new Models.Users{ UserID = LoggedUser.UserID };
         action.Type = 0;
         action.ActionType = 9;
         action.Message = "";
         action.Date = DateTime.Now;
 
 
-        Models.PIR pir = Pirs.Where(p => p.PIRID == selectedPIR.PIRID).FirstOrDefault();
+        Models.PIR pir = selectedPIR;
 
         //if (await PirService.UpdateFollowStatus(selectedPIR.PIRID, 7, loggedUsr) && await PirService.CreateActionHistory(action) && (await NotiService.CreateNotificationWMessage(noti) != null))
-        if (await PirService.UpdateFollowStatus(selectedPIR.PIRID, 7, loggedUsr) && await PirService.CreateActionHistory(action))
+        if (await PirService.UpdateFollowStatus(selectedPIR.PIRID, 7, LoggedUser.UserID) && await PirService.CreateActionHistory(action))
         {
             Snackbar.Add("The task finished Succesfully ", Severity.Success);
 
@@ -1041,7 +1076,7 @@ else
         }
         if(element.MadeBy.DisplayName.Contains(searchString, StringComparison.OrdinalIgnoreCase))
         {
-            
+
         }
         if (element.Staff.UserPrincipalName.Contains(searchString, StringComparison.OrdinalIgnoreCase))
             return true;
@@ -1076,7 +1111,8 @@ else
         {
             Snackbar.Add("Error updating the Limit Date ", Severity.Error);
         }
-        Pirs.Where(p => p.PIRID == pirForDaysRemaining.PIRID).FirstOrDefault().LimitDate = DateTime.Today.AddDays(days);
+        //Pirs.Where(p => p.PIRID == pirForDaysRemaining.PIRID).FirstOrDefault().LimitDate = DateTime.Today.AddDays(days);
+        MainTable.ReloadServerData();
         StateHasChanged();
         Close();
     }

@@ -2,6 +2,9 @@
 @inject IPartsService PartsService
 @inject ICompanyService CompanyService
 @inject NavigationManager NavManager
+@inject ISnackbar Snackbar
+@inject ILocalStorageService LocalStorage
+@inject IJSRuntime JS
 
 <PageTitle>Digital PIR | Part Creation</PageTitle>
 <MudBreadcrumbs Class="mb-10" Items="_links">
@@ -54,6 +57,21 @@
 
     async Task CreateNewPart()
     {
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
+
+        Models.Users Logged = await LocalStorage.GetItemAsync<Models.Users>("User");
+
+        if (!Logged.UserType.PartPermits.View || !Logged.UserType.PartPermits.Create)
+        {
+            Snackbar.Add("You do not have permition to see this page", Severity.Error);
+            await JS.InvokeVoidAsync("history.back");
+        }
+
+
         await PartsService.CreatePart(part);
         NavManager.NavigateTo("/parts-index");
     }

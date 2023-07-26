@@ -4,6 +4,10 @@
 @inject IDialogService DialogService
 @inject ISupplierService SupplierService
 @inject ICompanyService CompanyService
+@inject ISnackbar Snackbar
+@inject ILocalStorageService LocalStorage
+@inject NavigationManager NavManager
+
 
 <PageTitle>Digital PIR | User Types</PageTitle>
 <MudBreadcrumbs Class="mb-10" Items="_links">
@@ -46,9 +50,15 @@
                                ThumbIconColor="@(context.IsActive == true ? Color.Success : Color.Error)" />
                 </MudTd>
                 <MudTd>
-                    <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
-                    <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() =>
-                     DeleteType(context))"></MudIconButton>
+                    @if (perms.Update)
+                    {
+                        <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
+                    }
+                    @if (perms.Deactivate)
+                    {
+                        <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() =>
+                        DeleteType(context))"></MudIconButton>
+                    }
                 </MudTd>
             </RowTemplate>
             <PagerContent>
@@ -56,7 +66,10 @@
             </PagerContent>
         </MudTable>
     }
-    <MudButton @onclick="OpenCreateDialog" Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Add" Color="Color.Tertiary">New user Type</MudButton>
+    @if (perms.Create)
+    {
+        <MudButton @onclick="OpenCreateDialog" Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Add" Color="Color.Tertiary">New user Type</MudButton>
+    }
 }
 else
 {
@@ -69,6 +82,9 @@ else
     public List<Models.UserType> Types { get; set; }
     public List<Models.Company> companies { get; set; }
     public List<Models.Supplier> suppliers { get; set; }
+
+    private Models.Users Logged;
+    private Models.Permits perms;
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -83,6 +99,21 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
+
+        Logged = await LocalStorage.GetItemAsync<Models.Users>("User");
+        perms = Logged.UserType.UserTypesPermits;
+
+        if (!perms.View)
+        {
+            Snackbar.Add("You do not have permition to see this page", Severity.Error);
+            await JS.InvokeVoidAsync("history.back");
+        }
+
         await LoadUserTypes();
         dataloaded = true;
     }

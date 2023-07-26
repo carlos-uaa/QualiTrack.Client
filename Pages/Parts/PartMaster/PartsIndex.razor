@@ -5,6 +5,9 @@
 @inject IJSRuntime JS
 @inject IDialogService DialogService
 @inject NavigationManager NavManager
+@inject ISnackbar Snackbar
+@inject ILocalStorageService LocalStorage
+
 
 <PageTitle>Digital PIR | Part Master</PageTitle>
 <MudBreadcrumbs Class="mb-10" Items="_links">
@@ -45,9 +48,12 @@
                     <MudSpacer />
                     <MudSpacer />
                     <MudSpacer />
-                    <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.FileUpload" IconColor="Color.Primary" @onclick="(()=> NavToUpload())">Upload file</MudButton>
-                    <MudSpacer />
-                    <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" IconColor="Color.Tertiary" @onclick="(()=> NavToCreate())">New Part</MudButton>
+                    @if (perms.Create)
+                    {
+                        <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.FileUpload" IconColor="Color.Primary" @onclick="(()=> NavToUpload())">Upload file</MudButton>
+                        <MudSpacer />
+                        <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" IconColor="Color.Tertiary" @onclick="(()=> NavToCreate())">New Part</MudButton>
+                    }
                 </MudItem>
             </MudGrid>
         </ToolBarContent>
@@ -82,12 +88,22 @@
             <MudTd Class="d-flex">
                 <MudMenu Size="Size.Small" StartIcon="@Icons.Material.Filled.Construction" Variant="Variant.Outlined" Color="Color.Primary" EndIcon="@Icons.Material.Filled.ExpandMore" Dense=true>
                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Info" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>OpenCreateDialog4(context)"> Part Info</MudMenuItem>
-                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>OpenCreateDialog(context)"> Update MC Engineer</MudMenuItem>
-                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Warning" @onclick="()=>OpenCreateDialog2(context)">Update PQA</MudMenuItem>
-                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Report" Size="Size.Small" IconColor="Color.Secondary" @onclick="()=>OpenCreateDialog3(context)">Report Part</MudMenuItem>
-                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" IconColor="Color.Info" @onclick="()=>NavToUpdate(context)">Edit Part</MudMenuItem>
-                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Size="Size.Small" IconColor="Color.Error" @onclick="@(() =>
+                    @if (perms.Update)
+                    {
+                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>OpenCreateDialog(context)"> Update MC Engineer</MudMenuItem>
+                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Warning" @onclick="()=>OpenCreateDialog2(context)">Update PQA</MudMenuItem>
+                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" IconColor="Color.Info" @onclick="()=>NavToUpdate(context)">Edit Part</MudMenuItem>
+                    }
+                    @*@if (Logged.UserType.NgTicketsPermits.Create)
+                    {
+                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Report" Size="Size.Small" IconColor="Color.Secondary" @onclick="()=>OpenCreateDialog3(context)">Report Part</MudMenuItem>
+                    }*@
+
+                    @if (perms.Deactivate)
+                    {
+                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Size="Size.Small" IconColor="Color.Error" @onclick="@(() =>
                         DeletePart(context))">Delete Part</MudMenuItem>
+                    }
                 </MudMenu>
             </MudTd>
         </RowTemplate>
@@ -113,6 +129,9 @@ else
     public List<Models.Company> companies { get; set; }
     public Models.PartMaster parToUpdate { get; set; } = new Models.PartMaster();
 
+    private Models.Users Logged;
+    private Models.Permits perms;
+
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
         new BreadcrumbItem("Home", href: "#"),
@@ -134,6 +153,21 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
+
+        Logged = await LocalStorage.GetItemAsync<Models.Users>("User");
+        perms = Logged.UserType.PartPermits;
+
+        if (!perms.View)
+        {
+            Snackbar.Add("You do not have permition to see this page", Severity.Error);
+            await JS.InvokeVoidAsync("history.back");
+        }
+
         companies = await CompanyService.GetCompanies();
         await searchReset();
         //await LoadParts();

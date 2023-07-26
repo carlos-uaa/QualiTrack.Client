@@ -3,6 +3,10 @@
 @inject IJSRuntime JS
 @inject IModelsService ModelsService
 @inject IDialogService DialogService
+@inject ISnackbar Snackbar
+@inject ILocalStorageService LocalStorage
+@inject NavigationManager NavManager
+
 
 <PageTitle>Digital PIR | Models</PageTitle>
 <MudBreadcrumbs Class="mb-10" Items="_links">
@@ -57,9 +61,15 @@
                             }
                         </MudTd>
                         <MudTd>
-                            <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
-                            <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() =>
+                            @if (perms.Update)
+                            {
+                                <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
+                            }
+                            @if (perms.Deactivate)
+                            {
+                                <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() =>
                                 DeleteModel(context))"></MudIconButton>
+                            }
                         </MudTd>
                     </RowTemplate>
                     <PagerContent>
@@ -69,9 +79,12 @@
             }
         </div>
         <br /><br />
-        <div>
-            <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Add" Color="Color.Tertiary" @onclick="OpenCreateDialog">Add new model</MudButton>
+        @if (perms.Create)
+        {
+            <div>
+                <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Add" Color="Color.Tertiary" @onclick="OpenCreateDialog">Add new model</MudButton>
         </div>
+        }
     </div>
 }
 else
@@ -85,6 +98,9 @@ else
     private ModelForm CreateModal { get; set; }
     private ModelForm UpdateModal { get; set; }
     public Models.VehicleModel modelToUpdate { get; set; } = new Models.VehicleModel();
+
+    private Models.Users Logged;
+    private Models.Permits perms;
 
     private bool dataloaded = false;
 
@@ -105,6 +121,21 @@ else
 
     async Task LoadModels()
     {
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
+
+        Logged = await LocalStorage.GetItemAsync<Models.Users>("User");
+        perms = Logged.UserType.ModelsPermits;
+
+        if (!perms.View)
+        {
+            Snackbar.Add("You do not have permition to see this page", Severity.Error);
+            await JS.InvokeVoidAsync("history.back");
+        }
+
         vehicleModel = await ModelsService.GetModel();
     }
 

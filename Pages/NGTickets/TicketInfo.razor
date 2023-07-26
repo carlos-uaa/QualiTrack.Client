@@ -19,7 +19,14 @@
                         <MudField Label="Model" DisableUnderLine="true" Variant="Variant.Text">@Ticket.Model</MudField>
                     </MudItem>
                     <MudItem xs="6" Style="text-align: center">
-                        <MudField Label="To" DisableUnderLine="true" Variant="Variant.Text">@Ticket.To.DisplayName</MudField>
+                        @if(Ticket.To != null)
+                        {
+                            <MudField Label="To" DisableUnderLine="true" Variant="Variant.Text">@Ticket.To.DisplayName</MudField>
+                        }
+                        else
+                        {
+                            <MudField Label="To" DisableUnderLine="true" Variant="Variant.Text"><MudText Color="Color.Warning">No user selected yet!</MudText></MudField>
+                        }
                     </MudItem>
                     <MudItem xs="6" Style="text-align: center">
                         <MudField Label="From" DisableUnderLine="true" Variant="Variant.Text">@Ticket.MadeBy.DisplayName</MudField>
@@ -279,6 +286,8 @@ else
         MudDialog.Close();
     }
 
+    private Models.Users loged;
+
     private DialogOptions dialogOptions = new() { DisableBackdropClick = true, MaxWidth = MaxWidth.Small };
 
     protected override async Task OnInitializedAsync()
@@ -289,6 +298,14 @@ else
 
     protected async Task LoadData()
     {
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            MudDialog.Cancel();
+        }
+
+        loged = await LocalStorage.GetItemAsync<Models.Users>("User");
+
         Ticket = await TicketService.GetSingle(TickID);
         if(Ticket.File4M != null)
             fileName = new FileToDisplay { name = Ticket.File4M.FileName, ftype = Ticket.File4M.ContentType };
@@ -317,7 +334,7 @@ else
         {
             Models.Notification noti = new Models.Notification();
             noti.StaffId = Ticket.To.UserID;
-            noti.MadeBy = await LocalStorage.GetItemAsync<string>("DisplayName");
+            noti.MadeBy = loged.DisplayName;
             noti.TargetRelation = Ticket.TicketID;
             noti.NotificationType = "TicketAccepted";
             noti.EntryDate = DateTime.Now;

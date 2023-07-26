@@ -31,7 +31,7 @@
             <MudTh Style="align-content: center"><MudTableSortLabel Style="color: white" SortBy="new Func<AlertTimeLimits, object>(x=>x?.OnTime)"><b style="color: white">On Time</b></MudTableSortLabel></MudTh>
             <MudTh Style="align-content: center"><b style="color: white">Delay</b></MudTh>
             <MudTh Style="align-content: center"><MudTableSortLabel Style="color: white" SortBy="new Func<AlertTimeLimits, object>(x=>x?.Overdue)"><b style="color: white">Overdue</b></MudTableSortLabel></MudTh>
-            @if(Position == 0)
+            @if(Logged.UserType.Directives.CanUpdateDates)
             {
                 <MudTh>Update</MudTh>
             }
@@ -52,7 +52,7 @@
                 <MudTd><MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Success" Dense="true" Class="my-2">≤@context.OnTime hrs</MudAlert></MudTd>
                 <MudTd><MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Warning" Dense="true" Class="my-2">@Delay(context)</MudAlert></MudTd>
                 <MudTd><MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Error" Dense="true" Class="my-2">>@context.Overdue hrs</MudAlert></MudTd>
-                @if(Position == 0)
+                @if (Logged.UserType.Directives.CanUpdateDates)
                 {
                     <MudTd>
                         <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
@@ -96,7 +96,9 @@ else
     AlertTimeLimits alertForForm { get; set; } = new AlertTimeLimits();
     private bool dataloaded = false;
     private bool visibleForForm = false;
-    private int Position;
+    //private int Position;
+
+    private Models.Users Logged;
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -114,8 +116,21 @@ else
 
     private async Task LoadData()
     {
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
+
+        Logged = await LocalStorage.GetItemAsync<Models.Users>("User");
+
+        if (Logged.UserType.Position != 0)
+        {
+            Snackbar.Add("You do not have permition to see this page", Severity.Error);
+            await JS.InvokeVoidAsync("history.back");
+        }
+
         alertTimeLimits = await AlertsService.GetAlertLimitTimes();
-        Position = await LocalStorage.GetItemAsync<int>("Position");
 
     }
 

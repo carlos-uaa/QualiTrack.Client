@@ -2,6 +2,7 @@
 @inject ISnackbar Snackbar
 @inject IDialogService DialogService
 @inject IPartStatusService PartStatusService
+@inject ILocalStorageService LocalStorage
 
 @if (dataLoaded)
 {
@@ -211,11 +212,14 @@
             </MudGrid>
         </DialogContent>
         <DialogActions>
-            @if (PrtSts.StatusStep >= 3 && PrtSts.StatusStep < 5)
+            @if ((PrtSts.StatusStep == 3 && perms.CanMarkAsPartsMovedToReciving) || (PrtSts.StatusStep == 4 && perms.CanMarkAsPartsPacked))
             {
                 <MudButton Color="Color.Success" OnClick="@(() => CreatePartStatus())" ButtonType="ButtonType.Submit" Variant="Variant.Filled">Mark as @message</MudButton>
             }
-            <MudButton Color="Color.Primary" OnClick="@(() => OpenUploadDialog())" ButtonType="ButtonType.Submit" Variant="Variant.Filled">Upload Files</MudButton>
+            @if (perms.CanUploadFiles)
+            {
+                <MudButton Color="Color.Primary" OnClick="@(() => OpenUploadDialog())" ButtonType="ButtonType.Submit" Variant="Variant.Filled">Upload Files</MudButton>
+            }
             <MudButton Color="Color.Info" OnClick="@(() => OpenHistoryDialog())" ButtonType="ButtonType.Submit" Variant="Variant.Filled">Open Status History</MudButton>
             <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()">Cancel</MudButton>
         </DialogActions>
@@ -231,6 +235,8 @@
     private bool dataLoaded = false;
     private string message;
 
+    private Models.PartStatusExtraPermits perms;
+
     protected override async Task OnInitializedAsync()
     {
         await LoadData();
@@ -239,6 +245,16 @@
 
     public async Task LoadData()
     {
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            MudDialog.Cancel();
+        }
+
+        var LoggedUser = await LocalStorage.GetItemAsync<Models.Users>("User");
+
+        perms = LoggedUser.UserType.PartStatusExtras;
+
         PrtSts = await PartStatusService.getLatest(pirId);
         PrtSts.Pir.ControlNumber = CtrlNmbr;
         PrtSts.Pir.PIRID = pirId;

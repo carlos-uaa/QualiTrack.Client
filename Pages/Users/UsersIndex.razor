@@ -4,6 +4,8 @@
 @inject IUserService UserService
 @inject IDialogService DialogService
 @inject NavigationManager NavManager
+@inject ISnackbar Snackbar
+@inject ILocalStorageService LocalStorage
 
 <PageTitle>Digital PIR | Users</PageTitle>
 <MudBreadcrumbs Class="mb-10" Items="_links">
@@ -63,9 +65,15 @@
                 <MudTd>@context.JobTitle</MudTd>
                 <MudTd>@SolveType(Types.FirstOrDefault(c=> c.UserTypeID == context.UserTypeID))</MudTd>
                 <MudTd>
-                    <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
-                    <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() =>
+                    @if (perms.Update)
+                    {
+                        <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
+                    }
+                    @if (perms.Deactivate)
+                    {
+                        <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() =>
                                 DeleteModel(context))"></MudIconButton>
+                    }
                 </MudTd>
             </RowTemplate>
             <PagerContent>
@@ -73,8 +81,14 @@
             </PagerContent>
         </MudTable>
     }
-    <MudButton @onclick="OpenCreateDialog" Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Add" Color="Color.Tertiary">New User</MudButton>
-    <MudButton @onclick="@(() => NavToTypes())" Variant="Variant.Filled" Color="Color.Secondary">See User Types</MudButton>
+    @if (perms.Create)
+    {
+        <MudButton @onclick="OpenCreateDialog" Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Add" Color="Color.Tertiary">New User</MudButton>
+    }
+    @if (Logged.UserType.UserTypesPermits.View)
+    {
+        <MudButton @onclick="@(() => NavToTypes())" Variant="Variant.Filled" Color="Color.Secondary">See User Types</MudButton>
+    }
 }
 else
 {
@@ -87,6 +101,9 @@ else
     public List<Models.Users> Users { get; set; }
     public List<Models.UserType> Types { get; set; }
     public Models.Users ToUpdateUser { get; set; } = new Models.Users();
+
+    private Models.Users Logged;
+    private Models.Permits perms;
 
     private string searchString1 = "";
     private string usertype;
@@ -101,6 +118,21 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
+
+        Logged = await LocalStorage.GetItemAsync<Models.Users>("User");
+        perms = Logged.UserType.UsersPermits;
+
+        if (!perms.View)
+        {
+            Snackbar.Add("You do not have permition to see this page", Severity.Error);
+            await JS.InvokeVoidAsync("history.back");
+        }
+
         await LoadUserResources();
         dataloaded = true;
     }

@@ -3,6 +3,8 @@
 @inject IJSRuntime JS
 @inject IDialogService DialogService
 @inject NavigationManager NavManager
+@inject ISnackbar Snackbar
+@inject ILocalStorageService LocalStorage
 
 <PageTitle>Digital PIR | Areas </PageTitle>
 <MudBreadcrumbs Class="mb-10" Items="_links">
@@ -19,7 +21,10 @@
             <MudSpacer />
             <MudTextField @bind-Value="searchString1" Placeholder="Search" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0"></MudTextField>
             <MudSpacer/>
-            <MudButton StartIcon="@Icons.Material.Filled.UploadFile" IconColor="Color.Primary" OnClick="NavToUpload">Upload from file</MudButton>
+            @if (perms.Create)
+            {
+                <MudButton StartIcon="@Icons.Material.Filled.UploadFile" IconColor="Color.Primary" OnClick="NavToUpload">Upload from file</MudButton>
+            }
         </ToolBarContent>
         <HeaderContent>
             <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Areas, object>(x=>x?.Code)"><b style="color: white">Code</b></MudTableSortLabel></MudTh>
@@ -51,9 +56,15 @@
                     }
                 </MudTd>
                 <MudTd>
-                    <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
+                    @if (perms.Update)
+                    {
+                        <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
+                    }
+                    @if (perms.Deactivate)
+                    {
                     <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() =>
                                     DeleteArea(context))"></MudIconButton>
+                    }
                 </MudTd>
              }
         </RowTemplate>
@@ -61,7 +72,10 @@
             <MudTablePager />
         </PagerContent>
     </MudTable>
-<MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Add" Color="Color.Tertiary" @onclick="OpenCreateDialog">New Area</MudButton>
+    @if (perms.Create)
+    {
+        <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Add" Color="Color.Tertiary" @onclick="OpenCreateDialog">New Area</MudButton>
+    }
 }
 else
 {
@@ -72,6 +86,9 @@ else
 @code {
     public List<Models.Areas> areas { get; set; }
     public Models.Areas areaToUpdate { get; set; } = new Models.Areas();
+
+    private Models.Users Logged;
+    private Models.Permits perms;
 
     private bool dataloaded = false;
 
@@ -97,6 +114,21 @@ else
 
     async Task LoadAreas()
     {
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
+
+        Logged = await LocalStorage.GetItemAsync<Models.Users>("User");
+        perms = Logged.UserType.AreasPermits;
+
+        if (!perms.View)
+        {
+            Snackbar.Add("You do not have permition to see this page", Severity.Error);
+            await JS.InvokeVoidAsync("history.back");
+        }
+
         areas = await AreaService.GetAreas();
     }
 

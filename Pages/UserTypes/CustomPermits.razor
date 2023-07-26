@@ -1,44 +1,100 @@
 ﻿@*<h3>Permits</h3>*@
-<MudDialog>
-    <DialogContent>
-        <MudSimpleTable Style="overflow-x:auto;">
-            <thead>
-                <MudTHeadRow>
-                    <MudTh Style="position: sticky; left: 0; z-index: 1; background-color: white; text-align: center;">Perimts</MudTh>
-                    @foreach(var word in Words)
-                    {
-                        <MudTh>@word</MudTh>
-                    }
-                </MudTHeadRow>
-            </thead>
-            <tbody>
-                @foreach (var item in Actions.Select((value, index) => new { index, value }))
-                {
-                    <MudTr>
-                        <MudTh Style="position: sticky; left: 0; z-index: 1; background-color: white; text-align: center;">@item.value</MudTh>
-                        @for(int j = 0; j < 13; j++)
+@if (loadedPerms)
+{
+    <MudDialog>
+        <DialogContent>
+            <MudContainer Style="max-height: 630px; overflow-y: scroll;">
+                <MudSimpleTable Style="overflow-x:auto;">
+                    <thead>
+                        <MudTHeadRow>
+                            <MudTh Style="position: sticky; left: 0; z-index: 1; background-color: white; text-align: center;">Perimts</MudTh>
+                            @foreach (var word in Words)
+                            {
+                                <MudTh>@word</MudTh>
+                            }
+                        </MudTHeadRow>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Actions.Select((value, index) => new { index, value }))
                         {
-                            int copy = j;
-                            <MudTd><MudItem Class="d-flex justify-center"><MudCheckBox @bind-Checked="perms[copy,item.index]" Color="Color.Secondary" /></MudItem></MudTd>
+                            <MudTr>
+                                <MudTh Style="position: sticky; left: 0; z-index: 1; background-color: white; text-align: center;">@item.value</MudTh>
+                                @for (int j = 0; j < 15; j++)
+                                {
+                                    int copy = j;
+                                    <MudTd><MudItem Class="d-flex justify-center"><MudCheckBox @bind-Checked="perms[copy,item.index]" Color="Color.Secondary" /></MudItem></MudTd>
+                                }
+                            </MudTr>
                         }
-                    </MudTr>
-                }
-            </tbody>
-        </MudSimpleTable>
-    </DialogContent>
-    <DialogActions>
-        <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info" OnClick="InvokeOnClick">Ok</MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()">Cancel</MudButton>
-    </DialogActions>
-</MudDialog>
+                    </tbody>
+                </MudSimpleTable>
+                <MudCard Outlined=true Elevation="3" Style="padding: 1rem">
+                    <MudContainer>
+                        <MudText Typo="Typo.h6">Pir Followup Permits</MudText><br />                
+                        <MudCheckBox Label="Can send PIR to staff?" @bind-Checked="pirEx.CanSendToStaff" Color="Color.Secondary" />
+                        <br /> 
+                        <MudCheckBox Label="Can analize PIR (Staff)?" @bind-Checked="pirEx.CanAnalyzeStaff" Color="Color.Secondary" />
+                        <br />
+
+                        <MudCheckBox Label="Can update parts tally?" @bind-Checked="pirEx.CanUpdateTally" Color="Color.Secondary" />
+                        <br />
+                        <MudCheckBox Label="Can analize PIR (Supplier)?" @bind-Checked="pirEx.CanAnalyzeSupplier" Color="Color.Secondary" />
+                        <br />
+                        <MudCheckBox Label="Can upload PS files?" @bind-Checked="pirEx.CanUploadPS" Color="Color.Secondary" />
+                        <br />
+                        <MudCheckBox Label="Can upload CDCP files?" @bind-Checked="pirEx.CanUploadCdCp" Color="Color.Secondary" />
+                        <br />
+                        <MudCheckBox Label="Can mark when parts are sent?" @bind-Checked="pirEx.CanMarkAsSendParts" Color="Color.Secondary" />
+                        <br />
+                        @*
+                            <MudCheckBox Label="Can analyze 8D Files?" LabelPosition="LabelPosition.Start" @bind-Checked="pirEx.CanAnalyze8DFiles" Color="Color.Secondary" />
+                        *@
+                        <MudCheckBox Label="Can mark the PIR as completed?" @bind-Checked="pirEx.CanMarkAsPirComplete" Color="Color.Secondary" />
+
+                    </MudContainer>
+                    <br/>
+                    <MudDivider/>
+                    <MudContainer>
+                        <MudText Typo="Typo.h6">Part Status Extra Permits</MudText><br />
+                        <MudCheckBox Label="Can mark when parts are moved to reciving area?" @bind-Checked="prStEx.CanMarkAsPartsMovedToReciving" Color="Color.Secondary" />
+                        <br />
+                        <MudCheckBox Label="Can mark when parts are packed?" @bind-Checked="prStEx.CanMarkAsPartsPacked" Color="Color.Secondary" />
+                        <br />
+                        <MudCheckBox Label="Can upload part status files?" @bind-Checked="prStEx.CanUploadFiles" Color="Color.Secondary" />
+                        <br />
+                    </MudContainer>
+                    <br />
+                    <MudDivider/>
+                    <MudContainer>
+                        <MudText Typo="Typo.h6">Ng Tickets Extra Permits</MudText><br />
+
+                        <MudCheckBox Label="Can judge an Ng Ticket?" @bind-Checked="ngEx.CanAnalyzeNgTickets" Color="Color.Secondary" />
+                        <br />
+                        <MudCheckBox Label="Can mark when parts are moved to Warehouse?" @bind-Checked="ngEx.CanMarkAsPartsMovedToWarehouse" Color="Color.Secondary" />
+
+                    </MudContainer>
+                </MudCard>
+            </MudContainer>
+        </DialogContent>
+        <DialogActions>
+            <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info" OnClick="InvokeOnClick">Ok</MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()">Cancel</MudButton>
+        </DialogActions>
+    </MudDialog>
+}
 
 @code {
     [CascadingParameter] MudDialogInstance MudDialog { get; set; }
-    [Parameter]public Action<int[,]> ClickSave { get; set; }
+    [Parameter]public Action<int[,], Models.PirExtraPermits, Models.PartStatusExtraPermits, Models.NgTicketsExtraPermits> ClickSave { get; set; }
     [Parameter]public UserType? type { get; set; }
 
+    private bool loadedPerms;
+
     int[,] perms { get; set; } = new int[13, 5];
-    string[] Words { get; } = { "Areas", "Companies", "Contacts", "Defects", "Models", "NG Tickets", "Part Master", "Pirs", "Plants", "Suppliers", "Users", "User Types", "8Ds" };
+    public Models.PirExtraPermits pirEx { get; set; } = new PirExtraPermits();
+    public Models.PartStatusExtraPermits prStEx { get; set; } = new PartStatusExtraPermits();
+    public Models.NgTicketsExtraPermits ngEx { get; set; } = new NgTicketsExtraPermits();
+    string[] Words { get; } = { "Areas", "Companies", "Contacts", "Defects", "Models", "NG Tickets", "Part Master", "Pirs", "Plants", "Suppliers", "Users", "User Types", "8Ds", "Alert Times", "Locations" };
     string[] Actions { get; } = { "View", "Create", "Update", "Cancel/Disable", "Delete" };
 
     protected override async Task OnInitializedAsync()
@@ -50,7 +106,7 @@
     {
         if (type != null)
         {
-            for(int i = 0; i < 13; i++)
+            for(int i = 0; i < 15; i++)
             {
                 Permits tempP = new Permits();
                 switch (i)
@@ -68,6 +124,8 @@
                     case 10: tempP = type.UsersPermits; break;
                     case 11: tempP = type.UserTypesPermits; break;
                     case 12: tempP = type._8DPermits; break;
+                    case 13: tempP = type.AlertTimePermits; break;
+                    case 14: tempP = type.LocationPermits; break;
                 }
                 tempP ??= new Permits();
                 perms[i, 0] = tempP.View ? 1:0;
@@ -76,12 +134,15 @@
                 perms[i, 3] = tempP.Deactivate ? 1:0;
                 perms[i, 4] = tempP.Delete ? 1:0;
             }
+            pirEx = type.PirExtras ?? new PirExtraPermits();
+            prStEx = type.PartStatusExtras ?? new PartStatusExtraPermits();
+            ngEx = type.NgTicketsExtras ?? new NgTicketsExtraPermits();
         }
     }
 
     private async Task InvokeOnClick(MouseEventArgs e)
     {
-        ClickSave.Invoke(perms);
+        ClickSave.Invoke(perms, pirEx, prStEx, ngEx);
         MudDialog.Close();
     }
 
