@@ -1,5 +1,4 @@
-﻿@*<h3>Permits</h3>*@
-@if (loadedPerms)
+﻿@if (loadedPerms)
 {
     <MudDialog>
         <DialogContent>
@@ -90,7 +89,7 @@
 
     private bool loadedPerms;
 
-    int[,] perms { get; set; } = new int[13, 5];
+    int[,] perms { get; set; } = new int[15, 5];
     public Models.PirExtraPermits pirEx { get; set; } = new PirExtraPermits();
     public Models.PartStatusExtraPermits prStEx { get; set; } = new PartStatusExtraPermits();
     public Models.NgTicketsExtraPermits ngEx { get; set; } = new NgTicketsExtraPermits();

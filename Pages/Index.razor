@@ -50,7 +50,7 @@
 else
 {
     @*Title*@
-    <PageTitle>Supervisor Mobility | Login</PageTitle>
+    <PageTitle>Digital PIR | Login</PageTitle>
     @*Breadcrumb links*@
     <MudBreadcrumbs Class="mb-5" Items="_login">
         <ItemTemplate Context="item">
@@ -165,7 +165,7 @@ else
     }
 
     private async Task<bool> HasPropertyAsync()
-        => await js.InvokeAsync<bool>("localStorage.hasOwnProperty", "user");
+        => await js.InvokeAsync<bool>("localStorage.hasOwnProperty", "User");
 
     private async Task GetUserAsync()
     {
@@ -180,7 +180,7 @@ else
         bool hasProperty = await HasPropertyAsync();
         if (hasProperty)
         {
-            user = await LocalStorage.GetItemAsync<DataModels.Users>("user");
+            user = await LocalStorage.GetItemAsync<DataModels.Users>("User");
         }
         return hasProperty;
     }
@@ -224,7 +224,7 @@ else
                 logged = true;
 
                 var userInfo = await UsersService.GetUserById(user.ID);
-                await LocalStorage.SetItemAsync<DataModels.Users>("user", userInfo);
+                await LocalStorage.SetItemAsync<DataModels.Users>("User", userInfo);
 
                 StateHasChanged();
 

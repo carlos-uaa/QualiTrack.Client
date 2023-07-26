@@ -31,7 +31,7 @@
             <MudTh Style="align-content: center"><MudTableSortLabel Style="color: white" SortBy="new Func<AlertTimeLimits, object>(x=>x?.OnTime)"><b style="color: white">On Time</b></MudTableSortLabel></MudTh>
             <MudTh Style="align-content: center"><b style="color: white">Delay</b></MudTh>
             <MudTh Style="align-content: center"><MudTableSortLabel Style="color: white" SortBy="new Func<AlertTimeLimits, object>(x=>x?.Overdue)"><b style="color: white">Overdue</b></MudTableSortLabel></MudTh>
-            @if(Logged.UserType.Directives.CanUpdateDates)
+            @if(Logged.UserType.AlertTimePermits.Update)
             {
                 <MudTh>Update</MudTh>
             }
@@ -52,7 +52,7 @@
                 <MudTd><MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Success" Dense="true" Class="my-2">≤@context.OnTime hrs</MudAlert></MudTd>
                 <MudTd><MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Warning" Dense="true" Class="my-2">@Delay(context)</MudAlert></MudTd>
                 <MudTd><MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Error" Dense="true" Class="my-2">>@context.Overdue hrs</MudAlert></MudTd>
-                @if (Logged.UserType.Directives.CanUpdateDates)
+                @if (Logged.UserType.AlertTimePermits.Update)
                 {
                     <MudTd>
                         <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>

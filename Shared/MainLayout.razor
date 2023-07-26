@@ -110,7 +110,7 @@
     }
 
     private async Task<bool> HasPropertyAsync()
-        => await js.InvokeAsync<bool>("localStorage.hasOwnProperty", "user");
+        => await js.InvokeAsync<bool>("localStorage.hasOwnProperty", "User");
 
     private async Task GetUserAsync()
     {
@@ -125,7 +125,7 @@
         bool hasProperty = await HasPropertyAsync();
         if (hasProperty)
         {
-            user = await LocalStorage.GetItemAsync<DataModels.Users>("user");
+            user = await LocalStorage.GetItemAsync<DataModels.Users>("User");
         }
         return hasProperty;
     }
@@ -180,7 +180,7 @@
     {
         if (await HasPropertyAsync())
         {
-            await js.InvokeAsync<string>("localStorage.removeItem", "user");
+            await js.InvokeAsync<string>("localStorage.removeItem", "User");
 
         }
 

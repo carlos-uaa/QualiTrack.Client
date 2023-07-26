@@ -51,21 +51,21 @@
             else
             {
                 <MudSelect T=int Label="Position" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@type.Position">
-                    <MudSelectItem Disabled="true" Value="0">Select a Position</MudSelectItem>
-                    <MudSelectItem T=int? Value="0">Admin</MudSelectItem>
-                    <MudSelectItem T=int? Value="1">PQA Engineer/Staff</MudSelectItem>
-                    <MudSelectItem T=int? Value="2">PQA Technician</MudSelectItem>
-                    <MudSelectItem T=int? Value="3">Mother Company Staff</MudSelectItem>
-                    <MudSelectItem T=int? Value="4">Supplier</MudSelectItem>
-                    <MudSelectItem T=int? Value="5">VQA</MudSelectItem>
-                    <MudSelectItem T=int? Value="5">VA</MudSelectItem>
-                    <MudSelectItem T=int? Value="5">Production</MudSelectItem>
-                    <MudSelectItem T=int? Value="6">Claim Management</MudSelectItem>
-                    <MudSelectItem T=int? Value="7">IBL</MudSelectItem>
-                    <MudSelectItem T=int? Value="8">Material Handling</MudSelectItem>
-                    <MudSelectItem T=int? Value="9">Production Controller</MudSelectItem>
-                    <MudSelectItem T=int? Value="10">Receiving</MudSelectItem>
-                    <MudSelectItem T=int? Value="11">PQA NG CONTROLLER</MudSelectItem>
+                    <MudSelectItem Disabled="true" Value="-1">Select a Position</MudSelectItem>
+                    <MudSelectItem T=int Value="0">Admin</MudSelectItem>
+                    <MudSelectItem T=int Value="1">PQA Engineer/Staff</MudSelectItem>
+                    <MudSelectItem T=int Value="2">PQA Technician</MudSelectItem>
+                    <MudSelectItem T=int Value="3">Mother Company Staff</MudSelectItem>
+                    <MudSelectItem T=int Value="4">Supplier</MudSelectItem>
+                    <MudSelectItem T=int Value="5">VQA</MudSelectItem>
+                    <MudSelectItem T=int Value="5">VA</MudSelectItem>
+                    <MudSelectItem T=int Value="5">Production</MudSelectItem>
+                    <MudSelectItem T=int Value="6">Claim Management</MudSelectItem>
+                    <MudSelectItem T=int Value="7">IBL</MudSelectItem>
+                    <MudSelectItem T=int Value="8">Material Handling</MudSelectItem>
+                    <MudSelectItem T=int Value="9">Production Controller</MudSelectItem>
+                    <MudSelectItem T=int Value="10">Receiving</MudSelectItem>
+                    <MudSelectItem T=int Value="11">PQA NG CONTROLLER</MudSelectItem>
                 </MudSelect>
 
             }
@@ -324,6 +324,9 @@
         }
         switch (type.Position)
         {
+            case -1:
+                SnackbarService.Add("Select a valid Position", Severity.Warning);
+                return;
             case 3: 
                 if(compId == 0)
                 {
