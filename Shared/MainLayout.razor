@@ -23,7 +23,10 @@
     <Authorized>*@
         <MudLayout>
             <MudAppBar Elevation="0" Color="Color.Info">
-            <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" />
+            @if (logged)
+            {
+                <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" />
+            }
         <MudSpacer />
                 @if(!_drawerOpen){
                     <MudText Typo="Typo.h6" Color="Color.Inherit"><b>Digital PIR</b></MudText>

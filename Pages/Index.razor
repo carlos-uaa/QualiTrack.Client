@@ -227,7 +227,7 @@ else
                 await LocalStorage.SetItemAsync<DataModels.Users>("User", userInfo);
 
                 StateHasChanged();
-
+                NavManager.NavigateTo("/", true);
             }
             else
             {
