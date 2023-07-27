@@ -67,8 +67,6 @@
     public List<Models.Notification> Notifications { get; set; }
     public DataModels.Users user = new();
 
-    private bool Loading = false;
-
     private System.Timers.Timer _timer;
 
     protected override async Task OnInitializedAsync()
