@@ -163,6 +163,10 @@
                 return;
             }
         }
+        else
+        {
+            type.Position = -1;
+        }
         type.AreasPermits ??= new DataModels.Permits();
         type.CompaniesPermits ??= new DataModels.Permits();
         type.ContactsPermits ??= new DataModels.Permits();
@@ -214,7 +218,7 @@
                 ResetPerms(Pir:false, NGE: false, PE: false);
 
                 type.WhenCanPirsBeSeen = 0;
-                type.Position = 1;
+                type.Position = 2;
                 break;
             case 3:
                 type.PirPermits.set(1, 0, 0, 0, 0);
@@ -238,7 +242,7 @@
                 ResetPerms(NgTkt: false);
 
                 type.WhenCanPirsBeSeen = 6;
-                type.Position = 1;
+                type.Position = 5;
                 break;
             case 6: 
                 type.PirPermits.set(1, 0, 0, 0, 0); type.PirExtras.set(0, 0, 0, 0, 1, 0, 0, 0, 0, 0);
@@ -246,7 +250,7 @@
                 ResetPerms(Pir: false, PE: false);
 
                 type.WhenCanPirsBeSeen = 3;
-                type.Position = 1; 
+                type.Position = 6; 
                 break;
             case 7:
                 type.PirPermits.set(1, 0, 0, 0, 0); type.PirExtras.set(0, 0, 0, 0, 1, 1, 0, 0, 0, 0);
@@ -254,7 +258,7 @@
                 ResetPerms(Pir: false, PE: false);
 
                 type.WhenCanPirsBeSeen = 2;
-                type.Position = 1; 
+                type.Position = 7; 
                 break;
             case 8:
                 type.PirPermits.set(1, 0, 0, 0, 0); type.NgTicketsPermits.set(1, 0, 0, 0, 0);
@@ -262,7 +266,7 @@
                 ResetPerms(Pir: false, NgTkt: false);
 
                 type.WhenCanPirsBeSeen = 0;
-                type.Position = 1; 
+                type.Position = 8; 
                 break;
             case 9:
                 type.PirPermits.set(1, 0, 0, 0, 0);
@@ -270,7 +274,7 @@
                 ResetPerms(Pir: false);
 
                 type.WhenCanPirsBeSeen = 3;
-                type.Position = 1; 
+                type.Position = 9; 
                 break;
             case 10:
                 type.PirPermits.set(1, 0, 0, 0, 0); type.PirExtras.set(0, 0, 0, 0, 1, 1, 0, 0, 0, 0);
@@ -278,7 +282,7 @@
                 ResetPerms(Pir: false, PE: false);
 
                 type.WhenCanPirsBeSeen = 2;
-                type.Position = 1;
+                type.Position = 10;
                 break;
             case 11:
                 type.PirPermits.set(1, 0, 0, 0, 0);
@@ -286,7 +290,7 @@
                 ResetPerms(Pir: false);
 
                 type.WhenCanPirsBeSeen = 10;
-                type.Position = 1;
+                type.Position = 11;
                 break;
         }
 

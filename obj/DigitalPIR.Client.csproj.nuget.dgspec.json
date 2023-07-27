@@ -1,24 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\carlo\\source\\repos\\DigitalPIR.Client.Planta\\DigitalPIR.Client.csproj": {}
+    "C:\\Users\\roder\\Desktop\\job\\DigitalPir\\ClientPlanta\\DigitalPIR.Client.csproj": {}
   },
   "projects": {
-    "C:\\Users\\carlo\\source\\repos\\DigitalPIR.Client.Planta\\DigitalPIR.Client.csproj": {
+    "C:\\Users\\roder\\Desktop\\job\\DigitalPir\\ClientPlanta\\DigitalPIR.Client.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\carlo\\source\\repos\\DigitalPIR.Client.Planta\\DigitalPIR.Client.csproj",
+        "projectUniqueName": "C:\\Users\\roder\\Desktop\\job\\DigitalPir\\ClientPlanta\\DigitalPIR.Client.csproj",
         "projectName": "DigitalPIR.Client",
-        "projectPath": "C:\\Users\\carlo\\source\\repos\\DigitalPIR.Client.Planta\\DigitalPIR.Client.csproj",
-        "packagesPath": "C:\\Users\\carlo\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\carlo\\source\\repos\\DigitalPIR.Client.Planta\\obj\\",
+        "projectPath": "C:\\Users\\roder\\Desktop\\job\\DigitalPir\\ClientPlanta\\DigitalPIR.Client.csproj",
+        "packagesPath": "C:\\Users\\roder\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\roder\\Desktop\\job\\DigitalPir\\ClientPlanta\\obj\\",
         "projectStyle": "PackageReference",
-        "fallbackFolders": [
-          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
-        ],
         "configFilePaths": [
-          "C:\\Users\\carlo\\AppData\\Roaming\\NuGet\\NuGet.Config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Users\\roder\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
@@ -26,7 +22,6 @@
         ],
         "sources": {
           "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
-          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -97,7 +92,7 @@
           "downloadDependencies": [
             {
               "name": "Microsoft.NETCore.App.Runtime.Mono.browser-wasm",
-              "version": "[6.0.16, 6.0.16]"
+              "version": "[6.0.18, 6.0.18]"
             }
           ],
           "frameworkReferences": {
@@ -105,7 +100,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\7.0.302\\RuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\7.0.304\\RuntimeIdentifierGraph.json"
         }
       },
       "runtimes": {
