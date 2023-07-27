@@ -291,15 +291,19 @@ else
         notifications = 0;
         foreach(var noti in Notifications)
         {
-            if(noti.NotificationType == "NotGood")
+            switch(noti.NotificationType)
             {
-                parts.Add(await PartService.GetPartById(noti.TargetRelation));
+                case "NotGood":
+                    parts.Add(await PartService.GetPartById(noti.TargetRelation)); break;
+                case "PIR":
+                case "RevisionError": 
+                case "RejectedPIR":
+                case "LimitDate":
+                case "ForRevision": 
+                case "ForRevisionMC":
+                case "MotherCOmpanyAware":
+                    pirs.Add(await PirService.GetPIRById(noti.TargetRelation)); break;
             }
-            else
-            {
-                pirs.Add(await PirService.GetPIRById(noti.TargetRelation));
-            }
-
             if(noti.IsAccepted == false)
             {
                 notifications++;
