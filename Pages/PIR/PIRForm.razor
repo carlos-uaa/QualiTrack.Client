@@ -784,7 +784,7 @@
         }
         if(nulls == 0)
         {
-            pir.ControlNumber = pir.ControlNumber + "-" + consecutive;
+            //pir.ControlNumber = pir.ControlNumber + "-" + consecutive;
 
             content.Add(content: new StringContent(pir.ControlNumber.ToString()),name: "pir.ControlNumber");
             var newPir = await PirService.CreatePIR(content);

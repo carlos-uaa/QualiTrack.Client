@@ -1,6 +1,6 @@
 {
   "Version": 1,
-  "Hash": "KgY11qS+qwz+RjTVyd8TZKnaOFrLm+0cyYJ3zaC/PcE=",
+  "Hash": "Ob+yiNNT0jb2OjjFmbLYT9E4ceN8aewNF4R7wiCMy64=",
   "Source": "DigitalPIR.Client",
   "BasePath": "/",
   "Mode": "Root",
@@ -8821,6 +8821,23 @@
       "CopyToOutputDirectory": "Never",
       "CopyToPublishDirectory": "PreserveNewest",
       "OriginalItemSpec": "wwwroot\\Images\\models.png"
+    },
+    {
+      "Identity": "C:\\Users\\carlo\\source\\repos\\DigitalPIR.Client.Planta\\wwwroot\\Images\\ngtickets.png",
+      "SourceId": "DigitalPIR.Client",
+      "SourceType": "Discovered",
+      "ContentRoot": "C:\\Users\\carlo\\source\\repos\\DigitalPIR.Client.Planta\\wwwroot\\",
+      "BasePath": "/",
+      "RelativePath": "Images/ngtickets.png",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\Images\\ngtickets.png"
     },
     {
       "Identity": "C:\\Users\\carlo\\source\\repos\\DigitalPIR.Client.Planta\\wwwroot\\Images\\parts.png",

@@ -31,7 +31,7 @@ var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
-builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("http://localhost:5223/") });
+ builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("http://localhost:5223/") });
 //builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("http://10.91.117.12:10203/") });
 
 builder.Services.AddBlazoredLocalStorage();

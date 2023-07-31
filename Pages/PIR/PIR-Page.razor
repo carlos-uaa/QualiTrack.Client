@@ -1010,18 +1010,18 @@ else
         //if (await PirService.UpdateFollowStatus(selectedPIR.PIRID, 7, loggedUsr) && await PirService.CreateActionHistory(action) && (await NotiService.CreateNotificationWMessage(noti) != null))
         if (await PirService.UpdateFollowStatus(selectedPIR.PIRID, 7, LoggedUser.UserID) && await PirService.CreateActionHistory(action))
         {
+            
             Snackbar.Add("The task finished Succesfully ", Severity.Success);
-
-            using var content = new MultipartFormDataContent();
-            content.Add(content: new StringContent(pir.PIRID.ToString()), name: "Pir");
-            content.Add(content: new StringContent(pir.ControlNumber), name: "CtrlNmbr");
-            content.Add(content: new StringContent(pir.CompanyStaff.UserID.ToString()), name: "Responsible");
-            content.Add(content: new StringContent(DateTime.Now.ToString()), name: "Date");
-            content.Add(content: new StringContent(0.ToString()), name: "StatusStep");
-
-            await PartStatus.Create(content);
-
             pir.FollowUpStatus = 7;
+            StateHasChanged();
+
+            //using var content = new MultipartFormDataContent();
+            //content.Add(content: new StringContent(pir.PIRID.ToString()), name: "Pir");
+            //content.Add(content: new StringContent(pir.ControlNumber), name: "CtrlNmbr");
+            //content.Add(content: new StringContent(pir.CompanyStaff.UserID.ToString()), name: "Responsible");
+            //content.Add(content: new StringContent(DateTime.Now.ToString()), name: "Date");
+            //content.Add(content: new StringContent(0.ToString()), name: "StatusStep");
+
         }
         else
         {

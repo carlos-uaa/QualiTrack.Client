@@ -9,317 +9,329 @@ build_property.EnforceExtendedAnalyzerRules =
 build_property._SupportedPlatformList = browser
 build_property.RootNamespace = DigitalPIR.Client
 build_property.RootNamespace = DigitalPIR.Client
-build_property.ProjectDir = C:\Users\carlo\source\repos\DigitalPIR.Client.Proveedores\
+build_property.ProjectDir = C:\Users\carlo\source\repos\DigitalPIR.Client.Planta\
 build_property.RazorLangVersion = 6.0
 build_property.SupportLocalizedComponentNames = 
 build_property.GenerateRazorMetadataSourceChecksumAttributes = 
-build_property.MSBuildProjectDirectory = C:\Users\carlo\source\repos\DigitalPIR.Client.Proveedores
+build_property.MSBuildProjectDirectory = C:\Users\carlo\source\repos\DigitalPIR.Client.Planta
 build_property._RazorSourceGeneratorDebug = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/App.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/App.razor]
 build_metadata.AdditionalFiles.TargetPath = QXBwLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Administration/AdministrationPage.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Administration/AdministrationPage.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWRtaW5pc3RyYXRpb25cQWRtaW5pc3RyYXRpb25QYWdlLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/AlertTimeLimits/AlertTimeLimtsIndex.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/AlertTimeLimits/AlertTimeLimtsIndex.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWxlcnRUaW1lTGltaXRzXEFsZXJ0VGltZUxpbXRzSW5kZXgucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Areas/AreasForm.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Areas/AreasForm.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQXJlYXNcQXJlYXNGb3JtLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Areas/AreasIndex.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Areas/AreasIndex.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQXJlYXNcQXJlYXNJbmRleC5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Areas/AreasMassiveLoad.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Areas/AreasMassiveLoad.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQXJlYXNcQXJlYXNNYXNzaXZlTG9hZC5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Areas/FileContent.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Areas/FileContent.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQXJlYXNcRmlsZUNvbnRlbnQucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Companies/CompaniesIndex.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Authentication.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQXV0aGVudGljYXRpb24ucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Companies/CompaniesIndex.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tcGFuaWVzXENvbXBhbmllc0luZGV4LnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Companies/CompanyForm.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Companies/CompanyForm.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tcGFuaWVzXENvbXBhbnlGb3JtLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Contacts/ContactIndex.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Contacts/ContactIndex.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29udGFjdHNcQ29udGFjdEluZGV4LnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Contacts/ContactsForm.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Contacts/ContactsForm.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29udGFjdHNcQ29udGFjdHNGb3JtLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/DefectsCategory/DefectsCategoriesIndex.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/DefectsCategory/DefectsCategoriesIndex.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRGVmZWN0c0NhdGVnb3J5XERlZmVjdHNDYXRlZ29yaWVzSW5kZXgucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/DefectsCategory/DefectsForm.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/DefectsCategory/DefectsForm.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRGVmZWN0c0NhdGVnb3J5XERlZmVjdHNGb3JtLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/FaultyParts/CreateFaultyPart.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/FaultyParts/CreateFaultyPart.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRmF1bHR5UGFydHNcQ3JlYXRlRmF1bHR5UGFydC5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/FaultyParts/EditFaultyPart.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/FaultyParts/EditFaultyPart.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRmF1bHR5UGFydHNcRWRpdEZhdWx0eVBhcnQucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/FaultyParts/FaultyPartsForm.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/FaultyParts/FaultyPartsForm.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRmF1bHR5UGFydHNcRmF1bHR5UGFydHNGb3JtLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/FaultyParts/FaultyPartsIndex.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/FaultyParts/FaultyPartsIndex.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRmF1bHR5UGFydHNcRmF1bHR5UGFydHNJbmRleC5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Index.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Index.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSW5kZXgucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Locations/LocationsForm.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Locations/LocationsForm.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTG9jYXRpb25zXExvY2F0aW9uc0Zvcm0ucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Locations/LocationsIndex.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Locations/LocationsIndex.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTG9jYXRpb25zXExvY2F0aW9uc0luZGV4LnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Login/Login.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Login/Login.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTG9naW5cTG9naW4ucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Models/ModelForm.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Models/ModelForm.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTW9kZWxzXE1vZGVsRm9ybS5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Models/ModelsIndex.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Models/ModelsIndex.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTW9kZWxzXE1vZGVsc0luZGV4LnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/NGTickets/NGForm.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/NGTickets/NGForm.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTkdUaWNrZXRzXE5HRm9ybS5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/NGTickets/NGTicketsIndex.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/NGTickets/NGTicketsIndex.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTkdUaWNrZXRzXE5HVGlja2V0c0luZGV4LnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/NGTickets/RejectDialog.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/NGTickets/RejectDialog.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTkdUaWNrZXRzXFJlamVjdERpYWxvZy5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/NGTickets/TicketInfo.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/NGTickets/TicketInfo.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTkdUaWNrZXRzXFRpY2tldEluZm8ucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Notifications/CreateNotiication.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Notifications/CreateNotiication.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTm90aWZpY2F0aW9uc1xDcmVhdGVOb3RpaWNhdGlvbi5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Notifications/ShowNotifications.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Notifications/ShowNotifications.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTm90aWZpY2F0aW9uc1xTaG93Tm90aWZpY2F0aW9ucy5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Parts/EditCOMPASStaff.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Parts/EditCOMPASStaff.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUGFydHNcRWRpdENPTVBBU1N0YWZmLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Parts/EditSQE.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Parts/EditSQE.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUGFydHNcRWRpdFNRRS5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Parts/MassiveLoad/DocumentContent.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Parts/MassiveLoad/DocumentContent.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUGFydHNcTWFzc2l2ZUxvYWRcRG9jdW1lbnRDb250ZW50LnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Parts/MassiveLoad/PartMasterUpload.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Parts/MassiveLoad/PartMasterUpload.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUGFydHNcTWFzc2l2ZUxvYWRcUGFydE1hc3RlclVwbG9hZC5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Parts/PartMaster/FullPartInfo.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Parts/PartMaster/FullPartInfo.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUGFydHNcUGFydE1hc3RlclxGdWxsUGFydEluZm8ucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Parts/PartMaster/PartCreate.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Parts/PartMaster/PartCreate.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUGFydHNcUGFydE1hc3RlclxQYXJ0Q3JlYXRlLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Parts/PartMaster/PartEdit.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Parts/PartMaster/PartEdit.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUGFydHNcUGFydE1hc3RlclxQYXJ0RWRpdC5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Parts/PartMaster/PartsForm.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Parts/PartMaster/PartsForm.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUGFydHNcUGFydE1hc3RlclxQYXJ0c0Zvcm0ucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Parts/PartMaster/PartsIndex.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Parts/PartMaster/PartsIndex.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUGFydHNcUGFydE1hc3RlclxQYXJ0c0luZGV4LnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/PIR/8D/8DMenu.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/PIR/8D/8DMenu.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUElSXDhEXDhETWVudS5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/PIR/8D/Upload8DForm.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/PIR/8D/Upload8DForm.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUElSXDhEXFVwbG9hZDhERm9ybS5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/PIR/CompanySelection.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/PIR/CompanySelection.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUElSXENvbXBhbnlTZWxlY3Rpb24ucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/PIR/CompleteDraft.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/PIR/CompleteDraft.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUElSXENvbXBsZXRlRHJhZnQucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/PIR/EditPIRMB.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/PIR/EditPIRMB.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUElSXEVkaXRQSVJNQi5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/PIR/FollowUp/Acceptation.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/PIR/FollowUp/Acceptation.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUElSXEZvbGxvd1VwXEFjY2VwdGF0aW9uLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/PIR/FollowUp/Complete.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/PIR/FollowUp/Complete.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUElSXEZvbGxvd1VwXENvbXBsZXRlLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/PIR/FollowUp/CreateCdcpDocumentation.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/PIR/FollowUp/CreateCdcpDocumentation.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUElSXEZvbGxvd1VwXENyZWF0ZUNkY3BEb2N1bWVudGF0aW9uLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/PIR/FollowUp/CreatePsDocumentation.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/PIR/FollowUp/CreatePsDocumentation.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUElSXEZvbGxvd1VwXENyZWF0ZVBzRG9jdW1lbnRhdGlvbi5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/PIR/FollowUp/Revision(COMPAS).razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/PIR/FollowUp/Revision(COMPAS).razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUElSXEZvbGxvd1VwXFJldmlzaW9uKENPTVBBUykucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/PIR/FollowUp/Revision(MotherCompany).razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/PIR/FollowUp/Revision(MotherCompany).razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUElSXEZvbGxvd1VwXFJldmlzaW9uKE1vdGhlckNvbXBhbnkpLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/PIR/FollowUp/SendParts.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/PIR/FollowUp/SendParts.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUElSXEZvbGxvd1VwXFNlbmRQYXJ0cy5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/PIR/FullPIRInfo.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/PIR/FullPIRInfo.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUElSXEZ1bGxQSVJJbmZvLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/PIR/History.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/PIR/History.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUElSXEhpc3RvcnkucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/PIR/MadeByForm.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/PIR/MadeByForm.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUElSXE1hZGVCeUZvcm0ucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/PIR/PartStatuses/PartStatusUpload.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/PIR/PartStatuses/PartStatusUpload.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUElSXFBhcnRTdGF0dXNlc1xQYXJ0U3RhdHVzVXBsb2FkLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/PIR/PartStatuses/StatusDialog.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/PIR/PartStatuses/StatusDialog.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUElSXFBhcnRTdGF0dXNlc1xTdGF0dXNEaWFsb2cucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/PIR/PartStatuses/StatusHistoryDialog.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/PIR/PartStatuses/StatusHistoryDialog.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUElSXFBhcnRTdGF0dXNlc1xTdGF0dXNIaXN0b3J5RGlhbG9nLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/PIR/PIR-Page.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/PIR/PIR-Page.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUElSXFBJUi1QYWdlLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/PIR/PIRForm.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/PIR/PIRForm.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUElSXFBJUkZvcm0ucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/PIR/PirStatusChange.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/PIR/PirStatusChange.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUElSXFBpclN0YXR1c0NoYW5nZS5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/PIR/Reviewed Parts.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/PIR/Reviewed Parts.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUElSXFJldmlld2VkIFBhcnRzLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/PIR/SupplierPartForm.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/PIR/SupplierPartForm.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUElSXFN1cHBsaWVyUGFydEZvcm0ucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Plants/PlantsForm.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Plants/PlantsForm.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUGxhbnRzXFBsYW50c0Zvcm0ucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Plants/PlantsIndex.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Plants/PlantsIndex.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUGxhbnRzXFBsYW50c0luZGV4LnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Supplier/SupplierFileUpload.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Supplier/SupplierFileUpload.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU3VwcGxpZXJcU3VwcGxpZXJGaWxlVXBsb2FkLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Supplier/SupplierForm.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Supplier/SupplierForm.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU3VwcGxpZXJcU3VwcGxpZXJGb3JtLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Supplier/SuppliersPage.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Supplier/SuppliersPage.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU3VwcGxpZXJcU3VwcGxpZXJzUGFnZS5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Tests/Component.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Tests/Component.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcVGVzdHNcQ29tcG9uZW50LnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Users/UserForm.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Users/UserForm.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcVXNlcnNcVXNlckZvcm0ucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/Users/UsersIndex.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/Users/UsersIndex.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcVXNlcnNcVXNlcnNJbmRleC5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/UserTypes/CustomPermits.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/UserTypes/CustomPermits.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcVXNlclR5cGVzXEN1c3RvbVBlcm1pdHMucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/UserTypes/UserTypeForm.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/UserTypes/UserTypeForm.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcVXNlclR5cGVzXFVzZXJUeXBlRm9ybS5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/UserTypes/UserTypeIndex.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/UserTypes/UserTypeIndex.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcVXNlclR5cGVzXFVzZXJUeXBlSW5kZXgucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Pages/WhatsAppTest/WhatsAppTestPage.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Pages/WhatsAppTest/WhatsAppTestPage.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcV2hhdHNBcHBUZXN0XFdoYXRzQXBwVGVzdFBhZ2UucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Shared/SurveyPrompt.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Shared/LoginDisplay.razor]
+build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXExvZ2luRGlzcGxheS5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Shared/RedirectToLogin.razor]
+build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXFJlZGlyZWN0VG9Mb2dpbi5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Shared/SurveyPrompt.razor]
 build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXFN1cnZleVByb21wdC5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/_Imports.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/_Imports.razor]
 build_metadata.AdditionalFiles.TargetPath = X0ltcG9ydHMucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Shared/MainLayout.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Shared/MainLayout.razor]
 build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXE1haW5MYXlvdXQucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = b-jrqlaes7bl
 
-[C:/Users/carlo/source/repos/DigitalPIR.Client.Proveedores/Shared/NavMenu.razor]
+[C:/Users/carlo/source/repos/DigitalPIR.Client.Planta/Shared/NavMenu.razor]
 build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXE5hdk1lbnUucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = b-lnu2cv3uli

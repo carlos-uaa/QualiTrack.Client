@@ -77,6 +77,10 @@
       "PackagePath": "staticwebassets\\Images\\models.png"
     },
     {
+      "Id": "C:\\Users\\carlo\\source\\repos\\DigitalPIR.Client.Planta\\wwwroot\\Images\\ngtickets.png",
+      "PackagePath": "staticwebassets\\Images\\ngtickets.png"
+    },
+    {
       "Id": "C:\\Users\\carlo\\source\\repos\\DigitalPIR.Client.Planta\\wwwroot\\Images\\parts.png",
       "PackagePath": "staticwebassets\\Images\\parts.png"
     },
