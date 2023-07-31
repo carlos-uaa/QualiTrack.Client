@@ -25,7 +25,7 @@ namespace DigitalPIR.Client.Services.FileService
         {
             HttpResponseMessage? response;
 
-            response = await _http.GetAsync($"Files/Evidence/{idfile}?type={search}&&CtrlNmbr={rel}");
+            response = await _http.GetAsync($"Files/Evidence/{idfile}?type={search}&&relation={rel}");
 
             if (!response.IsSuccessStatusCode)
             {
