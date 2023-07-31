@@ -608,6 +608,8 @@ else
         //InactivePirs = await PirService.GetInactivePIRs();
         timeLimits = await AlertService.GetAlertLimitTimes();
         notifications = await NotiService.GetNotification(LoggedUser.UserID);
+
+        Users = await UserService.GetUsersThatCanCreatePirs();
     }
 
     async Task<TableData<DataModels.PIR>> LoadPirs(TableState state)

@@ -468,7 +468,7 @@
 
     private async Task<IEnumerable<Models.Users>> SearchUsers(string search)
     {
-        var response = await UserService.GetTechAndEngi(search);
+        var response = await UserService.GetforNG(search);
         return response;
     }
 
