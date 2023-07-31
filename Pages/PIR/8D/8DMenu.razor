@@ -79,7 +79,7 @@
                                                     break;
                                             }
                                             <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
-                                                <MudButton @onclick="@(() => DownloadFile(currentFile.FileUploadId, currentFile.StorageFileName) )">
+                                                <MudButton @onclick="@(() => DownloadFile(currentFile.FileUploadId, currentFile.FileName) )">
                                                     <MudItem>
                                                         <MudChip Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@currentFile.FileName" Color="Color.Info" />
                                                     </MudItem>
