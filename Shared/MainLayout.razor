@@ -89,12 +89,13 @@
         //await LocalStorage.SetItemAsync("Permition", userInfo.UserType.Position);
         //if (userInfo.UserType.Position == 3 || userInfo.UserType.Position == 4)
         //    await LocalStorage.SetItemAsync("RelationID", userInfo.UserType.RelationID);
+        notificationsRemaining = 0;
         logged = await HasPropertyAsync();
         if (logged)
         {
 
             await GetUserAsync();
-            
+
             StateHasChanged();
         }
 
@@ -133,10 +134,10 @@
 
     private async Task loadNotifications()
     {
-        var uid = await LocalStorage.GetItemAsync<int?>("UserID");
+        Models.Users? uid = await LocalStorage.GetItemAsync<Models.Users?>("User");
         if(uid != null)
         {
-            Notifications = await NotiService.GetNotification(uid.Value);
+            Notifications = await NotiService.GetNotification(uid.UserID);
 
             notificationsRemaining = 0;
             @foreach (var noti in Notifications)
