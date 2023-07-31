@@ -46,14 +46,11 @@
                             <MudSelectItem Value="3">Draft</MudSelectItem>
                         </MudSelect>
                         <MudSpacer />
-                        <MudSelect T="int" Label="Made By" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Person" Placeholder="Select a User" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@userId" SelectedValuesChanged="ReloadTable">
+                        <MudSelect T="int" Label="Made By" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Person" Placeholder="Select a User" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@userId" SelectedValuesChanged="CheckUser">
                             <MudSelectItem Value="0" >All</MudSelectItem>
                             @foreach(var usr in Users)
                             {
-                                if(usr.UserType.Position == 0 || usr.UserType.Position == 2)
-                                {
-                                    <MudSelectItem Value="@usr.UserID">@usr.DisplayName</MudSelectItem>
-                                }
+                                <MudSelectItem Value="@usr.UserID">@usr.DisplayName</MudSelectItem>
                             }
                         </MudSelect>
                         
@@ -250,14 +247,11 @@
                         <MudSelectItem Value="3">Draft</MudSelectItem>
                     </MudSelect>
                     <MudSpacer />
-                    <MudSelect T="int" Label="Made By" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Person" Placeholder="Select a User" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@userId" SelectedValuesChanged="ReloadTable">
+                    <MudSelect T="int" Label="Made By" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Person" Placeholder="Select a User" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@userId" SelectedValuesChanged="CheckUser">
                         <MudSelectItem Value="0">All</MudSelectItem>
                         @foreach (var usr in Users)
                         {
-                            if (usr.UserType.Position == 0 || usr.UserType.Position == 2)
-                            {
-                                <MudSelectItem Value="@usr.UserID">@usr.DisplayName</MudSelectItem>
-                            }
+                            <MudSelectItem Value="@usr.UserID">@usr.DisplayName</MudSelectItem>
                         }
                     </MudSelect>
                     <MudSpacer />
@@ -387,14 +381,11 @@
                             <MudSelectItem Value="3">Draft</MudSelectItem>
                         </MudSelect>
                         <MudSpacer />
-                        <MudSelect T="int" Label="Made By" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Person" Placeholder="Select a User" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@userId" SelectedValuesChanged="ReloadTable">
+                        <MudSelect T="int" Label="Made By" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Person" Placeholder="Select a User" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@userId" SelectedValuesChanged="CheckUser">
                             <MudSelectItem Value="0" >All</MudSelectItem>
                             @foreach(var usr in Users)
                             {
-                                if(usr.UserType.Position == 0 || usr.UserType.Position == 2)
-                                {
-                                    <MudSelectItem Value="@usr.UserID">@usr.DisplayName</MudSelectItem>
-                                }
+                                <MudSelectItem Value="@usr.UserID">@usr.DisplayName</MudSelectItem>
                             }
                         </MudSelect>
                         <MudSpacer />
@@ -615,7 +606,7 @@ else
     async Task<TableData<DataModels.PIR>> LoadPirs(TableState state)
     {
         DTOs.PirPaginationDto response = new DTOs.PirPaginationDto();
-
+        
         if(table == 2)
         {
             response = await PirService.GetInactivePIRs(state.Page + 1, state.PageSize, statusId, searchString1, filterDateInit, filterDateFin);
@@ -675,6 +666,19 @@ else
 
     private void ReloadTable()
     {
+        MainTable.ReloadServerData();
+    }
+
+    private void CheckUser()
+    {
+        if (userId != 0)
+        {
+            searchString1 = Users.FirstOrDefault(u => u.UserID == userId).DisplayName;
+        }
+        else
+        {
+            searchString1 = "";
+        }
         MainTable.ReloadServerData();
     }
 
