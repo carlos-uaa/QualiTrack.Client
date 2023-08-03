@@ -78,7 +78,7 @@
                                 <MudIconButton @onclick="@(() => table = 2)" Icon="@Icons.Material.Filled.FolderDelete" Color="Color.Error" Class="mr-4" />
                             }
                             <MudButton @onclick="@(() => table = 0)" StartIcon="@Icons.Material.Filled.Assignment" Color="Color.Info" Class="mr-4">All</MudButton>
-                            <MudButton @onclick="@(() => table = 1)" StartIcon="@Icons.Material.Filled.AssignmentLate" Class="mr-4">Parts Status</MudButton>
+                            <MudButton @onclick="@(() => table = 1)" StartIcon="@Icons.Material.Filled.AssignmentLate" Class="mr-4">Parts to Sent</MudButton>
                             @if(permition.Create){
                                 <MudButton @onclick="@(()=>NavToCreate())" StartIcon="@Icons.Material.Filled.Add" IconColor="Color.Tertiary">Create</MudButton>
                             }
@@ -197,7 +197,7 @@
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Flag" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>OpenCreateDialog(context)">Change Status</MudMenuItem>
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" IconColor="Color.Info" @onclick="()=>NavToUpdate(context)">Edit PIR</MudMenuItem>
                                 }
-                                @if (Extras.CanMarkAsEscalation)
+                                @if (Extras.CanMarkAsEscalation && context._3rdLevelEscalation == false)
                                 {
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.IntegrationInstructions" Size="Size.Small" IconColor="Color.Dark" @onclick="@(() => Open3rdEcalatiopnDialog(context))">Set in 3rd Level Escalation</MudMenuItem>
                                 }
@@ -277,7 +277,7 @@
                             <MudIconButton @onclick="@(() => table = 2)" Icon="@Icons.Material.Filled.FolderDelete" Color="Color.Error" Class="mr-4" />
                         }
                         <MudButton @onclick="@(() => table = 0)" StartIcon="@Icons.Material.Filled.Assignment" Color="Color.Info" Class="mr-4">All</MudButton>
-                        <MudButton @onclick="@(() => table = 1)" StartIcon="@Icons.Material.Filled.AssignmentLate" Class="mr-4">Parts Status</MudButton>
+                        <MudButton @onclick="@(() => table = 1)" StartIcon="@Icons.Material.Filled.AssignmentLate" Class="mr-4">Parts to Sent</MudButton>
                         @if(permition.Create){
                             <MudButton @onclick="@(()=>NavToCreate())" StartIcon="@Icons.Material.Filled.Add" IconColor="Color.Tertiary">Create</MudButton>
                         }
@@ -411,7 +411,7 @@
                                 <MudIconButton @onclick="@(() => table = 2)" Icon="@Icons.Material.Filled.FolderDelete" Color="Color.Error" Class="mr-4" />
                             }
                             <MudButton @onclick="@(() => table = 0)" StartIcon="@Icons.Material.Filled.Assignment" Color="Color.Info" Class="mr-4">All</MudButton>
-                            <MudButton @onclick="@(() => table = 1)" StartIcon="@Icons.Material.Filled.AssignmentLate" Class="mr-4">Parts Status</MudButton>
+                        <MudButton @onclick="@(() => table = 1)" StartIcon="@Icons.Material.Filled.AssignmentLate" Class="mr-4">Parts to Sent</MudButton>
                             @if(permition.Create){
                                 <MudButton @onclick="@(()=>NavToCreate())" StartIcon="@Icons.Material.Filled.Add" IconColor="Color.Tertiary">Create</MudButton>
                             }
@@ -833,7 +833,7 @@ else
             case 2: text=$"Creation Of PS Documentaiton"; break;
             case 3: text=$"Sent to {context.Supplier.SupplierName}"; break;
             case 4: text="Ready to send Parts"; break;
-            case 5: text="Sent parts"; break;
+            case 5: text="Parts sent"; break;
             case 6: text="Completed"; break;
             case 7: text="Sent to Revision(COMPAS)"; break;
             case 8: text="Returned"; break;
@@ -1133,7 +1133,7 @@ else
 
     private async void Submit()
     {
-        if (await PirService.Update3rdLevelEscalation(pirFor3rdEscalation.PIRID, true))
+        if (await PirService.Update3rdLevelEscalation(pirFor3rdEscalation.PIRID, true, LoggedUser.UserID))
         {
             Snackbar.Add("The pir set on 3rd Level Escalation ", Severity.Success);
             pirFor3rdEscalation._3rdLevelEscalation = true;

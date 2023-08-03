@@ -145,7 +145,7 @@ else
     async Task OpenCreateDialog()
     {
         DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
-        var dialog = DialogService.Show<LocationsForm>("Create Area", closeOnEscapeKey);
+        var dialog = DialogService.Show<LocationsForm>("Create Location", closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadLocations();
     }
@@ -157,7 +157,7 @@ else
         parameters.Add("Location", location);
         parameters.Add("ActionFlag", true);
         DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
-        var dialog = DialogService.Show<LocationsForm>("Update Area", parameters, closeOnEscapeKey);
+        var dialog = DialogService.Show<LocationsForm>("Update Location", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadLocations();
     }

@@ -988,7 +988,7 @@
         NavManager.NavigateTo("pir-page");
     }
 
-    public void showFilledFields()
+    public async Task showFilledFields()
     {
         if(pir.Parts != null)
         {
@@ -1004,7 +1004,7 @@
 
             if (partTofill.CompasStaff != null)
             {
-                pir.Staff = partTofill.CompasStaff;
+                pir.Staff = await UserService.GetUserById(partTofill.CompasStaff.ID);
                 hasRelation = true;
             }
 
@@ -1023,7 +1023,7 @@
 
             if (pir.Company.Flags.UsesMotherCompanyStaff)
             {
-                pir.CompanyStaff = partTofill.MotherCompanyStaff;
+                pir.CompanyStaff = await UserService.GetUserById(partTofill.MotherCompanyStaff.ID);
             }
             partsAdded = true;
         }

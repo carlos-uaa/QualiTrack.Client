@@ -25,7 +25,7 @@
                         <MudSelectItem Disabled=true Value="0">select...</MudSelectItem>
                         @foreach (var single in users)
                         {
-                            <MudSelectItem Value="@single.UserID">@single.UserPrincipalName</MudSelectItem>
+                            <MudSelectItem Value="@single.UserID">@single.DisplayName</MudSelectItem>
                         }
                     }
                 </MudSelect>
