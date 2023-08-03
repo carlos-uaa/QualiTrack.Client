@@ -291,7 +291,7 @@
         parameters.Add("UserID", current.UserID);
         parameters.Add("TickID", tkt.TicketID);
         parameters.Add("UpdateFlag", true);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium };
         var dialog = DialogService.Show<NGForm>($"Update NG Ticket", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await table.ReloadServerData();

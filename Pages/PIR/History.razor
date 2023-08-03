@@ -4,37 +4,39 @@
 
 <MudDialog>
     <DialogContent>
-        @if (historyOfPir == null)
-        {
-            <MudProgressCircular Indeterminate="true"></MudProgressCircular>
-        }
-        else if (historyOfPir.Count == 0)
-        {
-            <text>Can't find a history for this Report'</text>
-        }
-        else
-        {
-            <MudTable Items="@historyOfPir" Striped=true Class="styled-table">
-                <HeaderContent>
-                    <MudTh><b style="color: white">Author</b></MudTh>
-                    <MudTh><b style="color: white">Action</b></MudTh>
-                    <MudTh><b style="color: white">Date</b></MudTh>
-                    <MudTh><b style="color: white">Message</b></MudTh>
-                </HeaderContent>
-                <RowTemplate>
-                    @if(context.Pir.PIRID == pir.PIRID)
-                    {
-                        <MudTd>@context.EditedBy.DisplayName / @context.EditedBy.UserType.Description</MudTd>
-                        <MudTd>@action(context.ActionType)</MudTd>
-                        <MudTd>@context.Date.ToString("dd/MM/yyyy")</MudTd>
-                        <MudTd>@context.Message</MudTd>
-                    }
-                </RowTemplate>
-                <PagerContent>
-                    <MudTablePager />
-                </PagerContent>
-            </MudTable>
-        }
+        <MudContainer Style="max-height: 70vh; overflow-y: scroll">
+            @if (historyOfPir == null)
+            {
+                <MudProgressCircular Indeterminate="true"></MudProgressCircular>
+            }
+            else if (historyOfPir.Count == 0)
+            {
+                <text>Can't find a history for this Report'</text>
+            }
+            else
+            {
+                <MudTable Items="@historyOfPir" Striped=true Class="styled-table">
+                    <HeaderContent>
+                        <MudTh><b style="color: white">Author</b></MudTh>
+                        <MudTh><b style="color: white">Action</b></MudTh>
+                        <MudTh><b style="color: white">Date</b></MudTh>
+                        <MudTh><b style="color: white">Message</b></MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        @if (context.Pir.PIRID == pir.PIRID)
+                        {
+                            <MudTd>@context.EditedBy.DisplayName / @context.EditedBy.UserType.Description</MudTd>
+                            <MudTd>@action(context.ActionType)</MudTd>
+                            <MudTd>@context.Date.ToString("dd/MM/yyyy")</MudTd>
+                            <MudTd>@context.Message</MudTd>
+                        }
+                    </RowTemplate>
+                    <PagerContent>
+                        <MudTablePager />
+                    </PagerContent>
+                </MudTable>
+            }
+        </MudContainer>
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Info" OnClick="Cancel">Close</MudButton>

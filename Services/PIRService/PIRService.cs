@@ -213,12 +213,13 @@ namespace DigitalPIR.Client.Services.PIRService
             return response.IsSuccessStatusCode;
         }
 
-        public async Task<bool> Update3rdLevelEscalation(int id, bool state)
+        public async Task<bool> Update3rdLevelEscalation(int id, bool state, int uid)
         {
             var parameters = new
             {
                 PIRID = id,
-                state = state
+                state = state,
+                UserID = uid
             };
 
             var json = JsonSerializer.Serialize(parameters);
