@@ -1004,7 +1004,7 @@
 
             if (partTofill.CompasStaff != null)
             {
-                pir.Staff = await UserService.GetUserById(partTofill.CompasStaff.ID);
+                pir.Staff = partTofill.CompasStaff;
                 hasRelation = true;
             }
 
@@ -1023,7 +1023,7 @@
 
             if (pir.Company.Flags.UsesMotherCompanyStaff)
             {
-                pir.CompanyStaff = await UserService.GetUserById(partTofill.MotherCompanyStaff.ID);
+                pir.CompanyStaff = partTofill.MotherCompanyStaff;
             }
             partsAdded = true;
         }
