@@ -40,11 +40,11 @@
                                     @switch (Ticket.Evidence.type)
                                     {
                                         case "img":
-                                            <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@($"http://{Ticket.Evidence.Uri}")" Elevation="25" Class="rounded-lg" />
+                                            <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@($"{Ticket.Evidence.Uri}")" Elevation="25" Class="rounded-lg" />
                                             break;
                                         case "vdo":
                                             <video width="400" height="200" controls>
-                                                <source src="@($"http://{Ticket.Evidence.Uri}")">
+                                                <source src="@($"{Ticket.Evidence.Uri}")">
                                                 Your browser does not support the video tag.
                                             </video>
                                             break;

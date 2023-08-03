@@ -25,7 +25,7 @@ namespace DigitalPIR.Client.Services.UserService
 
         public async Task<List<Users>?> GetforNG(string search)
         {
-            return await _http.GetFromJsonAsync<List<Users>>($"GetforNG?search={search}");
+            return await _http.GetFromJsonAsync<List<Users>>($"User/GetforNG?search={search}");
         }
 
         public async Task<List<Users>?> GetUsersThatCanCreatePirs()

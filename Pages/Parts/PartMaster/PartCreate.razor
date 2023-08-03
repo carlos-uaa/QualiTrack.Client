@@ -52,11 +52,6 @@
 
     protected override async Task OnInitializedAsync()
     {
-        companies = await CompanyService.GetCompanies();
-    }
-
-    async Task CreateNewPart()
-    {
         if (!await LocalStorage.ContainKeyAsync("User"))
         {
             Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
@@ -71,7 +66,11 @@
             await JS.InvokeVoidAsync("history.back");
         }
 
+        companies = await CompanyService.GetCompanies();
+    }
 
+    async Task CreateNewPart()
+    {
         await PartsService.CreatePart(part);
         NavManager.NavigateTo("/parts-index");
     }

@@ -1,6 +1,7 @@
 ﻿@using DigitalPIR.Client.Pages.Contacts
 @inject NavigationManager NavManager
 @inject ISupplierService SupplierService
+@inject ISnackbar Snackbar
 
 <EditForm Model="@supplier">
     <MudDialog Style="width: 500px">
@@ -39,6 +40,17 @@
 
     public async void Submit()
     {
+        if (supplier.Contacts != null)
+        {
+            if (supplier.Contacts.Contacts.Count != 1 || supplier.Contacts.Contacts.FirstOrDefault().UserID != 0)
+            {
+                if (string.IsNullOrEmpty(supplier.Contacts.Description))
+                {
+                    Snackbar.Add("Provide a description", Severity.Warning);
+                    return;
+                }
+            }
+        }
 
         if (ActionFlag)
         {
