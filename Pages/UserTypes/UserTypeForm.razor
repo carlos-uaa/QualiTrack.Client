@@ -3,157 +3,159 @@
 @inject IDialogService DialogService
 @inject ISnackbar SnackbarService
 
-
-<EditForm Model="@type">
-    <MudDialog>
-        <DialogContent>
-            <MudTextField Label="Description" @bind-Value="@type.Description" Variant="Variant.Text" AdornmentColor="Color.Info" />
-            <ValidationMessage For="@(()=>type.Description)" />
-            <br>
-            @if (ActionFlag)
-            {
-                <MudSwitch Label="Status" @bind-Checked="@type.IsActive" Color="Color.Info" /><br />
-            }
-            @if(!useTemplate)
-            {
-                <MudGrid>
-                        <MudItem><MudButton Class="mt-2 ml-2" Variant="Variant.Filled" Color="Color.Primary" @onclick="()=> useTemplate = true">Use Template</MudButton></MudItem>
-                        <MudSpacer/>
-                        <MudItem><MudButton Class="mt-2 ml-2" @onclick="OpenPermitsDialog" Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.FactCheck" Color="Color.Tertiary">Custom Permits</MudButton></MudItem>
-                </MudGrid>
-            }
-            else
-            {
-                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.FactCheck" @onclick="()=> useTemplate = false">Use Custom Permits</MudButton>
-            }
-            <br/>
-            @if (useTemplate)
-            {
-                <MudSelect T=int? Label="Template" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@template">
-                    <MudSelectItem T=int? Disabled="true" Value="null">Select a Template</MudSelectItem>
-                    <MudSelectItem T=int? Value = "0">Admin</MudSelectItem>
-                    <MudSelectItem T=int? Value = "1">PQA Engineer/Staff</MudSelectItem>
-                    <MudSelectItem T=int? Value = "2">PQA Technician</MudSelectItem>
-                    <MudSelectItem T=int? Value = "3">Mother Company Staff</MudSelectItem>
-                    <MudSelectItem T=int? Value = "4">Supplier</MudSelectItem>
-                    <MudSelectItem T=int? Value = "5">VQA</MudSelectItem>
-                    <MudSelectItem T=int? Value = "6">VA</MudSelectItem>
-                    <MudSelectItem T=int? Value = "7">Production</MudSelectItem>
-                    <MudSelectItem T=int? Value = "8">Claim Management</MudSelectItem>
-                    <MudSelectItem T=int? Value = "9">IBL</MudSelectItem>
-                    <MudSelectItem T=int? Value = "10">Material Handling</MudSelectItem>
-                    <MudSelectItem T=int? Value = "11">Production Controller</MudSelectItem>
-                    <MudSelectItem T=int? Value = "12">Receiving</MudSelectItem>
-                    <MudSelectItem T=int? Value = "13">PQA NG CONTROLLER</MudSelectItem>
-                </MudSelect>
-                @switch (template)
+@if(loaded)
+{
+    <EditForm Model="@type">
+        <MudDialog>
+            <DialogContent>
+                <MudTextField Label="Description" @bind-Value="@type.Description" Variant="Variant.Text" AdornmentColor="Color.Info" />
+                <ValidationMessage For="@(()=>type.Description)" />
+                <br>
+                @if (ActionFlag)
                 {
-                    case 0:
-                    case 1:
-                    case 2:
-                    case 5:
-                    case 6:
-                    case 7:
-                    case 8:
-                    case 9:
-                    case 10:
-                    case 11:
-                    case 12:
-                    case 13:
-                        type.RelationID = null;
-                        break;
-                    case 3:
-                        <MudSelect T=int Label="Company" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@compId">
-                            <MudSelectItem Disabled="true" Value="0">Select a Company</MudSelectItem>
-                            @foreach (var company in companies)
-                            {
-                                <MudSelectItem Value="company.CompanyID">@($"{company.CompanyName}")</MudSelectItem>
-                            }
-                        </MudSelect>
-                        break;
-                    case 4:
-                        <MudSelect T=int Label="Supplier" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@supId">
-                            <MudSelectItem Disabled="true" Value="0">Select a Supplier</MudSelectItem>
-                            @foreach (var supplier in suppliers)
-                            {
-                                <MudSelectItem Value="supplier.SupplierID">@($"{supplier.SupplierName}")</MudSelectItem>
-                            }
-                        </MudSelect>
-                        break;
+                    <MudSwitch Label="Status" @bind-Checked="@type.IsActive" Color="Color.Info" /><br />
                 }
-            }     
-            else
-            {
-                <MudSelect T=int Label="Position" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@type.Position">
-                    <MudSelectItem Disabled="true" Value="-1">Select a Position</MudSelectItem>
-                    <MudSelectItem T=int Value="0">Admin</MudSelectItem>
-                    <MudSelectItem T=int Value="1">PQA Engineer/Staff</MudSelectItem>
-                    <MudSelectItem T=int Value="2">PQA Technician</MudSelectItem>
-                    <MudSelectItem T=int Value="3">Mother Company Staff</MudSelectItem>
-                    <MudSelectItem T=int Value="4">Supplier</MudSelectItem>
-                    <MudSelectItem T=int Value="5">VQA / VA / Production</MudSelectItem>
-                    @*<MudSelectItem T=int Value="5">VA</MudSelectItem>
-                    <MudSelectItem T=int Value="5">Production</MudSelectItem>*@
-                    <MudSelectItem T=int Value="6">Claim Management</MudSelectItem>
-                    <MudSelectItem T=int Value="7">IBL</MudSelectItem>
-                    <MudSelectItem T=int Value="8">Material Handling</MudSelectItem>
-                    <MudSelectItem T=int Value="9">Production Controller</MudSelectItem>
-                    <MudSelectItem T=int Value="10">Receiving</MudSelectItem>
-                    <MudSelectItem T=int Value="11">PQA NG CONTROLLER</MudSelectItem>
-                </MudSelect>
-                @switch (type.Position)
+                @if(!useTemplate)
                 {
-                    case 0:
-                    case 1:
-                    case 2:
-                    case 5:
-                    case 6:
-                    case 7:
-                    case 8:
-                    case 9:
-                    case 10:
-                        type.RelationID = null;
-                        break;
-                    case 3:
-                        <MudSelect T=int Label="Company" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@compId">
-                            <MudSelectItem Disabled="true" Value="0">Select a Company</MudSelectItem>
-                            @foreach (var company in companies)
-                            {
-                                <MudSelectItem Value="company.CompanyID">@($"{company.CompanyName}")</MudSelectItem>
-                            }
-                        </MudSelect>
-                        break;
-                    case 4:
-                        <MudSelect T=int Label="Supplier" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@supId">
-                            <MudSelectItem Disabled="true" Value="0">Select a Supplier</MudSelectItem>
-                            @foreach (var supplier in suppliers)
-                            {
-                                <MudSelectItem Value="supplier.SupplierID">@($"{supplier.SupplierName}")</MudSelectItem>
-                            }
-                        </MudSelect>
-                        break;
+                    <MudGrid>
+                            <MudItem><MudButton Class="mt-2 ml-2" Variant="Variant.Filled" Color="Color.Primary" @onclick="()=> useTemplate = true">Use Template</MudButton></MudItem>
+                            <MudSpacer/>
+                            <MudItem><MudButton Class="mt-2 ml-2" @onclick="OpenPermitsDialog" Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.FactCheck" Color="Color.Tertiary">Custom Permits</MudButton></MudItem>
+                    </MudGrid>
                 }
-                <MudSelect T=int? Label="When Can The Role See PIRS" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@type.WhenCanPirsBeSeen">
-                    <MudSelectItem T=int? Disabled="true" Value="null">Select a Status</MudSelectItem>
-                    <MudSelectItem T=int? Value="0">When Created</MudSelectItem>
-                    <MudSelectItem T=int? Value="1">When Sent to Staff</MudSelectItem>
-                    <MudSelectItem T=int? Value="3">When Sent to Supplier</MudSelectItem>
-                    <MudSelectItem T=int? Value="2">When it's ready to upload PS documentation</MudSelectItem>
-                    <MudSelectItem T=int? Value="10">When it's ready to upload CDCP documentation</MudSelectItem>
-                    <MudSelectItem T=int? Value="4">When it's ready to Send Parts'</MudSelectItem>
-                    <MudSelectItem T=int? Value="5">When parts are sent</MudSelectItem>
-                    <MudSelectItem T=int? Value="6">When it's completed'</MudSelectItem>
-                    <MudSelectItem T=int? Disabled="true" Value="null">Won't see PIRS</MudSelectItem>
-                </MudSelect>
-            }
-        </DialogContent>
-        <DialogActions>
-            <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info" OnClick="Submit">@ButtonText</MudButton>
-            <DataAnnotationsValidator />
-            <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()">Cancel</MudButton>
-        </DialogActions>
-    </MudDialog>
-</EditForm>
+                else
+                {
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.FactCheck" @onclick="()=> useTemplate = false">Use Custom Permits</MudButton>
+                }
+                <br/>
+                @if (useTemplate)
+                {
+                    <MudSelect T=int? Label="Template" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@template">
+                        <MudSelectItem T=int? Disabled="true" Value="null">Select a Template</MudSelectItem>
+                        <MudSelectItem T=int? Value = "0">Admin</MudSelectItem>
+                        <MudSelectItem T=int? Value = "1">PQA Engineer/Staff</MudSelectItem>
+                        <MudSelectItem T=int? Value = "2">PQA Technician</MudSelectItem>
+                        <MudSelectItem T=int? Value = "3">Mother Company Staff</MudSelectItem>
+                        <MudSelectItem T=int? Value = "4">Supplier</MudSelectItem>
+                        <MudSelectItem T=int? Value = "5">VQA</MudSelectItem>
+                        <MudSelectItem T=int? Value = "6">VA</MudSelectItem>
+                        <MudSelectItem T=int? Value = "7">Production</MudSelectItem>
+                        <MudSelectItem T=int? Value = "8">Claim Management</MudSelectItem>
+                        <MudSelectItem T=int? Value = "9">IBL</MudSelectItem>
+                        <MudSelectItem T=int? Value = "10">Material Handling</MudSelectItem>
+                        <MudSelectItem T=int? Value = "11">Production Controller</MudSelectItem>
+                        <MudSelectItem T=int? Value = "12">Receiving</MudSelectItem>
+                        <MudSelectItem T=int? Value = "13">PQA NG CONTROLLER</MudSelectItem>
+                    </MudSelect>
+                    @switch (template)
+                    {
+                        case 0:
+                        case 1:
+                        case 2:
+                        case 5:
+                        case 6:
+                        case 7:
+                        case 8:
+                        case 9:
+                        case 10:
+                        case 11:
+                        case 12:
+                        case 13:
+                            type.RelationID = null;
+                            break;
+                        case 3:
+                            <MudSelect T=int Label="Company" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@compId">
+                                <MudSelectItem Disabled="true" Value="0">Select a Company</MudSelectItem>
+                                @foreach (var company in companies)
+                                {
+                                    <MudSelectItem Value="company.CompanyID">@($"{company.CompanyName}")</MudSelectItem>
+                                }
+                            </MudSelect>
+                            break;
+                        case 4:
+                            <MudSelect T=int Label="Supplier" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@supId">
+                                <MudSelectItem Disabled="true" Value="0">Select a Supplier</MudSelectItem>
+                                @foreach (var supplier in suppliers)
+                                {
+                                    <MudSelectItem Value="supplier.SupplierID">@($"{supplier.SupplierName}")</MudSelectItem>
+                                }
+                            </MudSelect>
+                            break;
+                    }
+                }     
+                else
+                {
+                    <MudSelect T=int Label="Position" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@type.Position">
+                        <MudSelectItem Disabled="true" Value="-1">Select a Position</MudSelectItem>
+                        <MudSelectItem T=int Value="0">Admin</MudSelectItem>
+                        <MudSelectItem T=int Value="1">PQA Engineer/Staff</MudSelectItem>
+                        <MudSelectItem T=int Value="2">PQA Technician</MudSelectItem>
+                        <MudSelectItem T=int Value="3">Mother Company Staff</MudSelectItem>
+                        <MudSelectItem T=int Value="4">Supplier</MudSelectItem>
+                        <MudSelectItem T=int Value="5">VQA / VA / Production</MudSelectItem>
+                        @*<MudSelectItem T=int Value="5">VA</MudSelectItem>
+                        <MudSelectItem T=int Value="5">Production</MudSelectItem>*@
+                        <MudSelectItem T=int Value="6">Claim Management</MudSelectItem>
+                        <MudSelectItem T=int Value="7">IBL</MudSelectItem>
+                        <MudSelectItem T=int Value="8">Material Handling</MudSelectItem>
+                        <MudSelectItem T=int Value="9">Production Controller</MudSelectItem>
+                        <MudSelectItem T=int Value="10">Receiving</MudSelectItem>
+                        <MudSelectItem T=int Value="11">PQA NG CONTROLLER</MudSelectItem>
+                    </MudSelect>
+                    @switch (type.Position)
+                    {
+                        case 0:
+                        case 1:
+                        case 2:
+                        case 5:
+                        case 6:
+                        case 7:
+                        case 8:
+                        case 9:
+                        case 10:
+                            type.RelationID = null;
+                            break;
+                        case 3:
+                            <MudSelect T=int Label="Company" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@compId">
+                                <MudSelectItem Disabled="true" Value="0">Select a Company</MudSelectItem>
+                                @foreach (var company in companies)
+                                {
+                                    <MudSelectItem Value="company.CompanyID">@($"{company.CompanyName}")</MudSelectItem>
+                                }
+                            </MudSelect>
+                            break;
+                        case 4:
+                            <MudSelect T=int Label="Supplier" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@supId">
+                                <MudSelectItem Disabled="true" Value="0">Select a Supplier</MudSelectItem>
+                                @foreach (var supplier in suppliers)
+                                {
+                                    <MudSelectItem Value="supplier.SupplierID">@($"{supplier.SupplierName}")</MudSelectItem>
+                                }
+                            </MudSelect>
+                            break;
+                    }
+                    <MudSelect T=int? Label="When Can The Role See PIRS" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@type.WhenCanPirsBeSeen">
+                        <MudSelectItem T=int? Disabled="true" Value="null">Select a Status</MudSelectItem>
+                        <MudSelectItem T=int? Value="0">When Created</MudSelectItem>
+                        <MudSelectItem T=int? Value="1">When Sent to Staff</MudSelectItem>
+                        <MudSelectItem T=int? Value="3">When Sent to Supplier</MudSelectItem>
+                        <MudSelectItem T=int? Value="2">When it's ready to upload PS documentation</MudSelectItem>
+                        <MudSelectItem T=int? Value="10">When it's ready to upload CDCP documentation</MudSelectItem>
+                        <MudSelectItem T=int? Value="4">When it's ready to Send Parts'</MudSelectItem>
+                        <MudSelectItem T=int? Value="5">When parts are sent</MudSelectItem>
+                        <MudSelectItem T=int? Value="6">When it's completed'</MudSelectItem>
+                        <MudSelectItem T=int? Disabled="true" Value="null">Won't see PIRS</MudSelectItem>
+                    </MudSelect>
+                }
+            </DialogContent>
+            <DialogActions>
+                <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info" OnClick="Submit">@ButtonText</MudButton>
+                <DataAnnotationsValidator />
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()">Cancel</MudButton>
+            </DialogActions>
+        </MudDialog>
+    </EditForm>
+}
 
 @code {
     [CascadingParameter] MudDialogInstance MudDialog { get; set; }
@@ -170,11 +172,13 @@
 
     public int compId;
     public int supId;
+    public bool loaded;
 
     protected override async Task OnInitializedAsync()
     {
         await LoadData();
         StateHasChanged();
+        loaded = true;
     }
 
     async Task LoadData()
