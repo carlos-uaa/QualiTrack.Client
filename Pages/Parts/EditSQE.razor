@@ -1,40 +1,45 @@
 ﻿@inject IUserService UserService
 @inject IPartsService PartService
 
-<MudDialog>
-    <DialogContent>
-        <MudSelect T="int" @bind-Value="id" Label="Select SQE/PQA"  SelectedValuesChanged="setCompanyStaff"
-                AdornmentIcon="@Icons.Material.Filled.Person" AdornmentColor="Color.Info" >
-            <MudSelectItem Value="0" Disabled="true">select...</MudSelectItem>
-            @if(users != null)
-            {
-                @foreach (var user in users)
+@if (dataloaded)
+{
+    <MudDialog>
+        <DialogContent>
+            <MudSelect T="int" @bind-Value="id" Label="Select SQE/PQA" SelectedValuesChanged="setCompanyStaff"
+                       AdornmentIcon="@Icons.Material.Filled.Person" AdornmentColor="Color.Info">
+                <MudSelectItem Value="0" Disabled="true">select...</MudSelectItem>
+                @if (users != null)
                 {
-                    if (user.UserType.Description == Part.Company.CompanyName)
+                    @foreach (var user in users.Where(u => u.UserType != null))
                     {
-                        <MudSelectItem Value="@user.UserID">@($"{user.DisplayName} / {user.UserType.Description}")</MudSelectItem>
+                        if (user.UserType.Description == Part.Company.CompanyName)
+                        {
+                            <MudSelectItem Value="@user.UserID">@($"{user.DisplayName} / {user.UserType.Description}")</MudSelectItem>
+                        }
                     }
                 }
-            }
-        </MudSelect>
-    </DialogContent>
-    <DialogActions>
-        <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit">Save</MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel">Cancel</MudButton>
-    </DialogActions>
-</MudDialog>
+            </MudSelect>
+        </DialogContent>
+        <DialogActions>
+            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit">Save</MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel">Cancel</MudButton>
+        </DialogActions>
+    </MudDialog>
+}
 
 @code {
     [CascadingParameter] MudDialogInstance MudDialog { get; set; }
     [Parameter] public Models.PartMaster Part { get; set; } = new Models.PartMaster();
     public int id = 0;
-    
+
     public List<Models.Users> users { get; set; }
+    private bool dataloaded = false;
 
     protected override async Task OnInitializedAsync()
     {
         users = await UserService.GetUsers();
         id = Part.MotherCompanyStaff.UserID;
+        dataloaded = true;
     }
 
     public async void Submit()

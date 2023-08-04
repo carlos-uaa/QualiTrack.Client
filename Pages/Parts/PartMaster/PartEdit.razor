@@ -16,7 +16,7 @@
 <MudCardHeader>
     <MudText Typo="Typo.h6"> Part Settings</MudText>
 </MudCardHeader>
-@if(companyCheck)
+@if(companyCheck && dataloaded)
 {
     <PartsForm ButtonText="Edit Part" OnValidSubmit="@ModifyPart" PartDaimler="@part" />
 }
@@ -28,6 +28,7 @@
     Models.PartMaster part = new Models.PartMaster();
     //Models.Company company = new Models.Company();
     private bool companyCheck = false;
+    private bool dataloaded = false;
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -56,6 +57,7 @@
         part = await PartsService.GetPartById(Pnumber);
         //company = await CompanyService.GetCompanyById(part.Company.CompanyID);
         companyCheck = true;
+        dataloaded = true;
     }
 
     async Task ModifyPart()

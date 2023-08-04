@@ -43,7 +43,7 @@
                             @if (users != null)
                             {
                                 <MudSelectItem Value="0" Disabled=true>select...</MudSelectItem>
-                                @foreach (var user in users)
+                                @foreach (var user in users.Where(u => u.UserType != null))
                                 {
                                     if (user.UserType.Position == 1)
                                     {
@@ -60,7 +60,7 @@
                             @if (users != null)
                             {
                                 <MudSelectItem Disabled=true Value="0">select...</MudSelectItem>
-                                @foreach (var user in users)
+                                @foreach (var user in users.Where(u => u.UserType != null))
                                 {
                                     if (user.UserType.RelationID == PartDaimler.Company.CompanyID && user.UserType.Position == 3)
                                     {
@@ -181,7 +181,14 @@ else
             }
 
             supplierid = PartDaimler.SupplierInfo.SupplierID;
-            plantid = PartDaimler.Plant.PlantID;
+            if (PartDaimler.Plant != null)
+            {
+                plantid = PartDaimler.Plant.PlantID;
+            }
+            else
+            {
+                plantid = 0;
+            }
             companyid = PartDaimler.Company.CompanyID;
         }
     }
