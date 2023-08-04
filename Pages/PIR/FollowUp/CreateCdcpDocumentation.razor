@@ -939,6 +939,14 @@ else
             };
         if (await PirService.UpdateFollowStatus(pir.PIRID, 4, userLoged.UserID))
         {
+            var notification = new Models.Notification();
+            notification.EntryDate = DateTime.Now;
+            notification.MadeBy = userLoged.DisplayName;
+            notification.NotificationType = "CDCPDoc";
+            notification.TargetRelation = pir.PIRID;
+            notification.StaffId = pir.CompanyStaff.UserID;
+            notification.Message = "The PIR CDCP/SQMS documentation has been uploaded";
+            await NotiService.CreateMany(notification, position: 11);
             await PirService.CreateActionHistory(action);
             @if (await PirService.UpdatePartsReturn(pir.PIRID, pir.ScrapAt.Value))
             {

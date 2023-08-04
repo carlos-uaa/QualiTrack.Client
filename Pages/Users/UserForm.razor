@@ -8,6 +8,8 @@
     <EditForm Model="@user">
         <MudDialog>
             <DialogContent>
+                <MudTextField T=Guid Label="GUID" @bind-Value="@user.ID" Variant="Variant.Text" AdornmentColor="Color.Info" />
+                <ValidationMessage For="@(()=>user.ID)" />
                 <MudTextField Label="Principal Name" @bind-Value="@user.UserPrincipalName" Variant="Variant.Text" AdornmentColor="Color.Info" />
                 <ValidationMessage For="@(()=>user.UserPrincipalName)" />
                 <br>

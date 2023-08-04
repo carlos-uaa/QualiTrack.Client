@@ -53,6 +53,31 @@ namespace DigitalPIR.Client.Services.NotificationsService
             notification = await response.Content.ReadFromJsonAsync<Notification>();
             return notification;
         }
+        
+        public async Task<bool> CreateMany(Notification notification, int? position = null, int? type = null)
+        {
+
+            var parameters = new
+            {
+                position = position,
+                typeId = type,
+                notification = new
+                {
+                    NotificationID = 0,
+                    MadeBy = notification.MadeBy,
+                    TargetRelation = notification.TargetRelation,
+                    StaffId = notification.StaffId,
+                    Message = notification.Message,
+                    IsAccepted = notification.IsAccepted,
+                    EntryDate = notification.EntryDate,
+                    NotificationType = notification.NotificationType
+                }
+            };
+            var json = JsonSerializer.Serialize(parameters);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            var response = await _http.PostAsync("Notifications/Many", content);
+            return response.IsSuccessStatusCode;
+        }
 
         public async Task<bool> DeleteNotification(Notification notification)
         {
