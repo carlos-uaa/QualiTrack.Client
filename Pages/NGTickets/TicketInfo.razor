@@ -339,7 +339,7 @@ else
             noti.NotificationType = "TicketAccepted";
             noti.EntryDate = DateTime.Now;
 
-            if(await NotiService.CreateNotification(noti) != null)
+            if(await NotiService.CreateMany(noti,position:8) != null)
             {
                 Snackbar.Configuration.MaxDisplayedSnackbars = 10;
                 Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;

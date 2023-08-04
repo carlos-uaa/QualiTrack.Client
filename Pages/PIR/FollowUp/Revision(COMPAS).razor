@@ -612,6 +612,7 @@
         notification.StaffId = pir.CompanyStaff.UserID;
         notification.Message = "Here is the PIR, you can check the information";
         await NotiService.CreateNotificationWMessage(notification);
+        await NotiService.CreateMany(notification, position: 9);
         if (await PirService.UpdateFollowStatus(pir.PIRID, 3, userLoged.UserID))
         {
             await PirService.CreateActionHistory(action);

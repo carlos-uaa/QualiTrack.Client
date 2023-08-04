@@ -30,7 +30,7 @@
     {
         Ticket = await TicketService.GetSingle(TickID);
     }
-    
+
     private async Task Submit()
     {
         //Upload the files here
@@ -61,6 +61,8 @@
             noti.TargetRelation = Ticket.TicketID;
             noti.NotificationType = "TicketRejection";
             noti.EntryDate = DateTime.Now;
+
+            await NotiService.CreateMany(noti, position: 8);
 
             if (await NotiService.CreateNotificationWMessage(noti) != null)
             {
