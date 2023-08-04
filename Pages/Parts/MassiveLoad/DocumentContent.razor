@@ -1,36 +1,38 @@
-﻿<MudDialog Style="max-height: 600px; overflow-y: scroll">
-    <DialogContent>
-        @if (DataTable.Count != 0)
-        {
-            <MudSimpleTable Dense=true Class="styled-table table-striped">
+﻿<MudDialog >
+    <DialogContent >
+        <MudContainer Style="max-height: 65vh; overflow-y: scroll">
+            @if (DataTable.Count != 0)
+            {
+                <MudSimpleTable Dense=true Class="styled-table table-striped">
 
 
-                @foreach (var item in DataTable.Select((value, index) => new { index, value }))
-                {
-                    @if (item.index == 0)
+                    @foreach (var item in DataTable.Select((value, index) => new { index, value }))
                     {
-                        <thead>
-                            <tr>
+                        @if (item.index == 0)
+                        {
+                            <thead>
+                                <tr>
+                                    @foreach (var it in item.value)
+                                    {
+                                        <MudTh>@it</MudTh>
+
+                                    }
+                                </tr>
+                            </thead>
+                        }
+                        else
+                        {
+                            <Row>
                                 @foreach (var it in item.value)
                                 {
-                                    <MudTh>@it</MudTh>
-
+                                    <MudTd>@it</MudTd>
                                 }
-                            </tr>
-                        </thead>
+                            </Row>
+                        }
                     }
-                    else
-                    {
-                        <Row>
-                            @foreach (var it in item.value)
-                            {
-                                <MudTd>@it</MudTd>
-                            }
-                        </Row>
-                    }
-                }
-            </MudSimpleTable>
-        }
+                </MudSimpleTable>
+            }
+        </MudContainer>
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Cancel">Close</MudButton>
