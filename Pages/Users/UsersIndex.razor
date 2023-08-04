@@ -30,9 +30,10 @@
         <br />
         <MudTable Items="@Users" Dense=true Striped=true SortLabel="Sort By" Filter="new Func<Models.Users,bool>(FilterFunc1)" Class="styled-table">
             <ToolBarContent>
-                    <MudSelect T="string" Label="Company" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Factory" AdornmentColor="Color.Info" Placeholder="Select a Company" Class="mt-3" AnchorOrigin="Origin.BottomCenter"
-                               Value="searchString1" ValueChanged="value => ChangeString(value)">
+                    <MudSelect T="string" Label="User types" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Factory" AdornmentColor="Color.Info" Placeholder="Select a User Type" Class="mt-3" AnchorOrigin="Origin.BottomCenter"
+                               @bind-Value="searchString1">
                         <MudSelectItem Value="@empty">All</MudSelectItem>
+                    <MudSelectItem Value=@noUT>No User Type Assigned</MudSelectItem>
                         @foreach (var type in Types)
                         {
                             if (type.IsActive)
@@ -46,7 +47,7 @@
                                          ToggledIcon="@Icons.Material.Filled.Search" ToggledColor="@Color.Info" />
                     @if (searchbar)
                     {
-                        <MudTextField @bind-Value="searchString1" Placeholder="Search" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium"></MudTextField>
+                        <MudTextField @bind-Value="searchString1" Placeholder="Search" Adornment="Adornment.Start"></MudTextField>
                     }
                     <MudSpacer />
                 @*<MudGrid class="d-flex flex-column justify-center align-self-center">
@@ -121,6 +122,7 @@ else
     private Models.Permits perms;
 
     private const string empty = "";
+    private const string noUT = "No User Type Assigned";
     private string searchString1 = "";
     private string usertype;
     private bool dataloaded = false;
@@ -215,7 +217,7 @@ else
             return true;
         if (element.JobTitle.Contains(searchString, StringComparison.OrdinalIgnoreCase))
             return true;
-        if (element.UserType.Description.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+        if (SolveType(element.UserType).Contains(searchString, StringComparison.OrdinalIgnoreCase))
             return true;
         return false;
     }
