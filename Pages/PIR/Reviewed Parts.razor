@@ -200,7 +200,8 @@
         {
             ReviewedParts.Parts.Add(entry);
             firstPart = entry.PartInfo;
-            ReviewedParts.Supplier = await SupplierService.GetSupplierById(entry.PartInfo.SupplierInfo.SupplierID);
+            //ReviewedParts.Supplier = await SupplierService.GetSupplierById(entry.PartInfo.SupplierInfo.SupplierID);
+            ReviewedParts.Supplier = reviewedPart.PartInfo.SupplierInfo;
         }
         else
         {

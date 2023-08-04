@@ -66,6 +66,14 @@ else
             contact.Contacts = new List<Models.Users>();
             contact.Contacts.Add(new Models.Users());
         }
+        else
+        {
+            if (contact.Contacts == null || !contact.Contacts.Any())
+            {
+                contact.Contacts = new List<Models.Users>();
+                contact.Contacts.Add(new Models.Users());
+            }
+        }
         users = await UserService.GetUsers();
         dataloaded = true;
     }

@@ -1008,6 +1008,11 @@
                 hasRelation = true;
             }
 
+            if(partTofill.MotherCompanyStaff != null)
+            {
+                pir.CompanyStaff = partTofill.MotherCompanyStaff;
+            }
+
             pir.TotalTally.Inspected = 0;
             pir.TotalTally.Reworked_Scraped = 0;
             pir.TotalTally.Rejected = 0;

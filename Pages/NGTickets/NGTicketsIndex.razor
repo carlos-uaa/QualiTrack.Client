@@ -90,33 +90,33 @@
                                 <span>
                                     @if ((context.MovePartsDate - DateTime.Now).Value.Hours <= 24)
                                     {
-                                        <span>In Time to Judge</span>
+                                        <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Success" Dense="true" Class="my-2">In time to judge</MudAlert>
                                     }
                                     else
                                     {
-                                        <span>Late to Judge</span>
+                                        <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Error" Dense="true" Class="my-2">Late to judge</MudAlert>
                                     }
                                 </span>
                             }
                             else if (context.Judgement == 2)
                             {
-                                <span> Ticket Judged </span>
+                                <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Info" Dense="true" Class="my-2">Ticket judged</MudAlert>
                             }
                             break;
                         case 2:
                             <span>
                                 @if ((context.MovePartsDate - DateTime.Now).Value.Hours <= 24)
                                 {
-                                    <span>In Time to Move Parts</span>
+                                    <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Success" Dense="true" Class="my-2">In time to move parts</MudAlert>
                                 }
                                 else
                                 {
-                                    <span>Late to Move Parts</span>
+                                    <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Warning" Dense="true" Class="my-2">Late to move parts</MudAlert>
                                 }
                             </span>
                             break;
                         case 3:
-                            <span>Parts Moved</span>
+                            <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Info" Dense="true" Class="my-2">Parts moved</MudAlert>
                             break;
                     }
                 </MudTd>
@@ -125,7 +125,7 @@
                 <MudMenu Size="Size.Small" StartIcon="@Icons.Material.Filled.Construction" Variant="Variant.Outlined" Color="Color.Primary" EndIcon="@Icons.Material.Filled.ExpandMore" Dense=true>
 
                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Info" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>NavToInfo(context)"> Ticket Info</MudMenuItem>
-                    @if (current.UserType.NgTicketsExtras.CanAnalyzeNgTickets && context.Status == 1)
+                    @if (current.UserType.NgTicketsExtras.CanAnalyzeNgTickets && context.Status == 1 && context.Judgement != 2)
                     {
                         <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>NavToInfo(context, true)"> Accept/Reject</MudMenuItem>
                     }
@@ -134,8 +134,8 @@
                     {
                         <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>MoveParts(context)">Set as parts already moved</MudMenuItem>
                     }
-                    
-                    @if (NgPerms.Update)
+
+                    @if (NgPerms.Update && context.Status < 1)
                     {
                         <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" IconColor="Color.Info" @onclick="()=>OpenUpdateDialog(context)">Edit Ticket</MudMenuItem>
                     }

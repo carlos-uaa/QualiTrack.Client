@@ -8,101 +8,98 @@
 
 <MudDialog DisableSidePadding="false">
     <DialogContent>
-        <MudContainer Style="max-height: 70vh; overflow-y: scroll">
-            <MudGrid>
-                <MudItem xs="12" Style="text-align: center"><b>New NG Ticket</b></MudItem>
-                <MudItem xs="12" Style="text-align: center">
-                    <BlazoredTypeahead SearchMethod="SearchParts"
-                                       ConvertMethod="ConvertTicket"
-                    @bind-Value="Ticket.Part"
-                                       placeholder="Search by Part Number" PreventDefault="true">
-                        <SelectedTemplate>@context</SelectedTemplate>
-                        <ResultTemplate>@context.PartNumber / @context.PartDescription</ResultTemplate>
-                        <NotFoundTemplate>
-                            Sorry, there weren't any search results.
-                        </NotFoundTemplate>
-                    </BlazoredTypeahead>
-                    <MudSpacer />
-                    <MudTextField Value="@Ticket.Model" Disabled=true AdornmentColor="Color.Info" />
-                </MudItem>
-                <MudItem xs="12" Style="text-align: center">
-                    <BlazoredTypeahead SearchMethod="SearchUsers" @bind-Value="Ticket.To" placeholder="Search Users" PreventDefault="true">
-                        <SelectedTemplate>@context.DisplayName</SelectedTemplate>
-                        <ResultTemplate>@context.DisplayName / @context.Email</ResultTemplate>
-                        <NotFoundTemplate>
-                            Sorry, there weren't any search results.
-                        </NotFoundTemplate>
-                    </BlazoredTypeahead>
-                </MudItem>
-                <MudItem xs="12">
-                    <MudGrid Justify="Justify.Center">
-                        <MudItem xs="12"><b>Evidence</b></MudItem>
-                        <MudItem xs="3">
-                            <MudFileUpload T="IBrowserFile" OnFilesChanged="UploadFiles">
-                                <!--
-                                    En esta func es en donde se checha si ya existe evidencia cargada
-                                    Si la hay la deja como nulo y procede a subir el otro archivo pero solo desde el lado cliente,  aun no se manda a servidor
-                                -->
-                                <ButtonTemplate Context="fileContext">
-                                    <MudButton HtmlTag="label"
-                                               Variant="Variant.Filled"
-                                               Color="Color.Primary"
-                                               StartIcon="@Icons.Material.Filled.CloudUpload"
-                                               for="@fileContext">
-                                        Evidence
-                                    </MudButton>
-                                </ButtonTemplate>
-                            </MudFileUpload>
-                        </MudItem>
-                        <MudItem xs="9">
-                            <MudList>
-                                @if (Ticket.Evidence != null)
+        <MudGrid>
+            <MudItem xs="12" Style="text-align: center"><b>New NG Ticket</b></MudItem>
+            <MudItem xs="12" Style="text-align: center">
+                <BlazoredTypeahead SearchMethod="SearchParts"
+                        ConvertMethod="ConvertTicket"
+                        @bind-Value="Ticket.Part"
+                        placeholder="Search by Part Number" PreventDefault="true">
+                    <SelectedTemplate>@context</SelectedTemplate>
+                    <ResultTemplate>@context.PartNumber / @context.PartDescription</ResultTemplate>
+                    <NotFoundTemplate>
+                        Sorry, there weren't any search results.
+                    </NotFoundTemplate>
+                </BlazoredTypeahead>
+                <MudSpacer/>
+                <MudTextField Value="@Ticket.Model" Disabled=true AdornmentColor="Color.Info" />
+            </MudItem>
+            <MudItem xs="12" Style="text-align: center">
+                <BlazoredTypeahead SearchMethod="SearchUsers" @bind-Value="Ticket.To" placeholder="Search Users" PreventDefault="true">
+                    <SelectedTemplate>@context.DisplayName</SelectedTemplate>
+                    <ResultTemplate>@context.DisplayName / @context.Email</ResultTemplate>
+                    <NotFoundTemplate>
+                        Sorry, there weren't any search results.
+                    </NotFoundTemplate>
+                </BlazoredTypeahead>
+            </MudItem>
+            <MudItem xs="12">
+                <MudGrid Justify="Justify.Center">
+                    <MudItem xs="12"><b>Evidence</b></MudItem>
+                    <MudItem xs="3">
+                        <MudFileUpload T="IBrowserFile" OnFilesChanged="UploadFiles"> <!-- 
+                            En esta func es en donde se checha si ya existe evidencia cargada
+                            Si la hay la deja como nulo y procede a subir el otro archivo pero solo desde el lado cliente,  aun no se manda a servidor
+                        -->
+                            <ButtonTemplate Context="fileContext">
+                                <MudButton HtmlTag="label"
+                                           Variant="Variant.Filled"
+                                           Color="Color.Primary"
+                                           StartIcon="@Icons.Material.Filled.CloudUpload"
+                                           for="@fileContext">
+                                    Evidence
+                                </MudButton>
+                            </ButtonTemplate>
+                        </MudFileUpload>
+                    </MudItem>
+                    <MudItem xs="9">
+                        <MudList>
+                            @if (Ticket.Evidence != null)
+                            {
+                                <MudListItem Icon="@Icons.Material.Filled.AttachFile">
+                                    @switch (Ticket.Evidence.type)
+                                    {
+                                        case "img":
+                                            <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@($"{Ticket.Evidence.Uri}")" Elevation="25" Class="rounded-lg" />
+                                            break;
+                                        case "vdo":
+                                            <video width="400" height="200" controls>
+                                                <source src="@($"{Ticket.Evidence.Uri}")">
+                                                Your browser does not support the video tag.
+                                            </video>
+                                            break;
+                                    }
+                                    <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Cancel" Color="Color.Error" @onclick="@(() => Clear())"></MudIconButton>
+                                    <!--Este boton de clear es necesario por si se quiere eliminar la img o video de la bdd-->
+                                </MudListItem>
+                            }
+                            else
+                            {
+                                @if (EvidenceUri != null)
                                 {
                                     <MudListItem Icon="@Icons.Material.Filled.AttachFile">
-                                        @switch (Ticket.Evidence.type)
-                                        {
-                                            case "img":
-                                                <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@($"http://{Ticket.Evidence.Uri}")" Elevation="25" Class="rounded-lg" />
-                                                break;
-                                            case "vdo":
+                                        @if(NewEvidence != null){
+                                            @if (NewEvidence.ContentType.StartsWith("image/"))
+                                            {
+                                                <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@EvidenceUri" Elevation="25" Class="rounded-lg" />
+                                            }
+                                            else if (NewEvidence.ContentType.StartsWith("video/"))
+                                            {
                                                 <video width="400" height="200" controls>
-                                                    <source src="@($"http://{Ticket.Evidence.Uri}")">
+                                                    <source src="@EvidenceUri">
                                                     Your browser does not support the video tag.
                                                 </video>
-                                                break;
+                                            }
                                         }
-                                        <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Cancel" Color="Color.Error" @onclick="@(() => Clear())"></MudIconButton>
-                                        <!--Este boton de clear es necesario por si se quiere eliminar la img o video de la bdd-->
+                                        <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Cancel" Color="Color.Error" @onclick="@(()=>Clear())"></MudIconButton>
+                                        <!--Este de aqui nomas remueve el que se haya cargado del lado cliente-->
                                     </MudListItem>
                                 }
-                                else
-                                {
-                                    @if (EvidenceUri != null)
-                                    {
-                                        <MudListItem Icon="@Icons.Material.Filled.AttachFile">
-                                            @if (NewEvidence != null)
-                                            {
-                                                @if (NewEvidence.ContentType.StartsWith("image/"))
-                                                {
-                                                    <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@EvidenceUri" Elevation="25" Class="rounded-lg" />
-                                                }
-                                                else if (NewEvidence.ContentType.StartsWith("video/"))
-                                                {
-                                                    <video width="400" height="200" controls>
-                                                        <source src="@EvidenceUri">
-                                                        Your browser does not support the video tag.
-                                                    </video>
-                                                }
-                                            }
-                                            <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Cancel" Color="Color.Error" @onclick="@(()=>Clear())"></MudIconButton>
-                                            <!--Este de aqui nomas remueve el que se haya cargado del lado cliente-->
-                                        </MudListItem>
-                                    }
-                                }
-                            </MudList>
-                        </MudItem>
-                    </MudGrid>
-                </MudItem>
+                            }
+                        </MudList>
+                    </MudItem>
+                </MudGrid>
+            </MudItem>
 
                 <!--Este es el de las 4M que quieren separado del de evidencia y del de attachments-->
                 <MudItem xs="12"><b>4M</b></MudItem>

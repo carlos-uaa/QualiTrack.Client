@@ -22,14 +22,17 @@ namespace DigitalPIR.Client.Services.SupplierService
 
         public async Task<Supplier> CreateSupplier(Supplier supplier)
         {
-            List<int> ids = null;
+            List<int>? ids = null;
             if(supplier.Contacts != null)
             {
                 ids = new List<int>();
                 foreach (var item in supplier.Contacts.Contacts)
                 {
-                    ids.Add(item.UserID);
+                    if(item.UserID != 0)
+                        ids.Add(item.UserID);
                 }
+                if(!ids.Any())
+                    ids = null;
             }
             var response = await _http.PostAsJsonAsync("Supplier", new 
                 {
@@ -78,8 +81,11 @@ namespace DigitalPIR.Client.Services.SupplierService
                 ids = new List<int>();
                 foreach (var item in supplier.Contacts.Contacts)
                 {
-                    ids.Add(item.UserID);
+                    if (item.UserID != 0)
+                        ids.Add(item.UserID);
                 }
+                if (!ids.Any())
+                    ids = null;
             }
 
             var response = await _http.PutAsJsonAsync("supplier", new

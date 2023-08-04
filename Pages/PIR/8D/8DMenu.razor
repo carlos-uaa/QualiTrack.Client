@@ -141,11 +141,11 @@
                 case 1: 
                     currentFile = pir.Plan.InitialFile;
                     message = "Initial Upload";
-                break;
+                    break;
                 case 2: 
                     currentFile = pir.Plan.FinalFile;
                     message = "Final Upload";
-                break;
+                    break;
             }
         }
         else
@@ -171,6 +171,8 @@
         DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
         var dialog = DialogService.Show<_8D.Upload8DForm>("8D's", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
+
+        await LoadData();
     }
 
     private async Task DownloadFile(int fileId, string filename)
