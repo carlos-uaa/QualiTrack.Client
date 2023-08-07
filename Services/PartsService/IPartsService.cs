@@ -9,6 +9,7 @@ namespace DigitalPIR.Client.Services.PartsService
         Task<PartMaster> GetPartById(int partId);
         Task<PartMaster> CreatePart(PartMaster part);
         Task<PartMaster> UpdatePart(PartMaster part);
+        Task<PartMaster> UpdateStaff(int partID, int userID, bool type);
         Task<bool> DeletePart(PartMaster part);
     }
 }

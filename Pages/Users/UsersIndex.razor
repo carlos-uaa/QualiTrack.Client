@@ -30,10 +30,11 @@
         <br />
         <MudTable Items="@Users" Dense=true Striped=true SortLabel="Sort By" Filter="new Func<Models.Users,bool>(FilterFunc1)" Class="styled-table">
             <ToolBarContent>
-                    <MudSelect T="string" Label="User types" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Factory" AdornmentColor="Color.Info" Placeholder="Select a User Type" Class="mt-3" AnchorOrigin="Origin.BottomCenter"
-                               @bind-Value="searchString1">
+                <MudItem xs="2">
+                    <MudSelect T="string" Label="User types" Variant="Variant.Outlined" Margin="Margin.Dense" FullWidth=false AdornmentIcon="@Icons.Material.Filled.Groups" AdornmentColor="Color.Info" Placeholder="Select a User Type" Class="mt-3 ml-6" AnchorOrigin="Origin.BottomCenter"
+                    @bind-Value="searchString1">
                         <MudSelectItem Value="@empty">All</MudSelectItem>
-                    <MudSelectItem Value=@noUT>No User Type Assigned</MudSelectItem>
+                        <MudSelectItem Value=@noUT>No UserType</MudSelectItem>
                         @foreach (var type in Types)
                         {
                             if (type.IsActive)
@@ -42,14 +43,15 @@
                             }
                         }
                     </MudSelect>
-                    <MudSpacer />
-                    <MudToggleIconButton Class="mt-3" @bind-Toggled=@searchbar Icon="@Icons.Material.Filled.Search" Color="@Color.Default"
-                                         ToggledIcon="@Icons.Material.Filled.Search" ToggledColor="@Color.Info" />
-                    @if (searchbar)
-                    {
-                        <MudTextField @bind-Value="searchString1" Placeholder="Search" Adornment="Adornment.Start"></MudTextField>
-                    }
-                    <MudSpacer />
+                </MudItem>
+                <MudSpacer />
+                <MudToggleIconButton Class="mt-3" @bind-Toggled=@searchbar Icon="@Icons.Material.Filled.Search" Color="@Color.Default"
+                                        ToggledIcon="@Icons.Material.Filled.Search" ToggledColor="@Color.Info" />
+                @if (searchbar)
+                {
+                    <MudTextField @bind-Value="searchString1" Placeholder="Search" Adornment="Adornment.Start"></MudTextField>
+                }
+                <MudSpacer />
                 @*<MudGrid class="d-flex flex-column justify-center align-self-center">
                         <MudItem Class="d-flex">
                         <MudTextField @bind-Value="searchString1" Placeholder="Search" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0"></MudTextField>

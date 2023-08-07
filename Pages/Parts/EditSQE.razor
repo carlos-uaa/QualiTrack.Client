@@ -38,13 +38,16 @@
     protected override async Task OnInitializedAsync()
     {
         users = await UserService.GetUsers();
-        id = Part.MotherCompanyStaff.UserID;
+        if (Part.MotherCompanyStaff != null)
+        {
+            id = Part.MotherCompanyStaff.UserID;
+        }
         dataloaded = true;
     }
 
     public async void Submit()
     {
-        await PartService.UpdatePart(Part);
+        await PartService.UpdateStaff(Part.PartID, id, false);
         MudDialog.Close();
     }
 
