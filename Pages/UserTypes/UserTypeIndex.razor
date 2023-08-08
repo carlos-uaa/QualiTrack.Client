@@ -36,11 +36,13 @@
                 <MudTextField @bind-Value="searchString1" Placeholder="Search" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0"></MudTextField>
             </ToolBarContent>
             <HeaderContent>
+                @*<MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.UserType, object>(x=>x?.UserTypeID)"><b style="color: white">ID</b></MudTableSortLabel></MudTh>*@
                 <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.UserType, object>(x=>x?.Description)"><b style="color: white">Description</b></MudTableSortLabel></MudTh>
                 <MudTh scope="col"><b style="color: white">Activate/Deactivate</b></MudTh>
                 <MudTh></MudTh>
             </HeaderContent>
             <RowTemplate>
+                @*<MudTd scope="row">@context.UserTypeID</MudTd>*@
                 <MudTd scope="row">@context.Description</MudTd>
                 <MudTd>
                     <MudSwitch T="Boolean"

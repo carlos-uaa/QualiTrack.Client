@@ -174,7 +174,15 @@ namespace DigitalPIR.Client.Services.FileService
 
         public async Task<bool> UploadSupplierFiles(MultipartFormDataContent request)
         {
-            var response = await _http.PostAsync("Files/supplier", request);
+            var token = new CancellationTokenSource(Timeout.InfiniteTimeSpan);
+            var response = await _http.PostAsync("Files/supplier", request, token.Token);
+            return response.IsSuccessStatusCode;
+        }
+
+        public async Task<bool> UploadUsersFile(MultipartFormDataContent request)
+        {
+            var token = new CancellationTokenSource(Timeout.InfiniteTimeSpan);
+            var response = await _http.PostAsync("Files/UploadUsers", request, token.Token);
             return response.IsSuccessStatusCode;
         }
     }

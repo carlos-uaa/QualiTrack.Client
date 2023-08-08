@@ -7,6 +7,7 @@ namespace DigitalPIR.Client.Services.FileService
     {
         Task<bool> UploadPartFiles(MultipartFormDataContent request);
         Task<bool> UploadSupplierFiles(MultipartFormDataContent request);
+        Task<bool> UploadUsersFile(MultipartFormDataContent request);
         Task<FileUpload> UploadEvidences(MultipartFormDataContent contentfiles, int pirId);
         Task<FileUpload> UploadPSDocumentation(MultipartFormDataContent contentfiles, int pirId);
         Task<FileUpload> UploadCDCPDocumentation(MultipartFormDataContent contentfiles, int pirId);
