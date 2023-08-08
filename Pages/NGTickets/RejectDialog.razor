@@ -15,6 +15,7 @@
 @code {
     [CascadingParameter] MudDialogInstance MudDialog { get; set; }
     [Parameter] public int TickID { get; set; }
+    Models.Users userLogged = new Models.Users();
 
     private Models.NGTicket Ticket { get; set; } = new NGTicket();
     private bool loaded;
@@ -29,6 +30,7 @@
     protected async Task LoadData()
     {
         Ticket = await TicketService.GetSingle(TickID);
+        userLogged = await LocalStorage.GetItemAsync<Models.Users>("User");
     }
 
     private async Task Submit()
@@ -57,7 +59,7 @@
             Models.Notification noti = new Models.Notification();
             noti.Message = message;
             noti.StaffId = Ticket.MadeBy.UserID;
-            noti.MadeBy = await LocalStorage.GetItemAsync<string>("DisplayName");
+            noti.MadeBy = userLogged.DisplayName;
             noti.TargetRelation = Ticket.TicketID;
             noti.NotificationType = "TicketRejection";
             noti.EntryDate = DateTime.Now;

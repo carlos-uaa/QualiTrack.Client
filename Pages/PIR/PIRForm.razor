@@ -161,16 +161,20 @@
                                                 <MudItem xs="10">
                                                     <MudTextField Label="@pir.Company.Flags.PositionName" Value="@pir.CompanyStaff.DisplayName" Disabled=true AdornmentColor="Color.Info" />
                                                 </MudItem>
+                                                <MudItem xs="2">
+                                                    <MudIconButton Color="Color.Tertiary" Icon="@Icons.Material.Filled.Info" OnClick="OpenShowCompanyStaff" />
+                                                </MudItem>
                                             }
                                             else
                                             {
                                                 <MudItem xs="10">
                                                     <MudTextField Label="@pir.Company.Flags.PositionName" Value="@($"No {pir.Company.Flags.PositionName} related")" Disabled=true AdornmentColor="Color.Info" />
                                                 </MudItem>
+                                                <MudItem xs="2">
+                                                    <MudIconButton Color="Color.Tertiary" Icon="@Icons.Material.Filled.Add" OnClick="OpenCreateCompanyStaff" />
+                                                </MudItem>
                                             }
-                                            <MudItem xs="2">
-                                                <MudIconButton Color="Color.Tertiary" Icon="@Icons.Material.Filled.Info" OnClick="OpenShowCompanyStaff" />
-                                            </MudItem>
+                                            
                                         }
                                     </MudGrid>
                                 </MudItem>                          
@@ -427,6 +431,28 @@
             <MudButton Color="Color.Info" OnClick="Close" Variant="Variant.Filled">Close</MudButton>
         </DialogActions>
     </MudDialog>
+    
+    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForCreateCompanyStaff" Options="closeOnEscapeKey">
+        <DialogContent>
+            <MudSelect T="int" @bind-Value="mcstaffID" Label="Select @pir" SelectedValuesChanged="setCompanyStaff"
+                       AdornmentIcon="@Icons.Material.Filled.Person" AdornmentColor="Color.Info">
+                <MudSelectItem Value="0" Disabled="true">select...</MudSelectItem>
+                @if (users != null)
+                {
+                    @foreach (var user in users.Where(u => u.UserType != null))
+                    {
+                        if (user.UserType.Description == Part.Company.CompanyName)
+                        {
+                            <MudSelectItem Value="@user.UserID">@($"{user.DisplayName} / {user.UserType.Description}")</MudSelectItem>
+                        }
+                    }
+                }
+            </MudSelect>>
+        </DialogContent>
+        <DialogActions>
+            <MudButton Color="Color.Info" OnClick="Close" Variant="Variant.Filled">Close</MudButton>
+        </DialogActions>
+    </MudDialog>
 
     <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForSupplier" Options="closeOnEscapeKey">
         <DialogContent>
@@ -496,10 +522,12 @@
     public int pirid;
     public int relationid;
     public int areaid;
+    public int mcstaffID;
 
     public int toSetLimit;
 
     public string companyStaff;
+    public string mcStaffPosition;
     public bool scrap = false;
 
     public bool loadData = false;
@@ -709,6 +737,10 @@
         if(pir.CompanyStaff != null)
         {
             content.Add(content: new StringContent(pir.CompanyStaff.UserID.ToString()),name: "pir.CompanyStaffUserID");
+        }
+        else
+        {
+            nulls++;
         }
 
         content.Add(content: new StringContent(pir.Supplier.SupplierID.ToString()),name: "pir.SupplierID");
@@ -1131,12 +1163,20 @@
         visibleForCOMPASStaff = false;
         visibleForCompanyStaff = false;
         visibleForSupplier = false;
+        visibleForCreateCompanyStaff = false;
     }
 
     private bool visibleForCompanyStaff = false;
     private void OpenShowCompanyStaff()
     {
         visibleForCompanyStaff = true;
+    }
+
+    private bool visibleForCreateCompanyStaff = false;
+    private void OpenCreateCompanyStaff()
+    {
+        visibleForCreateCompanyStaff = true;
+        mcStaffPosition = pir.Company.Flags.PositionName;
     }
 
     private bool visibleForSupplier = false;
