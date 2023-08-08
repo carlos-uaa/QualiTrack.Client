@@ -50,6 +50,10 @@
                         <MudTextField @bind-Value="searchString1" Placeholder="Search" Adornment="Adornment.Start"></MudTextField>
                     }
                     <MudSpacer />
+                @if (Logged.UserType.UsersPermits.Create)
+                {
+                    <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.FileUpload" IconColor="Color.Primary" @onclick="(()=> OpenFileDialog())">Upload file</MudButton>
+                }
                 @*<MudGrid class="d-flex flex-column justify-center align-self-center">
                         <MudItem Class="d-flex">
                         <MudTextField @bind-Value="searchString1" Placeholder="Search" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0"></MudTextField>
@@ -185,6 +189,17 @@ else
         DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
         var dialog = DialogService.Show<UserForm>("Update User", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
+        await LoadUserResources();
+    }
+
+    async Task OpenFileDialog()
+    {
+
+        var parameters = new DialogParameters();
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        var dialog = DialogService.Show<UploadUsers>("User File Upload", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+
         await LoadUserResources();
     }
 
