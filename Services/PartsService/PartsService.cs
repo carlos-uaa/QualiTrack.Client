@@ -71,5 +71,17 @@ namespace DigitalPIR.Client.Services.PartsService
             part = await response.Content.ReadFromJsonAsync<PartMaster>();
             return part;
         }
+
+        public async Task<PartMaster> UpdateStaff(int partID, int userID, bool type)
+        {
+            var content = new MultipartFormDataContent();
+            content.Add(content: new StringContent(partID.ToString()), name: "partID");
+            content.Add(content: new StringContent(userID.ToString()), name: "userID");
+            content.Add(content: new StringContent(type.ToString()), name: "type");
+
+            var response = await _http.PatchAsync("PartMaster/editStaff", content);
+            var part = await response.Content.ReadFromJsonAsync<PartMaster>();
+            return part;
+        }
     }
 }

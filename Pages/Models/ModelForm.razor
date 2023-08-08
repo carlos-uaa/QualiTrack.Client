@@ -16,7 +16,7 @@
                 <MudText>Status: </MudText><br />
                 <MudRadioGroup @bind-SelectedOption="@VehicleModel.IsActive">
                     <MudRadio Option=true Color="Color.Info">Active</MudRadio>
-                    <MudRadio Option=false Color="Color.Info">Inactive</MudRadio>
+                    <MudRadio Disabled=true Option=false Color="Color.Info">Inactive</MudRadio>
                 </MudRadioGroup>
                 <ValidationMessage For="@(() => VehicleModel.IsActive)" /> <br />
                 <MudSelect T=int Label="Company" AdornmentColor="Color.Info" @bind-Value="id" SelectedValuesChanged="setCompany"

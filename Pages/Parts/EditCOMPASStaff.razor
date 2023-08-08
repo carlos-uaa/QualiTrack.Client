@@ -48,7 +48,7 @@
 
     public async void Submit()
     {
-        await PartService.UpdatePart(Part);
+        await PartService.UpdateStaff(Part.PartID, id, true); ;
         MudDialog.Close();
     }
 

@@ -294,13 +294,17 @@
             <MudTh><b style="color: white">Actions</b></MudTh>
         </HeaderContent>
         <RowTemplate>
-            
+
 
                 @if (context._3rdLevelEscalation)
                 {
-                    <MudBadge Content="@(() => (DateTime.Now - context.LastMoveDate).TotalDays)" Bordered="true" Color="Color.Warning" Class="mx-6 my-4">
-                        <MudTd>@context.ControlNumber</MudTd>
-                    </MudBadge>
+                    int days = (int)(DateTime.Now - context._3rdLevelEscalationDate).TotalDays;
+                    <MudTd Style="text-align: center">
+
+                        <MudBadge Content="days.ToString()" Bordered="true" Color="Color.Warning" Class="mx-6 my-4">
+                            @context.ControlNumber
+                        </MudBadge>
+                    </MudTd>
                 }
                 else
                 {
@@ -428,12 +432,16 @@
             </HeaderContent>
             <RowTemplate>
 
-                    @if (context._3rdLevelEscalation)
-                    {
-                        <MudBadge Content="@(() => (DateTime.Now - context.LastMoveDate).TotalDays)" Bordered="true" Color="Color.Warning" Class="mx-6 my-4">
-                            <MudTd>@context.ControlNumber</MudTd>
+                @if (context._3rdLevelEscalation)
+                {
+                    int days = (int)(DateTime.Now - context._3rdLevelEscalationDate).TotalDays;
+                    <MudTd Style="text-align: center">
+                            
+                        <MudBadge Content="days.ToString()" Bordered="true" Color="Color.Warning" Class="mx-6 my-4">
+                            @context.ControlNumber
                         </MudBadge>
-                    }
+                    </MudTd>
+                }
                     else
                     {
                         <MudTd>@context.ControlNumber</MudTd>
