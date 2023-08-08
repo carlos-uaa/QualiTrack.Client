@@ -135,7 +135,7 @@
                                                 <MudText>The part  doesn't have any relation with a COMPAS Staff'</MudText>
                                             </MudItem>
                                             <MudItem xs="2">
-                                                <MudIconButton Color="Color.Success" Icon="@Icons.Material.Filled.Add" OnClick="OpenMakeARelation" />
+                                                <MudIconButton Variant=Variant.Outlined Color="Color.Success" Icon="@Icons.Material.Filled.Add" OnClick="OpenMakeARelation" />
                                             </MudItem>
                                         </MudGrid>
                                     }
@@ -171,7 +171,7 @@
                                                     <MudTextField Label="@pir.Company.Flags.PositionName" Value="@($"No {pir.Company.Flags.PositionName} related")" Disabled=true AdornmentColor="Color.Info" />
                                                 </MudItem>
                                                 <MudItem xs="2">
-                                                    <MudIconButton Color="Color.Tertiary" Icon="@Icons.Material.Filled.Add" OnClick="OpenCreateCompanyStaff" />
+                                                    <MudIconButton Variant=Variant.Outlined Color="Color.Tertiary" Icon="@Icons.Material.Filled.Add" OnClick="OpenCreateCompanyStaff" />
                                                 </MudItem>
                                             }
                                             
@@ -432,7 +432,7 @@
         </DialogActions>
     </MudDialog>
     
-    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForCreateCompanyStaff" Options="closeOnEscapeKey">
+    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForCreateCompanyStaff" Options="closeOnEscapeKey2">
         <DialogContent>
             <MudSelect T="int" @bind-Value="mcstaffID" Label="@mcStaffPosition" SelectedValuesChanged="setMotherCompanyStaff"
                        AdornmentIcon="@Icons.Material.Filled.Person" AdornmentColor="Color.Info">
@@ -444,10 +444,10 @@
                         <MudSelectItem Value="@user.UserID">@($"{user.DisplayName} / {user.UserType.Description}")</MudSelectItem>
                     }
                 }
-            </MudSelect>>
+            </MudSelect>
         </DialogContent>
         <DialogActions>
-            <MudButton Color="Color.Info" OnClick="Close" Variant="Variant.Filled">Close</MudButton>
+            <MudButton Color="Color.Info" OnClick="Close" Variant="Variant.Filled">Done</MudButton>
         </DialogActions>
     </MudDialog>
 
@@ -1198,8 +1198,8 @@
 
     private void setMotherCompanyStaff() {
         pir.CompanyStaff = user.Where(u => u.UserID == mcstaffID).FirstOrDefault();
-        Close();
     }
 
     private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+    private DialogOptions closeOnEscapeKey2 = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth= MaxWidth.ExtraSmall, FullWidth=true};
 }

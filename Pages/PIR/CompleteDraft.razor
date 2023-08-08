@@ -4,6 +4,7 @@
 @inject ICompanyService CompanyService
 @inject IPartsService PartService
 @inject ISupplierService SupplierService
+@inject IUserService UserService
 @inject IModelsService ModelService
 @inject IDefectsCategoryService DefectsService
 @inject IAreaService AreaService
@@ -147,12 +148,31 @@
                                         <MudDivider Orientation="Orientation.Horizontal" Class="my-1" />
                                         <MudItem Class="mt-3" xs="2"><b>Compas Staff: </b></MudItem>
                                         <MudItem xs="10">
-                                            <MudTextField Disabled=true Value="@pir.Staff.UserPrincipalName" Variant="Variant.Text" Margin="Margin.Dense" />
+                                            <MudTextField Disabled=true Value="@pir.Staff.DisplayName" Variant="Variant.Text" Margin="Margin.Dense" />
                                         </MudItem>
                                         <MudItem Class="mt-6" xs="2"><b>@company.Flags.PositionName:</b></MudItem>
-                                        <MudItem xs="10">
-                                            <MudTextField Disabled=true Value="@pir.CompanyStaff.UserPrincipalName" Variant="Variant.Text" Margin="Margin.Dense" />
-                                        </MudItem>
+                                        @if(pir.CompanyStaff != null)
+                                        {
+                                            <MudItem xs="10">
+                                                <MudTextField Disabled=true Value="@pir.CompanyStaff.DisplayName" Variant="Variant.Text" Margin="Margin.Dense" />
+                                            </MudItem>                                            
+                                        }
+                                        else
+                                        {
+                                            <MudItem xs="10">
+                                                <MudSelect T="int" @bind-Value="mcstaffID" Label="@mcStaffPosition" SelectedValuesChanged="setMotherCompanyStaff"
+                                                           AdornmentIcon="@Icons.Material.Filled.Person" AdornmentColor="Color.Info">
+                                                    <MudSelectItem Value="0" Disabled="true">select...</MudSelectItem>
+                                                    @if (user != null)
+                                                    {
+                                                        @foreach (var user in user.Where(u => u.UserType != null && u.UserType.Position == 3))
+                                                        {
+                                                            <MudSelectItem Value="@user.UserID">@($"{user.DisplayName} / {user.UserType.Description}")</MudSelectItem>
+                                                        }
+                                                    }
+                                                </MudSelect>
+                                            </MudItem>
+                                        }
                                     </MudGrid>
                                 </MudCard>
                             </MudItem>
@@ -782,6 +802,7 @@
     private List<Models.VehicleModel> models { get; set; }
     private List<Models.Areas> areas { get; set; }
     private List<Models.DefectsCategory> defects { get; set; }
+    private List<Models.Users> user { get; set; }
 
     private Models.PIR pir = new Models.PIR();
     private Models.Company company = new Models.Company();
@@ -803,6 +824,7 @@
     private int partid = 0;
     private int defectid = 0;
     private int pirStatus = 0;
+    private int mcstaffID = 0;
 
     private int Reworked;
     private int Accepted;
@@ -822,6 +844,7 @@
     private bool scrap = false;
     private string status;
     private string searchString1 = "";
+    private string mcStaffPosition;
 
     protected override async Task OnInitializedAsync()
     {
@@ -850,6 +873,7 @@
         models = await ModelService.GetModel();
         areas = await AreaService.GetAreas();
         defects = await DefectsService.GetDefects();
+        user = await UserService.GetUsers();
 
         pir = await PirService.GetPIRById(pirID);
         if (pir.Status == 0)
@@ -886,7 +910,7 @@
             defect = defects.Where(d => d.DefectID == pir.Category.DefectID).FirstOrDefault();
             defectid = defect.DefectID;
         }
-
+        mcStaffPosition = pir.Company.Flags.PositionName;
         supplierID = supplier.SupplierID;
 
         Inspected = pir.TotalTally.Inspected;
@@ -1006,7 +1030,14 @@
         content.Add(content: new StringContent(pir.Date.ToString()), name: "pir.Date");
         content.Add(content: new StringContent(pir.MadeBy.UserID.ToString()), name: "pir.MadeByUserID");
         content.Add(content: new StringContent(pir.Staff.UserID.ToString()), name: "pir.StaffUserID");
-        content.Add(content: new StringContent(pir.CompanyStaff.UserID.ToString()), name: "pir.CompanyStaffUserID");
+        if(pir.CompanyStaff != null)
+        {
+            content.Add(content: new StringContent(pir.CompanyStaff.UserID.ToString()), name: "pir.CompanyStaffUserID");
+        }
+        else
+        {
+            nullables++;
+        }
         content.Add(content: new StringContent(pir.Supplier.SupplierID.ToString()), name: "pir.SupplierID");
         content.Add(content: new StringContent(rvdParts), name: "pir.PartsString");
         content.Add(content: new StringContent(pir.TotalTally.Inspected.ToString()), name: "pir.TotalTally.Inspected");
@@ -1540,4 +1571,6 @@
     {
         await FilesServices.DownloadFileEvidence(fileId, filename);
     }
+
+    private void setMotherCompanyStaff() => pir.CompanyStaff = user.Where(u => u.UserID == mcstaffID).FirstOrDefault();
 }
