@@ -434,17 +434,14 @@
     
     <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForCreateCompanyStaff" Options="closeOnEscapeKey">
         <DialogContent>
-            <MudSelect T="int" @bind-Value="mcstaffID" Label="Select @pir" SelectedValuesChanged="setCompanyStaff"
+            <MudSelect T="int" @bind-Value="mcstaffID" Label="@mcStaffPosition" SelectedValuesChanged="setMotherCompanyStaff"
                        AdornmentIcon="@Icons.Material.Filled.Person" AdornmentColor="Color.Info">
                 <MudSelectItem Value="0" Disabled="true">select...</MudSelectItem>
-                @if (users != null)
+                @if (user != null)
                 {
-                    @foreach (var user in users.Where(u => u.UserType != null))
+                    @foreach (var user in user.Where(u => u.UserType != null && u.UserType.Position == 3))
                     {
-                        if (user.UserType.Description == Part.Company.CompanyName)
-                        {
-                            <MudSelectItem Value="@user.UserID">@($"{user.DisplayName} / {user.UserType.Description}")</MudSelectItem>
-                        }
+                        <MudSelectItem Value="@user.UserID">@($"{user.DisplayName} / {user.UserType.Description}")</MudSelectItem>
                     }
                 }
             </MudSelect>>
@@ -522,7 +519,7 @@
     public int pirid;
     public int relationid;
     public int areaid;
-    public int mcstaffID;
+    public int mcstaffID = 0;
 
     public int toSetLimit;
 
@@ -1197,6 +1194,11 @@
         await LoadData();
         StateHasChanged();
         hasRelation = true;
+    }
+
+    private void setMotherCompanyStaff() {
+        pir.CompanyStaff = user.Where(u => u.UserID == mcstaffID).FirstOrDefault();
+        Close();
     }
 
     private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
