@@ -288,6 +288,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcVGVzdHNcQ29tcG9uZW50LnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/roder/Desktop/job/DigitalPir/ClientPlanta/Pages/Users/UploadUsers.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcVXNlcnNcVXBsb2FkVXNlcnMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/roder/Desktop/job/DigitalPir/ClientPlanta/Pages/Users/UserForm.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcVXNlcnNcVXNlckZvcm0ucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
