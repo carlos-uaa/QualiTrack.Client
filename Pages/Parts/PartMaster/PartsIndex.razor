@@ -206,19 +206,19 @@ else
         {
             case "pn_field": 
                 response.Parts = response.Parts.OrderByDirection(state.SortDirection, o=>o.PartNumber).ToList();
-            break;
+                break;
             case "cp_field": 
                 response.Parts = response.Parts.OrderByDirection(state.SortDirection, o=>o.Company.CompanyName).ToList();
-            break;
+                break;
             case "md_field": 
                 response.Parts = response.Parts.OrderByDirection(state.SortDirection, o=>o.Model.Code).ToList();
-            break;
+                break;
             case "na_field": 
                 response.Parts = response.Parts.OrderByDirection(state.SortDirection, o=>o.PartDescription).ToList();
-            break;
+                break;
             case "sp_field":
                 response.Parts = response.Parts.OrderByDirection(state.SortDirection, o=>o.SupplierInfo.SupplierName).ToList();
-            break;
+                break;
         }
 
         Console.WriteLine(state.SortLabel);
@@ -246,7 +246,7 @@ else
 
     async Task DeletePart(Models.PartMaster part)
     {
-        var selectedPart = Parts.First(x => x.PartID == part.PartID);
+        var selectedPart = await PartsService.GetPartById(part.PartID);
         string confirmMessage = $"Are you sure, you want to delete the Part {selectedPart.PartNumber}?";
         if (await JS.InvokeAsync<bool>("confirm", confirmMessage))
         {

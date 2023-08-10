@@ -71,8 +71,15 @@
 
     async Task CreateNewPart()
     {
-        await PartsService.CreatePart(part);
-        NavManager.NavigateTo("/parts-index");
+        if (await PartsService.CreatePart(part) != null)
+        {
+            Snackbar.Add("Part Created correctly", Severity.Success);
+            NavManager.NavigateTo("/parts-index");
+        }
+        else
+        {
+            Snackbar.Add("Something went wrong: verify your fields", Severity.Error);
+        }
     }
 
     public void setCompany(){
