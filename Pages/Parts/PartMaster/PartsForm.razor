@@ -2,12 +2,13 @@
 @inject ISupplierService SupplierService
 @inject IPlantsService PlantService
 @inject IUserService UserService
+@inject ISnackbar Snackbar
 @inject ICompanyService CompanyService
 @inject NavigationManager NavManager
 
 @if(dataloaded)
 {
-    <EditForm ButtonText="@ButtonText" OnValidSubmit="@OnValidSubmit" Model="@PartDaimler">
+    <EditForm ButtonText="@ButtonText" OnValidSubmit="@PostValidations" Model="@PartDaimler">
         <MudCard>
             <MudCardContent>
                 <MudGrid>
@@ -93,7 +94,7 @@
 
                     <MudItem xs="4">
                         <MudSelect T="int" Label="Plant" AdornmentColor="Color.Info" Placeholder="Select a Plant"
-                        @bind-Value="@plantid" SelectedValuesChanged="@(() => setPlant())">
+                        @bind-Value="@plantid" SelectedValuesChanged="@(() => setPlant())" For="@(() => plantid)">
                             @if (plants != null)
                             {
                                 <MudSelectItem Disabled=true Value="0">select...</MudSelectItem>
@@ -191,6 +192,44 @@ else
             }
             companyid = PartDaimler.Company.CompanyID;
         }
+    }
+
+    async Task PostValidations()
+    {
+        string message = string.Empty;
+        bool error = false;
+        if(modelid == 0 && !error)
+        {
+            message = "model";
+            error = true;
+        }
+        if(staffid == 0 && !error)
+        {
+            message = "staff";
+            error = true;
+        }
+        if (pqaid == 0 && !error)
+        {
+            message = "mother company staff";
+            error = true;
+        }
+        if (supplierid == 0 && !error)
+        {
+            message = "supplier";
+            error = true;
+        }
+        if (plantid == 0 && !error)
+        {
+            message = "plant";
+            error = true;
+        }
+        if (error)
+        {
+            Snackbar.Add($"The {message} field needs to be filled", Severity.Warning);
+            return;
+        }
+
+        await OnValidSubmit.InvokeAsync();
     }
 
     async Task LoadModels() => vehicleModel = await ModelsService.GetModel();
