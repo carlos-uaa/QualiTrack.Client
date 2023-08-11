@@ -12,7 +12,7 @@
                 {
                     @foreach (var user in users.Where(u => u.UserType != null))
                     {
-                        if (user.UserType.Description == Part.Company.CompanyName)
+                        if (user.UserType.Position == 3 && user.UserType.RelationID == Part.Company.CompanyID)
                         {
                             <MudSelectItem Value="@user.UserID">@($"{user.DisplayName} / {user.UserType.Description}")</MudSelectItem>
                         }
