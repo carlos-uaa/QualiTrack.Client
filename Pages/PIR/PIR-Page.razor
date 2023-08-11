@@ -149,69 +149,69 @@
                             {
                                 @if (permition.Update)
                                 {
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" IconColor="Color.Info" @onclick="()=>CompleteDraft(context)">Edit PIR</MudMenuItem>
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" IconColor="Color.Info" @onclick="()=>CompleteDraft(context)" @ontouchstart="()=>CompleteDraft(context)">Edit PIR</MudMenuItem>
                                 }
                                 @if (permition.Deactivate)
                                 {
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Size="Size.Small" IconColor="Color.Error" @onclick="@(() => DeletePIR(context))">Delete PIR</MudMenuItem>
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Size="Size.Small" IconColor="Color.Error" @onclick="@(() => DeletePIR(context))" @ontouchstart="@(() => DeletePIR(context))">Delete PIR</MudMenuItem>
                                 }
                             }
                             else
                             {
-                                <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Info" Size="Size.Small" IconColor="Color.Warning" @onclick="()=>NavToPIR(context)">Full Info</MudMenuItem>
-                                <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.History" Size="Size.Small" IconColor="Color.Default" @onclick="()=>OpenCreateDialog2(context)">History</MudMenuItem>
+                                <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Info" Size="Size.Small" IconColor="Color.Warning" @onclick="()=>NavToPIR(context)" @ontouchstart="()=>NavToPIR(context)">Full Info</MudMenuItem>
+                                <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.History" Size="Size.Small" IconColor="Color.Default" @onclick="()=>OpenCreateDialog2(context)" @ontouchstart="()=>OpenCreateDialog2(context)">History</MudMenuItem>
                                 @if ((context.FollowUpStatus == 0 || context.FollowUpStatus == 8) && Extras.CanSendToStaff)
                                 {
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.ArrowOutward" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>SendToRevisionCOMPAS(context)">Send to Revision</MudMenuItem>
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.ArrowOutward" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>SendToRevisionCOMPAS(context)" @ontouchstart="()=>SendToRevisionCOMPAS(context)">Send to Revision</MudMenuItem>
                                 }
                                 @if (context.FollowUpStatus == 1)
                                 {
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.FactCheck" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>AnalysisMC(context)">Analysis(MC)</MudMenuItem>
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.FactCheck" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>AnalysisMC(context)" @ontouchstart="()=>AnalysisMC(context)">Analysis(MC)</MudMenuItem>
                                 }
                                 @if (context.FollowUpStatus == 2 && Extras.CanUploadPS)
                                 {
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.UploadFile" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>CreatePSDocumentation(context)">Create PS Documentation</MudMenuItem>
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.UploadFile" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>CreatePSDocumentation(context)" @ontouchstart="()=>CreatePSDocumentation(context)">Create PS Documentation</MudMenuItem>
                                 }
                                 @if (context.FollowUpStatus == 3 && Extras.CanAnalyzeSupplier)
                                 {
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>Acceptation(context)">Accept</MudMenuItem>
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>Acceptation(context)" @ontouchstart="()=>Acceptation(context)">Accept</MudMenuItem>
                                 }
                                 @if (context.FollowUpStatus == 4 && Extras.CanMarkAsSendParts)
                                 {
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.AssignmentReturn" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>SendParts(context)">Send Parts</MudMenuItem>
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.AssignmentReturn" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>SendParts(context)" @ontouchstart="()=>SendParts(context)">Send Parts</MudMenuItem>
                                 }
                                 @if (context.FollowUpStatus == 5 && Extras.CanMarkAsPirComplete)
                                 {
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Recommend" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>Complete(context)">Complete</MudMenuItem>
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Recommend" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>Complete(context)" @ontouchstart="()=>Complete(context)">Complete</MudMenuItem>
                                 }
                                 @if (context.FollowUpStatus == 7 && Extras.CanAnalyzeStaff)
                                 {
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.ContentPasteSearch" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>AnalysisCOMPAS(context)">Analysis (COMPAS)</MudMenuItem>
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.ContentPasteSearch" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>AnalysisCOMPAS(context)" @ontouchstart="()=>AnalysisCOMPAS(context)">Analysis (COMPAS)</MudMenuItem>
                                 }
                                 @if (context.FollowUpStatus == 10 && Extras.CanUploadCdCp)
                                 {
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.UploadFile" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>CreateCDCPDocumentation(context)">Create CDCP Documentation</MudMenuItem>
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.UploadFile" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>CreateCDCPDocumentation(context)" @ontouchstart="()=>CreateCDCPDocumentation(context)">Create CDCP Documentation</MudMenuItem>
                                 }
                                 @if (permition.Update && (context.FollowUpStatus == 8 || context.FollowUpStatus == 0))
                                 {
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Flag" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>OpenCreateDialog(context)">Change Status</MudMenuItem>
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" IconColor="Color.Info" @onclick="()=>NavToUpdate(context)">Edit PIR</MudMenuItem>
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Flag" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>OpenCreateDialog(context)" @ontouchstart="()=>OpenCreateDialog(context)">Change Status</MudMenuItem>
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" IconColor="Color.Info" @onclick="()=>NavToUpdate(context)" @ontouchstart="()=>NavToUpdate(context)">Edit PIR</MudMenuItem>
                                 }
                                 @if (Extras.CanMarkAsEscalation && context._3rdLevelEscalation == false)
                                 {
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.IntegrationInstructions" Size="Size.Small" IconColor="Color.Dark" @onclick="@(() => Open3rdEcalatiopnDialog(context))">Set in 3rd Level Escalation</MudMenuItem>
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.IntegrationInstructions" Size="Size.Small" IconColor="Color.Dark" @onclick="@(() => Open3rdEcalatiopnDialog(context))" @ontouchstart="@(() => Open3rdEcalatiopnDialog(context))">Set in 3rd Level Escalation</MudMenuItem>
                                 }
                                 @if (LoggedUser.UserType._8DPermits.View)
                                 {
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.AccountTree" Size="Size.Small" IconColor="Color.Error" @onclick="@(() => Open8DDialog(context))">8D Documentation</MudMenuItem>
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.AccountTree" Size="Size.Small" IconColor="Color.Error" @onclick="@(() => Open8DDialog(context))" @ontouchstart="@(() => Open8DDialog(context))">8D Documentation</MudMenuItem>
                                 }
                                 @if(context.FollowUpStatus != 0)
                                 {
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.LinearScale" Size="Size.Small" IconColor="Color.Primary" @onclick="@(() => OpenPSDialog(context))">Part Status</MudMenuItem>
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.LinearScale" Size="Size.Small" IconColor="Color.Primary" @onclick="@(() => OpenPSDialog(context))" @ontouchstart="@(() => OpenPSDialog(context))">Part Status</MudMenuItem>
                                 }
                                 @if (permition.Deactivate)
                                 {
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Size="Size.Small" IconColor="Color.Error" @onclick="@(() => DeletePIR(context))">Delete PIR</MudMenuItem>
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Size="Size.Small" IconColor="Color.Error" @onclick="@(() => DeletePIR(context))" @ontouchstart="@(() => DeletePIR(context))">Delete PIR</MudMenuItem>
                                 }
                             }
                     </MudMenu>
@@ -343,14 +343,17 @@
                 </MudTd>
                 <MudTd>
                     <MudMenu Size="Size.Small" StartIcon="@Icons.Material.Filled.Construction" Variant="Variant.Outlined" Color="Color.Primary" EndIcon="@Icons.Material.Filled.ExpandMore" Dense=true>
-                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Info" Size="Size.Small" IconColor="Color.Warning" @onclick="()=>NavToPIR(context)">Full Info</MudMenuItem>
-                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.History" Size="Size.Small" IconColor="Color.Default" @onclick="()=>OpenCreateDialog2(context)">History</MudMenuItem>
-                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.AssignmentReturn" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>SendParts(context)">Send Parts</MudMenuItem>
-                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Flag" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>OpenCreateDialog(context)">Change Status</MudMenuItem>
+                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Info" Size="Size.Small" IconColor="Color.Warning" @onclick="()=>NavToPIR(context)" @ontouchstart="()=>NavToPIR(context)">Full Info</MudMenuItem>
+                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.History" Size="Size.Small" IconColor="Color.Default" @onclick="()=>OpenCreateDialog2(context)" @ontouchstart="()=>OpenCreateDialog2(context)">History</MudMenuItem>
+                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.AssignmentReturn" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>SendParts(context)" @ontouchstart="()=>SendParts(context)">Send Parts</MudMenuItem>
+                        @if (permition.Update)
+                        {
+                            <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Flag" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>OpenCreateDialog(context)" @ontouchstart="()=>OpenCreateDialog(context)">Change Status</MudMenuItem>
+                        }
                         @*<MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Today" Size="Size.Small" IconColor="Color.Secondary" @onclick="()=>OpenCreateDialogForDaysRemaining(context)">Days Remaining</MudMenuItem>*@
                         @if (permition.Deactivate)
                         {
-                            <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Size="Size.Small" IconColor="Color.Error" @onclick="@(() => DeletePIR(context))">Delete PIR</MudMenuItem>
+                            <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Size="Size.Small" IconColor="Color.Error" @onclick="@(() => DeletePIR(context))" @ontouchstart="@(() => DeletePIR(context))">Delete PIR</MudMenuItem>
                         }
                     </MudMenu>
                 </MudTd>
@@ -962,7 +965,7 @@ else
         var parameters = new DialogParameters();
         parameters.Add("pirId", pir.PIRID);
         parameters.Add("CtrlNmb",pir.ControlNumber);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
         var dialog = DialogService.Show<_8D._8DMenu>("8D's", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
     }
@@ -972,7 +975,7 @@ else
         var parameters = new DialogParameters();
         parameters.Add("pirId", pir.PIRID);
         parameters.Add("CtrlNmbr",pir.ControlNumber);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { MaxWidth = MaxWidth.ExtraLarge, CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { MaxWidth = MaxWidth.ExtraLarge, CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
         var dialog = DialogService.Show<PartStatuses.StatusDialog>("Part Status", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
     }
@@ -993,7 +996,7 @@ else
     //    staffID = 0;
     //    selectedPIR = 0;
     //} 
-    private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true};
+    private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true};
 
 
     private async void SendToRevisionCOMPAS(Models.PIR selectedPIR)
@@ -1166,7 +1169,8 @@ else
     {
         var parameters = new DialogParameters();
         parameters.Add("pir", pir);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true};
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true
+                , DisableBackdropClick = true, CloseButton = true };
         var dialog = DialogService.Show<History>($"PIR History - {pir.ControlNumber}", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadData();
@@ -1175,7 +1179,7 @@ else
     {
         var parameters = new DialogParameters();
         parameters.Add("pir", pir);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
         var dialog = DialogService.Show<PirStatusChange>("Update Status", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadData();

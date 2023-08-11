@@ -439,7 +439,7 @@
                 <MudSelectItem Value="0" Disabled="true">select...</MudSelectItem>
                 @if (user != null)
                 {
-                    @foreach (var user in user.Where(u => u.UserType != null && u.UserType.Position == 3))
+                    @foreach (var user in user.Where(u => u.UserType != null && u.UserType.Position == 3 && u.UserType.RelationID == companyid))
                     {
                         <MudSelectItem Value="@user.UserID">@($"{user.DisplayName} / {user.UserType.Description}")</MudSelectItem>
                     }
