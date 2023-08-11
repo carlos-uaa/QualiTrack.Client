@@ -124,25 +124,25 @@
             <MudTd>
                 <MudMenu Size="Size.Small" StartIcon="@Icons.Material.Filled.Construction" Variant="Variant.Outlined" Color="Color.Primary" EndIcon="@Icons.Material.Filled.ExpandMore" Dense=true>
 
-                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Info" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>NavToInfo(context)"> Ticket Info</MudMenuItem>
+                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Info" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>NavToInfo(context)" @ontouchstart="()=>NavToInfo(context)"> Ticket Info</MudMenuItem>
                     @if (current.UserType.NgTicketsExtras.CanAnalyzeNgTickets && context.Status == 1 && context.Judgement != 2)
                     {
-                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>NavToInfo(context, true)"> Accept/Reject</MudMenuItem>
+                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>NavToInfo(context, true)" @ontouchstart="()=>NavToInfo(context, true)"> Accept/Reject</MudMenuItem>
                     }
 
                     @if (current.UserType.NgTicketsExtras.CanMarkAsPartsMovedToWarehouse && context.Status == 2)
                     {
-                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>MoveParts(context)">Set as parts already moved</MudMenuItem>
+                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>MoveParts(context)" @ontouchstart="()=>MoveParts(context)">Set as parts already moved</MudMenuItem>
                     }
 
                     @if (NgPerms.Update && context.Status < 1)
                     {
-                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" IconColor="Color.Info" @onclick="()=>OpenUpdateDialog(context)">Edit Ticket</MudMenuItem>
+                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" IconColor="Color.Info" @onclick="()=>OpenUpdateDialog(context)" @ontouchstart="()=>OpenUpdateDialog(context)">Edit Ticket</MudMenuItem>
                     }
                     @if (NgPerms.Deactivate)
                     {
                         <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Size="Size.Small" IconColor="Color.Error" @onclick="@(() =>
-                            DeleteTicket(context))">Delete Ticket</MudMenuItem>
+                            DeleteTicket(context))" @ontouchstart="@(() => DeleteTicket(context))">Delete Ticket</MudMenuItem>
                     }
                 </MudMenu>
             </MudTd>
@@ -164,6 +164,7 @@
     private Permits NgPerms { get; set; }
     private Models.Users current;
     private List<Models.VehicleModel> Models { get; set; }
+    DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, DisableBackdropClick = true, CloseButton = true };
     //private int Position { get; set; }
 
     private DateTime? filterStart = null;
@@ -279,7 +280,6 @@
     {
         var parameters = new DialogParameters();
         parameters.Add("UserID", current.UserID);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium };
         var dialog = DialogService.Show<NGForm>($"Create NG Ticket", parameters, closeOnEscapeKey );
         var result = await dialog.Result;
         await table.ReloadServerData();
@@ -291,7 +291,6 @@
         parameters.Add("UserID", current.UserID);
         parameters.Add("TickID", tkt.TicketID);
         parameters.Add("UpdateFlag", true);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium };
         var dialog = DialogService.Show<NGForm>($"Update NG Ticket", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await table.ReloadServerData();
@@ -321,7 +320,6 @@
         var parameters = new DialogParameters();
         parameters.Add("Action", action);
         parameters.Add("TickID", ticket.TicketID);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium};
         var dialog = DialogService.Show<NGTickets.TicketInfo>($"NG Ticket", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await table.ReloadServerData();

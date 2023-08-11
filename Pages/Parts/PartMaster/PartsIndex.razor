@@ -87,12 +87,12 @@
     <MudTd>@context.Shop</MudTd>*@
             <MudTd Class="d-flex">
                 <MudMenu Size="Size.Small" StartIcon="@Icons.Material.Filled.Construction" Variant="Variant.Outlined" Color="Color.Primary" EndIcon="@Icons.Material.Filled.ExpandMore" Dense=true>
-                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Info" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>OpenCreateDialog4(context)"> Part Info</MudMenuItem>
+                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Info" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>OpenCreateDialog4(context)" @ontouchstart="()=>OpenCreateDialog4(context)"> Part Info</MudMenuItem>
                     @if (perms.Update)
                     {
-                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>OpenCreateDialog(context)"> Update MC Engineer</MudMenuItem>
-                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Warning" @onclick="()=>OpenCreateDialog2(context)">Update PQA</MudMenuItem>
-                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" IconColor="Color.Info" @onclick="()=>NavToUpdate(context)">Edit Part</MudMenuItem>
+                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>OpenCreateDialog(context)" @ontouchstart="()=>OpenCreateDialog(context)"> Update MC Engineer</MudMenuItem>
+                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Warning" @onclick="()=>OpenCreateDialog2(context)" @ontouchstart="()=>OpenCreateDialog2(context)">Update PQA</MudMenuItem>
+                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" IconColor="Color.Info" @onclick="()=>NavToUpdate(context)" @ontouchstart="()=>NavToUpdate(context)">Edit Part</MudMenuItem>
                     }
                     @*@if (Logged.UserType.NgTicketsPermits.Create)
                     {
@@ -102,7 +102,7 @@
                     @if (perms.Deactivate)
                     {
                         <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Size="Size.Small" IconColor="Color.Error" @onclick="@(() =>
-                        DeletePart(context))">Delete Part</MudMenuItem>
+                        DeletePart(context))" @ontouchstart="@(() => DeletePart(context))">Delete Part</MudMenuItem>
                     }
                 </MudMenu>
             </MudTd>
