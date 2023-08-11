@@ -304,7 +304,7 @@ else
     {
         var parameters = new DialogParameters();
         parameters.Add("Part", part);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
         var dialog = DialogService.Show<EditSQE>($"Update Engineer", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await table.ReloadServerData();
@@ -315,29 +315,29 @@ else
     {
         var parameters = new DialogParameters();
         parameters.Add("Part", part);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
         var dialog = DialogService.Show<EditCOMPASStaff>("Update COMPAS Staff", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await table.ReloadServerData();
         //await LoadParts();
     }
 
-    async Task OpenCreateDialog3(Models.PartMaster part)
-    {
-        var parameters = new DialogParameters();
-        parameters.Add("partID", part.PartID);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
-        var dialog = DialogService.Show<CreateNotiication>("New Notification", parameters, closeOnEscapeKey);
-        var result = await dialog.Result;
-        await table.ReloadServerData();
-        //await LoadParts();
-    }
+    //async Task OpenCreateDialog3(Models.PartMaster part)
+    //{
+    //    var parameters = new DialogParameters();
+    //    parameters.Add("partID", part.PartID);
+    //    DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+    //    var dialog = DialogService.Show<CreateNotiication>("New Notification", parameters, closeOnEscapeKey);
+    //    var result = await dialog.Result;
+    //    await table.ReloadServerData();
+    //    //await LoadParts();
+    //}
 
     async Task OpenCreateDialog4(Models.PartMaster part)
     {
         var parameters = new DialogParameters();
         parameters.Add("partID", part.PartID);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.ExtraSmall, FullWidth = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, DisableBackdropClick = true, CloseButton = true };
         var dialog = DialogService.Show<FullPartInfo>("Full Part Information", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await table.ReloadServerData();
