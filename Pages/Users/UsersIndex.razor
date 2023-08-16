@@ -176,7 +176,7 @@ else
 
     async Task OpenCreateDialog()
     {
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true };
         var dialog = DialogService.Show<UserForm>("Create User", closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadUserResources();
@@ -188,7 +188,7 @@ else
         var parameters = new DialogParameters();
         parameters.Add("User", user);
         parameters.Add("ActionFlag", true);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true };
         var dialog = DialogService.Show<UserForm>("Update User", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadUserResources();
