@@ -187,7 +187,7 @@
                             {
                                 flags.Remove(lower);
                             }
-                    
+
                         }
                         firstRow = false;
                     }
@@ -269,15 +269,21 @@
             name: "CompanyId"
         );
 
+        DialogOptions LoadingOptions = new DialogOptions() { CloseOnEscapeKey = false, DisableBackdropClick = true, NoHeader = true };
+        var dialog = DialogService.Show<LoadingDialog>("Loading", LoadingOptions);
 
         if(await FileService.UploadPartFiles(content))
         {
             Snackbar.Add("All files content was uploaded correctly", Severity.Success);
+            dialog.Close();
+            NavManager.NavigateTo("/parts-index");
         }
         else
         {
             Snackbar.Add("There was an error uploading files", Severity.Error);
+            dialog.Close();
         }
+
     }
 
     private void SetDragClass()

@@ -202,7 +202,12 @@ else
         var dialog = DialogService.Show<UploadUsers>("User File Upload", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
 
+        DialogOptions LoadingOptions = new DialogOptions() { CloseOnEscapeKey = false, DisableBackdropClick = true, NoHeader = true };
+        dialog = DialogService.Show<LoadingDialog>("Loading", LoadingOptions);
+
         await LoadUserResources();
+
+        dialog.Close();
     }
 
     async Task DeleteModel(Models.Users toDelete)
