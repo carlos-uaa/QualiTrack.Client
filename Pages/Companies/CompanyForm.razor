@@ -53,7 +53,7 @@
         types = await TypeService.GetUserTypes();
         if (ActionFlag)
         {
-            companyType = types.Where(t => t.Description == Company.CompanyName).FirstOrDefault();
+            companyType = types.Where(t => t.RelationID == Company.CompanyID).FirstOrDefault();
         }
     }
 
@@ -63,9 +63,13 @@
         if (ActionFlag)
         {
             await CompanyService.UpdateCompany(Company);
-            companyType.IsActive = Company.IsActive;
-            companyType.Description = Company.CompanyName;
-            await TypeService.UpdateUserType(companyType);
+
+            if (companyType != null)
+            {
+                companyType.IsActive = Company.IsActive;
+                companyType.Description = Company.CompanyName;
+                await TypeService.UpdateUserType(companyType);
+            }
         }
         else
         {
