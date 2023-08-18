@@ -166,8 +166,7 @@ namespace DigitalPIR.Client.Services.FileService
         public async Task<bool> UploadPartFiles(MultipartFormDataContent request)
         {
             //_http.Timeout = System.Threading.Timeout.InfiniteTimeSpan;
-            var token = new CancellationTokenSource(Timeout.InfiniteTimeSpan);
-            var response = await _http.PostAsync("Files", request, token.Token);
+            var response = await _http.PostAsync("Files", request);
             //_http.Timeout = TimeSpan.FromSeconds(100);
             return response.IsSuccessStatusCode;
         }
