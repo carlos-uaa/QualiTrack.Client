@@ -1,4 +1,8 @@
 ﻿@page "/administration"
+@inject NavigationManager NavManager
+@inject ISnackbar Snackbar
+@inject ILocalStorageService LocalStorage
+@inject IJSRuntime JS
 
 <PageTitle>Digital PIR | Administration</PageTitle>
 <MudBreadcrumbs Class="mb-10" Items="_links">
@@ -7,123 +11,176 @@
     </ItemTemplate>
 </MudBreadcrumbs>
 
-<MudGrid>
-    <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
-        <MudPaper Style="width: 100%">
-            <MudButton Href="alerts-time-index" FullWidth=true Class="d-flex justify-center">
-                <MudItem style="text-align:center">
-                    <img src="Images/alert_time.png" Height="100" Width="100" />
-                    <MudText FullWidth=true Class="d-flex justify-center" Color="Color.Info">Alert Time Limits</MudText>
-                </MudItem>
-            </MudButton>
-        </MudPaper>
-    </MudItem>
+@if (loaded)
+{
+    <MudGrid>
+        @if (Loged.UserType.AlertTimePermits.View)
+        {
+            <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
+                <MudPaper Style="width: 100%">
+                    <MudButton Href="alerts-time-index" FullWidth=true Class="d-flex justify-center">
+                        <MudItem style="text-align:center">
+                            <img src="Images/alert_time.png" Height="100" Width="100" />
+                            <MudText FullWidth=true Class="d-flex justify-center" Color="Color.Info">Alert Time Limits</MudText>
+                        </MudItem>
+                    </MudButton>
+                </MudPaper>
+            </MudItem>
+        }
 
-    <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
-        <MudPaper Style="width: 100%">
-            <MudButton Href="areas-index" FullWidth=true Class="d-flex justify-center">
-                <MudItem style="text-align:center">
-                    <img src="Images/areas.png" Height="100" Width="100" />
-                    <MudText FullWidth=true Class="d-flex justify-center" Color="Color.Info">Areas</MudText>
-                </MudItem>
-            </MudButton>
-        </MudPaper>
-    </MudItem>
+        @if (Loged.UserType.AreasPermits.View)
+        {
+            <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
+                <MudPaper Style="width: 100%">
+                    <MudButton Href="areas-index" FullWidth=true Class="d-flex justify-center">
+                        <MudItem style="text-align:center">
+                            <img src="Images/areas.png" Height="100" Width="100" />
+                            <MudText FullWidth=true Class="d-flex justify-center" Color="Color.Info">Areas</MudText>
+                        </MudItem>
+                    </MudButton>
+                </MudPaper>
+            </MudItem>
+        }
 
-    <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
-        <MudPaper Style="width: 100%">
-            <MudButton Href="company-index" FullWidth=true Class="d-flex justify-center">
-                <MudItem style="text-align:center">
-                    <img src="Images/company.png" Height="100" Width="100" />
-                    <MudText FullWidth=true Class="d-flex justify-center" Color="Color.Info">Companies</MudText>
-                </MudItem>
-            </MudButton>
-        </MudPaper>
-    </MudItem>
+        @if (Loged.UserType.CompaniesPermits.View)
+        {
+            <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
+                <MudPaper Style="width: 100%">
+                    <MudButton Href="company-index" FullWidth=true Class="d-flex justify-center">
+                        <MudItem style="text-align:center">
+                            <img src="Images/company.png" Height="100" Width="100" />
+                            <MudText FullWidth=true Class="d-flex justify-center" Color="Color.Info">Companies</MudText>
+                        </MudItem>
+                    </MudButton>
+                </MudPaper>
+            </MudItem>
+        }
 
-    <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
-        <MudPaper Style="width: 100%">
-            <MudButton Href="defect-categories-index" FullWidth=true Class="d-flex justify-center">
-                <MudItem style="text-align:center">
-                    <img src="Images/defectsCategories.png" Height="100" Width="100" />
-                    <MudText FullWidth=true Class="d-flex justify-center" Color="Color.Info">Defect Categories</MudText>
-                </MudItem>
-            </MudButton>
-        </MudPaper>
-    </MudItem>
+        @if (Loged.UserType.DefectsPermits.View)
+        {
+            <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
+                <MudPaper Style="width: 100%">
+                    <MudButton Href="defect-categories-index" FullWidth=true Class="d-flex justify-center">
+                        <MudItem style="text-align:center">
+                            <img src="Images/defectsCategories.png" Height="100" Width="100" />
+                            <MudText FullWidth=true Class="d-flex justify-center" Color="Color.Info">Defect Categories</MudText>
+                        </MudItem>
+                    </MudButton>
+                </MudPaper>
+            </MudItem>
+        }
 
-    <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
-        <MudPaper Style="width: 100%">
-            <MudButton Href="locations-index" FullWidth=true Class="d-flex justify-center">
-                <MudItem style="text-align:center">
-                    <img src="Images/location.png" Height="100" Width="100" />
-                    <MudText FullWidth=true Class="d-flex justify-center" Color="Color.Info">Locations</MudText>
-                </MudItem>
-            </MudButton>
-        </MudPaper>
-    </MudItem>
+        @if (Loged.UserType.LocationPermits.View)
+        {
+            <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
+                <MudPaper Style="width: 100%">
+                    <MudButton Href="locations-index" FullWidth=true Class="d-flex justify-center">
+                        <MudItem style="text-align:center">
+                            <img src="Images/location.png" Height="100" Width="100" />
+                            <MudText FullWidth=true Class="d-flex justify-center" Color="Color.Info">Locations</MudText>
+                        </MudItem>
+                    </MudButton>
+                </MudPaper>
+            </MudItem>
+        }
 
-    <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
-        <MudPaper Style="width: 100%">
-            <MudButton Href="models-index" FullWidth=true Class="d-flex justify-center">
-                <MudItem style="text-align:center">
-                    <img src="Images/models.png" Height="100" Width="100" />
-                    <MudText FullWidth=true Class="d-flex justify-center" Color="Color.Info">Models</MudText>
-                </MudItem>
-            </MudButton>
-        </MudPaper>
-    </MudItem>
+        @if (Loged.UserType.ModelsPermits.View)
+        {
+            <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
+                <MudPaper Style="width: 100%">
+                    <MudButton Href="models-index" FullWidth=true Class="d-flex justify-center">
+                        <MudItem style="text-align:center">
+                            <img src="Images/models.png" Height="100" Width="100" />
+                            <MudText FullWidth=true Class="d-flex justify-center" Color="Color.Info">Models</MudText>
+                        </MudItem>
+                    </MudButton>
+                </MudPaper>
+            </MudItem>
+        }
 
+        @if (Loged.UserType.PartPermits.View)
+        {
+            <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
+                <MudPaper Style="width: 100%">
+                    <MudButton Href="parts-index" FullWidth=true Class="d-flex justify-center">
+                        <MudItem style="text-align:center">
+                            <img src="Images/parts.png" Height="100" Width="100" />
+                            <MudText FullWidth=true Class="d-flex justify-center" Color="Color.Info">Parts Master</MudText>
+                        </MudItem>
+                    </MudButton>
+                </MudPaper>
+            </MudItem>
+        }
 
-    <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
-        <MudPaper Style="width: 100%">
-            <MudButton Href="parts-index" FullWidth=true Class="d-flex justify-center">
-                <MudItem style="text-align:center">
-                    <img src="Images/parts.png" Height="100" Width="100" />
-                    <MudText FullWidth=true Class="d-flex justify-center" Color="Color.Info">Parts Master</MudText>
-                </MudItem>
-            </MudButton>
-        </MudPaper>
-    </MudItem>
+        @if (Loged.UserType.PlantsPermits.View)
+        {
+            <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
+                <MudPaper Style="width: 100%">
+                    <MudButton Href="plants-index" FullWidth=true Class="d-flex justify-center">
+                        <MudItem style="text-align:center">
+                            <img src="Images/plants.png" Height="100" Width="100" />
+                            <MudText FullWidth=true Class="d-flex justify-center" Color="Color.Info">Plants</MudText>
+                        </MudItem>
+                    </MudButton>
+                </MudPaper>
+            </MudItem>
+        }
 
-    <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
-        <MudPaper Style="width: 100%">
-            <MudButton Href="plants-index" FullWidth=true Class="d-flex justify-center">
-                <MudItem style="text-align:center">
-                    <img src="Images/plants.png" Height="100" Width="100" />
-                    <MudText FullWidth=true Class="d-flex justify-center" Color="Color.Info">Plants</MudText>
-                </MudItem>
-            </MudButton>
-        </MudPaper>
-    </MudItem>
+        @if (Loged.UserType.SupplierPermits.View)
+        {
+            <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
+                <MudPaper Style="width: 100%">
+                    <MudButton Href="SupplierIndex" FullWidth=true Class="d-flex justify-center">
+                        <MudItem style="text-align:center">
+                            <img src="Images/suppliers.png" Height="100" Width="100" />
+                            <MudText FullWidth=true Class="d-flex justify-center" Color="Color.Info">Suppliers</MudText>
+                        </MudItem>
+                    </MudButton>
+                </MudPaper>
+            </MudItem>
+        }
 
-    <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
-        <MudPaper Style="width: 100%">
-            <MudButton Href="SupplierIndex" FullWidth=true Class="d-flex justify-center">
-                <MudItem style="text-align:center">
-                    <img src="Images/suppliers.png" Height="100" Width="100" />
-                    <MudText FullWidth=true Class="d-flex justify-center" Color="Color.Info">Suppliers</MudText>
-                </MudItem>
-            </MudButton>
-        </MudPaper>
-    </MudItem>
-
-    <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
-        <MudPaper Style="width: 100%">
-            <MudButton Href="Users" FullWidth=true Class="d-flex justify-center">
-                <MudItem style="text-align:center">
-                    <img src="Images/users.png" Height="100" Width="100" />
-                    <MudText FullWidth=true Class="d-flex justify-center" Color="Color.Info">Users</MudText>
-                </MudItem>
-            </MudButton>
-        </MudPaper>
-    </MudItem>
-</MudGrid>
+        @if (Loged.UserType.UsersPermits.View)
+        {
+            <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
+                <MudPaper Style="width: 100%">
+                    <MudButton Href="Users" FullWidth=true Class="d-flex justify-center">
+                        <MudItem style="text-align:center">
+                            <img src="Images/users.png" Height="100" Width="100" />
+                            <MudText FullWidth=true Class="d-flex justify-center" Color="Color.Info">Users</MudText>
+                        </MudItem>
+                    </MudButton>
+                </MudPaper>
+            </MudItem>
+        }
+    </MudGrid>
+}
 
 @code {
+    private Models.Users Loged { get; set; }
+    private bool loaded = false;
+
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
         new BreadcrumbItem("Home", href: "#"),
         new BreadcrumbItem("Administration", href: "/administration", disabled: true)
     };
+
+    protected async override Task OnInitializedAsync()
+    {
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
+
+        Loged = await LocalStorage.GetItemAsync<Models.Users>("User");
+
+        if (!Loged.UserType.PirPermits.View || !Loged.UserType.PirExtras.CanUploadCdCp)
+        {
+            Snackbar.Add("You do not have permition to see this page", Severity.Error);
+            await JS.InvokeVoidAsync("history.back");
+        }
+        loaded = true;
+    }
 }

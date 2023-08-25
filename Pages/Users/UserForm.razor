@@ -1,11 +1,11 @@
 ﻿@inject HttpClient Http
 @inject NavigationManager NavManager
 @inject IUserService UserService
-
+@inject ISnackbar Snackbar
 
 @if (dataloaded)
 {
-    <EditForm Model="@user">
+    <EditForm Model="@user" OnValidSubmit="Submit">
         <MudDialog>
             <DialogContent>
                 <MudTextField T=Guid Label="GUID (Azure AD)" @bind-Value="@user.ID" Variant="Variant.Text" AdornmentColor="Color.Info" />
@@ -38,7 +38,7 @@
                 </MudSelect>
             </DialogContent>
             <DialogActions>
-                <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info" OnClick="Submit">@ButtonText</MudButton>
+                <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info">@ButtonText</MudButton>
                 <DataAnnotationsValidator />
                 <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()">Cancel</MudButton>
             </DialogActions>
@@ -81,7 +81,6 @@ else
 
     public async void Submit()
     {
-
         if (ActionFlag)
         {
             await UserService.UpdateUser(user);

@@ -791,7 +791,7 @@
             </MudGrid>
         </DialogContent>
         <DialogActions>
-            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Save">Documentation Ready</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Save" Disabled="@(!pir.CDCP.Any())">Documentation Ready</MudButton>
             <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Close">Cancel</MudButton>
         </DialogActions>
     </MudDialog>
