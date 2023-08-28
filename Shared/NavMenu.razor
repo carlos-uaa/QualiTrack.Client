@@ -1,7 +1,34 @@
 ﻿<MudNavMenu Color="Color.Info">
     @*<MudNavLink Href="login" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Login" >Login</MudNavLink>*@
     <MudNavLink Href="" Icon="@Icons.Material.Filled.House">Home</MudNavLink>
-    <MudNavLink Href="administration" Icon="@Icons.Material.Filled.Settings">Administration</MudNavLink>
-    <MudNavLink Href="pir-page" Icon="@Icons.Material.Filled.DocumentScanner">PIRs</MudNavLink>
-    <MudNavLink Href="NgTickets" Icon="@Icons.Material.Filled.AssignmentLate">NG Tickets</MudNavLink>
+    @if (CheckAdministrationPermits())
+    {
+        <MudNavLink Href="administration" Icon="@Icons.Material.Filled.Settings">Administration</MudNavLink>
+    }
+    @if (user.UserType.PirPermits.View)
+    {
+        <MudNavLink Href="pir-page" Icon="@Icons.Material.Filled.DocumentScanner">PIRs</MudNavLink>
+    }
+    @if (user.UserType.NgTicketsPermits.View)
+    {
+        <MudNavLink Href="NgTickets" Icon="@Icons.Material.Filled.AssignmentLate">NG Tickets</MudNavLink>
+    }
 </MudNavMenu>
+
+@code{
+    [Parameter]public  DataModels.Users user { get; set; }
+
+    private bool CheckAdministrationPermits()
+    {
+        return (user.UserType.AlertTimePermits.View
+            || user.UserType.AreasPermits.View
+            || user.UserType.CompaniesPermits.View
+            || user.UserType.DefectsPermits.View
+            || user.UserType.LocationPermits.View
+            || user.UserType.ModelsPermits.View
+            || user.UserType.PartPermits.View
+            || user.UserType.PlantsPermits.View
+            || user.UserType.SupplierPermits.View
+            || user.UserType.UsersPermits.View);
+    }
+}

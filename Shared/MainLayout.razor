@@ -50,7 +50,10 @@
                 <MudDrawerHeader Class="sidebar" >
                     <MudText Typo="Typo.h6"><b>Digital PIR</b></MudText>
                 </MudDrawerHeader>
-                <NavMenu />
+                @if (logged)
+                {
+                    <NavMenu user="@user"/>
+                }
             </MudDrawer>
             <MudMainContent>
                 <MudContainer Class="mt-2 px-8" MaxWidth="MaxWidth.False">
