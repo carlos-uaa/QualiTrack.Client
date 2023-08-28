@@ -46,7 +46,7 @@
                         <Reviewed_Parts ReviewedParts="@pir" />
                         @if (!partsAdded)
                         {
-                            <MudButton Color="Color.Info" Variant="Variant.Filled" @onclick="@(() => showFilledFields())">Done</MudButton>
+                            <MudButton Disabled="@(pir.Parts.Count == 0)" Color="Color.Info" Variant="Variant.Filled" @onclick="@(() => showFilledFields())">Done</MudButton>
                         }
                     </MudItem>
 
@@ -124,7 +124,9 @@
                                                 <MudTextField Value="@pir.Staff.DisplayName" Disabled=true AdornmentColor="Color.Info" />
                                             </MudItem>
                                             <MudItem xs="2">
-                                                <MudIconButton Color="Color.Tertiary" Icon="@Icons.Material.Filled.Info" OnClick="OpenShowCOMPASStaff" />
+                                                <MudTooltip Text="User Info" Color="Color.Tertiary" Placement="Placement.Right" Arrow="true">
+                                                    <MudIconButton Color="Color.Tertiary" Icon="@Icons.Material.Filled.Info" OnClick="OpenShowCOMPASStaff" />
+                                                </MudTooltip>
                                             </MudItem>
                                         </MudGrid>
                                     }
@@ -162,7 +164,9 @@
                                                     <MudTextField Label="@pir.Company.Flags.PositionName" Value="@pir.CompanyStaff.DisplayName" Disabled=true AdornmentColor="Color.Info" />
                                                 </MudItem>
                                                 <MudItem xs="2">
-                                                    <MudIconButton Color="Color.Tertiary" Icon="@Icons.Material.Filled.Info" OnClick="OpenShowCompanyStaff" />
+                                                    <MudTooltip Text="User Info" Color="Color.Tertiary" Placement="Placement.Right" Arrow="true">
+                                                        <MudIconButton Color="Color.Tertiary" Icon="@Icons.Material.Filled.Info" OnClick="OpenShowCompanyStaff" />
+                                                    </MudTooltip>
                                                 </MudItem>
                                             }
                                             else
@@ -171,7 +175,9 @@
                                                     <MudTextField Label="@pir.Company.Flags.PositionName" Value="@($"No {pir.Company.Flags.PositionName} related")" Disabled=true AdornmentColor="Color.Info" />
                                                 </MudItem>
                                                 <MudItem xs="2">
-                                                    <MudIconButton Variant=Variant.Outlined Color="Color.Tertiary" Icon="@Icons.Material.Filled.Add" OnClick="OpenCreateCompanyStaff" />
+                                                    <MudTooltip Text="Add Mother Company Staff" Color="Color.Tertiary" Placement="Placement.Right" Arrow="true">
+                                                        <MudIconButton Variant=Variant.Outlined Color="Color.Tertiary" Icon="@Icons.Material.Filled.Add" OnClick="OpenCreateCompanyStaff" />
+                                                    </MudTooltip>
                                                 </MudItem>
                                             }
                                             
@@ -198,13 +204,17 @@
                                         </MudItem>
                                         @if(pir.Supplier.Contacts != null){
                                             <MudItem xs="2">
+                                                <MudTooltip Text="Supplier's contact group info" Color="Color.Tertiary" Placement="Placement.Right" Arrow="true">
                                                     <MudIconButton Color="Color.Tertiary" Icon="@Icons.Material.Filled.Info" OnClick="OpenShowSupplier" />
+                                                </MudTooltip>
                                             </MudItem>
                                         }
                                         else
                                         {
                                             <MudItem xs="2">
-                                                    <MudIconButton Color="Color.Error" Icon="@Icons.Material.Filled.GroupOff"/>
+                                                <MudTooltip Text="Supplier's contact group empty" Color="Color.Error" Placement="Placement.Right" Arrow="true">
+                                                    <MudIconButton Color="Color.Error" Icon="@Icons.Material.Filled.GroupOff" />
+                                                </MudTooltip>
                                             </MudItem>
                                         }
                                     </MudGrid>
@@ -257,10 +267,10 @@
                         <MudItem xs="12">
                             <MudItem xs="12"><b>Total Tally</b></MudItem>
                             <MudGrid>
-                                <MudItem xs="3"><MudNumericField Disabled=!isPQA Label="Inspected" @bind-Value="@Inspected" Variant="Variant.Text" /></MudItem>
-                                <MudItem xs="3"><MudNumericField Disabled=!isPQA Label="Repair" @bind-Value="@Reworked_Scraped" Variant="Variant.Text" /></MudItem>
-                                <MudItem xs="3"><MudNumericField Disabled=!isPQA Label="Scrap" @bind-Value="@Rejected" Variant="Variant.Text" /></MudItem>
-                                <MudItem xs="3"><MudNumericField Disabled=!isPQA Label="Accepted" @bind-Value="@Accepted" Variant="Variant.Text" /></MudItem>
+                                <MudItem xs="3"><MudNumericField Disabled=true Label="Inspected" @bind-Value="@Inspected" Variant="Variant.Text" /></MudItem>
+                                <MudItem xs="3"><MudNumericField Disabled=true Label="Repair" @bind-Value="@Reworked_Scraped" Variant="Variant.Text" /></MudItem>
+                                <MudItem xs="3"><MudNumericField Disabled=true Label="Scrap" @bind-Value="@Rejected" Variant="Variant.Text" /></MudItem>
+                                <MudItem xs="3"><MudNumericField Disabled=true Label="Accepted" @bind-Value="@Accepted" Variant="Variant.Text" /></MudItem>
                             </MudGrid>
                         </MudItem>
 
@@ -398,9 +408,10 @@
                 }
             </MudItem>
             <MudItem xs="12" sm="12" lg="12" md="12" Style="text-align: center">
-                <MudButton OnClick=@(() => Cancel()) Style="-ms-flex-align: start" ButtonType="ButtonType.Reset" Variant="Variant.Outlined" Color="Color.Error" Class="ml-auto">Cancel</MudButton>
-                <MudButton OnClick=@(async () => await SubmitAsDraft()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Info" Class="ml-auto">Save as draft</MudButton>
-                <MudButton OnClick=@(async () => await Submit()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Success" Class="ml-auto">Create PIR</MudButton>
+                <MudButton OnClick=@(async () => await Submit()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Success" Class="mr-2">Create PIR</MudButton>
+                <MudButton OnClick=@(async () => await SubmitAsDraft()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Info" Class="mr-2">Save as draft</MudButton>
+                <MudSpacer/>
+                <MudButton OnClick=@(() => Cancel()) Style="-ms-flex-align: start" ButtonType="ButtonType.Reset" Variant="Variant.Outlined" Color="Color.Error" Class="mr-2">Cancel</MudButton>
                 <DataAnnotationsValidator/>
             </MudItem>
         </MudGrid>
@@ -489,8 +500,8 @@
             </MudSelect>
         </DialogContent>
         <DialogActions>
-            <MudButton Color="Color.Info" OnClick="Relate" Variant="Variant.Filled">Add Relation</MudButton>
-            <MudButton Color="Color.Error" OnClick="Close" Variant="Variant.Filled">Cancel</MudButton>
+            <MudButton Class="ml-3" Color="Color.Info" OnClick="Relate" Variant="Variant.Filled">Add Relation</MudButton>
+            <MudButton Class="ml-3" Color="Color.Error" OnClick="Close" Variant="Variant.Filled">Cancel</MudButton>
         </DialogActions>
     </MudDialog>
 }
@@ -505,6 +516,15 @@
         new BreadcrumbItem("Home", href: "#"),
         new BreadcrumbItem("PIRs", href: "pir-page"),
         new BreadcrumbItem("PIR Creation", href: "pir-form", disabled: true)
+    };
+
+    private Dictionary<string, bool> importantFields = new Dictionary<string, bool>()
+    {
+        {"Model", false},
+        {"MCStaff", false},
+        {"Defect", false},
+        {"Area", false},
+        {"Defect Description", false}
     };
 
     public string date;
@@ -653,6 +673,12 @@
 
     public async Task Submit()
     {
+        importantFields["Model"] = false;
+        importantFields["MCStaff"] = false;
+        importantFields["Defect"] = false;
+        importantFields["Area"] = false;
+        importantFields["Defect Description"] = false;
+
         pir.TotalTally.Inspected = Inspected;
         pir.TotalTally.Reworked_Scraped = Reworked_Scraped;
         pir.TotalTally.Rejected= Rejected;
@@ -717,6 +743,7 @@
         }
         else
         {
+            importantFields["Model"] = true;
             nulls++;
         }
         if(pir.PreviousPIR != null)
@@ -726,10 +753,7 @@
         {
             content.Add(content: new StringContent(loged.UserID.ToString()), name: "pir.MadeByUserID");
         }
-        else
-        {
-            nulls++;
-        }
+
         content.Add(content: new StringContent(pir.Staff.UserID.ToString()),name: "pir.StaffUserID");
         if(pir.CompanyStaff != null)
         {
@@ -737,6 +761,7 @@
         }
         else
         {
+            importantFields["MCStaff"] = true;
             nulls++;
         }
 
@@ -755,6 +780,7 @@
         }
         else
         {
+            importantFields["Defect"] = true;
             nulls++;
         }
         if(pir.DefectDescription != null){
@@ -762,6 +788,7 @@
         }
         else
         {
+            importantFields["Defect Description"] = true;
             nulls++;
         }
         if(OldFilesId.Count > 0)
@@ -772,6 +799,7 @@
         }
         else
         {
+            importantFields["Area"] = true;
             nulls++;
         }
         content.Add(content: new StringContent(pir.ScrapAt.ToString()), name: "pir.ScrapAt");
@@ -840,7 +868,8 @@
         }
         else
         {
-            Snackbar.Add("Some important field is empty. Verify the fields ", Severity.Warning);
+            string emptyField = importantFields.Where(f => f.Value == true).FirstOrDefault().Key;
+            Snackbar.Add($"The field -{emptyField}- is empty. Please verify again ", Severity.Warning);
         }
 
         //PirService.CreatePIR(pir);

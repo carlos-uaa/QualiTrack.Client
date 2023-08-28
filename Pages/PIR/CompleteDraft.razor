@@ -656,9 +656,10 @@
             </MudGrid>
         </MudCardContent>
         <MudCardActions>
-            <MudButton OnClick=@(() => Done()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Success">Finish PIR</MudButton>
-            <MudButton OnClick=@(() => Update()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Info">Update Draft</MudButton>
-            <MudButton OnClick=@(() => Cancel()) ButtonType="ButtonType.Reset" Variant="Variant.Outlined" Color="Color.Error">Cancel</MudButton>
+            <MudButton Class="mr-2" OnClick=@(() => Done()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Success">Finish PIR</MudButton>
+            <MudButton Class="mr-2" OnClick=@(() => Update()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Info">Update Draft</MudButton>
+            <MudSpacer/>
+            <MudButton Class="mr-2" OnClick=@(() => Cancel()) ButtonType="ButtonType.Reset" Variant="Variant.Outlined" Color="Color.Error">Cancel</MudButton>
         </MudCardActions>
     </MudCard>
 
@@ -728,7 +729,7 @@
         </DialogContent>
         <DialogActions>
             <MudButton Color="Color.Info" OnClick="@(() => addEntry(rPart))" Variant="Variant.Filled">Save</MudButton>
-            <MudButton Color="Color.Error" OnClick="Close" Variant="Variant.Outlined">Cancel</MudButton>
+            <MudButton Class="ml-3" Color="Color.Error" OnClick="Close" Variant="Variant.Outlined">Cancel</MudButton>
         </DialogActions>
     </MudDialog>
 
@@ -786,8 +787,8 @@
             </MudContainer>
         </DialogContent>
         <DialogActions>
-            <MudButton Color="Color.Info" OnClick="@(()=>addEntry(rPart))" Variant="Variant.Filled">Save</MudButton>
-            <MudButton Color="Color.Error" OnClick="Close" Variant="Variant.Outlined">Cancel</MudButton>
+            <MudButton Class="ml-3" Color="Color.Info" OnClick="@(()=>addEntry(rPart))" Variant="Variant.Filled">Save</MudButton>
+            <MudButton Class="ml-3" Color="Color.Error" OnClick="Close" Variant="Variant.Outlined">Cancel</MudButton>
         </DialogActions>
     </MudDialog>
 }
@@ -795,6 +796,14 @@
 @code {
     [Parameter] public int pirID { get; set; }
 
+    private Dictionary<string, bool> importantFields = new Dictionary<string, bool>()
+    {
+        {"Model", false},
+        {"MCStaff", false},
+        {"Defect", false},
+        {"Area", false},
+        {"Defect Description", false}
+    };
     //private List<Models.PIR> pirs { get; set; }
     //private List<Models.PartMaster> parts { get; set; }
     //private List<Models.Company> companies { get; set; }
@@ -954,6 +963,12 @@
 
     public async void Done()
     {
+        importantFields["Model"] = false;
+        importantFields["MCStaff"] = false;
+        importantFields["Defect"] = false;
+        importantFields["Area"] = false;
+        importantFields["Defect Description"] = false;
+
         if (!scrap)
         {
             pir.ScrapAt = 0;
@@ -1023,6 +1038,7 @@
         }
         else
         {
+            importantFields["Model"] = true;
             nullables++;
         }
         if (pir.PreviousPIR != null)
@@ -1036,6 +1052,7 @@
         }
         else
         {
+            importantFields["MCStaff"] = true;
             nullables++;
         }
         content.Add(content: new StringContent(pir.Supplier.SupplierID.ToString()), name: "pir.SupplierID");
@@ -1054,6 +1071,7 @@
         }
         else
         {
+            importantFields["Defect"] = true;
             nullables++;
         }
         if(pir.DefectDescription != null)
@@ -1062,6 +1080,7 @@
         }
         else
         {
+            importantFields["Defect Description"] = true;
             nullables++;
         }
         if (OldFilesId.Count > 0)
@@ -1072,6 +1091,7 @@
         }
         else
         {
+            importantFields["Area"] = true;
             nullables++;
         }
         content.Add(content: new StringContent(pir.ScrapAt.ToString()), name: "pir.ScrapAt");
@@ -1130,8 +1150,10 @@
                 SnackbarService.Add("Something gone wrong finishing the PIR ", Severity.Error);
             }
         }
-        else{
-            SnackbarService.Add("Some important field is empty: Please verify ", Severity.Warning);
+        else
+        {
+            string emptyField = importantFields.Where(f => f.Value == true).FirstOrDefault().Key;
+            SnackbarService.Add($"The field -{emptyField}- is empty. Please verify again ", Severity.Warning);
         }
 
         //PirService.UpdatePIR(pir);
