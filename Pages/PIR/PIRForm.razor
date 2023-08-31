@@ -60,14 +60,12 @@
 
                                 <MudItem xs="4">
                                     @*<MudTextField Label="Model" Value="@pir.Model.Code" Disabled=true AdornmentColor="Color.Info" />*@
-                                    <MudSelect T="int" Label="Model" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@modelid" SelectedValuesChanged="setModel">
-                                        <MudSelectItem Disabled="true" Value="0">Select a Model</MudSelectItem>
-                                        @foreach (var type in models)
+                                    <MudSelect Error=!modelRequired HelperText="This field is required" HelperTextOnFocus=true T="int?" Label="Model" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" 
+                                    @bind-Value="@modelid" SelectedValuesChanged="@setModel">
+                                        <MudSelectItem T="int?" Disabled="true" Value="0">Select a Model</MudSelectItem>
+                                        @foreach (int? type1 in ModelIDs)
                                         {
-                                            @if (type.Company.CompanyID == pir.Company.CompanyID)
-                                            {
-                                                <MudSelectItem Value="type.ModelID">@($"{type.Code} - {type.Company.CompanyName}")</MudSelectItem>
-                                            }
+                                            <MudSelectItem T="int?" Value="type1">@($"{models.FirstOrDefault(e => e.ModelID == type1.Value).Code} - {models.FirstOrDefault(e => e.ModelID == type1.Value).Company.CompanyName}")</MudSelectItem>
                                         }
                                     </MudSelect>
                                     @*<ValidationMessage For="@(() => pir.Model)"/>*@
@@ -76,7 +74,7 @@
                                     <MudTextField Label="Entry Date" Value="date" Disabled=true AdornmentColor="Color.Info" />
                                 </MudItem>
                                 @*</tr>
-                    <tr>*@
+                                <tr>*@
                                 <MudItem xs="6">
                                     <MudRadioGroup @bind-SelectedOption="@pir.Status">
                                         <MudGrid>
@@ -172,7 +170,7 @@
                                             else
                                             {
                                                 <MudItem xs="10">
-                                                    <MudTextField Label="@pir.Company.Flags.PositionName" Value="@($"No {pir.Company.Flags.PositionName} related")" Disabled=true AdornmentColor="Color.Info" />
+                                                    <MudTextField Error=!mcRequired HelperText="This field is required" HelperTextOnFocus=true  Label="@pir.Company.Flags.PositionName" Value="@($"No {pir.Company.Flags.PositionName} related")" Disabled=true AdornmentColor="Color.Info" />
                                                 </MudItem>
                                                 <MudItem xs="2">
                                                     <MudTooltip Text="Add Mother Company Staff" Color="Color.Tertiary" Placement="Placement.Right" Arrow="true">
@@ -233,7 +231,7 @@
                                     }*@
                                 </MudItem>
                                 <MudItem xs="4">
-                                    <MudSelect T="int" Label="Defect" InputMode="InputMode.text" Variant="Variant.Text" Placeholder="Select a Defect" AnchorOrigin="Origin.BottomCenter" @bind-Value="@defectid" SelectedValuesChanged="setDefect">
+                                    <MudSelect Error=!defectRequired HelperText="This field is required" HelperTextOnFocus=true T="int" Label="Defect" InputMode="InputMode.text" Variant="Variant.Text" Placeholder="Select a Defect" AnchorOrigin="Origin.BottomCenter" @bind-Value="@defectid" SelectedValuesChanged="setDefect">
                                         <MudSelectItem Disabled="true" Value="0">Select the Defect</MudSelectItem>
                                         @if (defects != null)
                                         {
@@ -246,7 +244,7 @@
                                     <ValidationMessage For="@(() => pir.Category)"/>
                                 </MudItem>
                                 <MudItem xs="4">
-                                    <MudSelect T="int" Label="Area Detected" InputMode="InputMode.text" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@areaid" SelectedValuesChanged="setArea">
+                                    <MudSelect Error=!areaRequired HelperText="This field is required" HelperTextOnFocus=true T="int" Label="Area Detected" InputMode="InputMode.text" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@areaid" SelectedValuesChanged="setArea">
                                         <MudSelectItem Disabled="true" Value="0">Select the Area</MudSelectItem>
                                         @if (areas != null)
                                         {
@@ -259,8 +257,8 @@
                                             }
                                         }
                                     </MudSelect>    
+                                    @*<ValidationMessage For="@(() => pir.Area)"/>*@
                                 </MudItem>
-                                @*<ValidationMessage For="@(() => pir.Area)"/>*@
                             </MudGrid>
                         </MudItem>
 
@@ -275,7 +273,7 @@
                         </MudItem>
 
                         <MudItem xs="12">
-                            <MudTextField T="string" Variant="Variant.Text" @bind-Value="@pir.DefectDescription" Label="Make a defect description"/>
+                            <MudTextField Error=!descriptionRequired HelperText="This field is required" HelperTextOnFocus=true T="string" Variant="Variant.Text" @bind-Value="@pir.DefectDescription" Label="Make a defect description" />
                             @*<ValidationMessage For="@(() => pir.DefectDescription)" />*@
                         </MudItem>
 
@@ -406,13 +404,16 @@
                         }
                     }
                 }
-            </MudItem>
-            <MudItem xs="12" sm="12" lg="12" md="12" Style="text-align: center">
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+
                 <MudButton OnClick=@(async () => await Submit()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Success" Class="mr-2">Create PIR</MudButton>
+                <DataAnnotationsValidator />
                 <MudButton OnClick=@(async () => await SubmitAsDraft()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Info" Class="mr-2">Save as draft</MudButton>
-                <MudSpacer/>
-                <MudButton OnClick=@(() => Cancel()) Style="-ms-flex-align: start" ButtonType="ButtonType.Reset" Variant="Variant.Outlined" Color="Color.Error" Class="mr-2">Cancel</MudButton>
-                <DataAnnotationsValidator/>
+                <MudButton OnClick=@(() => Cancel()) ButtonType="ButtonType.Reset" Variant="Variant.Outlined" Color="Color.Error" Class="mr-2">Cancel</MudButton>
             </MudItem>
         </MudGrid>
     </EditForm>
@@ -528,7 +529,9 @@
     };
 
     public string date;
-    public int modelid;
+    public int? modelid = null;
+    private List<int?> ModelIDs = new List<int?>();
+
     private Models.Users loged;
     //public int? position;
     //public int? madeById;
@@ -549,6 +552,11 @@
 
     public bool loadData = false;
     public bool hasRelation = false;
+    private bool mcRequired = true;
+    private bool modelRequired = true;
+    private bool areaRequired = true;
+    private bool defectRequired = true;
+    private bool descriptionRequired = true;
 
     public string SupplierName;
     public string TaxID;
@@ -633,6 +641,7 @@
         pir.Date = DateTime.Now.Date;
         date = pir.Date.Value.ToString("yyyy-MM-dd");
         models = await ModelsService.GetModel();
+
         user = await UserService.GetUsers();
         suppliers = await SupplierService.GetSuppliers();
         defects = await DFService.GetDefects();
@@ -659,6 +668,10 @@
         //}
 
         pir.Company = await CompanyService.GetCompanyById(companyid);
+        foreach(var model in models.Where(m => m.Company.CompanyID == pir.Company.CompanyID))
+        {
+            ModelIDs.Add(model.ModelID);
+        }
         selectedCompany = true;
     }
 
@@ -744,6 +757,7 @@
         else
         {
             importantFields["Model"] = true;
+            modelRequired = false;
             nulls++;
         }
         if(pir.PreviousPIR != null)
@@ -762,6 +776,7 @@
         else
         {
             importantFields["MCStaff"] = true;
+            mcRequired = false;
             nulls++;
         }
 
@@ -781,6 +796,7 @@
         else
         {
             importantFields["Defect"] = true;
+            defectRequired = false;
             nulls++;
         }
         if(pir.DefectDescription != null){
@@ -789,6 +805,7 @@
         else
         {
             importantFields["Defect Description"] = true;
+            descriptionRequired = false;
             nulls++;
         }
         if(OldFilesId.Count > 0)
@@ -800,6 +817,7 @@
         else
         {
             importantFields["Area"] = true;
+            areaRequired = false;
             nulls++;
         }
         content.Add(content: new StringContent(pir.ScrapAt.ToString()), name: "pir.ScrapAt");
@@ -868,8 +886,11 @@
         }
         else
         {
-            string emptyField = importantFields.Where(f => f.Value == true).FirstOrDefault().Key;
-            Snackbar.Add($"The field -{emptyField}- is empty. Please verify again ", Severity.Warning);
+            foreach (var field in importantFields.Where(f => f.Value == true))
+            {
+                string emptyField = field.Key;
+                Snackbar.Add($"The field -{emptyField}- is empty. Please verify again ", Severity.Warning);
+            }
         }
 
         //PirService.CreatePIR(pir);
@@ -879,6 +900,8 @@
 
     public async Task SubmitAsDraft()
     {
+
+
         pir.TotalTally.Inspected = Inspected;
         pir.TotalTally.Reworked_Scraped = Reworked_Scraped;
         pir.TotalTally.Rejected= Rejected;
@@ -1096,7 +1119,10 @@
         }
     }
 
-    public void setModel() => pir.Model = models.Where(m => m.ModelID == modelid).FirstOrDefault();
+    public void setModel(){
+        pir.Model = models.Where(m => m.ModelID == modelid.Value).FirstOrDefault();
+        modelRequired = true;
+    }
     //public void setPrevPir() => pir.PreviousPIR = pirs.Where(m => m.PIRID == pirid).FirstOrDefault().ControlNumber;
     //public void setUser() {
     //    pir.MadeBy = user.Where(m => m.UserID == loged).FirstOrDefault();
@@ -1104,8 +1130,14 @@
     //}
     public void setStaff() => pir.Staff = user.Where(m => m.UserID == staffid).FirstOrDefault();
     public void setCOMPASStaff() => partTofill.CompasStaff = user.Where(m => m.UserID == relationid).FirstOrDefault();
-    public void setCompanyStaff() => pir.Staff = user.Where(m => m.UserID == companyStaffid).FirstOrDefault();
-    public void setArea() => pir.Area = areas.Where(m => m.AreaID == areaid).FirstOrDefault().Description;
+    public void setCompanyStaff(){
+        pir.Staff = user.Where(m => m.UserID == companyStaffid).FirstOrDefault();
+        mcRequired = true;
+    }
+    public void setArea(){
+        pir.Area = areas.Where(m => m.AreaID == areaid).FirstOrDefault().Description;
+        areaRequired = true;
+    }
     public void setSupplier(){
         pir.Supplier = suppliers.Where(m => m.SupplierID == supplierid).FirstOrDefault();
         selectSupplier = true;
@@ -1113,6 +1145,7 @@
     public void setDefect()
     {
         pir.Category = defects.Where(m => m.DefectID == defectid).FirstOrDefault();
+        defectRequired = true;
         selectDefect = true;
     }
     //public void setCompany()
