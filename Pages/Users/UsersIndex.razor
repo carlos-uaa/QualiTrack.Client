@@ -76,7 +76,7 @@
                 <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Users, object>(x=>x?.Email)"><b style="color: white">E-Mail</b></MudTableSortLabel></MudTh>
                 <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Users, object>(x=>x?.PhoneNumber)"><b style="color: white">Phone</b></MudTableSortLabel></MudTh>
                 <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Users, object>(x=>x?.JobTitle)"><b style="color: white">Job Title</b></MudTableSortLabel></MudTh>
-                <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Users, object>(x=>x?.UserType.Description)"><b style="color: white">User Type</b></MudTableSortLabel></MudTh>
+                <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Users, object>(x=>x?.UserType is not null ? x?.UserType.Description : noUT)"><b style="color: white">User Type</b></MudTableSortLabel></MudTh>
                 <MudTh></MudTh>
             </HeaderContent>
             <RowTemplate>
@@ -85,7 +85,9 @@
                 <MudTd>@context.Email</MudTd>
                 <MudTd>@context.PhoneNumber</MudTd>
                 <MudTd>@context.JobTitle</MudTd>
-                <MudTd>@SolveType(Types.FirstOrDefault(c=> c.UserTypeID == context.UserTypeID))</MudTd>
+                <MudTd>
+                    @(context.UserType is not null ? context.UserType.Description : noUT)
+                </MudTd>
                 <MudTd>
                     @if (perms.Update)
                     {

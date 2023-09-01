@@ -54,7 +54,7 @@
                                             <label><b>Model: </b></label>
                                         </MudItem>
                                         <MudItem xs="3">
-                                            <MudSelect T="int" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@modelId" SelectedValuesChanged="setModel">
+                                            <MudSelect Error=!modelRequired HelperText="This field is required" HelperTextOnFocus=true T="int" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@modelId" SelectedValuesChanged="setModel">
                                                 <MudSelectItem Disabled="true" Value="0">Select a Model</MudSelectItem>
                                                 @foreach (var type in models)
                                                 {
@@ -160,7 +160,7 @@
                                         else
                                         {
                                             <MudItem xs="10">
-                                                <MudSelect T="int" @bind-Value="mcstaffID" Label="@mcStaffPosition" SelectedValuesChanged="setMotherCompanyStaff"
+                                                <MudSelect Error=!mcRequired HelperText="This field is required" HelperTextOnFocus=true T="int" @bind-Value="mcstaffID" Label="@mcStaffPosition" SelectedValuesChanged="setMotherCompanyStaff"
                                                            AdornmentIcon="@Icons.Material.Filled.Person" AdornmentColor="Color.Info">
                                                     <MudSelectItem Value="0" Disabled="true">select...</MudSelectItem>
                                                     @if (user != null)
@@ -237,7 +237,7 @@
                                     <MudGrid Class="mt-1">
                                         <MudItem Class="mt-6" xs="3"><b>Defect</b></MudItem>
                                         <MudItem xs="9">
-                                            <MudSelect T="int" InputMode="InputMode.text" Variant="Variant.Text" AnchorOrigin="Origin.CenterCenter" @bind-Value="@defectid" SelectedValuesChanged="setDefect">
+                                            <MudSelect Error=!defectRequired HelperText="This field is required" HelperTextOnFocus=true T="int" InputMode="InputMode.text" Variant="Variant.Text" AnchorOrigin="Origin.CenterCenter" @bind-Value="@defectid" SelectedValuesChanged="setDefect">
                                                 <MudSelectItem Disabled="true" Value="0">Select the Defect</MudSelectItem>
                                                 @if (areas != null)
                                                 {
@@ -252,10 +252,10 @@
                                             </MudSelect>
                                         </MudItem>
                                         <MudItem Class="mt-6" xs="3"><b>Concern</b></MudItem>
-                                        <MudItem xs="9"><MudTextField @bind-Value="@pir.DefectDescription" Variant="Variant.Text" Margin="Margin.Dense" /></MudItem>
+                                        <MudItem xs="9"><MudTextField Error=!descriptionRequired HelperText="This field is required" HelperTextOnFocus=true @bind-Value="@pir.DefectDescription" Variant="Variant.Text" Margin="Margin.Dense" /></MudItem>
                                         <MudItem Class="mt-6" xs="3"><b>Area Detected</b></MudItem>
                                         <MudItem xs="9">
-                                            <MudSelect T="int" InputMode="InputMode.text" Variant="Variant.Text" AnchorOrigin="Origin.CenterCenter" @bind-Value="@areaId" SelectedValuesChanged="setArea">
+                                            <MudSelect Error=!areaRequired HelperText="This field is required" HelperTextOnFocus=true T="int" InputMode="InputMode.text" Variant="Variant.Text" AnchorOrigin="Origin.CenterCenter" @bind-Value="@areaId" SelectedValuesChanged="setArea">
                                                 <MudSelectItem Disabled="true" Value="0">Select the Area</MudSelectItem>
                                                 @if (areas != null)
                                                 {
@@ -656,9 +656,10 @@
             </MudGrid>
         </MudCardContent>
         <MudCardActions>
-            <MudButton OnClick=@(() => Done()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Success">Finish PIR</MudButton>
-            <MudButton OnClick=@(() => Update()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Info">Update Draft</MudButton>
-            <MudButton OnClick=@(() => Cancel()) ButtonType="ButtonType.Reset" Variant="Variant.Outlined" Color="Color.Error">Cancel</MudButton>
+            <MudButton Class="mr-2" OnClick=@(() => Done()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Success">Finish PIR</MudButton>
+            <MudButton Class="mr-2" OnClick=@(() => Update()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Info">Update Draft</MudButton>
+            <MudSpacer/>
+            <MudButton Class="mr-2" OnClick=@(() => Cancel()) ButtonType="ButtonType.Reset" Variant="Variant.Outlined" Color="Color.Error">Cancel</MudButton>
         </MudCardActions>
     </MudCard>
 
@@ -728,7 +729,7 @@
         </DialogContent>
         <DialogActions>
             <MudButton Color="Color.Info" OnClick="@(() => addEntry(rPart))" Variant="Variant.Filled">Save</MudButton>
-            <MudButton Color="Color.Error" OnClick="Close" Variant="Variant.Outlined">Cancel</MudButton>
+            <MudButton Class="ml-3" Color="Color.Error" OnClick="Close" Variant="Variant.Outlined">Cancel</MudButton>
         </DialogActions>
     </MudDialog>
 
@@ -786,8 +787,8 @@
             </MudContainer>
         </DialogContent>
         <DialogActions>
-            <MudButton Color="Color.Info" OnClick="@(()=>addEntry(rPart))" Variant="Variant.Filled">Save</MudButton>
-            <MudButton Color="Color.Error" OnClick="Close" Variant="Variant.Outlined">Cancel</MudButton>
+            <MudButton Class="ml-3" Color="Color.Info" OnClick="@(()=>addEntry(rPart))" Variant="Variant.Filled">Save</MudButton>
+            <MudButton Class="ml-3" Color="Color.Error" OnClick="Close" Variant="Variant.Outlined">Cancel</MudButton>
         </DialogActions>
     </MudDialog>
 }
@@ -795,6 +796,14 @@
 @code {
     [Parameter] public int pirID { get; set; }
 
+    private Dictionary<string, bool> importantFields = new Dictionary<string, bool>()
+    {
+        {"Model", false},
+        {"MCStaff", false},
+        {"Defect", false},
+        {"Area", false},
+        {"Defect Description", false}
+    };
     //private List<Models.PIR> pirs { get; set; }
     //private List<Models.PartMaster> parts { get; set; }
     //private List<Models.Company> companies { get; set; }
@@ -825,6 +834,12 @@
     private int defectid = 0;
     private int pirStatus = 0;
     private int mcstaffID = 0;
+
+    private bool mcRequired = true;
+    private bool modelRequired = true;
+    private bool areaRequired = true;
+    private bool defectRequired = true;
+    private bool descriptionRequired = true;
 
     private int Reworked;
     private int Accepted;
@@ -954,6 +969,12 @@
 
     public async void Done()
     {
+        importantFields["Model"] = false;
+        importantFields["MCStaff"] = false;
+        importantFields["Defect"] = false;
+        importantFields["Area"] = false;
+        importantFields["Defect Description"] = false;
+
         if (!scrap)
         {
             pir.ScrapAt = 0;
@@ -1023,6 +1044,8 @@
         }
         else
         {
+            importantFields["Model"] = true;
+            modelRequired = false;
             nullables++;
         }
         if (pir.PreviousPIR != null)
@@ -1036,6 +1059,8 @@
         }
         else
         {
+            importantFields["MCStaff"] = true;
+            mcRequired = false;
             nullables++;
         }
         content.Add(content: new StringContent(pir.Supplier.SupplierID.ToString()), name: "pir.SupplierID");
@@ -1054,6 +1079,8 @@
         }
         else
         {
+            importantFields["Defect"] = true;
+            defectRequired = false;
             nullables++;
         }
         if(pir.DefectDescription != null)
@@ -1062,6 +1089,8 @@
         }
         else
         {
+            importantFields["Defect Description"] = true;
+            descriptionRequired = false;
             nullables++;
         }
         if (OldFilesId.Count > 0)
@@ -1072,6 +1101,8 @@
         }
         else
         {
+            importantFields["Area"] = true;
+            areaRequired = false;
             nullables++;
         }
         content.Add(content: new StringContent(pir.ScrapAt.ToString()), name: "pir.ScrapAt");
@@ -1130,8 +1161,13 @@
                 SnackbarService.Add("Something gone wrong finishing the PIR ", Severity.Error);
             }
         }
-        else{
-            SnackbarService.Add("Some important field is empty: Please verify ", Severity.Warning);
+        else
+        {
+            foreach (var field in importantFields.Where(f => f.Value == true))
+            {
+                string emptyField = field.Key;
+                SnackbarService.Add($"The field -{emptyField}- is empty. Please verify again ", Severity.Warning);
+            }
         }
 
         //PirService.UpdatePIR(pir);
@@ -1353,9 +1389,15 @@
     }
 
     //public void setSupplier() => pir.Supplier = suppliers.Where(s => s.SupplierID == supplierID).FirstOrDefault();
-    public void setModel() => pir.Model = models.Where(m => m.ModelID == modelId).FirstOrDefault();
+    public void setModel(){
+        pir.Model = models.Where(m => m.ModelID == modelId).FirstOrDefault();
+        modelRequired = true;
+    }
     //public void setPIR() => pir.PreviousPIR = pirs.Where(m => m.PIRID == previousPirID).FirstOrDefault().ControlNumber;
-    public void setArea() => pir.Area = areas.Where(m => m.AreaID == areaId).FirstOrDefault().Description;
+    public void setArea(){
+        pir.Area = areas.Where(m => m.AreaID == areaId).FirstOrDefault().Description;
+        areaRequired = true;
+    }
     //public void setPart()
     //{
     //    var prt = parts.FirstOrDefault(e => e.PartID == partid);
@@ -1364,6 +1406,7 @@
     public void setDefect()
     {
         pir.Category = defects.Where(m => m.DefectID == defectid).FirstOrDefault();
+        defectRequired = true;
     }
 
     private void OpenShowAdd() => visibleForParts = true;
@@ -1572,5 +1615,8 @@
         await FilesServices.DownloadFileEvidence(fileId, filename);
     }
 
-    private void setMotherCompanyStaff() => pir.CompanyStaff = user.Where(u => u.UserID == mcstaffID).FirstOrDefault();
+    private void setMotherCompanyStaff(){
+        pir.CompanyStaff = user.Where(u => u.UserID == mcstaffID).FirstOrDefault();
+        mcRequired = true;
+    }
 }
