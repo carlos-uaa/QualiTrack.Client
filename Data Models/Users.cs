@@ -8,6 +8,7 @@ namespace DigitalPIR.Client.DataModels
     {
         public int UserID { get; set; }
 
+        [Required]
         public Guid ID { get; set; }
 
         [Required]

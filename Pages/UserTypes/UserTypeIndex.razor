@@ -46,10 +46,10 @@
                 <MudTd scope="row">@context.Description</MudTd>
                 <MudTd>
                     <MudSwitch T="Boolean"
-                               Checked="@context.IsActive"
+                               Checked="@context.isPermited"
                                CheckedChanged="(()=>UpdateState(context))"
-                               ThumbIcon="@(context.IsActive==true ? Icons.Material.Filled.Done : Icons.Material.Filled.Close)"
-                               ThumbIconColor="@(context.IsActive == true ? Color.Success : Color.Error)" />
+                               ThumbIcon="@(context.isPermited==true ? Icons.Material.Filled.Done : Icons.Material.Filled.Close)"
+                               ThumbIconColor="@(context.isPermited == true ? Color.Success : Color.Error)" />
                 </MudTd>
                 <MudTd>
                     @if (perms.Update)
@@ -129,7 +129,7 @@ else
 
     async Task UpdateState(Models.UserType type)
     {
-        type.IsActive = !type.IsActive;
+        type.isPermited = !type.isPermited;
         await UserService.UpdateUserType(type);
     }
 

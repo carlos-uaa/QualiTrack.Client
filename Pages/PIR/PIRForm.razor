@@ -721,7 +721,7 @@
         }
         if(pir.PreviousPIR != null)
             content.Add(content: new StringContent(pir.PreviousPIR),name: "pir.PreviousPIR");
-        content.Add(content: new StringContent(pir.Date.ToString()),name: "pir.Date");
+        content.Add(content: new StringContent(pir.Date.Value.ToString(CultureInfo.InvariantCulture)), name: "pir.Date");
         if(loged != null)
         {
             content.Add(content: new StringContent(loged.UserID.ToString()), name: "pir.MadeByUserID");
@@ -913,7 +913,7 @@
         }
         if (pir.PreviousPIR != null)
             content.Add(content: new StringContent(pir.PreviousPIR), name: "pir.PreviousPIR");
-        content.Add(content: new StringContent(pir.Date.ToString()), name: "pir.Date");
+        content.Add(content: new StringContent(pir.Date.Value.ToString(CultureInfo.InvariantCulture)), name: "pir.Date");
         if (loged != null)
         {
             content.Add(content: new StringContent(loged.UserID.ToString()), name: "pir.MadeByUserID");

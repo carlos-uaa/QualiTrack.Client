@@ -75,8 +75,7 @@ namespace DigitalPIR.Client.DataModels
 
         public _8D? Plan { get; set; }
 
-        public ICollection<FileUpload>? PS { get; set; } = new List<FileUpload>();
-        public ICollection<FileUpload>? CDCP { get; set; } = new List<FileUpload>();
+        public ICollection<FileUpload>? Documentation { get; set; } = new List<FileUpload>();
 
         public bool _3rdLevelEscalation { get; set; }
     }

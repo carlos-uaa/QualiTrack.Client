@@ -303,7 +303,7 @@
         content.Add(content: new StringContent(pirId.ToString()), name: "Pir");
         content.Add(content: new StringContent(CtrlNmbr), name: "CtrlNmbr");
         //content.Add(content: new StringContent(action.EditedBy.UserID.ToString()), name: "Responsible");
-        content.Add(content: new StringContent(DateTime.Now.ToString()), name: "Date");
+        content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "Date");
         content.Add(content: new StringContent((PrtSts.StatusStep+1).ToString()), name: "StatusStep");
 
         if(await PartStatusService.Create(content))

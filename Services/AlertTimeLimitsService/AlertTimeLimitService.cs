@@ -1,5 +1,4 @@
-﻿using DigitalPIR.Client.Data_Models.PIR_Models;
-using DigitalPIR.Client.DataModels;
+﻿using DigitalPIR.Client.DataModels;
 using System.Net.Http.Json;
 using System.Text.Json;
 using static MudBlazor.CategoryTypes;

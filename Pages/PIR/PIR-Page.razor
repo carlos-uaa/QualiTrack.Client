@@ -9,7 +9,6 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager NavManager
 @inject IPartStatusService PartStatus
-@using DigitalPIR.Client.Data_Models.PIR_Models;
 
 
 <PageTitle>Digital PIR | PIR</PageTitle>
@@ -168,9 +167,9 @@
                                 {
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.FactCheck" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>AnalysisMC(context)" @ontouchstart="()=>AnalysisMC(context)">Analysis(MC)</MudMenuItem>
                                 }
-                                @if (context.FollowUpStatus == 2 && Extras.CanUploadPS)
+                                @if (context.FollowUpStatus == 2 && Extras.CanUploadPartDocumentation)
                                 {
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.UploadFile" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>CreatePSDocumentation(context)" @ontouchstart="()=>CreatePSDocumentation(context)">Create PS Documentation</MudMenuItem>
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.UploadFile" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>CreateDocumentation(context)" @ontouchstart="()=>CreateDocumentation(context)">Create @context.Company.Flags.DocumentationName Documentation</MudMenuItem>
                                 }
                                 @if (context.FollowUpStatus == 3 && Extras.CanAnalyzeSupplier)
                                 {
@@ -187,10 +186,6 @@
                                 @if (context.FollowUpStatus == 7 && Extras.CanAnalyzeStaff)
                                 {
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.ContentPasteSearch" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>AnalysisCOMPAS(context)" @ontouchstart="()=>AnalysisCOMPAS(context)">Analysis (COMPAS)</MudMenuItem>
-                                }
-                                @if (context.FollowUpStatus == 10 && Extras.CanUploadCdCp)
-                                {
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.UploadFile" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>CreateCDCPDocumentation(context)" @ontouchstart="()=>CreateCDCPDocumentation(context)">Create CDCP Documentation</MudMenuItem>
                                 }
                                 @if (permition.Update && (context.FollowUpStatus == 8 || context.FollowUpStatus == 0))
                                 {
@@ -547,7 +542,7 @@ else
     //public List<Models.PIR> AllPirs { get; set; }
     public List<Models.Users> Users { get; set; }
     public List<Models.Notification> notifications { get; set; }
-    public List<AlertTimeLimits> timeLimits { get; set; }
+    public List<Models.AlertTimeLimits> timeLimits { get; set; }
 
     private MudTable<DataModels.PIR> MainTable;
 
@@ -617,7 +612,7 @@ else
     async Task<TableData<DataModels.PIR>> LoadPirs(TableState state)
     {
         DTOs.PirPaginationDto response = new DTOs.PirPaginationDto();
-        
+
         if(table == 2)
         {
             response = await PirService.GetInactivePIRs(state.Page + 1, state.PageSize, statusId, searchString1, filterDateInit, filterDateFin);
@@ -841,7 +836,7 @@ else
         {
             case 0: text="Created"; break;
             case 1: text="Revision (COMPAS)"; break;
-            case 2: text=$"Creation Of PS Documentaiton"; break;
+            case 2: text=$"Creation Of {context.Company.Flags.DocumentationName} Documentaiton"; break;
             case 3: text=$"Sent to {context.Supplier.SupplierName}"; break;
             case 4: text="Ready to send Parts"; break;
             case 5: text="Parts sent"; break;
@@ -849,7 +844,6 @@ else
             case 7: text="Sent to Revision(COMPAS)"; break;
             case 8: text="Returned"; break;
             case 9: text="Rejected"; break;
-            case 10: text=$"Creation Of CDCP Documentaiton"; break;
                 //case 11: text = $"Third Level Escalation {(DateTime.Now - context.LastMoveDate).TotalDays}"; break;
         }
         return text;
@@ -867,14 +861,14 @@ else
 
     private int TimeStatus(Models.PIR pir)
     {
-        AlertTimeLimits times = new AlertTimeLimits();
+        Models.AlertTimeLimits times = new Models.AlertTimeLimits();
         int timingStatus = 0;
 
         switch (pir.FollowUpStatus)
         {
             case 0: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 1); break;
             case 1: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 2); break;
-            case 2: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 7); break;
+            case 2: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == pir.Company.Flags.AlertID); break;
             case 3: 
                 if (pir.Supplier.CountryCode.IndexOf("Mex") > -1)
                     times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 3);
@@ -897,7 +891,6 @@ else
                 times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 23); break;
             case 7: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 2); break;
             case 8: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 1); break;
-            case 10: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 8); break;
         }
 
         if ((DateTime.Now - pir.LastMoveDate).TotalHours <= times.OnTime) 
@@ -936,13 +929,9 @@ else
         NavManager.NavigateTo($"pir-MotherCompany-Revision/{pir.PIRID}");
     }
 
-    private void CreatePSDocumentation(Models.PIR pir)
+    private void CreateDocumentation(Models.PIR pir)
     {
-        NavManager.NavigateTo($"pir-Create-PS-Documentation/{pir.PIRID}");
-    }
-    private void CreateCDCPDocumentation(Models.PIR pir)
-    {
-        NavManager.NavigateTo($"pir-Create-CDCP-Documentation/{pir.PIRID}");
+        NavManager.NavigateTo($"pir-Create-Documentation/{pir.PIRID}");
     }
 
     private void Acceptation(Models.PIR pir)
@@ -1027,17 +1016,22 @@ else
         //if (await PirService.UpdateFollowStatus(selectedPIR.PIRID, 7, loggedUsr) && await PirService.CreateActionHistory(action) && (await NotiService.CreateNotificationWMessage(noti) != null))
         if (await PirService.UpdateFollowStatus(selectedPIR.PIRID, 7, LoggedUser.UserID) && await PirService.CreateActionHistory(action))
         {
-            
+
             Snackbar.Add("The task finished Succesfully ", Severity.Success);
             pir.FollowUpStatus = 7;
             StateHasChanged();
 
-            //using var content = new MultipartFormDataContent();
-            //content.Add(content: new StringContent(pir.PIRID.ToString()), name: "Pir");
-            //content.Add(content: new StringContent(pir.ControlNumber), name: "CtrlNmbr");
-            //content.Add(content: new StringContent(pir.Staff.UserID.ToString()), name: "Responsible");
-            //content.Add(content: new StringContent(DateTime.Now.ToString()), name: "Date");
-            //content.Add(content: new StringContent(0.ToString()), name: "StatusStep");
+            using var content = new MultipartFormDataContent();
+            content.Add(content: new StringContent(pir.PIRID.ToString()), name: "Pir");
+            content.Add(content: new StringContent(pir.ControlNumber), name: "CtrlNmbr");
+            content.Add(content: new StringContent(pir.Staff.UserID.ToString()), name: "Responsible");
+            content.Add(content: new StringContent(DateTime.Now.ToString()), name: "Date");
+            content.Add(content: new StringContent(0.ToString()), name: "StatusStep");
+
+            if(await PartStatus.Create(content))
+            {
+                MainTable.ReloadServerData();
+            }
 
         }
         else

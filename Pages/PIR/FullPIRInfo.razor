@@ -477,9 +477,9 @@
                     <tbody>
                         <tr>
                             <td class="d-flex" style="flex-direction: row; flex-wrap: wrap; justify-content: flex-start;">
-                                @if (pir.PS.Count > 0)
+                                @if (pir.Documentation.Count > 0)
                                 {
-                                    @foreach (var file in pir.PS)
+                                    @foreach (var file in pir.Documentation)
                                     {
                                         <MudItem xs="1" Style="text-align:center" Class="d-flex mt-2">
                                             @switch (file?.ContentType)
@@ -546,97 +546,7 @@
                                         </MudItem>
                                         <MudItem xs="11">
                                             <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
-                                                <MudButton @onclick="@(() => DownloadPSDocumentationFile(file.FileUploadId, file?.FileName) )">
-                                                    <MudItem>
-                                                        <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
-                                                    </MudItem>
-                                                </MudButton>
-                                            </MudTooltip>
-                                        </MudItem>
-                                    }
-                                }
-                                else
-                                {
-                                    <span>No files uploaded yet</span>
-                                }
-                            </td>
-                        </tr>
-                    </tbody>
-                </MudItem>
-                <MudItem xs="6" Style="max-height: 250px; overflow-y: scroll;">
-                    <tbody>
-                        <tr>
-                            <td class="d-flex" style="flex-direction: row; flex-wrap: wrap; justify-content: flex-start;">
-                                @if (pir.CDCP.Count > 0)
-                                {
-                                    @foreach (var file in pir.CDCP)
-                                    {
-                                        <MudItem xs="1" Style="text-align:center" Class="d-flex mt-2">
-                                            @switch (file?.ContentType)
-                                            {
-                                                case "application/pdf":
-                                                    <MudImage Src="Images/pdf.png" Height="25" Width="25" />
-                                                    break;
-
-                                                case "application/msword":
-                                                    // Para documentos Word con extensión .doc
-                                                    <MudImage Src="Images/doc.png" Height="25" Width="25" />
-
-                                                    break;
-
-                                                case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
-                                                    <MudImage Src="Images/docx.png" Height="25" Width="25" />
-
-                                                    // Para documentos Word con extensión .docx
-                                                    break;
-
-                                                case "application/vnd.ms-powerpoint":
-                                                    <MudImage Src="Images/ppt.png" Height="25" Width="25" />
-                                                    // Para presentaciones PowerPoint con extensión .ppt
-                                                    break;
-
-                                                case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
-                                                    <MudImage Src="Images/pptx.png" Height="25" Width="25" />
-
-                                                    // Para presentaciones PowerPoint con extensión .pptx
-                                                    break;
-
-                                                case "application/vnd.ms-excel":
-                                                    // Para hojas de cálculo Excel con extensión .xls
-                                                    <MudImage Src="Images/xls.png" Height="25" Width="25" />
-                                                    break;
-
-                                                case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
-                                                    // Para hojas de cálculo Excel con extensión .xlsx
-                                                    <MudImage Src="Images/xlsx.png" Height="25" Width="25" />
-
-                                                    break;
-
-                                                case "image/jpeg":
-                                                    <MudImage Src="Images/jpg.png" Height="25" Width="25" />
-
-                                                    // Para imágenes JPEG con extensión .jpg o .jpeg
-                                                    break;
-
-                                                case "image/png":
-                                                    // Para imágenes PNG con extensión .png
-                                                    <MudImage Src="Images/png.png" Height="25" Width="25" />
-
-                                                    break;
-
-                                                case "image/gif":
-                                                    // Para imágenes GIF con extensión .gif
-                                                    <MudImage Src="Images/gif.png" Height="25" Width="25" />
-                                                    break;
-
-                                                default:
-                                                    <MudImage src="Images/error.png" Height="25" Width="25" />
-                                                    break;
-                                            }
-                                        </MudItem>
-                                        <MudItem xs="11">
-                                            <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
-                                                <MudButton @onclick="@(() => DownloadCDCPDocumentationFile(file.FileUploadId, file?.FileName) )">
+                                                <MudButton @onclick="@(() => DownloadDocumentationFile(file.FileUploadId, file?.FileName) )">
                                                     <MudItem>
                                                         <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
                                                     </MudItem>
@@ -793,12 +703,8 @@
     {
         await FilesServices.DownloadFileEvidence(fileId, filename);
     }
-    private async Task DownloadPSDocumentationFile(int fileId, string filename)
+    private async Task DownloadDocumentationFile(int fileId, string filename)
     {
-        await FilesServices.DownloadPSDocumentation(fileId, filename);
-    }
-    private async Task DownloadCDCPDocumentationFile(int fileId, string filename)
-    {
-        await FilesServices.DownloadCDCPDocumentation(fileId, filename);
+        await FilesServices.DownloadFileEvidence(fileId, filename, 4, pir.Company.Flags.DocumentationName);
     }
 }

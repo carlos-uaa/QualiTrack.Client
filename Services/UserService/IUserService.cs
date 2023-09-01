@@ -13,6 +13,7 @@ namespace DigitalPIR.Client.Services.UserService
         Task<bool> DeleteUser(Users user);
 
         Task<List<UserType>?> GetUserTypes();
+        Task<List<UserType>?> GetPermitedTypes();
         Task<UserType> GetUserTypeById(int id);
         Task<UserType> CreateUserType(UserType type);
         Task<UserType?> UpdateUserType(UserType type);

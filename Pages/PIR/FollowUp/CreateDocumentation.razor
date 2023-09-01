@@ -1,4 +1,4 @@
-﻿@page "/pir-Create-CDCP-Documentation/{pirID:int}"
+﻿@page "/pir-Create-Documentation/{pirID:int}"
 @inject IPIRService PirService
 @inject IPartsService PartsService
 @inject ICompanyService CompanyService
@@ -475,14 +475,14 @@
                             <span>No files uploaded yet</span>
                         }
                     </MudItem>
-                    <MudItem xs="12" Style="text-align: center"><b> Documentation for Parts Sent</b></MudItem>
+                    <MudItem xs="12" Style="text-align: center"><b>@pir.Company.Flags.DocumentationName Documentation for Parts Sent</b></MudItem>
                     <MudItem xs="12" Style="max-height: 250px; overflow-y: scroll;">
                         <tbody>
                             <tr>
                                 <td class="d-flex" style="flex-direction: row; flex-wrap: wrap; justify-content: flex-start;">
-                                    @if (pir.PS.Count > 0)
+                                    @if (pir.Documentation.Count > 0)
                                     {
-                                        @foreach (var file in pir.PS)
+                                        @foreach (var file in pir.Documentation)
                                         {
                                             <MudItem xs="1" Style="text-align:center" Class="d-flex mt-2">
                                                 @switch (file?.ContentType)
@@ -549,7 +549,7 @@
                                             </MudItem>
                                             <MudItem xs="11">
                                                 <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
-                                                    <MudButton @onclick="@(() => DownloadPSDocumentationFile(file.FileUploadId, file?.FileName) )">
+                                                    <MudButton @onclick="@(() => DownloadDocumentationFile(file.FileUploadId, file?.FileName) )">
                                                         <MudItem>
                                                             <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
                                                         </MudItem>
@@ -605,9 +605,9 @@
                     <tbody>
                         <tr>
                             <td class="d-flex" style="flex-direction: row; flex-wrap: wrap; justify-content: flex-start;">
-                                @if (pir.CDCP.Count > 0)
+                                @if (pir.Documentation.Count > 0)
                                 {
-                                    @foreach (var file in pir.CDCP)
+                                    @foreach (var file in pir.Documentation)
                                     {
                                         <MudItem xs="1" Style="text-align:center" Class="d-flex mt-2">
                                             @switch (file?.ContentType)
@@ -791,7 +791,7 @@
             </MudGrid>
         </DialogContent>
         <DialogActions>
-            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Save" Disabled="@(!pir.CDCP.Any())">Documentation Ready</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Save" Disabled="@(!pir.Documentation.Any())">Documentation Ready</MudButton>
             <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Close">Cancel</MudButton>
         </DialogActions>
     </MudDialog>
@@ -845,7 +845,7 @@ else
 
         userLoged = await LocalStorage.GetItemAsync<Models.Users>("User");
 
-        if (!userLoged.UserType.PirPermits.View || !userLoged.UserType.PirExtras.CanUploadCdCp)
+        if (!userLoged.UserType.PirPermits.View || !userLoged.UserType.PirExtras.CanUploadPartDocumentation)
         {
             Snackbar.Add("You do not have permition to see this page", Severity.Error);
             await JS.InvokeVoidAsync("history.back");
@@ -954,7 +954,7 @@ else
                 content.Add(content: new StringContent(pir.PIRID.ToString()), name: "Pir");
                 content.Add(content: new StringContent(pir.ControlNumber), name: "CtrlNmbr");
                 content.Add(content: new StringContent(action.EditedBy.UserID.ToString()), name: "Responsible");
-                content.Add(content: new StringContent(DateTime.Now.ToString()), name: "Date");
+                content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "Date");
                 content.Add(content: new StringContent(3.ToString()), name: "StatusStep");
 
                 await PartStatus.Create(content);
@@ -1030,7 +1030,7 @@ else
 
     private async void RemoveEvidence(int fileUploadId)
     {
-        var response = await PirService.RemoveCDCPDocumentation(pir.PIRID, fileUploadId);
+        var response = await PirService.RemoveDocumentation(pir.PIRID, fileUploadId);
         Console.WriteLine(fileUploadId);
         if (response)
         {
@@ -1093,7 +1093,7 @@ else
                      name: "\"file\"",
                      fileName: file.Name);
 
-            var result = await FilesServices.UploadCDCPDocumentation(content, pir.PIRID);
+            var result = await FilesServices.UploadDocumentation(content, pir.PIRID);
             if (result is not null)
             {
                 Snackbar.Configuration.MaxDisplayedSnackbars = 10;
@@ -1130,13 +1130,9 @@ else
 
     private async Task DownloadDocumentationFile(int fileId, string filename)
     {
-        await FilesServices.DownloadCDCPDocumentation(fileId, filename);
+        await FilesServices.DownloadFileEvidence(fileId, filename, 4, pir.Company.Flags.DocumentationName);
     }
 
-    private async Task DownloadPSDocumentationFile(int fileId, string filename)
-    {
-        await FilesServices.DownloadPSDocumentation(fileId, filename);
-    }
 }
 
 

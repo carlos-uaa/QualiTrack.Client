@@ -92,6 +92,11 @@ namespace DigitalPIR.Client.Services.UserService
         {
             return await _http.GetFromJsonAsync<List<UserType>>("UserType");
         }
+        
+        public async Task<List<UserType>?> GetPermitedTypes()
+        {
+            return await _http.GetFromJsonAsync<List<UserType>>("UserType/Permited");
+        }
 
         public async Task<UserType> GetUserTypeById(int id)
         {

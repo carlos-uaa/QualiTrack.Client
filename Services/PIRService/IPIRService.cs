@@ -23,8 +23,7 @@ namespace DigitalPIR.Client.Services.PIRService
         Task<bool> UpdateIfNotified(int id, bool state);
         Task<bool> Update3rdLevelEscalation(int id, bool state, int uid);
         Task<bool> RemoveEvidence(int pirId, int fileUploadId);
-        Task<bool> RemovePSDocumentation(int pirId, int fileUploadId);
-        Task<bool> RemoveCDCPDocumentation(int pirId, int fileUploadId);
+        Task<bool> RemoveDocumentation(int pirId, int fileUploadId);
 
         Task<bool> CreateActionHistory(PIR_ActionHistory request);
         Task<List<PIR_ActionHistory>> GetHistory();

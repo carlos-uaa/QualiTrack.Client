@@ -1,5 +1,4 @@
-﻿using DigitalPIR.Client.Data_Models.PIR_Models;
-
+﻿
 namespace DigitalPIR.Client.Services.AlertTimeLimitsService
 {
     public interface IAlertTimeLimitService

@@ -1,4 +1,4 @@
-﻿namespace DigitalPIR.Client.Data_Models.PIR_Models
+﻿namespace DigitalPIR.Client.DataModels
 {
     public class AlertTimeLimits
     {

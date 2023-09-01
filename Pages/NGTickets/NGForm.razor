@@ -559,7 +559,7 @@
 
     private async Task DownloadFile(int fileId, string filename)
     {
-        await FilesServices.DownloadFileEvidence(fileId, filename, 3, Ticket.Part + Ticket.JudgeDate.ToString());
+        await FilesServices.DownloadFileEvidence(fileId, filename, 3, Ticket.Part + Ticket.JudgeDate.Value.ToString(CultureInfo.InvariantCulture));
     }
 
     private async void RemoveFile(int fileUploadId)
@@ -753,7 +753,7 @@
         content.Add(content: new StringContent(0.ToString()), name: "Status");
         content.Add(content: new StringContent(0.ToString()), name: "Judgement");
 
-        content.Add(content: new StringContent(DateTime.Now.ToString()), name: "JudgeDate");
+        content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "JudgeDate");
 
         bool result;
 
@@ -889,15 +889,15 @@
 
         if (!UpdateFlag)
         {
-            content.Add(content: new StringContent(DateTime.Now.ToString()), name: "JudgeDate");
+            content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "JudgeDate");
             result = await TicketService.CreateTicket(content);
         }
         else
         {
             if(Ticket.Status == 0)
-                content.Add(content: new StringContent(DateTime.Now.ToString()), name: "JudgeDate");
+                content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "JudgeDate");
             else
-                content.Add(content: new StringContent(Ticket.JudgeDate.ToString()), name: "JudgeDate");
+                content.Add(content: new StringContent(Ticket.JudgeDate.Value.ToString(CultureInfo.InvariantCulture)), name: "JudgeDate");
 
             content.Add(content: new StringContent(TickID.ToString()), name: "TicketID");
             result = await TicketService.UpdateTicket(content);

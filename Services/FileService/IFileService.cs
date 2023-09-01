@@ -9,10 +9,7 @@ namespace DigitalPIR.Client.Services.FileService
         Task<bool> UploadSupplierFiles(MultipartFormDataContent request);
         Task<bool> UploadUsersFile(MultipartFormDataContent request);
         Task<FileUpload> UploadEvidences(MultipartFormDataContent contentfiles, int pirId);
-        Task<FileUpload> UploadPSDocumentation(MultipartFormDataContent contentfiles, int pirId);
-        Task<FileUpload> UploadCDCPDocumentation(MultipartFormDataContent contentfiles, int pirId);
-        Task DownloadFileEvidence(int idfile, string filename, int? search = null, string? ctrlnmb = null);
-        Task DownloadPSDocumentation(int idfile, string filename);
-        Task DownloadCDCPDocumentation(int idfile, string filename);
+        Task<FileUpload> UploadDocumentation(MultipartFormDataContent contentfiles, int pirId);
+        Task DownloadFileEvidence(int idfile, string filename, int? search = null, string? rel = null);
     }
 }

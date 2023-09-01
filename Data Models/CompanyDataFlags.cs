@@ -14,5 +14,9 @@ namespace DigitalPIR.Client.DataModels
         public bool UsesPIRExtraOptions { get; set; }
         public bool UsesReviewdPartsOrder { get; set; }
         public bool ShowsAdministrativeCharge { get; set; }
+        [Required]
+        public string DocumentationName { get; set; }
+        public int? AlertID { get; set; }
+        public AlertTimeLimits? DocumentationAlert { get; set; }
     }
 }

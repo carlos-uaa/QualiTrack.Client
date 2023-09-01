@@ -47,9 +47,9 @@ namespace DigitalPIR.Client.Services.PartsService
             return await _http.GetFromJsonAsync<PartMaster>($"PartMaster/{partId}");
         }
 
-        public async Task<PartPaginationDto> GetParts(int page, int size, string? filter = null, int? splrID = null)
+        public async Task<PartPaginationDto> GetParts(int page, int size, string? filter = null, int? splrID = null, int? cmpId = null)
         {
-            return await _http.GetFromJsonAsync<PartPaginationDto>($"PartMaster?page={page}&&entries={size}&&filter={filter}&&splrID={splrID}");
+            return await _http.GetFromJsonAsync<PartPaginationDto>($"PartMaster?page={page}&&entries={size}&&filter={filter}&&splrID={splrID}&&cmpId={cmpId}");
         }
 
         public async Task<PartMaster> UpdatePart(PartMaster part)

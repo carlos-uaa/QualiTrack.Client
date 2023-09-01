@@ -44,12 +44,10 @@
                             @if (users != null)
                             {
                                 <MudSelectItem Value="0" Disabled=true>select...</MudSelectItem>
-                                @foreach (var user in users.Where(u => u.UserType != null))
+                                @foreach (var user in users.Where(u => u.UserType != null)
+                               .Where(u => u.UserType.Position == 1 || u.UserType.Position == 2))
                                 {
-                                    if (user.UserType.Position == 1)
-                                    {
-                                        <MudSelectItem Value="@user.UserID">@($"{user.DisplayName} / {user.UserType.Description}")</MudSelectItem>
-                                    }
+                                    <MudSelectItem Value="@user.UserID">@($"{user.DisplayName} / {user.UserType.Description}")</MudSelectItem>
                                 }
                             }
                         </MudSelect>
@@ -61,12 +59,11 @@
                             @if (users != null)
                             {
                                 <MudSelectItem Disabled=true Value="0">select...</MudSelectItem>
-                                @foreach (var user in users.Where(u => u.UserType != null))
+                                @foreach (var user in users.Where(u => u.UserType != null)
+                                    .Where(u => u.UserType.Position == 3)
+                                    .Where(u=>u.UserType.RelationID == PartDaimler.Company.CompanyID))
                                 {
-                                    if (user.UserType.RelationID == PartDaimler.Company.CompanyID && user.UserType.Position == 3)
-                                    {
-                                        <MudSelectItem Value="@user.UserID">@($"{user.DisplayName} / {user.UserType.Description}")</MudSelectItem>
-                                    }
+                                    <MudSelectItem Value="@user.UserID">@($"{user.DisplayName} / {user.UserType.Description}")</MudSelectItem>
                                 }
                             }
                         </MudSelect>

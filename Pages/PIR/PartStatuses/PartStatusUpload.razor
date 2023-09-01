@@ -181,7 +181,7 @@
         content.Add(content: new StringContent(PrtSts.Pir.ControlNumber), name: "CtrlNmbr");
         if(PrtSts.Responsible != null)
             content.Add(content: new StringContent(PrtSts.Responsible.UserID.ToString()), name: "Responsible");
-        content.Add(content: new StringContent(PrtSts.Date.ToString()), name: "Date");
+        content.Add(content: new StringContent(PrtSts.Date.ToString(CultureInfo.InvariantCulture)), name: "Date");
         content.Add(content: new StringContent(PrtSts.StatusStep.ToString()), name: "StatusStep");
 
         var result = await PartStatusService.Update(content);

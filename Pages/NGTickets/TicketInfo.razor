@@ -322,7 +322,7 @@ else
         content.Add(content: new StringContent(2.ToString()), name: "Status");
         content.Add(content: new StringContent(1.ToString()), name: "Judgement");
 
-        content.Add(content: new StringContent(DateTime.Now.ToString()), name: "MovePartsDate");
+        content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "MovePartsDate");
 
         bool result;
 
@@ -365,7 +365,7 @@ else
 
     private async Task DownloadFile(int fileId, string filename)
     {
-        await FilesServices.DownloadFileEvidence(fileId, filename, 3, Ticket.Part + Ticket.JudgeDate.ToString());
+        await FilesServices.DownloadFileEvidence(fileId, filename, 3, Ticket.Part + Ticket.JudgeDate.Value.ToString(CultureInfo.InvariantCulture));
     }
 
     void Cancel() => MudDialog.Cancel();

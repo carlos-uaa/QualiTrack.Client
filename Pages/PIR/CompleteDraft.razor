@@ -943,7 +943,7 @@
     private async Task<IEnumerable<Models.PartMaster>> SearchParts(string search)
     {
         int? sID = supplierID == 0 ? null : supplierID;
-        var response = await PartService.GetParts(1, 20, search, sID);
+        var response = await PartService.GetParts(1, 20, search, sID, company.CompanyID);
         return response.Parts;
     }
 
@@ -1027,7 +1027,7 @@
         }
         if (pir.PreviousPIR != null)
             content.Add(content: new StringContent(pir.PreviousPIR), name: "pir.PreviousPIR");
-        content.Add(content: new StringContent(pir.Date.ToString()), name: "pir.Date");
+        content.Add(content: new StringContent(pir.Date.Value.ToString(CultureInfo.InvariantCulture)), name: "pir.Date");
         content.Add(content: new StringContent(pir.MadeBy.UserID.ToString()), name: "pir.MadeByUserID");
         content.Add(content: new StringContent(pir.Staff.UserID.ToString()), name: "pir.StaffUserID");
         if(pir.CompanyStaff != null)
@@ -1197,7 +1197,7 @@
         }
         if (pir.PreviousPIR != null)
             content.Add(content: new StringContent(pir.PreviousPIR), name: "pir.PreviousPIR");
-        content.Add(content: new StringContent(pir.Date.ToString()), name: "pir.Date");
+        content.Add(content: new StringContent(pir.Date.Value.ToString(CultureInfo.InvariantCulture)), name: "pir.Date");
         content.Add(content: new StringContent(pir.MadeBy.UserID.ToString()), name: "pir.MadeByUserID");
         content.Add(content: new StringContent(pir.Staff.UserID.ToString()), name: "pir.StaffUserID");
         content.Add(content: new StringContent(pir.CompanyStaff.UserID.ToString()), name: "pir.CompanyStaffUserID");

@@ -896,7 +896,7 @@ else
     private async Task<IEnumerable<Models.PartMaster>> SearchParts(string search)
     {
         int? sID = supplierID == 0 ? null : supplierID;
-        var response = await PartService.GetParts(1, 20, search, supplierID);
+        var response = await PartService.GetParts(1, 20, search, supplierID, company.CompanyID);
         return response.Parts;
     }
 
@@ -962,7 +962,7 @@ else
         content.Add(content: new StringContent(pir.Model.ModelID.ToString()), name: "pir.ModelID");
         if (pir.PreviousPIR != null)
             content.Add(content: new StringContent(pir.PreviousPIR), name: "pir.PreviousPIR");
-        content.Add(content: new StringContent(pir.Date.ToString()), name: "pir.Date");
+        content.Add(content: new StringContent(pir.Date.Value.ToString(CultureInfo.InvariantCulture)), name: "pir.Date");
         content.Add(content: new StringContent(pir.MadeBy.UserID.ToString()), name: "pir.MadeByUserID");
         content.Add(content: new StringContent(pir.Staff.UserID.ToString()), name: "pir.StaffUserID");
         content.Add(content: new StringContent(pir.CompanyStaff.UserID.ToString()), name: "pir.CompanyStaffUserID");

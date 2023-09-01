@@ -6,7 +6,6 @@
 @inject IUserService UserService
 @inject ILocalStorageService LocalStorage
 @inject NavigationManager NavManager
-@using DigitalPIR.Client.Data_Models.PIR_Models
 
 <PageTitle>Digital PIR | Areas </PageTitle>
 <MudBreadcrumbs Class="mb-10" Items="_links">
@@ -17,7 +16,7 @@
 
 @if (dataloaded)
 {
-    <MudTable Items="@alertTimeLimits" Dense=true Striped=true SortLabel="Sort By" Filter="new Func<AlertTimeLimits,bool>(FilterFunc1)" Class="styled-table">
+    <MudTable Items="@alertTimeLimits" Dense=true Striped=true SortLabel="Sort By" Filter="new Func<Models.AlertTimeLimits,bool>(FilterFunc1)" Class="styled-table">
         <ToolBarContent>
             <MudSpacer />
             <MudText Typo="Typo.h6">Alert Time Limits</MudText>
@@ -26,11 +25,11 @@
             <MudSpacer />
         </ToolBarContent>
         <HeaderContent>
-            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<AlertTimeLimits, object>(x=>x?.AlertTimeID)"><b style="color: white">Item</b></MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<AlertTimeLimits, object>(x=>x?.Concept)"><b style="color: white">Concept</b></MudTableSortLabel></MudTh>
-            <MudTh Style="align-content: center"><MudTableSortLabel Style="color: white" SortBy="new Func<AlertTimeLimits, object>(x=>x?.OnTime)"><b style="color: white">On Time</b></MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.AlertTimeLimits, object>(x=>x?.AlertTimeID)"><b style="color: white">Item</b></MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.AlertTimeLimits, object>(x=>x?.Concept)"><b style="color: white">Concept</b></MudTableSortLabel></MudTh>
+            <MudTh Style="align-content: center"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.AlertTimeLimits, object>(x=>x?.OnTime)"><b style="color: white">On Time</b></MudTableSortLabel></MudTh>
             <MudTh Style="align-content: center"><b style="color: white">Delay</b></MudTh>
-            <MudTh Style="align-content: center"><MudTableSortLabel Style="color: white" SortBy="new Func<AlertTimeLimits, object>(x=>x?.Overdue)"><b style="color: white">Overdue</b></MudTableSortLabel></MudTh>
+            <MudTh Style="align-content: center"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.AlertTimeLimits, object>(x=>x?.Overdue)"><b style="color: white">Overdue</b></MudTableSortLabel></MudTh>
             @if(Logged.UserType.AlertTimePermits.Update)
             {
                 <MudTh>Update</MudTh>
@@ -92,8 +91,8 @@ else
 }
 
 @code {
-    List<AlertTimeLimits> alertTimeLimits { get; set; }
-    AlertTimeLimits alertForForm { get; set; } = new AlertTimeLimits();
+    List<Models.AlertTimeLimits> alertTimeLimits { get; set; }
+    Models.AlertTimeLimits alertForForm { get; set; } = new Models.AlertTimeLimits();
     private bool dataloaded = false;
     private bool visibleForForm = false;
     //private int Position;
@@ -134,7 +133,7 @@ else
 
     }
 
-    private string Delay(AlertTimeLimits alert)
+    private string Delay(Models.AlertTimeLimits alert)
     {
         string forDelayed = "";
 
@@ -152,9 +151,9 @@ else
 
     private string searchString1 = "";
 
-    private bool FilterFunc1(AlertTimeLimits element) => FilterFunc(element, searchString1);
+    private bool FilterFunc1(Models.AlertTimeLimits element) => FilterFunc(element, searchString1);
 
-    private bool FilterFunc(AlertTimeLimits element, string searchString)
+    private bool FilterFunc(Models.AlertTimeLimits element, string searchString)
     {
         if (string.IsNullOrWhiteSpace(searchString))
             return true;
@@ -172,7 +171,7 @@ else
     private string delayedForForm = "";
     private int? beforeOnTime = 0;
     private int? beforeOverdue = 0;
-    private void OpenUpdateDialog(AlertTimeLimits timeLimits)
+    private void OpenUpdateDialog(Models.AlertTimeLimits timeLimits)
     {
         visibleForForm = true;
         alertForForm = timeLimits;
@@ -185,7 +184,7 @@ else
     {
         visibleForForm = false;
         delayedForForm = "";
-        alertForForm = new AlertTimeLimits();
+        alertForForm = new Models.AlertTimeLimits();
         beforeOnTime = 0;
         beforeOverdue = 0;
     }

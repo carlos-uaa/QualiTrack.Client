@@ -1,6 +1,5 @@
 global using DigitalPIR.Client;
 global using DigitalPIR.Client.DataModels;
-global using DigitalPIR.Client.Data_Models.PIR_Models;
 global using DigitalPIR.Client.Services.DefectsCategoryService;
 global using DigitalPIR.Client.Services.FaultyPartsService;
 global using DigitalPIR.Client.Services.ModelsService;
@@ -32,10 +31,10 @@ builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
 //Dev
-//builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://localhost:7225/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
+builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://localhost:7225/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
 
 //Prod
-builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://10.91.117.12:10203/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
+//builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://10.91.117.12:10203/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
 
 builder.Services.AddBlazoredLocalStorage();
 

@@ -648,7 +648,7 @@ else
                 content.Add(content: new StringContent(pir.PIRID.ToString()), name: "Pir");
                 content.Add(content: new StringContent(pir.ControlNumber), name: "CtrlNmbr");
                 //content.Add(content: new StringContent(action.EditedBy.UserID.ToString()), name: "Responsible");
-                content.Add(content: new StringContent(DateTime.Now.ToString()), name: "Date");
+                content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "Date");
                 content.Add(content: new StringContent(1.ToString()), name: "StatusStep");
 
                 await PartStatus.Create(content);

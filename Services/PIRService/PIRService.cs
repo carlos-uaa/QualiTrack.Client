@@ -167,20 +167,9 @@ namespace DigitalPIR.Client.Services.PIRService
             return false;
         }
 
-        public async Task<bool> RemovePSDocumentation(int pirId, int fileUploadId)
+        public async Task<bool> RemoveDocumentation(int pirId, int fileUploadId)
         {
-            var response = await _http.PostAsJsonAsync($"PIRs/{pirId}/documentation/ps/remove", fileUploadId);
-
-            if (response.StatusCode == System.Net.HttpStatusCode.OK)
-            {
-                return true;
-            }
-
-            return false;
-        }
-        public async Task<bool> RemoveCDCPDocumentation(int pirId, int fileUploadId)
-        {
-            var response = await _http.PostAsJsonAsync($"PIRs/{pirId}/documentation/cdcp/remove", fileUploadId);
+            var response = await _http.PostAsJsonAsync($"PIRs/{pirId}/documentation/remove", fileUploadId);
 
             if (response.StatusCode == System.Net.HttpStatusCode.OK)
             {

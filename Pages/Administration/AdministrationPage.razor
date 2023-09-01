@@ -176,11 +176,6 @@
 
         Loged = await LocalStorage.GetItemAsync<Models.Users>("User");
 
-        if (!Loged.UserType.PirPermits.View || !Loged.UserType.PirExtras.CanUploadCdCp)
-        {
-            Snackbar.Add("You do not have permition to see this page", Severity.Error);
-            await JS.InvokeVoidAsync("history.back");
-        }
         loaded = true;
     }
 }
