@@ -38,7 +38,7 @@
                                 }
                             }
                         </MudSelect>*@
-                        <BlazoredTypeahead SearchMethod="SearchParts" @bind-Value="@rPart.PartInfo" placeholder="Search by Part Number" PreventDefault="true" EnableDropDown="true" >
+                            <BlazoredTypeahead SearchMethod="SearchParts" @bind-Value="@rPart.PartInfo" placeholder="Search by Part Number" PreventDefault="true" EnableDropDown="true" MaximumSuggestions="20">
                             <SelectedTemplate>@context.PartNumber</SelectedTemplate>
                             <ResultTemplate>@context.PartNumber / @context.PartDescription</ResultTemplate>
                             <NotFoundTemplate>
