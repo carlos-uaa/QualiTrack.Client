@@ -867,14 +867,6 @@
             if (newPir != -1)
             {
                 Snackbar.Add("The PIR was Created Succesfully ", Severity.Success);
-                notification.MadeBy = loged.DisplayName;
-                notification.IsAccepted = false;
-                notification.EntryDate = pir.Date.Value;
-                notification.StaffId = user.Where(u => u.UserID == pir.Staff.UserID).FirstOrDefault().UserID;
-                notification.TargetRelation = newPir;
-                notification.NotificationType = "PIR";
-
-                NotiService.CreateNotification(notification);
 
                 toSetLimit = newPir;
                 NavManager.NavigateTo("pir-page");

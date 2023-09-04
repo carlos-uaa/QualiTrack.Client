@@ -551,6 +551,7 @@ else
 
     private DataModels.Permits permition;
     private DataModels.PirExtraPermits Extras;
+    private DataModels.Notification noti;
 
     //private int Position;
     //private int UID;
@@ -992,15 +993,21 @@ else
     {
 
 
-        //Models.Notification noti = new Models.Notification();
-        //Models.Users loggedUsr = await LocalStorage.GetItemAsync<Models.Users>("User");
-        //noti.StaffId = staffID;
-        //noti.MadeBy = Users.Where(u => u.UserID == loggedUsr).FirstOrDefault().UserPrincipalName;
-        //noti.EntryDate = DateTime.Now;
-        //noti.TargetRelation = selectedPIR;
-        //noti.NotificationType = "ForRevision";
-        //noti.Message = "You have a new PIR to make a Revision:";
+        noti.MadeBy = LoggedUser.DisplayName;
+        noti.IsAccepted = false;
+        noti.EntryDate = selectedPIR.Date.Value;
+        noti.StaffId = Users.Where(u => u.UserID == selectedPIR.Staff.UserID).FirstOrDefault().UserID;
+        noti.TargetRelation = selectedPIR.PIRID;
+        noti.NotificationType = "PIR";
 
+        if (await NotiService.CreateNotification(noti) != null)
+        {
+            Snackbar.Add("The PQA Staff was notified", Severity.Error);
+        }
+        else
+        {
+            Snackbar.Add("Some went wrong. Creating the Notification ", Severity.Error);
+        }
 
         Models.PIR_ActionHistory action = new Models.PIR_ActionHistory();
         action.Pir = selectedPIR;
