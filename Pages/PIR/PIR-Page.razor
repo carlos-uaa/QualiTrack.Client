@@ -551,7 +551,7 @@ else
 
     private DataModels.Permits permition;
     private DataModels.PirExtraPermits Extras;
-    private DataModels.Notification noti;
+    private DataModels.Notification noti = new DataModels.Notification();
 
     //private int Position;
     //private int UID;
@@ -578,16 +578,7 @@ else
     {
         await LoadData();
         //await LateDates();
-        int result = await NotiService.CheckLimitDates();
-        if (result >= 0)
-        {
-            Snackbar.Add("PIR Dates checked", Severity.Info);
-            Console.WriteLine(result);
-        }
-        else
-        {
-            Snackbar.Add("Error checking dates", Severity.Error);            
-        }
+        await NotiService.CheckLimitDates();
         dataloaded = true;
     }
 
@@ -999,8 +990,9 @@ else
     private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true};
 
 
-    private async void SendToRevisionCOMPAS(Models.PIR selectedPIR)
+    private async void SendToRevisionCOMPAS(Models.PIR thePIR)
     {
+        DataModels.PIR selectedPIR = await PirService.GetPIRById(thePIR.PIRID);
         noti.MadeBy = selectedPIR.MadeBy.DisplayName;
         noti.IsAccepted = false;
         noti.EntryDate = selectedPIR.Date.Value;
@@ -1010,7 +1002,7 @@ else
 
         if (await NotiService.CreateNotification(noti) != null)
         {
-            Snackbar.Add("The PQA Staff was notified", Severity.Error);
+            Snackbar.Add("The PQA Staff was notified", Severity.Info);
         }
         else
         {
