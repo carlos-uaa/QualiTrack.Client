@@ -578,6 +578,16 @@ else
     {
         await LoadData();
         //await LateDates();
+        int result = await NotiService.CheckLimitDates();
+        if (result >= 0)
+        {
+            Snackbar.Add("PIR Dates checked", Severity.Info);
+            Console.WriteLine(result);
+        }
+        else
+        {
+            Snackbar.Add("Error checking dates", Severity.Error);            
+        }
         dataloaded = true;
     }
 
@@ -991,12 +1001,10 @@ else
 
     private async void SendToRevisionCOMPAS(Models.PIR selectedPIR)
     {
-
-
-        noti.MadeBy = LoggedUser.DisplayName;
+        noti.MadeBy = selectedPIR.MadeBy.DisplayName;
         noti.IsAccepted = false;
         noti.EntryDate = selectedPIR.Date.Value;
-        noti.StaffId = Users.Where(u => u.UserID == selectedPIR.Staff.UserID).FirstOrDefault().UserID;
+        noti.StaffId = selectedPIR.CompanyStaff.UserID;
         noti.TargetRelation = selectedPIR.PIRID;
         noti.NotificationType = "PIR";
 
