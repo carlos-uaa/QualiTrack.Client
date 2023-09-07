@@ -8,41 +8,45 @@
     <EditForm Model="@Company" Title="@Title" TxtBtn="@TxtBtn">
         <MudDialog>
             <DialogContent>
-                <MudTextField Label="Name" @bind-Value="@Company.CompanyName" Variant="Variant.Text" AdornmentColor="Color.Info" />
-                <ValidationMessage For="@(() => Company.CompanyName)"></ValidationMessage>
-                <br />
-                <MudTextField @bind-Value="@Company.Description" MaxLength="200" HelperText="Max lenght: 200 characters" Immediate="true" Label="Description" Variant="Variant.Text" />
-                <ValidationMessage For="@(() => Company.Description)"></ValidationMessage>
-                <br />
-                <MudRadioGroup @bind-SelectedOption="Company.IsActive">
-                    <MudRadio Option=true Color="Color.Info">Active</MudRadio>
-                    <MudRadio Option=false Color="Color.Info">Inactive</MudRadio>
-                </MudRadioGroup>
-                <br />
-                <MudText>Flags</MudText>
-                <MudSwitch Label="Uses Aditional Part number" @bind-Checked="@Company.Flags.UsesAditionalPartNumber" Color="Color.Info" /><br />
-                <MudSwitch Label="Uses Shop" @bind-Checked="@Company.Flags.UsesShop" Color="Color.Info" /><br />
-                <MudSwitch Label="Uses Company Staff" @bind-Checked="@Company.Flags.UsesMotherCompanyStaff" Color="Color.Info" /><br />
-                @if (Company.Flags.UsesMotherCompanyStaff)
-                {
-                    <MudTextField Label="Select a name for the engineers" Margin="Margin.Dense" Variant="Variant.Text" @bind-Value="@Company.Flags.PositionName" /><br />
-                }
-                @*<MudSwitch Label="Uses PIR Extra Options" @bind-Checked="@Company.Flags.UsesPIRExtraOptions" Color="Color.Info" /><br />*@
-                <MudSwitch Label="Uses Reviewed Parts Order" @bind-Checked="@Company.Flags.UsesReviewdPartsOrder" Color="Color.Info" /><br />
-                <MudSwitch Label="Uses TRIM" @bind-Checked="@Company.Flags.UsesTRIM" Color="Color.Info" /><br />
-                @*<MudSwitch Label="Shows Administrative Charge" @bind-Checked="@Company.Flags.ShowsAdministrativeCharge" Color="Color.Info" />*@
-                <MudTextField Label="Part documentation process name" Margin="Margin.Dense" Variant="Variant.Text" @bind-Value="@Company.Flags.DocumentationName" /><br />
-                <MudSelect T="int?" Label="Alert time for the process" AdornmentColor="Color.Info" Variant="Variant.Text" Placeholder="Select an Alert time"
-                    @bind-Value="@Company.Flags.AlertID" SelectedValuesChanged="setAlert">
-                    <MudSelectItem T="int?" Disabled=true Value="null">select...</MudSelectItem>
-                    @if (alertTimes != null)
+                <MudContainer Style="max-height: 75vh; overflow-y: scroll">
+                    <MudTextField Label="Name" @bind-Value="@Company.CompanyName" Variant="Variant.Text" AdornmentColor="Color.Info" />
+                    <ValidationMessage For="@(() => Company.CompanyName)"></ValidationMessage>
+                    <br />
+                    <MudTextField @bind-Value="@Company.Description" MaxLength="200" HelperText="Max lenght: 200 characters" Immediate="true" Label="Description" Variant="Variant.Text" />
+                    <ValidationMessage For="@(() => Company.Description)"></ValidationMessage>
+                    <br />
+                    <MudRadioGroup @bind-SelectedOption="Company.IsActive">
+                        <MudRadio Option=true Color="Color.Info">Active</MudRadio>
+                        <MudRadio Option=false Color="Color.Info">Inactive</MudRadio>
+                    </MudRadioGroup>
+                    <br />
+                    <MudText>Flags</MudText>
+                    <MudSwitch Label="Uses Aditional Part number" @bind-Checked="@Company.Flags.UsesAditionalPartNumber" Color="Color.Info" /><br />
+                    <MudSwitch Label="Uses Shop" @bind-Checked="@Company.Flags.UsesShop" Color="Color.Info" /><br />
+                    <MudSwitch Label="Uses Company Staff" @bind-Checked="@Company.Flags.UsesMotherCompanyStaff" Color="Color.Info" /><br />
+                    @if (Company.Flags.UsesMotherCompanyStaff)
                     {
-                        @foreach (var alert in alertTimes)
-                        {
-                            <MudSelectItem T="int?" Value="@alert.AlertTimeID">@alert.Concept</MudSelectItem>
-                        }
+                        <MudTextField Label="Select a name for the engineers" Margin="Margin.Dense" Variant="Variant.Text" @bind-Value="@Company.Flags.PositionName" />
+
+                        <br />
                     }
-                </MudSelect>
+                    @*<MudSwitch Label="Uses PIR Extra Options" @bind-Checked="@Company.Flags.UsesPIRExtraOptions" Color="Color.Info" /><br />*@
+                    <MudSwitch Label="Uses Reviewed Parts Order" @bind-Checked="@Company.Flags.UsesReviewdPartsOrder" Color="Color.Info" /><br />
+                    <MudSwitch Label="Uses TRIM" @bind-Checked="@Company.Flags.UsesTRIM" Color="Color.Info" /><br />
+                    @*<MudSwitch Label="Shows Administrative Charge" @bind-Checked="@Company.Flags.ShowsAdministrativeCharge" Color="Color.Info" />*@
+                    <MudTextField Label="Part documentation process name" Margin="Margin.Dense" Variant="Variant.Text" @bind-Value="@Company.Flags.DocumentationName" /><br />
+                    <MudSelect T="int?" Label="Alert time for the process" AdornmentColor="Color.Info" Variant="Variant.Text" Placeholder="Select an Alert time"
+                    @bind-Value="@Company.Flags.AlertID" SelectedValuesChanged="setAlert">
+                        <MudSelectItem T="int?" Disabled=true Value="null">select...</MudSelectItem>
+                        @if (alertTimes != null)
+                        {
+                            @foreach (var alert in alertTimes)
+                            {
+                                <MudSelectItem T="int?" Value="@alert.AlertTimeID">@alert.Concept</MudSelectItem>
+                            }
+                        }
+                    </MudSelect>
+                </MudContainer>
             </DialogContent>
             <DialogActions>
                 <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info" OnClick="Submit">@TxtBtn</MudButton>
