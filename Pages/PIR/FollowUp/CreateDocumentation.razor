@@ -1130,7 +1130,7 @@ else
 
     private async Task DownloadDocumentationFile(int fileId, string filename)
     {
-        await FilesServices.DownloadFileEvidence(fileId, filename, 4, pir.Company.Flags.DocumentationName);
+        await FilesServices.DownloadFileEvidence(fileId, filename, 4, $"{pir.Company.Flags.DocumentationName}\\{pir.ControlNumber}");
     }
 
 }
