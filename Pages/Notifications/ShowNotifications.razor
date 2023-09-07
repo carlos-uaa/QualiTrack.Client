@@ -176,7 +176,7 @@ else
                                         <MudSpacer />
                                         <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Color="Color.Info" @onclick="@(() => ForRevisionMC(notification.TargetRelation))" />
                                         <MudSpacer/>
-                                        <MudButton Variant=Variant.Outlined Color="Color.Primary" @onclick="@(() => Received(notification.TargetRelation))" />
+                                        <MudButton Variant=Variant.Outlined Color="Color.Primary" @onclick="@(() => Received(notification.TargetRelation))" >I'm Aware'</MudButton>
                                         <MudSpacer />
                                         <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read"
                                             @onclick="@(() => updateStatus(notification))" />
@@ -384,7 +384,17 @@ else
         noti.MadeBy = UsrDspNme.DisplayName;
         noti.NotificationType = "MotherCOmpanyAware";
         noti.TargetRelation = relation;
-        noti.StaffId = pir.HistoryGroup.Last().UserID;
+        noti.IsAccepted = false;
+        noti.StaffId = pir.Staff.UserID;
+
+        Models.Notification noti2 = new Models.Notification();
+        noti2.EntryDate = DateTime.Today;
+        noti2.Message = "The mother company is aware of the PIR ";
+        noti2.MadeBy = UsrDspNme.DisplayName;
+        noti2.NotificationType = "MotherCOmpanyAware";
+        noti2.TargetRelation = relation;
+        noti2.IsAccepted = false;
+        noti2.StaffId = pir.MadeBy.UserID;
 
         Models.PIR_ActionHistory action = new Models.PIR_ActionHistory();
         action.Date = noti.EntryDate;
@@ -393,9 +403,9 @@ else
         action.Pir = await PirService.GetPIRById(relation);
         action.Type = 0;
 
-        if(await NotiService.CreateNotificationWMessage(noti) != null && await PirService.CreateActionHistory(action))
+        if(await NotiService.CreateNotificationWMessage(noti2) != null && await NotiService.CreateNotificationWMessage(noti) != null && await PirService.CreateActionHistory(action))
         {
-            Snackbar.Add("The Comaps Staff was notified correctly", Severity.Success);
+            Snackbar.Add("COMPAS was notified correctly", Severity.Success);
         }
         else
         {

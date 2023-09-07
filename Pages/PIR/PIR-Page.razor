@@ -551,7 +551,7 @@ else
 
     private DataModels.Permits permition;
     private DataModels.PirExtraPermits Extras;
-    private DataModels.Notification noti;
+    private DataModels.Notification noti = new DataModels.Notification();
 
     //private int Position;
     //private int UID;
@@ -578,6 +578,10 @@ else
     {
         await LoadData();
         //await LateDates();
+        if(await NotiService.CheckLimitDates() <= -1)
+        {
+            Snackbar.Add("There was an error checking the PIRs Dates", Severity.Error);
+        }
         dataloaded = true;
     }
 
@@ -989,20 +993,19 @@ else
     private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true};
 
 
-    private async void SendToRevisionCOMPAS(Models.PIR selectedPIR)
+    private async void SendToRevisionCOMPAS(Models.PIR thePIR)
     {
-
-
-        noti.MadeBy = LoggedUser.DisplayName;
+        DataModels.PIR selectedPIR = await PirService.GetPIRById(thePIR.PIRID);
+        noti.MadeBy = selectedPIR.MadeBy.DisplayName;
         noti.IsAccepted = false;
         noti.EntryDate = selectedPIR.Date.Value;
-        noti.StaffId = Users.Where(u => u.UserID == selectedPIR.Staff.UserID).FirstOrDefault().UserID;
+        noti.StaffId = selectedPIR.Staff.UserID;
         noti.TargetRelation = selectedPIR.PIRID;
         noti.NotificationType = "PIR";
 
         if (await NotiService.CreateNotification(noti) != null)
         {
-            Snackbar.Add("The PQA Staff was notified", Severity.Error);
+            Snackbar.Add("The PQA Staff was notified", Severity.Info);
         }
         else
         {

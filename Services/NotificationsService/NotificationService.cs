@@ -1,4 +1,5 @@
-﻿using DocumentFormat.OpenXml.Spreadsheet;
+﻿using DocumentFormat.OpenXml.Office2010.Excel;
+using DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.AspNetCore.Routing;
 using System.Net.Http.Json;
 using System.Text;
@@ -125,6 +126,12 @@ namespace DigitalPIR.Client.Services.NotificationsService
             });
             notification = await response.Content.ReadFromJsonAsync<Notification>();
             return notification;
+        }
+
+        public async Task<int> CheckLimitDates()
+        {
+            return await _http.GetFromJsonAsync<int>($"Notifications/LimitsPIR");
+
         }
     }
 }

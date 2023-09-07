@@ -4,6 +4,7 @@
     {
         Task<List<Notification>> GetNotification(int id);
         Task<Notification> GetNotificationById(int id);
+        Task<int> CheckLimitDates();
         Task<Notification> CreateNotification(Notification notification);
         Task<Notification> CreateNotificationWMessage(Notification notification);
         Task<bool> CreateMany(Notification notification, int? position = null, int? type = null);
