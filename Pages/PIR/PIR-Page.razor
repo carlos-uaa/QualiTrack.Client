@@ -578,7 +578,10 @@ else
     {
         await LoadData();
         //await LateDates();
-        await NotiService.CheckLimitDates();
+        if(await NotiService.CheckLimitDates() <= -1)
+        {
+            Snackbar.Add("There was an error checking the PIRs Dates", Severity.Error);
+        }
         dataloaded = true;
     }
 

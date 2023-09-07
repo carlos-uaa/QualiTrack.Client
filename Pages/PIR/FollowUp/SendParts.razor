@@ -381,8 +381,11 @@
                         <br />
                         <br />
 
-                        <MudItem xs="12" Style="text-align: center"><b>Attached Files</b></MudItem>
-                        <MudItem xs="12">
+                    <MudGrid>
+                        <MudItem xs="6" Style="text-align: center"><b>Attached Files</b></MudItem>
+                        <MudItem xs="6" Style="text-align: center"><b>Documentation for Send Parts</b></MudItem>
+
+                        <MudItem xs="6">
                             @if (pir.Attachments.Count > 0)
                             {
                                 <MudGrid>
@@ -471,9 +474,8 @@
                                 <span>No files uploaded yet</span>
                             }
                         </MudItem>
-                    </MudItem>
                 
-                <MudItem xs="12" Style="text-align: center"><b>Documentation for Send Parts</b></MudItem>
+
                 <MudItem xs="6" Style="max-height: 250px; overflow-y: scroll;">
                     <tbody>
                         <tr>
@@ -563,6 +565,8 @@
                             </td>
                         </tr>
                     </tbody>
+                </MudItem>
+                    </MudGrid>
                 </MudItem>
                 </MudGrid>
             </MudCardContent>

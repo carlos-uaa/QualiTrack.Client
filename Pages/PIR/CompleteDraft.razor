@@ -160,9 +160,9 @@
                                         else
                                         {
                                             <MudItem xs="10">
-                                                <MudSelect Error=!mcRequired HelperText="This field is required" HelperTextOnFocus=true T="int" @bind-Value="mcstaffID" Label="@mcStaffPosition" SelectedValuesChanged="setMotherCompanyStaff"
+                                                <MudSelect Error=!mcRequired T="int" @bind-Value="mcstaffID" SelectedValuesChanged="setMotherCompanyStaff"
                                                            AdornmentIcon="@Icons.Material.Filled.Person" AdornmentColor="Color.Info">
-                                                    <MudSelectItem Value="0" Disabled="true">select...</MudSelectItem>
+                                                    <MudSelectItem Value="0" Disabled="true">Select the @mcStaffPosition</MudSelectItem>
                                                     @if (user != null)
                                                     {
                                                         @foreach (var user in user.Where(u => u.UserType != null && u.UserType.Position == 3))
@@ -222,10 +222,10 @@
                                             <tbody>
                                                 <tr>
                                                     <MudTd Style="text-align: center"><b>Total:</b></MudTd>
-                                                    <MudTd><MudTextField @bind-Value="@Inspected" Variant="Variant.Text" Margin="Margin.Dense" /></MudTd>
-                                                    <MudTd><MudTextField @bind-Value="@Reworked" Variant="Variant.Text" Margin="Margin.Dense" /></MudTd>
-                                                    <MudTd><MudTextField @bind-Value="@Rejected" Variant="Variant.Text" Margin="Margin.Dense" /></MudTd>
-                                                    <MudTd><MudTextField @bind-Value="@Accepted" Variant="Variant.Text" Margin="Margin.Dense" /></MudTd>
+                                                    <MudTd><MudTextField Disabled=true @bind-Value="@Inspected" Variant="Variant.Text" Margin="Margin.Dense" /></MudTd>
+                                                    <MudTd><MudTextField Disabled=true @bind-Value="@Reworked" Variant="Variant.Text" Margin="Margin.Dense" /></MudTd>
+                                                    <MudTd><MudTextField Disabled=true @bind-Value="@Rejected" Variant="Variant.Text" Margin="Margin.Dense" /></MudTd>
+                                                    <MudTd><MudTextField Disabled=true @bind-Value="@Accepted" Variant="Variant.Text" Margin="Margin.Dense" /></MudTd>
                                                 </tr>
                                             </tbody>
                                         </table>
