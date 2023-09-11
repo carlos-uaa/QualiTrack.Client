@@ -9,7 +9,7 @@
 @inject ILocalStorageService LocalStorage
 
 <PageTitle>Digital PIR | Full PIR</PageTitle>
-<MudBreadcrumbs Class="mb-10" Items="_links">
+<MudBreadcrumbs Items="_links">
     <ItemTemplate Context="item">
         <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
     </ItemTemplate>
@@ -17,13 +17,11 @@
 
 @if (dataLoaded)
 {
-    <MudCard>
-        <MudCardHeader></MudCardHeader>
-        <MudCardContent>
-            <MudGrid Justify="Justify.Center" Style="margin-bottom: 70px">
+    <MudContainer>
+            <MudGrid Justify="Justify.Center" Style="margin-bottom: 50px">
                 <MudItem lg="11" md="12" sm="12" xs="12">
                     <MudItem xs="12" sm="12" lg="12" md="12" Style="text-align: center">
-                        <MudText Typo="Typo.h4">
+                        <MudText Typo="Typo.h4" Class="mb-3">
                             Parts Inspection Report
                         </MudText>
                         <MudSpacer/>                       
@@ -31,12 +29,12 @@
                     </MudItem>
                     <br />
                     <MudItem xs="12">
-                        <MudCard Outlined=true Elevation="3" Style="padding: 1rem">
+                    <MudCard Outlined=true Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                             <MudGrid>
                                 <MudItem xs="12">
                                     <MudGrid>
                                         <MudItem Class="mt-5" xs="2">
-                                            <label><b>Control Number:</b></label>
+                                            <label><b style="color: #045c72;">Control Number:</b></label>
                                         </MudItem>
                                         <MudItem xs="3">
                                             <MudTextField ReadOnly=true Variant="Variant.Text" Margin="Margin.Dense" Value="@pir.ControlNumber"></MudTextField>
@@ -47,7 +45,7 @@
                                 <MudItem xs="12">
                                     <MudGrid>
                                         <MudItem Class="mt-5" xs="2">
-                                            <label><b>Model: </b></label>
+                                            <label><b style="color: #045c72;">Model: </b></label>
                                         </MudItem>
                                         <MudItem xs="3">
                                             <MudTextField ReadOnly=true Variant="Variant.Text" Margin="Margin.Dense" Value="@pir.Model.Code"></MudTextField>
@@ -58,7 +56,7 @@
                                 <MudItem xs="12">
                                     <MudGrid>
                                         <MudItem Class="mt-5" xs="2">
-                                            <label><b>Status</b></label>
+                                            <label><b style="color: #045c72;">Status</b></label>
                                         </MudItem>
                                         <MudItem xs="3">
                                             <MudChip Color="Color.Warning" Variant="Variant.Filled">@status</MudChip>
@@ -79,7 +77,7 @@
                                 <MudItem xs="12">
                                     <MudGrid>
                                         <MudItem Class="mt-5" xs="2">
-                                            <label><b>Date</b></label><br />
+                                        <label><b style ="color: #045c72;">Date</b></label><br />
                                         </MudItem>
                                         <MudItem xs="3">
                                             <MudTextField ReadOnly=true Variant="Variant.Text" Margin="Margin.Dense" Value="@pir.Date.Value.ToString("dd/MM/yyyy")"></MudTextField>
@@ -103,26 +101,26 @@
                     <MudItem xs="12">
                         <MudGrid>
                             <MudItem xs="6">
-                                <MudCard Outlined=true Elevation="3" Style="padding: 1rem">
+                            <MudCard Outlined=true Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                     <MudGrid>
                                         <MudItem xs="2" Class="mt-6">
-                                            <b>Name: </b>
+                                        <b style="color: #045c72;">Name: </b>
                                         </MudItem>
                                         <MudItem xs="10">
                                             <MudTextField ReadOnly=true Variant="Variant.Text" Value="@pir.MadeBy.DisplayName" Margin="Margin.Dense" />
                                         </MudItem>
                                         <MudItem xs="2" Class="mt-6">
-                                            <b>Position: </b>
+                                        <b style="color: #045c72;">Position: </b>
                                         </MudItem>
                                         <MudItem xs="10">
                                             <MudTextField ReadOnly=true Variant="Variant.Text" Value="@pir.MadeBy.JobTitle" Margin="Margin.Dense" />
                                         </MudItem>
                                         <MudDivider Orientation="Orientation.Horizontal" Class="my-1" />
-                                        <MudItem Class="mt-3" xs="2"><b>Compas Staff: </b></MudItem>
+                                    <MudItem Class="mt-3" xs="2"><b style="color: #045c72;">Compas Staff: </b></MudItem>
                                         <MudItem xs="10">
                                             <MudTextField ReadOnly=true Value="@pir.Staff.DisplayName" Variant="Variant.Text" Margin="Margin.Dense" />
                                         </MudItem>
-                                        <MudItem Class="mt-6" xs="2"><b>@company.Flags.PositionName:</b></MudItem>
+                                    <MudItem Class="mt-6" xs="2"><b style="color: #045c72;">@company.Flags.PositionName:</b></MudItem>
                                         <MudItem xs="10">
                                             <MudTextField ReadOnly=true Value="@pir.CompanyStaff.DisplayName" Variant="Variant.Text" Margin="Margin.Dense" />
                                         </MudItem>
@@ -131,17 +129,17 @@
                             </MudItem>
 
                             <MudItem Class="pt-3 pb-5" xs="6">
-                                <MudCard Outlined=true Elevation="3" Style="padding: 1rem">
+                            <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                     <MudGrid Class="mt-8 mb-7">
-                                        <MudItem xs="2" Class="mt-3"><b>Name: </b></MudItem>
+                                    <MudItem xs="2" Class="mt-3"><b style="color: #045c72;">Name: </b></MudItem>
                                         <MudItem xs="10">
                                             <MudTextField ReadOnly=true Variant="Variant.Text" Value="@pir.Supplier.SupplierName" Margin="Margin.Dense" />
                                         </MudItem>
-                                        <MudItem xs="2" Class="mt-3"><b>ID: </b></MudItem>
+                                    <MudItem xs="2" Class="mt-3"><b style="color: #045c72;">ID: </b></MudItem>
                                         <MudItem xs="10">
                                             <MudTextField ReadOnly=true Variant="Variant.Text" Value="@pir.Supplier.SupplierNumber" Margin="Margin.Dense" />
                                         </MudItem>
-                                        <MudItem xs="2" Class="mt-3"><b>Country: </b></MudItem>
+                                    <MudItem xs="2" Class="mt-3"><b style="color: #045c72;">Country: </b></MudItem>
                                         <MudItem xs="10">
                                             <MudTextField ReadOnly=true Variant="Variant.Text" Value="@pir.Supplier.CountryCode" Margin="Margin.Dense" />
                                         </MudItem>
@@ -156,19 +154,19 @@
                     <MudItem xs="12">
                         <MudGrid>
                             <MudItem xs="6">
-                                <MudCard Outlined=true Elevation="3" Style="padding: 1rem">
+                            <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                     <MudGrid>
-                                        <MudItem xs="12" Style="text-align: start"><b>Inspection Detail at Table Below</b></MudItem>
+                                    <MudItem xs="12" Style="text-align: start"><b style="color: #045c72;">Inspection Detail at Table Below</b></MudItem>
 
                                         <table class="styled-table ml-10 mt-2">
 
                                             <thead>
                                                 <tr>
-                                                    <MudTh Style="background-color: #2196f3ff; color: #ffffff !important"><b></b></MudTh>
-                                                    <MudTh Style="background-color: #2196f3ff; color: #ffffff !important"><b>Inspected</b></MudTh>
-                                                    <MudTh Style="background-color: #2196f3ff; color: #ffffff !important"><b>Repair</b></MudTh>
-                                                    <MudTh Style="background-color: #2196f3ff; color: #ffffff !important"><b>Scrap</b></MudTh>
-                                                    <MudTh Style="background-color: #2196f3ff; color: #ffffff !important"><b>Accepted</b></MudTh>
+                                                    <MudTh Style="background-color: #045c72; color: #ffffff !important"><b></b></MudTh>
+                                                    <MudTh Style="background-color: #045c72; color: #ffffff !important"><b>Inspected</b></MudTh>
+                                                    <MudTh Style="background-color: #045c72; color: #ffffff !important"><b>Repair</b></MudTh>
+                                                    <MudTh Style="background-color: #045c72; color: #ffffff !important"><b>Scrap</b></MudTh>
+                                                    <MudTh Style="background-color: #045c72; color: #ffffff !important"><b>Accepted</b></MudTh>
                                                 </tr>
                                             </thead>
 
@@ -186,11 +184,11 @@
                                 </MudCard>
                             </MudItem>
                             <MudItem xs="6">
-                                <MudCard Outlined=true Elevation="3" Style="padding: 1rem">
+                            <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                     <MudGrid>
-                                        <MudItem Class="mt-6" xs="3"><b>Concern</b></MudItem>
+                                    <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Concern</b></MudItem>
                                         <MudItem xs="9"><MudTextField ReadOnly=true Value="@pir.DefectDescription" Variant="Variant.Text" Margin="Margin.Dense" /></MudItem>
-                                        <MudItem Class="mt-6" xs="3"><b>Area Detected</b></MudItem>
+                                    <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Area Detected</b></MudItem>
                                         <MudItem xs="9"><MudTextField ReadOnly=true Value="@pir.Area" Variant="Variant.Text" Margin="Margin.Dense" /></MudItem>
                                     </MudGrid>
                                 </MudCard>
@@ -205,7 +203,7 @@
 
                     <MudItem xs="12">
                         <MudGrid Justify="Justify.Center">
-                            <MudItem xs="12" Style="text-align: center"><b>Evidence Of Technical Analysis</b></MudItem>
+                        <MudItem xs="12" Style="text-align: center"><b style="color: #045c72;">Evidence Of Technical Analysis</b></MudItem>
                             @if(pir.Resources!=null)
                             {
                                 @foreach (var file in pir.Resources)
@@ -234,9 +232,9 @@
                     <br/>
                     <br/>
 
-                    <MudItem xs="12" Style="text-align: center"><b>Reviewed Parts</b></MudItem>
+                <MudItem xs="12" Style="text-align: center"><b style="color: #045c72;">Reviewed Parts</b></MudItem>
                     <MudItem xs="12">
-                        <MudTable Items="@pir.Parts" Dense=true Striped=true SortLabel="SortBy" Filter="new Func<Models.ReviewedParts,bool>(FilterFunc1)" Class="styled-table">
+                    <MudTable Items="@pir.Parts" Dense=true Striped=true SortLabel="SortBy" Filter="new Func<Models.ReviewedParts,bool>(FilterFunc1)" Class="styled-table" Style="box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                             <HeaderContent>
                                 @if (company.Flags.UsesAditionalPartNumber)
                                 {
@@ -288,10 +286,10 @@
                     <MudItem xs="12">
                         <MudGrid>
                             <MudItem xs="6">
-                                <MudCard Outlined=true Elevation="3" Style="padding: 1rem">
+                            <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                     <MudGrid>
-                                        <MudItem xs="6"><b>Concept</b></MudItem>
-                                        <MudItem xs="6"><b>Quantity</b></MudItem>
+                                        <MudItem xs="6"><b style="color: #045c72;">Concept</b></MudItem>
+                                    <MudItem xs="6"><b style="color: #045c72;">Quantity</b></MudItem>
 
                                         <MudItem xs="6"><b>Inspection Fee</b></MudItem>
                                         <MudItem xs="3"><b>@pir.InspectionTime</b></MudItem>
@@ -313,12 +311,9 @@
                             </MudItem>
 
                             <MudItem xs="4">
-                                <MudCard Outlined=true Elevation="3" Style="padding: 1rem">
+                            <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                     <MudGrid>
-                                        <MudItem Class="mt-2" xs="6"><b>Scrap</b></MudItem>
-                                        <MudItem Style="align-content: end" xs="6">
-                                            <MudSwitch Style="align-content: end" @bind-Checked="scrap" Disabled=true Color="Color.Info"></MudSwitch>
-                                        </MudItem>
+                                    <MudItem Class="mt-2" xs="6"><b style="color: #045c72;">Scrap</b></MudItem>
                                         @if (pir.ScrapAt > 2 && pir.ScrapAt < 10)
                                         {
                                             @if (pir.ScrapAt == 3)
@@ -354,8 +349,8 @@
                                 </MudCard>
                             </MudItem>
 
-                            <MudItem xs="2">
-                                <MudCard Outlined=true Elevation="3" Style="padding: 1rem">
+                            @*<MudItem xs="2">
+                            <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                     <label><b>PIR Judgement</b></label><br />
                                     @if (pir.Judgement == 0)
                                     {
@@ -369,98 +364,98 @@
                                     {
                                         <MudChip Color="Color.Success">Accepted</MudChip>
                                     }
-                                    @*<MudItem xs="12"><b>Name</b></MudItem>
+                                    <MudItem xs="12"><b>Name</b></MudItem>
                                 <MudItem xs="12"><b>Date</b></MudItem>
-                                <MudItem xs="12"><b>Signature</b></MudItem>*@
+                                <MudItem xs="12"><b>Signature</b></MudItem>
                                 </MudCard>
-                            </MudItem>
+                            </MudItem>*@
                         </MudGrid>
                     </MudItem>
 
                     <br/>
                     <br/>
 
-                    <MudItem xs="12" Style="text-align: center"><b>Attached Files</b></MudItem>
-                    <MudItem xs="12">
+                    <MudGrid>
+                    <MudItem xs="6" Style="text-align: center"><b style="color: #045c72;">Attached Files</b></MudItem>
+                    <MudItem xs="6" Style="text-align: center"><b style="color: #045c72;">Documentation for Send Parts</b></MudItem>
+
+                    <MudItem xs="6">
                         @if (pir.Attachments.Count > 0)
                         {
                             <MudGrid>
                                 @foreach (var evidence in pir.Attachments)
                                 {
-                                    <MudItem xs="3">
-                                        <MudPaper Class="mr-5 mt-5">
-                                            <MudItem style="text-align:center" Class="d-flex justify-center flex-column align-content-center align-center">
-                                                @switch (evidence?.ContentType)
-                                                {
-                                                    case "application/pdf":
-                                                                            <img src="Images/pdf.png" Height="70" Width="70" />
-                                                        break;
+                                    <MudItem xs="1" Style="text-align:center" Class="d-flex mt-2">
+                                        @switch (evidence?.ContentType)
+                                        {
+                                            case "application/pdf":
+                                                <MudImage Src="Images/pdf.png" Height="25" Width="25" />
+                                                break;
 
-                                                    case "application/msword":
-                                                        // Para documentos Word con extensión .doc
-                                                                            <img src="Images/doc.png" Height="70" Width="70" />
+                                            case "application/msword":
+                                                // Para documentos Word con extensión .doc
+                                                <MudImage Src="Images/doc.png" Height="25" Width="25" />
 
-                                                        break;
+                                                break;
 
-                                                    case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
-                                                                            <img src="Images/docx.png" Height="70" Width="70" />
+                                            case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+                                                <MudImage Src="Images/docx.png" Height="25" Width="25" />
 
-                                                        // Para documentos Word con extensión .docx
-                                                        break;
+                                                // Para documentos Word con extensión .docx
+                                                break;
 
-                                                    case "application/vnd.ms-powerpoint":
-                                                                            <img src="Images/ppt.png" Height="70" Width="70" />
-                                                        // Para presentaciones PowerPoint con extensión .ppt
-                                                        break;
+                                            case "application/vnd.ms-powerpoint":
+                                                <MudImage Src="Images/ppt.png" Height="25" Width="25" />
+                                                // Para presentaciones PowerPoint con extensión .ppt
+                                                break;
 
-                                                    case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
-                                                                            <img src="Images/pptx.png" Height="70" Width="70" />
+                                            case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+                                                <MudImage Src="Images/pptx.png" Height="25" Width="25" />
 
-                                                        // Para presentaciones PowerPoint con extensión .pptx
-                                                        break;
+                                                // Para presentaciones PowerPoint con extensión .pptx
+                                                break;
 
-                                                    case "application/vnd.ms-excel":
-                                                        // Para hojas de cálculo Excel con extensión .xls
-                                                                            <img src="Images/xls.png" Height="70" Width="70" />
-                                                        break;
+                                            case "application/vnd.ms-excel":
+                                                // Para hojas de cálculo Excel con extensión .xls
+                                                <MudImage Src="Images/xls.png" Height="25" Width="25" />
+                                                break;
 
-                                                    case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
-                                                        // Para hojas de cálculo Excel con extensión .xlsx
-                                                                            <img src="Images/xlsx.png" Height="70" Width="70" />
+                                            case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+                                                // Para hojas de cálculo Excel con extensión .xlsx
+                                                <MudImage Src="Images/xlsx.png" Height="25" Width="25" />
 
-                                                        break;
+                                                break;
 
-                                                    case "image/jpeg":
-                                                                            <img src="Images/jpg.png" Height="70" Width="70" />
+                                            case "image/jpeg":
+                                                <MudImage Src="Images/jpg.png" Height="25" Width="25" />
 
-                                                        // Para imágenes JPEG con extensión .jpg o .jpeg
-                                                        break;
+                                                // Para imágenes JPEG con extensión .jpg o .jpeg
+                                                break;
 
-                                                    case "image/png":
-                                                        // Para imágenes PNG con extensión .png
-                                                                            <img src="Images/png.png" Height="70" Width="70" />
+                                            case "image/png":
+                                                // Para imágenes PNG con extensión .png
+                                                <MudImage Src="Images/png.png" Height="25" Width="25" />
 
-                                                        break;
+                                                break;
 
-                                                    case "image/gif":
-                                                        // Para imágenes GIF con extensión .gif
-                                                                            <img src="Images/gif.png" Height="70" Width="70" />
-                                                        break;
+                                            case "image/gif":
+                                                // Para imágenes GIF con extensión .gif
+                                                <MudImage Src="Images/gif.png" Height="25" Width="25" />
+                                                break;
 
-                                                    default:
-                                                                            <img src="Images/error.png" Height="70" Width="70" />
-                                                        break;
-                                                }
-                                                <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
-                                                    <MudButton @onclick="@(() => DownloadFile(evidence.FileUploadId, evidence?.FileName) )">
-                                                        <MudItem>
-                                                            <MudChip Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@evidence?.FileName" Color="Color.Info" />
-                                                        </MudItem>
-                                                    </MudButton>
-                                                </MudTooltip>
-
-                                            </MudItem>
-                                        </MudPaper>
+                                            default:
+                                                <MudImage src="Images/error.png" Height="25" Width="25" />
+                                                break;
+                                        }
+                                    </MudItem>
+                                    <MudItem xs="11">
+                                        <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Right" Arrow="true" ShowOnFocus="true">
+                                            <MudButton @onclick="@(() => DownloadDocumentationFile(evidence.FileUploadId, evidence?.FileName) )">
+                                                <MudItem>
+                                                    <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@evidence?.FileName" Color="Color.Info" />
+                                                </MudItem>
+                                            </MudButton>
+                                        </MudTooltip>
                                     </MudItem>
                                 }
                             </MudGrid>
@@ -469,106 +464,105 @@
                         {
                             <span>No files uploaded yet</span>
                         }
-                    </MudItem>
-                </MudItem>
+                    </MudItem>                    
 
-                <MudItem xs="12" Style="text-align: center"><b>Documentation for Send Parts</b></MudItem>
-                <MudItem xs="6" Style="max-height: 250px; overflow-y: scroll;">
-                    <tbody>
-                        <tr>
-                            <td class="d-flex" style="flex-direction: row; flex-wrap: wrap; justify-content: flex-start;">
-                                @if (pir.Documentation.Count > 0)
-                                {
-                                    @foreach (var file in pir.Documentation)
+                    <MudItem xs="6">
+                        <tbody>
+                            <tr>
+                                <td class="d-flex" style="flex-direction: row; flex-wrap: wrap; justify-content: flex-start;">
+                                    @if (pir.Documentation.Count > 0)
                                     {
-                                        <MudItem xs="1" Style="text-align:center" Class="d-flex mt-2">
-                                            @switch (file?.ContentType)
-                                            {
-                                                case "application/pdf":
-                                                    <MudImage Src="Images/pdf.png" Height="25" Width="25" />
-                                                    break;
+                                        @foreach (var file in pir.Documentation)
+                                        {
+                                            <MudItem xs="1" Style="text-align:center" Class="d-flex mt-2">
+                                                @switch (file?.ContentType)
+                                                {
+                                                    case "application/pdf":
+                                                        <MudImage Src="Images/pdf.png" Height="25" Width="25" />
+                                                        break;
 
-                                                case "application/msword":
-                                                    // Para documentos Word con extensión .doc
-                                                    <MudImage Src="Images/doc.png" Height="25" Width="25" />
+                                                    case "application/msword":
+                                                        // Para documentos Word con extensión .doc
+                                                        <MudImage Src="Images/doc.png" Height="25" Width="25" />
 
-                                                    break;
+                                                        break;
 
-                                                case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
-                                                    <MudImage Src="Images/docx.png" Height="25" Width="25" />
+                                                    case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+                                                        <MudImage Src="Images/docx.png" Height="25" Width="25" />
 
-                                                    // Para documentos Word con extensión .docx
-                                                    break;
+                                                        // Para documentos Word con extensión .docx
+                                                        break;
 
-                                                case "application/vnd.ms-powerpoint":
-                                                    <MudImage Src="Images/ppt.png" Height="25" Width="25" />
-                                                    // Para presentaciones PowerPoint con extensión .ppt
-                                                    break;
+                                                    case "application/vnd.ms-powerpoint":
+                                                        <MudImage Src="Images/ppt.png" Height="25" Width="25" />
+                                                        // Para presentaciones PowerPoint con extensión .ppt
+                                                        break;
 
-                                                case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
-                                                    <MudImage Src="Images/pptx.png" Height="25" Width="25" />
+                                                    case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+                                                        <MudImage Src="Images/pptx.png" Height="25" Width="25" />
 
-                                                    // Para presentaciones PowerPoint con extensión .pptx
-                                                    break;
+                                                        // Para presentaciones PowerPoint con extensión .pptx
+                                                        break;
 
-                                                case "application/vnd.ms-excel":
-                                                    // Para hojas de cálculo Excel con extensión .xls
-                                                    <MudImage Src="Images/xls.png" Height="25" Width="25" />
-                                                    break;
+                                                    case "application/vnd.ms-excel":
+                                                        // Para hojas de cálculo Excel con extensión .xls
+                                                        <MudImage Src="Images/xls.png" Height="25" Width="25" />
+                                                        break;
 
-                                                case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
-                                                    // Para hojas de cálculo Excel con extensión .xlsx
-                                                    <MudImage Src="Images/xlsx.png" Height="25" Width="25" />
+                                                    case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+                                                        // Para hojas de cálculo Excel con extensión .xlsx
+                                                        <MudImage Src="Images/xlsx.png" Height="25" Width="25" />
 
-                                                    break;
+                                                        break;
 
-                                                case "image/jpeg":
-                                                    <MudImage Src="Images/jpg.png" Height="25" Width="25" />
+                                                    case "image/jpeg":
+                                                        <MudImage Src="Images/jpg.png" Height="25" Width="25" />
 
-                                                    // Para imágenes JPEG con extensión .jpg o .jpeg
-                                                    break;
+                                                        // Para imágenes JPEG con extensión .jpg o .jpeg
+                                                        break;
 
-                                                case "image/png":
-                                                    // Para imágenes PNG con extensión .png
-                                                    <MudImage Src="Images/png.png" Height="25" Width="25" />
+                                                    case "image/png":
+                                                        // Para imágenes PNG con extensión .png
+                                                        <MudImage Src="Images/png.png" Height="25" Width="25" />
 
-                                                    break;
+                                                        break;
 
-                                                case "image/gif":
-                                                    // Para imágenes GIF con extensión .gif
-                                                    <MudImage Src="Images/gif.png" Height="25" Width="25" />
-                                                    break;
+                                                    case "image/gif":
+                                                        // Para imágenes GIF con extensión .gif
+                                                        <MudImage Src="Images/gif.png" Height="25" Width="25" />
+                                                        break;
 
-                                                default:
-                                                    <MudImage src="Images/error.png" Height="25" Width="25" />
-                                                    break;
-                                            }
-                                        </MudItem>
-                                        <MudItem xs="11">
-                                            <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
-                                                <MudButton @onclick="@(() => DownloadDocumentationFile(file.FileUploadId, file?.FileName) )">
-                                                    <MudItem>
-                                                        <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
-                                                    </MudItem>
-                                                </MudButton>
-                                            </MudTooltip>
-                                        </MudItem>
+                                                    default:
+                                                        <MudImage src="Images/error.png" Height="25" Width="25" />
+                                                        break;
+                                                }
+                                            </MudItem>
+                                            <MudItem xs="11">
+                                                <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Right" Arrow="true" ShowOnFocus="true">
+                                                    <MudButton @onclick="@(() => DownloadDocumentationFile(file.FileUploadId, file?.FileName) )">
+                                                        <MudItem>
+                                                            <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
+                                                        </MudItem>
+                                                    </MudButton>
+                                                </MudTooltip>
+                                            </MudItem>
+                                        }
                                     }
-                                }
-                                else
-                                {
-                                    <span>No files uploaded yet</span>
-                                }
-                            </td>
-                        </tr>
-                    </tbody>
-                </MudItem>
+                                    else
+                                    {
+                                        <span>No files uploaded yet</span>
+                                    }
+                                </td>
+                            </tr>
+                        </tbody>
+                    </MudItem>
+                    </MudGrid>
+                    </MudItem>
             </MudGrid>
-        </MudCardContent>
         <MudCardActions>
             <MudButton OnClick=@(() => Done()) Variant="Variant.Filled" Color="Color.Info" Class="ml-auto">Done</MudButton>
         </MudCardActions>
-    </MudCard>
+    </MudContainer>
 
     <MudDialog DisableSidePadding="false" @bind-IsVisible="showQr" Options="closeOnEscapeKey">
         <DialogContent>
