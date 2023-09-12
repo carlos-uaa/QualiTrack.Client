@@ -1,4 +1,5 @@
 ﻿@page "/pir-COMPAS-Revision/{pirID:int}"
+@*@using System.Net;*@
 @inject IPIRService PirService
 @inject IPartsService PartsService
 @inject ICompanyService CompanyService
@@ -461,7 +462,17 @@
                 <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Error" Class="ml-auto">Cancel</MudButton>
                 <MudSpacer/>
             <MudButton OnClick=@(() => NotificateError()) Variant="Variant.Filled" Color="Color.Warning" Class="ml-auto">Reject</MudButton>
-            <MudButton OnClick=@(() => RevisionFinished()) Variant="Variant.Filled" Color="Color.Info" Class="ml-auto">Finish Revision</MudButton>
+            <MudButton OnClick=@(() => RevisionFinished()) Variant="Variant.Filled" Color="Color.Info" Class="ml-auto" Disabled=@DisabledButton>
+                @if (DisabledButton)
+                {
+                    <MudText>Loading</MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Finish Revision</MudText>
+                }
+            </MudButton>
             </MudCardActions>
         </MudCard>
 
@@ -479,7 +490,17 @@
             </MudGrid>
         </DialogContent>
         <DialogActions>
-            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Save">Save</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Save" Disabled=@DisabledReject>
+                @if (DisabledReject)
+                {
+                    <MudText>Loading</MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Save</MudText>
+                }
+            </MudButton>
             <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Close">Cancel</MudButton>
         </DialogActions>
     </MudDialog>
@@ -501,6 +522,9 @@
     public bool dataLoaded = false;
     public bool scrap = false;
     public bool visibleForNoti = false;
+
+    private bool DisabledButton;
+    private bool DisabledReject;
 
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
@@ -551,6 +575,29 @@
             scrap = true;
         }
         company = pir.Company;
+        for (int i = 0; i < pir.Resources.Count; i++)
+        {
+            //try
+            //{
+            //    var request = WebRequest.Create(pir.Resources.ElementAt(i).Uri);
+            //    request.Method = "HEAD";
+            //    using (var response = await request.GetResponseAsync())
+            //    {
+            //        var nothing = response.ContentType.ToLower().StartsWith("image/");
+            //    }
+            //}
+            //catch (Exception e)
+            //{
+            //    Console.WriteLine(e);
+            var name = pir.Resources.ElementAt(i).Uri.Split(new char[] { '/', '\\' }).Last();
+            var b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
+            if (!string.IsNullOrEmpty(b64Uri))
+            {
+                pir.Resources.ElementAt(i).Uri = b64Uri;
+            }
+            //    continue;
+            //}
+        }
     }
 
     public void Cancel()
@@ -577,6 +624,7 @@
 
     public async Task Save()
     {
+        DisabledReject = true;
         await NotiService.CreateNotificationWMessage(notification);
         visibleForNoti = false;
 
@@ -596,6 +644,7 @@
 
     public async Task RevisionFinished()
     {
+        DisabledButton = true;
         Models.PIR_ActionHistory action = new PIR_ActionHistory
         {
             Pir = pir,
@@ -627,6 +676,7 @@
         {
             Snackbar.Add("There was an error finishing the revision ", Severity.Error);
         }
+        DisabledButton = false;
     }
 
     private bool FilterFunc1(Models.ReviewedParts element) => FilterFunc(element, searchString1);

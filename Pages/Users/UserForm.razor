@@ -38,7 +38,17 @@
                 </MudSelect>
             </DialogContent>
             <DialogActions>
-                <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info">@ButtonText</MudButton>
+                <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info" Disabled=@DisabledButton>
+                    @if (DisabledButton)
+                    {
+                        <MudText>Loading</MudText>
+                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                    }
+                    else
+                    {
+                        <MudText>@ButtonText</MudText>
+                    }
+                </MudButton>
                 <DataAnnotationsValidator />
                 <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()">Cancel</MudButton>
             </DialogActions>
@@ -58,6 +68,8 @@ else
     [Parameter] public bool ActionFlag { get; set; } = false;
     [Parameter] public Models.Users user { get; set; } = new Models.Users();
     [Parameter] public List<Models.UserType> types { get; set; } = new List<Models.UserType>();
+
+    private bool DisabledButton;
 
     public int id = 0;
     public bool dataloaded = false;
@@ -81,6 +93,7 @@ else
 
     public async void Submit()
     {
+        DisabledButton = true;
         if (ActionFlag)
         {
             await UserService.UpdateUser(user);
@@ -89,6 +102,7 @@ else
         {
             await UserService.CreateUser(user);
         }
+        DisabledButton = false;
         MudDialog.Close();
     }
 

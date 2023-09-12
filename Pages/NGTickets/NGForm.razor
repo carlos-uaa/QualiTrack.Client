@@ -1,4 +1,5 @@
-﻿@inject INGTicketService TicketService
+﻿@*@using System.Net;*@
+@inject INGTicketService TicketService
 @inject IPartsService PartService
 @inject IUserService UserService
 @inject IFileService FilesServices
@@ -6,6 +7,7 @@
 @inject IDialogService DialogService
 @inject IJSRuntime JS
 
+@if(Loaded){
 <MudDialog DisableSidePadding="false">
     <DialogContent>
         <MudContainer Style="max-height: 70vh; overflow-y: scroll">
@@ -421,12 +423,33 @@
     </DialogContent>
     <DialogActions>
         @if(Ticket.Status == 0){
-            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Draft">Save as Draft</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Draft" Disabled=@DisabledButton>
+                    @if (DisabledButton)
+                    {
+                        <MudText>Loading</MudText>
+                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                    }
+                    else
+                    {
+                        <MudText>Save as Draft</MudText>
+                    }
+                </MudButton>
         }
-        <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Save">@message NG Ticket</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Save" Disabled=@DisabledButton>
+                @if (DisabledButton)
+                {
+                    <MudText>Loading</MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>@message NG Ticket</MudText>
+                }
+            </MudButton>
         <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel">Cancel</MudButton>
     </DialogActions>
 </MudDialog>
+}
 
 @code {
     [CascadingParameter] MudDialogInstance MudDialog { get; set; }
@@ -442,9 +465,13 @@
     private IBrowserFile? NewEvidence { get; set; }
     private bool oldEvidence { get; set; }
 
+    private bool Loaded;
+    private bool DisabledButton;
+
     protected override async Task OnInitializedAsync()
     {
         await LoadData();
+        Loaded = true;
     }
 
     protected async Task LoadData()
@@ -454,12 +481,36 @@
             Ticket = await TicketService.GetSingle(TickID.Value);
             if(Ticket.File4M != null)
                 fileName = new FileToDisplay { name = Ticket.File4M.FileName, ftype = Ticket.File4M.ContentType };
+
+            //try
+            //{
+            //    var request = WebRequest.Create(Ticket.Evidence.Uri);
+            //    request.Method = "HEAD";
+            //    using (var response = await request.GetResponseAsync())
+            //    {
+            //        var nothing = response.ContentType.ToLower().StartsWith("image/");
+            //    }
+            //}
+            //catch (Exception e)
+            //{
+            //    Console.WriteLine(e);
+            if (Ticket.Evidence != null)
+            {
+                var name = Ticket.Evidence.Uri.Split(new char[] { '/', '\\' }).Last();
+                var b64Uri = await FilesServices.RecoverImage(Ticket.TicketID, 1, name);
+                if (!string.IsNullOrEmpty(b64Uri))
+                {
+                    Ticket.Evidence.Uri = b64Uri;
+                }
+            }
+            //}
         }
         if(UpdateFlag){
             message = "Update";
             if (Ticket.Status == 0)
                 message = "Finish";
         }
+
     }
 
     private async Task<IEnumerable<Models.PartMaster>> SearchParts(string search)
@@ -681,6 +732,7 @@
 
     private async Task Draft()
     {
+        DisabledButton = true;
         //Upload the files here
         Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
         //call function upload files
@@ -792,6 +844,7 @@
 
     private async Task Save()
     {
+        DisabledButton = true;
         //Upload the files here
         Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
         //call function upload files

@@ -216,15 +216,22 @@
     {
         DTOs.TicketPaginationDto response = new DTOs.TicketPaginationDto();
 
-        if(current.UserType.Position == 0)
+        if (!ready)
         {
-            response = await TicketService.GetAll(state.Page + 1, state.PageSize, searchString1, filterStart, filterEnd);
+            if (current.UserType.Position == 0)
+            {
+                response = await TicketService.GetAll(state.Page + 1, state.PageSize, searchString1, filterStart, filterEnd);
+            }
+            else if (current.UserType.NgTicketsPermits.Create || current.UserType.NgTicketsExtras.CanAnalyzeNgTickets)
+            {
+                response = await TicketService.GetTicketsByUsr(current.UserID, state.Page + 1, state.PageSize, searchString1, filterStart, filterEnd);
+            }
+            else if (ready || current.UserType.NgTicketsExtras.CanMarkAsPartsMovedToWarehouse)
+            {
+                response = await TicketService.GetAllReady(state.Page + 1, state.PageSize, searchString1, filterStart, filterEnd);
+            }
         }
-        else if(current.UserType.NgTicketsPermits.Create || current.UserType.NgTicketsExtras.CanAnalyzeNgTickets)
-        {
-            response = await TicketService.GetTicketsByUsr(current.UserID, state.Page + 1, state.PageSize, searchString1, filterStart, filterEnd);
-        }
-        else if(ready || current.UserType.NgTicketsExtras.CanMarkAsPartsMovedToWarehouse)
+        else
         {
             response = await TicketService.GetAllReady(state.Page + 1, state.PageSize, searchString1, filterStart, filterEnd);
         }

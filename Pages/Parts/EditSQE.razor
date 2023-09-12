@@ -21,7 +21,17 @@
             </MudSelect>
         </DialogContent>
         <DialogActions>
-            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit">Save</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit" Disabled=@DisabledButton>
+                @if (DisabledButton)
+                {
+                    <MudText>Loading</MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Save</MudText>
+                }
+            </MudButton>
             <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel">Cancel</MudButton>
         </DialogActions>
     </MudDialog>
@@ -34,6 +44,7 @@
 
     public List<Models.Users> users { get; set; }
     private bool dataloaded = false;
+    private bool DisabledButton;
 
     protected override async Task OnInitializedAsync()
     {
@@ -47,6 +58,7 @@
 
     public async void Submit()
     {
+        DisabledButton = true;
         await PartService.UpdateStaff(Part.PartID, id, false);
         MudDialog.Close();
     }

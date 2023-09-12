@@ -95,7 +95,17 @@
                         </ButtonTemplate>
                     </MudFileUpload>
                     <MudToolBar DisableGutters="true" Class="gap-4">
-                        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.CloudUpload" OnClick="Upload" Disabled="@(upload)" Color="Color.Info" Variant="Variant.Filled">Upload</MudButton>
+                        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.CloudUpload" OnClick="Upload" Disabled="@(upload)" Color="Color.Info" Variant="Variant.Filled">
+                            @if (upload)
+                            {
+                                <MudText>Loading</MudText>
+                                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                            }
+                            else
+                            {
+                                <MudText>Upload</MudText>
+                            }
+                        </MudButton>
                         <MudButton Size="Size.Small" OnClick="Clear" Disabled="@(!fileNames.Any() )" Color="Color.Error" Variant="Variant.Filled">Clear</MudButton>
                     </MudToolBar>
                 </MudStack>
@@ -156,6 +166,7 @@
 
     private async Task Upload()
     {
+        upload = true;
         //Upload the files here
         Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
         //call function upload files
@@ -201,10 +212,8 @@
         fileNames.Clear();
         fileNames2.Clear();
         StateHasChanged();
-
-        Cancel();
-
         upload = true;
+        Cancel();
 
     }
 

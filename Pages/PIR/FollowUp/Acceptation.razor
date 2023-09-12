@@ -1,4 +1,5 @@
 ﻿@page "/pir-acceptation/{pirID:int}"
+@*@using System.Net;*@
 @inject IPIRService PirService
 @inject IPartsService PartsService
 @inject ICompanyService CompanyService
@@ -482,7 +483,17 @@
             <MudButton OnClick=@(() => NotificateError()) Variant="Variant.Filled" Color="Color.Warning" Class="ml-3">Reject</MudButton>
             @if (pir.ScrapAt >= 3 && pir.ScrapAt <= 9)
             {
-                <MudButton OnClick=@(() => RevisionFinished()) Variant="Variant.Filled" Color="Color.Info" Class="ml-3">Accept</MudButton>
+                <MudButton OnClick=@(() => RevisionFinished()) Variant="Variant.Filled" Color="Color.Info" Class="ml-3" Disabled=@DisableAccept>
+                    @if (DisableAccept)
+                    {
+                        <MudText>Loading</MudText>
+                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                    }
+                    else
+                    {
+                        <MudText>Accept</MudText>
+                    }
+                </MudButton>
             }
         </MudCardActions>
     </MudCard>
@@ -501,7 +512,17 @@
                 </MudGrid>
             </DialogContent>
             <DialogActions>
-                <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Save">Save</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Save" Disabled=@DisableReject>
+                @if (DisableReject)
+                {
+                    <MudText>Loading</MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Finish</MudText>
+                }
+            </MudButton>
                 <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Close">Cancel</MudButton>
             </DialogActions>
         </MudDialog>
@@ -527,6 +548,9 @@ else
     public bool dataLoaded = false;
     public bool scrap = false;
     public bool visibleForNoti = false;
+
+    public bool DisableReject;
+    public bool DisableAccept;
 
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
@@ -586,6 +610,30 @@ else
             }
         }
         company = await CompanyService.GetCompanyById(pir.Company.CompanyID);
+
+        for(int i = 0; i<pir.Resources.Count;i++)
+        {
+            //try
+            //{
+            //    var request = WebRequest.Create(pir.Resources.ElementAt(i).Uri);
+            //    request.Method = "HEAD";
+            //    using (var response = await request.GetResponseAsync())
+            //    {
+            //        var nothing = response.ContentType.ToLower().StartsWith("image/");
+            //    }
+            //}
+            //catch(Exception e)
+            //{
+            //    Console.WriteLine(e);
+            var name = pir.Resources.ElementAt(i).Uri.Split(new char[] { '/', '\\' }).Last();
+            var b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
+            if (!string.IsNullOrEmpty(b64Uri))
+            {
+                pir.Resources.ElementAt(i).Uri = b64Uri;
+            }
+            //    continue;
+            //}
+        }
     }
 
     public void Cancel()
@@ -612,6 +660,7 @@ else
 
     public async Task Save()
     {
+        DisableReject = true;
         await NotiService.CreateNotificationWMessage(notification);
         visibleForNoti = false;
 
@@ -630,6 +679,7 @@ else
 
     public async Task RevisionFinished()
     {
+        DisableAccept = true;
         Models.PIR_ActionHistory action = new PIR_ActionHistory
             {
                 Pir = pir,
@@ -667,6 +717,7 @@ else
         {
             Snackbar.Add("Error saving the Acceptation ", Severity.Error);
         }
+        DisableAccept = false;
     }
 
     private bool FilterFunc1(Models.ReviewedParts element) => FilterFunc(element, searchString1);

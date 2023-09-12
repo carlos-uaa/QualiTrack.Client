@@ -129,12 +129,12 @@ namespace DigitalPIR.Client.Services.PIRService
             return response.IsSuccessStatusCode;
         }
 
-        public async Task<bool> UpdateStatus(int id, int status)
+        public async Task<bool> UpdateStatus(int id, int status, string? ctrl)
         {
             //var content = new MultipartFormDataContent();
             //content.Add(content: new StringContent(id.ToString(), Encoding.UTF8, "application/json"), name: "PIRID");
             //content.Add(content: new StringContent(status.ToString(), Encoding.UTF8, "application/json"), name: "state");
-            var content = new StringContent($"{{\"PIRID\":{id},\"state\":{status}}}", Encoding.UTF8, "application/json");
+            var content = new StringContent($"{{\"PIRID\":{id},\"state\":{status},\"CtrlNmbr\":\"{ctrl}\"}}", Encoding.UTF8, "application/json");
             var response = await _http.PatchAsync("PIRs",content);
 
             return response.IsSuccessStatusCode;

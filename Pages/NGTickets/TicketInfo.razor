@@ -1,4 +1,5 @@
-﻿@inject INGTicketService TicketService
+﻿@*@using System.Net;*@
+@inject INGTicketService TicketService
 @inject IFileService FilesServices
 @inject ISnackbar Snackbar
 @inject IDialogService DialogService
@@ -254,8 +255,28 @@
     </DialogContent>
     <DialogActions>
         @if(Action){
-            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Accept">Accept</MudButton>
-            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="OpenDialog">Reject</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Accept" Disabled=@DisabledButton>
+                    @if (DisabledButton && !switching)
+                    {
+                        <MudText>Loading</MudText>
+                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                    }
+                    else
+                    {
+                        <MudText>Accept</MudText>
+                    }
+                </MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="OpenDialog" Disabled=@DisabledButton>
+                    @if (DisabledButton && switching)
+                    {
+                        <MudText>Loading</MudText>
+                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                    }
+                    else
+                    {
+                        <MudText>Reject</MudText>
+                    }
+                </MudButton>
         }
         <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel">Close</MudButton>
     </DialogActions>
@@ -275,9 +296,13 @@ else
     private FileToDisplay fileName { get; set; }
 
     private bool loaded;
+    private bool DisabledButton;
+    private bool switching;
 
     private async Task OpenDialog()
     {
+        DisabledButton = true;
+        switching = true;
         var parameters = new DialogParameters();
         parameters.Add("TickID", TickID);
         DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small };
@@ -309,10 +334,34 @@ else
         Ticket = await TicketService.GetSingle(TickID);
         if(Ticket.File4M != null)
             fileName = new FileToDisplay { name = Ticket.File4M.FileName, ftype = Ticket.File4M.ContentType };
+
+        //try
+        //{
+        //    var request = WebRequest.Create(Ticket.Evidence.Uri);
+        //    request.Method = "HEAD";
+        //    using (var response = await request.GetResponseAsync())
+        //    {
+        //        var nothing = response.ContentType.ToLower().StartsWith("image/");
+        //    }
+        //}
+        //catch (Exception e)
+        //{
+        //    Console.WriteLine(e);
+        if(Ticket.Evidence != null){
+            var name = Ticket.Evidence.Uri.Split(new char[] { '/', '\\' }).Last();
+            var b64Uri = await FilesServices.RecoverImage(Ticket.TicketID, 1, name);
+            if (!string.IsNullOrEmpty(b64Uri))
+            {
+                Ticket.Evidence.Uri = b64Uri;
+            }
+        }
+        //}
     }
 
     private async Task Accept()
     {
+        DisabledButton = true;
+        switching = false;
         //Upload the files here
         Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
         //call function upload files

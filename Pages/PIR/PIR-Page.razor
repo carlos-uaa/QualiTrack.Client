@@ -491,7 +491,17 @@
             <MudNumericField T=int Margin="Margin.Dense" Variant="Variant.Text" @bind-Value="@days" />
         </DialogContent>
         <DialogActions>
-            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Save">Save</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Save" Disabled=@DisabledButton>
+                @if (DisabledButton)
+                {
+                    <MudText>Loading</MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Save</MudText>
+                }
+            </MudButton>
             <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Close">Cancel</MudButton>
         </DialogActions>
     </MudDialog>
@@ -502,7 +512,17 @@
         </DialogContent>
         <DialogActions>
             <MudButton OnClick="Close">Cancel</MudButton>
-            <MudButton Color="Color.Info" Variant="Variant.Filled" OnClick="Submit">Yes</MudButton>
+            <MudButton Color="Color.Info" Variant="Variant.Filled" OnClick="Submit" Disabled=@DisabledButton>
+                @if (DisabledButton)
+                {
+                    <MudText>Loading</MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Yes</MudText>
+                }
+            </MudButton>
         </DialogActions>
     </MudDialog>
 }
@@ -567,6 +587,8 @@ else
     private bool filter = false;
     private int table = 0;
     private int escalationDays = 0;
+
+    private bool DisabledButton;
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -1123,6 +1145,7 @@ else
 
     private async Task Save()
     {
+        DisabledButton = true;
         days = days + 1;
         if(await PirService.UpdateLimitDay(pirForDaysRemaining.PIRID, days))
         {
@@ -1135,6 +1158,7 @@ else
         //Pirs.Where(p => p.PIRID == pirForDaysRemaining.PIRID).FirstOrDefault().LimitDate = DateTime.Today.AddDays(days);
         MainTable.ReloadServerData();
         StateHasChanged();
+        DisabledButton = false;
         Close();
     }
     private void Close()
@@ -1148,6 +1172,7 @@ else
 
     private async void Submit()
     {
+        DisabledButton = true;
         if (await PirService.Update3rdLevelEscalation(pirFor3rdEscalation.PIRID, true, LoggedUser.UserID))
         {
             Snackbar.Add("The pir set on 3rd Level Escalation ", Severity.Success);
@@ -1157,6 +1182,7 @@ else
         {
             Snackbar.Add("Something went wrong ", Severity.Error);
         }
+        DisabledButton = false;
         Close();
         StateHasChanged();
     }

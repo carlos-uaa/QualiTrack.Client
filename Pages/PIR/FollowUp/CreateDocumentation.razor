@@ -1,4 +1,5 @@
 ﻿@page "/pir-Create-Documentation/{pirID:int}"
+@*@using System.Net;*@
 @inject IPIRService PirService
 @inject IPartsService PartsService
 @inject ICompanyService CompanyService
@@ -786,7 +787,17 @@
                             </ButtonTemplate>
                         </MudFileUpload>
                         <MudToolBar DisableGutters="true" Class="gap-4">
-                            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.CloudUpload" OnClick="Upload" Disabled="@(upload)" Color="Color.Info" Variant="Variant.Filled">Upload</MudButton>
+                            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.CloudUpload" OnClick="Upload" Disabled="@(upload)" Color="Color.Info" Variant="Variant.Filled">
+                                @if (upload)
+                                {
+                                    <MudText>Loading</MudText>
+                                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                                }
+                                else
+                                {
+                                    <MudText>Upload</MudText>
+                                }
+                            </MudButton>
                             <MudButton Size="Size.Small" OnClick="Clear" Disabled="@(!fileNames.Any() )" Color="Color.Error" Variant="Variant.Filled">Clear</MudButton>
                         </MudToolBar>
                     </MudStack>
@@ -794,7 +805,17 @@
             </MudGrid>
         </DialogContent>
         <DialogActions>
-            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Save" Disabled="@(!pir.Documentation.Any())">Documentation Ready</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Save" Disabled="@(!pir.Documentation.Any() || DisabledButton)">
+                @if (DisabledButton)
+                {
+                    <MudText>Loading</MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Documentation Ready</MudText>
+                }
+            </MudButton>
             <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Close">Cancel</MudButton>
         </DialogActions>
     </MudDialog>
@@ -822,6 +843,8 @@ else
     public bool visibleForNoti = false;
     public bool visibleForDocumentation = false;
     public bool returnSelected = false;
+
+    private bool DisabledButton;
 
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
@@ -881,6 +904,30 @@ else
         }
 
         company = pir.Company;
+
+        for (int i = 0; i < pir.Resources.Count; i++)
+        {
+            //try
+            //{
+            //    var request = WebRequest.Create(pir.Resources.ElementAt(i).Uri);
+            //    request.Method = "HEAD";
+            //    using (var response = await request.GetResponseAsync())
+            //    {
+            //        var nothing = response.ContentType.ToLower().StartsWith("image/");
+            //    }
+            //}
+            //catch (Exception e)
+            //{
+            //    Console.WriteLine(e);
+            var name = pir.Resources.ElementAt(i).Uri.Split(new char[] { '/', '\\' }).Last();
+            var b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
+            if (!string.IsNullOrEmpty(b64Uri))
+            {
+                pir.Resources.ElementAt(i).Uri = b64Uri;
+            }
+            //    continue;
+            //}
+        }
     }
 
     public void Cancel()
@@ -931,6 +978,7 @@ else
 
     public async Task Save()
     {
+        DisabledButton = true;
         Models.PIR_ActionHistory action = new PIR_ActionHistory
             {
                 Pir = pir,
@@ -976,6 +1024,7 @@ else
         {
             Snackbar.Add("There was an error finishing the submit ", Severity.Error);
         }
+        DisabledButton = false;
         Close();
     }
 
@@ -1079,6 +1128,7 @@ else
 
     private async Task Upload()
     {
+        upload = true;
         //Upload the files here
         Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
         //call function upload files

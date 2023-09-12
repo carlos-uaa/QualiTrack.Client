@@ -13,8 +13,18 @@
                 <ValidationMessage For="@(() => Area.IsActive)"></ValidationMessage>*@
             </DialogContent>
             <DialogActions>
-                <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit">@TxtBtn</MudButton>
-                <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel">Cancel</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit" Disabled=@DisabledButton>
+                    @if (DisabledButton)
+                    {
+                        <MudText>Loading</MudText>
+                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                    }
+                    else
+                    {
+                        <MudText>@TxtBtn</MudText>
+                    }
+                </MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel" >Cancel</MudButton>
                 <DataAnnotationsValidator />
             </DialogActions>
         </MudDialog>
@@ -32,6 +42,8 @@
     private bool exist = false;
     private bool dataloaded = false;
 
+    private bool DisabledButton;
+
     protected override async Task OnInitializedAsync()
     {
         await LoadData();
@@ -45,6 +57,7 @@
 
     public async void Submit()
     {
+        DisabledButton = true;
         if (ActionFlag)
         {
             foreach(var area in areas)

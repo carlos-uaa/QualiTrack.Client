@@ -33,7 +33,17 @@
                 <ValidationMessage For="@(() => VehicleModel.Company)" />
             </DialogContent>
             <DialogActions>
-                <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit">@ButtonText</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit" Disabled=@DisabledButton>
+                    @if (DisabledButton)
+                    {
+                        <MudText>Loading</MudText>
+                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                    }
+                    else
+                    {
+                        <MudText>@ButtonText</MudText>
+                    }
+                </MudButton>
                 <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel">Cancel</MudButton>
                 <DataAnnotationsValidator />
             </DialogActions>
@@ -55,9 +65,11 @@ else
     public List<Models.Company> companies { get; set; }
     public int id = 0;
     private bool dataloaded = false;
+    private bool DisabledButton;
 
     public async void Submit()
     {
+        DisabledButton = true;
         if (ActionFlag)
         {
             VehicleModel.Company = companies.Where(p => p.CompanyID == id).FirstOrDefault();
