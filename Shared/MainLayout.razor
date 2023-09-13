@@ -12,7 +12,7 @@
 
 @*@attribute [Authorize]*@
 
-<MudThemeProvider />
+<MudThemeProvider Theme="DigitalPIRTheme" />
 <MudDialogProvider />
 <MudSnackbarProvider />
 
@@ -22,7 +22,7 @@
     </NotAuthorized>
     <Authorized>*@
         <MudLayout>
-            <MudAppBar Elevation="0" Color="Color.Info">
+        <MudAppBar Elevation="0" Style="background-color: #7f7f7f">
             @if (logged)
             {
                 <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" />
@@ -39,7 +39,7 @@
                             Log out
                         </MudMenuItem>
                     </MudMenu>
-                    <MudBadge Visible=@visible Content="@notificationsRemaining" Color="Color.Error" Overlap="true" Class="mx-6 my-4">
+                    <MudBadge Visible=@visible Content="@notificationsRemaining" Color="Color.Info" Overlap="true" Class="mx-6 my-4">
                         <MudIconButton Color="Color.Inherit" Edge="Edge.End" Icon="@Icons.Material.Filled.CircleNotifications" OnClick="OpenDialog" />
                     </MudBadge>
                 }
@@ -65,6 +65,16 @@
 </AuthorizeView>*@
 
 @code {
+    MudTheme DigitalPIRTheme = new MudTheme()
+    {
+        Palette = new Palette()
+        {
+                Info = "#045c72",
+                Background = "#f2f2f2"
+        },
+
+    };
+
     bool _drawerOpen = false;
     public int notificationsRemaining = 0;
     public bool visible = false;

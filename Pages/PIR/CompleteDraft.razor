@@ -24,13 +24,11 @@
 
 @if (dataLoaded)
 {
-    <MudCard>
-        <MudCardHeader></MudCardHeader>
-        <MudCardContent>
-            <MudGrid Justify="Justify.Center" Style="margin-bottom: 20px">
+        <MudContainer>
+            <MudGrid Justify="Justify.Center" Style="margin-bottom: 50px">
                 <MudItem lg="11" md="12" sm="12" xs="12">
                     <MudItem xs="12" sm="12" lg="12" md="12" Style="text-align: center">
-                        <MudText Typo="Typo.h4">
+                    <MudText Typo="Typo.h4">
                             Parts Inspection Report
                         </MudText>
                     </MudItem>
@@ -41,7 +39,7 @@
                                 <MudItem xs="12">
                                     <MudGrid>
                                         <MudItem Class="mt-5" xs="2">
-                                            <label><b>Control Number:</b></label>
+                                            <label><b style="color: #045c72;">Control Number:</b></label>
                                         </MudItem>
                                         <MudItem xs="3">
                                             <MudTextField Disabled=true Variant="Variant.Text" Margin="Margin.Dense" Value="@pir.ControlNumber"></MudTextField>
@@ -52,7 +50,7 @@
                                 <MudItem xs="12">
                                     <MudGrid>
                                         <MudItem Class="mt-5" xs="2">
-                                            <label><b>Model: </b></label>
+                                        <label><b style="color: #045c72;">Model: </b></label>
                                         </MudItem>
                                         <MudItem xs="3">
                                             <MudSelect Error=!modelRequired HelperText="This field is required" HelperTextOnFocus=true T="int" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@modelId" SelectedValuesChanged="setModel">
@@ -72,7 +70,7 @@
                                 <MudItem xs="12">
                                     <MudGrid>
                                         <MudItem Class="mt-5" xs="2">
-                                            <label><b>Status:</b></label>
+                                        <label><b style="color: #045c72;">Status:</b></label>
                                         </MudItem>
                                         <MudItem xs="3">
                                             <MudSelect T="int" Variant="Variant.Text" Margin="Margin.Dense" AnchorOrigin="Origin.TopCenter" @bind-Value="@pir.Status">
@@ -107,7 +105,7 @@
                                 <MudItem xs="12">
                                     <MudGrid>
                                         <MudItem Class="mt-5" xs="2">
-                                            <label><b>Date</b></label><br />
+                                        <label><b style="color: #045c72;">Date</b></label><br />
                                         </MudItem>
                                         <MudItem xs="3">
                                             <MudTextField Disabled=true Variant="Variant.Text" Margin="Margin.Dense" Value="@pir.Date.Value.ToString("dd/MM/yyyy")"></MudTextField>
@@ -135,23 +133,23 @@
                                 <MudCard Outlined=true Elevation="3" Style="padding: 1rem">
                                     <MudGrid>
                                         <MudItem xs="2" Class="mt-6">
-                                            <b>Name: </b>
+                                        <b style="color: #045c72;">Name: </b>
                                         </MudItem>
                                         <MudItem xs="10">
                                             <MudTextField Disabled=true Variant="Variant.Text" Value="@pir.MadeBy.DisplayName" Margin="Margin.Dense" />
                                         </MudItem>
                                         <MudItem xs="2" Class="mt-6">
-                                            <b>Position: </b>
+                                        <b style="color: #045c72;">Position: </b>
                                         </MudItem>
                                         <MudItem xs="10">
                                             <MudTextField Disabled=true Variant="Variant.Text" Value="@pir.MadeBy.JobTitle" Margin="Margin.Dense" />
                                         </MudItem>
                                         <MudDivider Orientation="Orientation.Horizontal" Class="my-1" />
-                                        <MudItem Class="mt-3" xs="2"><b>Compas Staff: </b></MudItem>
+                                    <MudItem Class="mt-3" xs="2"><b style="color: #045c72;">Compas Staff: </b></MudItem>
                                         <MudItem xs="10">
                                             <MudTextField Disabled=true Value="@pir.Staff.DisplayName" Variant="Variant.Text" Margin="Margin.Dense" />
                                         </MudItem>
-                                        <MudItem Class="mt-6" xs="2"><b>@company.Flags.PositionName:</b></MudItem>
+                                    <MudItem Class="mt-6" xs="2"><b style="color: #045c72;">@company.Flags.PositionName:</b></MudItem>
                                         @if(pir.CompanyStaff != null)
                                         {
                                             <MudItem xs="10">
@@ -181,15 +179,15 @@
                             <MudItem Class="pt-3 pb-5" xs="6">
                                 <MudCard Outlined=true Elevation="3" Style="padding: 1rem">
                                     <MudGrid Class="mt-8 mb-7">
-                                        <MudItem xs="2" Class="mt-3"><b>Name: </b></MudItem>
+                                        <MudItem xs="2" Class="mt-3"><b style="color: #045c72;">Name: </b></MudItem>
                                         <MudItem xs="10">
                                             <MudTextField Disabled=true Variant="Variant.Text" Value="@pir.Supplier.SupplierName" Margin="Margin.Dense" />
                                         </MudItem>
-                                        <MudItem xs="2" Class="mt-3"><b>ID: </b></MudItem>
+                                        <MudItem xs="2" Class="mt-3"><b style="color: #045c72;">ID: </b></MudItem>
                                         <MudItem xs="10">
                                             <MudTextField Disabled=true Variant="Variant.Text" Value="@pir.Supplier.SupplierNumber" Margin="Margin.Dense" />
                                         </MudItem>
-                                        <MudItem xs="2" Class="mt-3"><b>Country: </b></MudItem>
+                                    <MudItem xs="2" Class="mt-3"><b style="color: #045c72;">Country: </b></MudItem>
                                         <MudItem xs="10">
                                             <MudTextField Disabled=true Variant="Variant.Text" Value="@pir.Supplier.CountryCode" Margin="Margin.Dense" />
                                         </MudItem>
@@ -206,23 +204,23 @@
                             <MudItem xs="6">
                                 <MudCard Outlined=true Elevation="3" Style="padding: 1rem">
                                     <MudGrid Class="mt-8 mb-5">
-                                        <MudItem xs="12" Style="text-align: start"><b>Inspection Detail at Table Below</b></MudItem>
+                                    <MudItem xs="12" Style="text-align: start"><b style="color: #045c72;">Inspection Detail at Table Below</b></MudItem>
 
                                         <table class="styled-table ml-2">
 
                                             <thead>
                                                 <tr>
-                                                    <MudTh Style="background-color: #2196f3ff; color: #ffffff !important"><b></b></MudTh>
-                                                    <MudTh Style="background-color: #2196f3ff; color: #ffffff !important"><b>Inspected</b></MudTh>
-                                                    <MudTh Style="background-color: #2196f3ff; color: #ffffff !important"><b>Repair</b></MudTh>
-                                                    <MudTh Style="background-color: #2196f3ff; color: #ffffff !important"><b>Scrap</b></MudTh>
-                                                    <MudTh Style="background-color: #2196f3ff; color: #ffffff !important"><b>Accepted</b></MudTh>
+                                                    <MudTh Style="background-color: #045c72; color: #ffffff !important"><b></b></MudTh>
+                                                    <MudTh Style="background-color: #045c72; color: #ffffff !important"><b>Inspected</b></MudTh>
+                                                    <MudTh Style="background-color: #045c72; color: #ffffff !important"><b>Repair</b></MudTh>
+                                                    <MudTh Style="background-color: #045c72; color: #ffffff !important"><b>Scrap</b></MudTh>
+                                                    <MudTh Style="background-color: #045c72; color: #ffffff !important"><b>Accepted</b></MudTh>
                                                 </tr>
                                             </thead>
 
                                             <tbody>
                                                 <tr>
-                                                    <MudTd Style="text-align: center"><b>Total:</b></MudTd>
+                                                <MudTd Style="text-align: center"><b style="color: #045c72;">Total:</b></MudTd>
                                                     <MudTd><MudTextField Disabled=true @bind-Value="@Inspected" Variant="Variant.Text" Margin="Margin.Dense" /></MudTd>
                                                     <MudTd><MudTextField Disabled=true @bind-Value="@Reworked" Variant="Variant.Text" Margin="Margin.Dense" /></MudTd>
                                                     <MudTd><MudTextField Disabled=true @bind-Value="@Rejected" Variant="Variant.Text" Margin="Margin.Dense" /></MudTd>
@@ -236,7 +234,7 @@
                             <MudItem Class="mt-0" xs="6">
                                 <MudCard Outlined=true Elevation="3" Style="padding: 1rem">
                                     <MudGrid Class="mt-1">
-                                        <MudItem Class="mt-6" xs="3"><b>Defect</b></MudItem>
+                                    <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Defect</b></MudItem>
                                         <MudItem xs="9">
                                             <MudSelect Error=!defectRequired HelperText="This field is required" HelperTextOnFocus=true T="int" InputMode="InputMode.text" Variant="Variant.Text" AnchorOrigin="Origin.CenterCenter" @bind-Value="@defectid" SelectedValuesChanged="setDefect">
                                                 <MudSelectItem Disabled="true" Value="0">Select the Defect</MudSelectItem>
@@ -252,9 +250,9 @@
                                                 }
                                             </MudSelect>
                                         </MudItem>
-                                        <MudItem Class="mt-6" xs="3"><b>Concern</b></MudItem>
+                                        <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Concern</b></MudItem>
                                         <MudItem xs="9"><MudTextField Error=!descriptionRequired HelperText="This field is required" HelperTextOnFocus=true @bind-Value="@pir.DefectDescription" Variant="Variant.Text" Margin="Margin.Dense" /></MudItem>
-                                        <MudItem Class="mt-6" xs="3"><b>Area Detected</b></MudItem>
+                                    <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Area Detected</b></MudItem>
                                         <MudItem xs="9">
                                             <MudSelect Error=!areaRequired HelperText="This field is required" HelperTextOnFocus=true T="int" InputMode="InputMode.text" Variant="Variant.Text" AnchorOrigin="Origin.CenterCenter" @bind-Value="@areaId" SelectedValuesChanged="setArea">
                                                 <MudSelectItem Disabled="true" Value="0">Select the Area</MudSelectItem>
@@ -281,7 +279,7 @@
 
                     <MudItem xs="12">
                         <MudGrid Justify="Justify.Center">
-                            <MudItem xs="12" Style="text-align: center"><b>Evidence Of Technical Analysis</b></MudItem>
+                        <MudItem xs="12" Style="text-align: center"><b style="color: #045c72;">Evidence Of Technical Analysis</b></MudItem>
                             <MudItem xs="3">
                                 <MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="UploadFiles">
                                     <ButtonTemplate Context="fileContext">
@@ -350,7 +348,7 @@
                     <br />
                     <br />
 
-                    <MudItem xs="11" Style="text-align: center"><b>Reviewed Parts</b></MudItem>
+                <MudItem xs="11" Style="text-align: center"><b style="color: #045c72;">Reviewed Parts</b></MudItem>
                     <MudItem xs="12">
                         <MudTable Items="@pir.Parts" Dense=true Striped=true SortLabel="SortBy" Filter="new Func<Models.ReviewedParts,bool>(FilterFunc1)" Class="styled-table">
                             <HeaderContent>
@@ -417,8 +415,8 @@
                             <MudItem xs="6">
                                 <MudCard Outlined=true Elevation="3" Style="padding: 1rem">
                                     <MudGrid>
-                                        <MudItem xs="6"><b>Concept</b></MudItem>
-                                        <MudItem xs="6"><b>Quantity</b></MudItem>
+                                        <MudItem xs="6"><b style="color: #045c72;">Concept</b></MudItem>
+                                        <MudItem xs="6"><b style="color: #045c72;">Quantity</b></MudItem>
 
                                         <MudItem xs="6"><b>Inspection Fee</b></MudItem>
                                         <MudItem xs="3"><b><MudNumericField T=int Margin="Margin.Dense" Variant="Variant.Text" @bind-Value="@pir.InspectionTime" /></b></MudItem>
@@ -466,7 +464,7 @@
                     <br />
                     <br />
 
-                    <MudItem xs="12" Style="text-align: center"><b>Attached Files</b></MudItem>
+                <MudItem xs="12" Style="text-align: center"><b style="color: #045c72;">Attached Files</b></MudItem>
                     <MudItem xs="12">
                         @if (pir.Attachments.Count > 0)
                         {
@@ -665,7 +663,7 @@
                     </MudItem>
                 </MudItem>
             </MudGrid>
-        </MudCardContent>
+        </MudContainer>
         <MudCardActions>
             <MudButton Class="mr-2" OnClick=@(() => Done()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Success" Disabled=@DisabledButtons>
                 @if (DisabledFinish)
@@ -692,7 +690,6 @@
             <MudSpacer/>
             <MudButton Class="mr-2" OnClick=@(() => Cancel()) ButtonType="ButtonType.Reset" Variant="Variant.Outlined" Color="Color.Error">Cancel</MudButton>
         </MudCardActions>
-    </MudCard>
 
 
     <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForPartsEdit" Options="closeOnEscapeKey">
@@ -1224,10 +1221,17 @@
         }
         else
         {
-            foreach (var field in importantFields.Where(f => f.Value == true))
+            if(pir.Parts.Count() == 0)
             {
-                string emptyField = field.Key;
-                SnackbarService.Add($"The field -{emptyField}- is empty. Please verify again ", Severity.Warning);
+                SnackbarService.Add($"The Reviewed Parts table is empty. Please verify again ", Severity.Warning);
+            }
+            else
+            {
+                foreach (var field in importantFields.Where(f => f.Value == true))
+                {
+                    string emptyField = field.Key;
+                    SnackbarService.Add($"The field -{emptyField}- is empty. Please verify again ", Severity.Warning);
+                }
             }
         }
         DisabledButtons = DisabledFinish = false;
