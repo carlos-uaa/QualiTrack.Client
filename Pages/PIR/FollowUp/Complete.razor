@@ -562,7 +562,17 @@
         <MudCardActions>
             <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Error" Class="ml-auto">Cancel</MudButton>
             <MudSpacer />
-            <MudButton OnClick=@(() => RevisionFinished()) Variant="Variant.Filled" Color="Color.Info" Class="ml-auto">Complete</MudButton>
+            <MudButton OnClick=@(() => RevisionFinished()) Variant="Variant.Filled" Color="Color.Info" Class="ml-auto" Disabled=@DisabledButton>
+                @if (DisabledButton)
+                {
+                    <MudText>Loading</MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Complete</MudText>
+                }
+            </MudButton>
         </MudCardActions>
     </MudContainer>
             
@@ -689,6 +699,7 @@
         {
             Snackbar.Add("Error in the Complete process ", Severity.Error);
         }
+        DisabledButton = false;
     }
 
     private bool FilterFunc1(Models.ReviewedParts element) => FilterFunc(element, searchString1);
