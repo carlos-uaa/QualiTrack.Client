@@ -424,7 +424,7 @@
     <DialogActions>
         @if(Ticket.Status == 0){
                 <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Draft" Disabled=@DisabledButton>
-                    @if (DisabledButton)
+                    @if (DisabledDraft)
                     {
                         <MudText>Loading</MudText>
                         <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
@@ -435,17 +435,17 @@
                     }
                 </MudButton>
         }
-            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Save" Disabled=@DisabledButton>
-                @if (DisabledButton)
-                {
-                    <MudText>Loading</MudText>
-                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
-                }
-                else
-                {
-                    <MudText>@message NG Ticket</MudText>
-                }
-            </MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Save" Disabled=@DisabledButton>
+            @if (DisabledFinish)
+            {
+                <MudText>Loading</MudText>
+                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+            }
+            else
+            {
+                <MudText>@message NG Ticket</MudText>
+            }
+        </MudButton>
         <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel">Cancel</MudButton>
     </DialogActions>
 </MudDialog>
@@ -467,6 +467,8 @@
 
     private bool Loaded;
     private bool DisabledButton;
+    private bool DisabledDraft;
+    private bool DisabledFinish;
 
     protected override async Task OnInitializedAsync()
     {
@@ -732,7 +734,7 @@
 
     private async Task Draft()
     {
-        DisabledButton = true;
+        DisabledButton = DisabledDraft = true;
         //Upload the files here
         Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
         //call function upload files
@@ -836,6 +838,8 @@
         fileNames2.Clear();
         StateHasChanged();
 
+        DisabledButton = DisabledDraft = false;
+
         MudDialog.Close();
 
         upload = true;
@@ -844,7 +848,7 @@
 
     private async Task Save()
     {
-        DisabledButton = true;
+        DisabledButton = DisabledFinish = true;
         //Upload the files here
         Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
         //call function upload files
@@ -855,6 +859,7 @@
         {
             Snackbar.Configuration.MaxDisplayedSnackbars = 10;
             Snackbar.Add($"You need to upload a photographic evidence", Severity.Warning);
+            DisabledButton = DisabledFinish = false;
             return;
         }
 
@@ -879,6 +884,7 @@
         {
             Snackbar.Configuration.MaxDisplayedSnackbars = 10;
             Snackbar.Add($"You need to upload a 4M file", Severity.Warning);
+            DisabledButton = DisabledFinish = false;
             return;
         }
 
@@ -921,6 +927,7 @@
         {
             Snackbar.Configuration.MaxDisplayedSnackbars = 10;
             Snackbar.Add($"You need to select a Part", Severity.Warning);
+            DisabledButton = DisabledFinish = false;
             return;
         }
 
@@ -931,6 +938,7 @@
         {
             Snackbar.Configuration.MaxDisplayedSnackbars = 10;
             Snackbar.Add($"You need to select a User to send the ticket to", Severity.Warning);
+            DisabledButton = DisabledFinish = false;
             return;
         }
 
@@ -969,13 +977,15 @@
             Snackbar.Add($"Failed to save NGTicket", Severity.Error);
         }
 
+
+        upload = true;
+        DisabledButton = DisabledFinish = false;
         fileNames.Clear();
         fileNames2.Clear();
         StateHasChanged();
 
         MudDialog.Close();
 
-        upload = true;
 
     }
 

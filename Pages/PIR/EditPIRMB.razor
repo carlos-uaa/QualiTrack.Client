@@ -612,7 +612,7 @@
                                 </MudFileUpload>
                                 <MudToolBar DisableGutters="true" Class="gap-4">
                                     <MudButton StartIcon="@Icons.Material.Filled.CloudUpload" OnClick="Upload" Disabled="@(upload)" Color="Color.Info" Variant="Variant.Filled">
-                                        @if (upload)
+                                        @if (LoadingFlag)
                                         {
                                             <MudText>Loading</MudText>
                                             <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
@@ -813,6 +813,7 @@ else
     private int Inspected;
 
     private bool DisabledButton;
+    private bool LoadingFlag;
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
         {
@@ -1310,7 +1311,7 @@ else
 
     private async Task Upload()
     {
-        upload = true;
+        upload = LoadingFlag = true;
         //Upload the files here
         SnackbarService.Configuration.PositionClass = Defaults.Classes.Position.TopCenter;
         //call function upload files
@@ -1347,7 +1348,7 @@ else
         fileNames.Clear();
         fileNames2.Clear();
         pir = await PirService.GetPIRById(pirID);
-        upload = false;
+        upload = LoadingFlag = false;
         StateHasChanged();
 
 

@@ -96,7 +96,7 @@
                     </MudFileUpload>
                     <MudToolBar DisableGutters="true" Class="gap-4">
                         <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.CloudUpload" OnClick="Upload" Disabled="@(upload)" Color="Color.Info" Variant="Variant.Filled">
-                            @if (upload)
+                            @if (LoadingFlag)
                             {
                                 <MudText>Loading</MudText>
                                 <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
@@ -132,6 +132,7 @@
     private long maxFileSize = long.MaxValue;
 
     private bool upload = true;
+    private bool LoadingFlag;
 
     private void OnInputFileChanged(InputFileChangeEventArgs e)
     {
@@ -166,7 +167,7 @@
 
     private async Task Upload()
     {
-        upload = true;
+        upload = LoadingFlag = true;
         //Upload the files here
         Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
         //call function upload files
@@ -212,7 +213,7 @@
         fileNames.Clear();
         fileNames2.Clear();
         StateHasChanged();
-        upload = true;
+        upload = LoadingFlag = false;
         Cancel();
 
     }
