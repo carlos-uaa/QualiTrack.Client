@@ -835,7 +835,8 @@
         {"MCStaff", false},
         {"Defect", false},
         {"Area", false},
-        {"Defect Description", false}
+        {"Defect Description", false},
+        {"Evidence", false}
     };
     //private List<Models.PIR> pirs { get; set; }
     //private List<Models.PartMaster> parts { get; set; }
@@ -1032,6 +1033,7 @@
         importantFields["Defect"] = false;
         importantFields["Area"] = false;
         importantFields["Defect Description"] = false;
+        importantFields["Evidence"] = false;
 
         if (!scrap)
         {
@@ -1081,6 +1083,12 @@
         }
         else{
             rvdParts = JsonSerializer.Serialize(parts);
+        }
+
+        if (pir.Resources.Count <= 0)
+        {
+            importantFields["Evidence"] = true;
+            nullables++;
         }
 
 
@@ -1230,7 +1238,7 @@
                 foreach (var field in importantFields.Where(f => f.Value == true))
                 {
                     string emptyField = field.Key;
-                    SnackbarService.Add($"The field -{emptyField}- is empty. Please verify again ", Severity.Warning);
+                    SnackbarService.Add($"The -{emptyField}- is empty. Please verify again ", Severity.Warning);
                 }
             }
         }

@@ -581,6 +581,7 @@
         <MudCardActions>
             <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Error" Class="ml-2">Cancel</MudButton>
             <MudSpacer />
+            <MudButton OnClick=@(() => NotificateError()) Variant="Variant.Filled" Color="Color.Warning" Class="ml-3">Reject</MudButton>
             @if (pir.ScrapAt >= 3 && pir.ScrapAt <= 9)
             {
                 <MudButton OnClick=@(() => RevisionFinished()) Variant="Variant.Filled" Color="Color.Info" Class="ml-3" Disabled=@DisableAccept>
