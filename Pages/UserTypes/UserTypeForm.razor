@@ -149,7 +149,17 @@
                 }
             </DialogContent>
             <DialogActions>
-                <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info" OnClick="Submit">@ButtonText</MudButton>
+                <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info" OnClick="Submit" Disabled=@DisabledButton>
+                    @if (DisabledButton)
+                    {
+                        <MudText>Loading</MudText>
+                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                    }
+                    else
+                    {
+                        <MudText>@ButtonText</MudText>
+                    }
+                </MudButton>
                 <DataAnnotationsValidator />
                 <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()">Cancel</MudButton>
             </DialogActions>
@@ -167,6 +177,8 @@
     [Parameter] public List<Models.Supplier> suppliers { get; set; }
 
     public bool useTemplate = true;
+
+    public bool DisabledButton;
 
     public int? template { get; set; } = null;
 
@@ -350,6 +362,7 @@
 
     public async void Submit()
     {
+        DisabledButton = true;
         if (useTemplate)
         {
             if(template != null)
@@ -359,6 +372,7 @@
             else
             {
                 SnackbarService.Add("Select a Template", Severity.Warning);
+                DisabledButton = false;
                 return;
             }
         }
@@ -366,11 +380,13 @@
         {
             case -1:
                 SnackbarService.Add("Select a valid Position", Severity.Warning);
+                DisabledButton = false;
                 return;
             case 3: 
                 if(compId == 0)
                 {
                     SnackbarService.Add("Select a Company", Severity.Warning);
+                    DisabledButton = false;
                     return;
                 }
 
@@ -380,6 +396,7 @@
                 if (supId == 0)
                 {
                     SnackbarService.Add("Select a Supplier", Severity.Warning);
+                    DisabledButton = false;
                     return;
                 }
 
@@ -395,6 +412,7 @@
             type.isPermited = true;
             await UserService.CreateUserType(type);
         }
+        DisabledButton = false;
         MudDialog.Close();
     }
 

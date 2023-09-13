@@ -21,7 +21,17 @@
             </MudContainer>
         </DialogContent>
         <DialogActions>
-            <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info" OnClick="Submit">@ButtonText</MudButton>
+            <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info" OnClick="Submit" Disabled=@DisabledButton>
+                @if (DisabledButton)
+                {
+                    <MudText>Loading</MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>@ButtonText</MudText>
+                }
+            </MudButton>
             <DataAnnotationsValidator />
             <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()">Cancel</MudButton>
         </DialogActions>
@@ -38,8 +48,11 @@
 
     public ContactsForm contactsForm { get; set; }
 
+    private bool DisabledButton;
+
     public async void Submit()
     {
+        DisabledButton = true;
         if (supplier.Contacts != null)
         {
             if (supplier.Contacts.Contacts.Count != 1 || supplier.Contacts.Contacts.FirstOrDefault().UserID != 0)
@@ -62,6 +75,7 @@
             supplier.Contacts = contactsForm.contact;
             await SupplierService.CreateSupplier(supplier);
         }
+        DisabledButton = false;
         MudDialog.Close();
     }
 

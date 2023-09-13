@@ -8,7 +8,17 @@
         <MudTextField Label="Message" Variant="Variant.Text" @bind-Value="@message" />
     </DialogContent>
     <DialogActions>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Submit" Class="px-10">Reject</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Submit" Class="px-10" Disabled=@DisabledButton>
+            @if (DisabledButton)
+            {
+                <MudText>Loading</MudText>
+                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+            }
+            else
+            {
+                <MudText>Reject</MudText>
+            }
+        </MudButton>
     </DialogActions>
 </MudDialog>
 
@@ -20,6 +30,7 @@
     private Models.NGTicket Ticket { get; set; } = new NGTicket();
     private bool loaded;
     private string message;
+    private bool DisabledButton;
 
     protected override async Task OnInitializedAsync()
     {
@@ -35,6 +46,7 @@
 
     private async Task Submit()
     {
+        DisabledButton = true;
         //Upload the files here
         Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
         //call function upload files

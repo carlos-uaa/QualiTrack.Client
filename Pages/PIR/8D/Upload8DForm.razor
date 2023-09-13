@@ -98,7 +98,17 @@
         </MudItem>
     </DialogContent>
     <DialogActions>
-        <MudButton Color="Color.Info" OnClick="@(() => UploadFiles())" ButtonType="ButtonType.Submit" Variant="Variant.Filled">Upload File</MudButton>
+        <MudButton Color="Color.Info" OnClick="@(() => UploadFiles())" ButtonType="ButtonType.Submit" Variant="Variant.Filled" Disabled=@DisabledButton>
+            @if (DisabledButton)
+            {
+                <MudText>Loading</MudText>
+                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+            }
+            else
+            {
+                <MudText>Upload File</MudText>
+            }
+        </MudButton>
         <MudButton Color="Color.Error" OnClick="Cancel" Variant="Variant.Filled">Cancel</MudButton>
     </DialogActions>
 </MudDialog>
@@ -109,9 +119,11 @@
     [Parameter] public bool ChangeState { get; set; }
 
     public IBrowserFile Files { get; set; }
+    private bool DisabledButton;
 
     private async void UploadFiles()
     {
+        DisabledButton = true;
         using var content = new MultipartFormDataContent();
 
 

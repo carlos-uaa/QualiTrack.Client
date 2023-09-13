@@ -33,7 +33,17 @@
         </ButtonTemplate>
     </MudFileUpload>
     <MudToolBar DisableGutters="true" Class="gap-4">
-        <MudButton OnClick="Upload" Disabled="@(!fileNames.Any())" Color="Color.Info" Variant="Variant.Filled">Upload</MudButton>
+        <MudButton OnClick="Upload" Disabled="@(!fileNames.Any()||DisabledButton)" Color="Color.Info" Variant="Variant.Filled">
+            @if (DisabledButton)
+            {
+                <MudText>Loading</MudText>
+                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+            }
+            else
+            {
+                <MudText>Upload</MudText>
+            }
+        </MudButton>
         <MudButton OnClick="Clear" Disabled="@(!fileNames.Any())" Color="Color.Error" Variant="Variant.Filled">Clear</MudButton>
         <MudSpacer />
         <MudButton @onclick="@(() => OpenContentDialog(DataTable))" StartIcon="@Icons.Material.Filled.FileOpen" Color="Color.Primary" Size="Size.Small" Disabled="@(!fileNames.Any())">See content</MudButton>
@@ -48,6 +58,8 @@
     private List<string> flags = new List<string>();
 
     private List<List<string>> DataTable = new List<List<string>>();
+
+    private bool DisabledButton;
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -196,6 +208,7 @@
 
     private async void Upload()
     {
+        DisabledButton = true;
         using var content = new MultipartFormDataContent();
 
         var fileContent = new StreamContent(browserFile.OpenReadStream(509600000));

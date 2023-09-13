@@ -410,9 +410,29 @@
                 <br>
                 <br>
 
-                <MudButton OnClick=@(async () => await Submit()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Success" Class="mr-2">Create PIR</MudButton>
+                <MudButton OnClick=@(async () => await Submit()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Success" Class="mr-2" Disabled=@DisabledButtons>
+                    @if (DisabledFinish)
+                    {
+                        <MudText>Loading</MudText>
+                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                    }
+                    else
+                    {
+                        <MudText>Create PIR</MudText>
+                    }
+                </MudButton>
                 <DataAnnotationsValidator />
-                <MudButton OnClick=@(async () => await SubmitAsDraft()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Info" Class="mr-2">Save as draft</MudButton>
+                <MudButton OnClick=@(async () => await SubmitAsDraft()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Info" Class="mr-2" Disabled=@DisabledButtons>
+                    @if (DisabledDraft)
+                    {
+                        <MudText>Loading</MudText>
+                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                    }
+                    else
+                    {
+                        <MudText>Save as draft</MudText>
+                    }
+                </MudButton>
                 <MudButton OnClick=@(() => Cancel()) ButtonType="ButtonType.Reset" Variant="Variant.Outlined" Color="Color.Error" Class="mr-2">Cancel</MudButton>
             </MudItem>
         </MudGrid>
@@ -511,6 +531,10 @@
     [Parameter]public Models.PIR pir { get; set; } = new Models.PIR();
     [Parameter]public EventCallback OnValidSubmit { get; set; }
     [Parameter]public int companyid { get; set; }
+
+    private bool DisabledButtons;
+    private bool DisabledFinish;
+    private bool DisabledDraft;
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -686,6 +710,7 @@
 
     public async Task Submit()
     {
+        DisabledButtons = DisabledFinish = true;
         importantFields["Model"] = false;
         importantFields["MCStaff"] = false;
         importantFields["Defect"] = false;
@@ -884,7 +909,7 @@
                 Snackbar.Add($"The field -{emptyField}- is empty. Please verify again ", Severity.Warning);
             }
         }
-
+        DisabledButtons = DisabledFinish = false;
         //PirService.CreatePIR(pir);
 
         //NotiService.CreateNotification(notification);
@@ -892,7 +917,7 @@
 
     public async Task SubmitAsDraft()
     {
-
+        DisabledButtons = DisabledDraft = true;
 
         pir.TotalTally.Inspected = Inspected;
         pir.TotalTally.Reworked_Scraped = Reworked_Scraped;
@@ -1051,6 +1076,7 @@
             Snackbar.Add("Something went wrong", Severity.Error);
         }
 
+        DisabledButtons = DisabledDraft = false;
         //PirService.CreatePIR(pir);
 
         //NotiService.CreateNotification(notification);

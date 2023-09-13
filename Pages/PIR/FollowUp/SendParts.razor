@@ -1,4 +1,5 @@
 ﻿@page "/pir-Send-Parts/{pirID:int}"
+@*@using System.Net;*@
 @inject IPIRService PirService
 @inject IPartsService PartsService
 @inject ICompanyService CompanyService
@@ -587,6 +588,7 @@
     public bool visibleForNoti = false;
 
     private Models.Users Logged;
+    private bool DisabledButton;
 
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
@@ -637,6 +639,29 @@
             scrap = true;
         }
         company = pir.Company;
+        for (int i = 0; i < pir.Resources.Count; i++)
+        {
+            //try
+            //{
+            //    var request = WebRequest.Create(pir.Resources.ElementAt(i).Uri);
+            //    request.Method = "HEAD";
+            //    using (var response = await request.GetResponseAsync())
+            //    {
+            //        var nothing = response.ContentType.ToLower().StartsWith("image/");
+            //    }
+            //}
+            //catch (Exception e)
+            //{
+            //    Console.WriteLine(e);
+                var name = pir.Resources.ElementAt(i).Uri.Split(new char[] { '/', '\\' }).Last();
+                var b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
+                if (!string.IsNullOrEmpty(b64Uri))
+                {
+                    pir.Resources.ElementAt(i).Uri = b64Uri;
+                }
+            //    continue;
+            //}
+        }
     }
 
     public void Cancel()
@@ -646,7 +671,7 @@
 
     public async Task RevisionFinished()
     {
-
+        DisabledButton = true;
         Models.PIR_ActionHistory action = new PIR_ActionHistory
         {
             Pir = pir,
@@ -686,6 +711,7 @@
         {
             Snackbar.Add("Error changing the Status to Parts Sent ", Severity.Error);
         }
+        DisabledButton = false;
     }
 
     private bool FilterFunc1(Models.ReviewedParts element) => FilterFunc(element, searchString1);
@@ -723,7 +749,7 @@
 
     private async Task DownloadDocumentationFile(int fileId, string filename)
     {
-        await FilesServices.DownloadFileEvidence(fileId, filename, 4, pir.Company.Flags.DocumentationName);
+        await FilesServices.DownloadFileEvidence(fileId, filename, 4, $"{pir.Company.Flags.DocumentationName}\\{pir.ControlNumber}");
     }
 }
 

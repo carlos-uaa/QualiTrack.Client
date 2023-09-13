@@ -112,7 +112,17 @@
             <MudCardActions>
                 <MudGrid>
                     <MudItem xs="3">
-                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Info">@ButtonText</MudButton>
+                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Info" Disabled=@DisabledButton>
+                            @if (DisabledButton)
+                            {
+                                <MudText>Loading</MudText>
+                                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                            }
+                            else
+                            {
+                                <MudText>@ButtonText</MudText>
+                            }
+                        </MudButton>
                     </MudItem>
                     <MudItem xs="3">
                         <MudButton ButtonType="ButtonType.Reset" Variant="Variant.Outlined" OnClick="Cancel" Color="Color.Error">Cancel</MudButton>
@@ -148,6 +158,7 @@ else
     public int companyid;
 
     private bool dataloaded = false;
+    private bool DisabledButton;
 
     protected override async Task OnInitializedAsync()
     {
@@ -193,6 +204,7 @@ else
 
     async Task PostValidations()
     {
+        DisabledButton = true;
         string message = string.Empty;
         bool error = false;
         if(modelid == 0 && !error)
@@ -223,6 +235,7 @@ else
         if (error)
         {
             Snackbar.Add($"The {message} field needs to be filled", Severity.Warning);
+            DisabledButton = false;
             return;
         }
 

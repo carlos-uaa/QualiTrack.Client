@@ -1,4 +1,5 @@
 ﻿@page "/pir-info/{pirID:int}"
+@*@using System.Net;*@
 @inject IPIRService PirService
 @inject IPartsService PartsService
 @inject ICompanyService CompanyService
@@ -641,6 +642,31 @@
             scrap = true;
         }
         company = pir.Company;
+
+        for(int i = 0; i<pir.Resources.Count;i++)
+        {
+            //try
+            //{
+            //    var request = WebRequest.Create(pir.Resources.ElementAt(i).Uri);
+            //    request.Method = "HEAD";
+            //    using (var response = await request.GetResponseAsync())
+            //    {
+            //        var nothing = response.ContentType.ToLower().StartsWith("image/");
+            //    }
+            //}
+            //catch(Exception e)
+            //{
+                //Console.WriteLine(e);
+                var name = pir.Resources.ElementAt(i).Uri.Split(new char[] { '/', '\\' }).Last();
+                var b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
+                if (!string.IsNullOrEmpty(b64Uri))
+                {
+                    pir.Resources.ElementAt(i).Uri = b64Uri;
+                }
+            //    continue;
+            //}
+        }
+
     }
 
     public void Done()
@@ -699,6 +725,6 @@
     }
     private async Task DownloadDocumentationFile(int fileId, string filename)
     {
-        await FilesServices.DownloadFileEvidence(fileId, filename, 4, pir.Company.Flags.DocumentationName);
+        await FilesServices.DownloadFileEvidence(fileId, filename, 4, $"{pir.Company.Flags.DocumentationName}\\{pir.ControlNumber}");
     }
 }

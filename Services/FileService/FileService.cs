@@ -39,6 +39,21 @@ namespace DigitalPIR.Client.Services.FileService
             }
         }
 
+        public async Task<string?> RecoverImage(int rel, int type, string name)
+        {
+            var response = await _http.GetAsync($"Files/Recover/{rel}?type={type}&&filename={name}");
+            if (response.IsSuccessStatusCode)
+            {
+                var Rcontent = await response.Content.ReadAsStreamAsync();
+                var headers = response.Content.Headers;
+                using MemoryStream ms = new();
+                await Rcontent.CopyToAsync(ms);
+                string MediaUri = $"data:{headers.ContentType.MediaType};base64,{Convert.ToBase64String(ms.ToArray())}";
+                return MediaUri;
+            }
+            return null;
+        }
+
         public async Task<FileUpload> UploadEvidences(MultipartFormDataContent? contentfiles, int pirId)
         {
             try

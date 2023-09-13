@@ -43,7 +43,17 @@
                 </MudGrid>
             </DialogContent>
             <DialogActions>
-                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Info">Notificate</MudButton>
+                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Info" Disabled=@DisabledButton>
+                    @if (DisabledButton)
+                    {
+                        <MudText>Loading</MudText>
+                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                    }
+                    else
+                    {
+                        <MudText>Notificate</MudText>
+                    }
+                </MudButton>
                 <MudButton ButtonType="ButtonType.Reset" @onclick="@(() => cancel())" Variant="Variant.Outlined" Color="Color.Error">Cancel</MudButton>
                 <DataAnnotationsValidator />
             </DialogActions>
@@ -70,6 +80,7 @@ else
 
     public string date;
     private bool dataloaded = false;
+    private bool DisabledButton;
 
     protected override async Task OnInitializedAsync()
     {
@@ -111,7 +122,8 @@ else
     }
 
     async Task OnValidSubmit()
-    {   
+    {
+        DisabledButton = true;
         Console.WriteLine("Notification Succesfully created");
         await NotiService.CreateNotification(notification);
         MudDialog.Close();

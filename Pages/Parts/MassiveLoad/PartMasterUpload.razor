@@ -49,7 +49,17 @@
         </ButtonTemplate>
     </MudFileUpload>
     <MudToolBar DisableGutters="true" Class="gap-4">
-        <MudButton OnClick="Upload" Disabled="@(!fileNames.Any())" Color="Color.Info" Variant="Variant.Filled">Upload</MudButton>
+        <MudButton OnClick="Upload" Disabled="@(!fileNames.Any()||DisabledButton)" Color="Color.Info" Variant="Variant.Filled">
+            @if (DisabledButton)
+            {
+                <MudText>Loading</MudText>
+                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+            }
+            else
+            {
+                <MudText>Upload</MudText>
+            }
+        </MudButton>
         <MudButton OnClick="Clear" Disabled="@(!fileNames.Any())" Color="Color.Error" Variant="Variant.Outlined">Clear</MudButton>
         <MudSpacer/>
         <MudButton @onclick="@(() => OpenContentDialog(DataTable))" StartIcon="@Icons.Material.Filled.FileOpen" Color="Color.Primary" Size="Size.Small" Disabled="@(!fileNames.Any())">See content</MudButton>
@@ -67,6 +77,8 @@
     public int CompanyId;
 
     private List<List<string>> DataTable = new List<List<string>>();
+
+    private bool DisabledButton;
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -97,6 +109,8 @@
 
     private async void OnInputFileChanged(InputFileChangeEventArgs e)
     {
+        DialogOptions LoadingOptions = new DialogOptions() { CloseOnEscapeKey = false, DisableBackdropClick = true, NoHeader = true };
+        var dialog = DialogService.Show<LoadingDialog>("Loading", LoadingOptions);
         //List<string[]> content = new List<string[]>();
         List<string[]> IgnoredFiles = new List<string[]>();
         string message;
@@ -152,6 +166,7 @@
             return;
         }
 
+        dialog.Close();
         StateHasChanged();
         OpenContentDialog(DataTable);
     }
@@ -249,6 +264,7 @@
 
     private async void Upload()
     {
+        DisabledButton = true;
         using var content = new MultipartFormDataContent();
 
         foreach (var file in browserFiles)

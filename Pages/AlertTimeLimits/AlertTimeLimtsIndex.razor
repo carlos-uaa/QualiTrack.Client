@@ -80,8 +80,18 @@
             </MudGrid>
         </DialogContent>
         <DialogActions>
-            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit">Done</MudButton>
-            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel">Cancel</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit" Disabled=@DisableSubmit>
+                @if (DisableSubmit)
+                {
+                    <MudText>Loading</MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate = "true"/>
+                }
+                else
+                {
+                    <MudText>Done</MudText>
+                }
+            </MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel" >Cancel</MudButton>
         </DialogActions>
     </MudDialog>
 }
@@ -98,6 +108,8 @@ else
     //private int Position;
 
     private Models.Users Logged;
+
+    private bool DisableSubmit = false;
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -191,6 +203,7 @@ else
     private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small };
     private async Task Submit()
     {
+        DisableSubmit = true;
         if(alertForForm.OnTime > alertForForm.Overdue)
         {
             Snackbar.Add($"The value for Overdue can't be lower than the OnTime Value. Please Veryfy it", Severity.Warning);

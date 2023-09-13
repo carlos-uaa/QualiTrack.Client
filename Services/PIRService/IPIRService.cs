@@ -16,7 +16,7 @@ namespace DigitalPIR.Client.Services.PIRService
         Task<bool> LogicDeletePIR(PIR pir);
         Task<bool> DeletePIR(PIR pir);
 
-        Task<bool> UpdateStatus(int id, int status);
+        Task<bool> UpdateStatus(int id, int status, string? ctrl);
         Task<bool> UpdateFollowStatus(int id, int status, int UserID);
         Task<bool> UpdateLimitDay(int id, int addDays);
         Task<bool> UpdatePartsReturn(int id, int returnState);

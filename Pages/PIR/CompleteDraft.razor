@@ -1,5 +1,6 @@
 ﻿@page "/edit-draft/{pirID:int}"
 @using System.Text.Json;
+@*@using System.Net;*@
 @inject IPIRService PirService
 @inject ICompanyService CompanyService
 @inject IPartsService PartService
@@ -88,10 +89,10 @@
                                             <MudSelectItem Value="type.PIRID">@($"{type.ControlNumber} - {type.Company.CompanyName}")</MudSelectItem>
                                             }
                                             </MudSelect>*@
-                                                    <BlazoredTypeahead SearchMethod="SearchPIRS" @bind-Value="@previousPir" placeholder="Search by Control Number" PreventDefault="true">
-                                                        <SelectedTemplate>@context</SelectedTemplate>
-                                                        <ResultTemplate>@context</ResultTemplate>
-                                                        <NotFoundTemplate>
+                                                    <BlazoredTypeahead SearchMethod="SearchPIRS" @bind-Value="@pir.PreviousPIR" placeholder="Search by Control Number" PreventDefault="true">
+                                                        <SelectedTemplate Context="selpir">@selpir</SelectedTemplate>
+                                                        <ResultTemplate Context="result">@result</ResultTemplate>
+                                                        <NotFoundTemplate Context="huh">
                                                             Sorry, there weren't any search results.
                                                         </NotFoundTemplate>
                                                     </BlazoredTypeahead>
@@ -645,7 +646,17 @@
                                 </ButtonTemplate>
                             </MudFileUpload>
                             <MudToolBar DisableGutters="true" Class="gap-4">
-                                <MudButton StartIcon="@Icons.Material.Filled.CloudUpload" OnClick="Upload" Disabled="@(upload)" Color="Color.Info" Variant="Variant.Filled">Upload</MudButton>
+                                <MudButton StartIcon="@Icons.Material.Filled.CloudUpload" OnClick="Upload" Disabled="@(upload)" Color="Color.Info" Variant="Variant.Filled">
+                                    @if (upload)
+                                    {
+                                        <MudText>Loading</MudText>
+                                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                                    }
+                                    else
+                                    {
+                                        <MudText>Upload</MudText>
+                                    }
+                                </MudButton>
                                 <MudButton OnClick="Clear" Disabled="@(!fileNames.Any() )" Color="Color.Error" Variant="Variant.Filled">Clear</MudButton>
                             </MudToolBar>
                         </MudStack>
@@ -654,8 +665,28 @@
             </MudGrid>
         </MudContainer>
         <MudCardActions>
-            <MudButton Class="mr-2" OnClick=@(() => Done()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Success">Finish PIR</MudButton>
-            <MudButton Class="mr-2" OnClick=@(() => Update()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Info">Update Draft</MudButton>
+            <MudButton Class="mr-2" OnClick=@(() => Done()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Success" Disabled=@DisabledButtons>
+                @if (DisabledFinish)
+                {
+                    <MudText>Loading</MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Finish PIR</MudText>
+                }
+            </MudButton>
+            <MudButton Class="mr-2" OnClick=@(() => Update()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Info" Disabled=@DisabledButtons>
+                @if (DisabledDraft)
+                {
+                    <MudText>Loading</MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Update Draft</MudText>
+                }
+            </MudButton>
             <MudSpacer/>
             <MudButton Class="mr-2" OnClick=@(() => Cancel()) ButtonType="ButtonType.Reset" Variant="Variant.Outlined" Color="Color.Error">Cancel</MudButton>
         </MudCardActions>
@@ -792,6 +823,10 @@
 
 @code {
     [Parameter] public int pirID { get; set; }
+
+    private bool DisabledButtons;
+    private bool DisabledFinish;
+    private bool DisabledDraft;
 
     private Dictionary<string, bool> importantFields = new Dictionary<string, bool>()
     {
@@ -944,6 +979,30 @@
             pir.ShippingInformation = new OverseasSupplierInformation();
         }
 
+        for(int i = 0; i<pir.Resources.Count;i++)
+        {
+            //try
+            //{
+            //    var request = WebRequest.Create(pir.Resources.ElementAt(i).Uri);
+            //    request.Method = "HEAD";
+            //    using (var response = await request.GetResponseAsync())
+            //    {
+            //        var nothing = response.ContentType.ToLower().StartsWith("image/");
+            //    }
+            //}
+            //catch(Exception e)
+            //{
+            //    Console.WriteLine(e);
+            var name = pir.Resources.ElementAt(i).Uri.Split(new char[] { '/', '\\' }).Last();
+            var b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
+            if (!string.IsNullOrEmpty(b64Uri))
+            {
+                pir.Resources.ElementAt(i).Uri = b64Uri;
+            }
+            //    continue;
+            //}
+        }
+
     }
 
     private async Task<IEnumerable<string>> SearchPIRS(string search)
@@ -966,6 +1025,7 @@
 
     public async void Done()
     {
+        DisabledFinish = DisabledButtons = true;
         importantFields["Model"] = false;
         importantFields["MCStaff"] = false;
         importantFields["Defect"] = false;
@@ -1173,12 +1233,13 @@
                 }
             }
         }
-
+        DisabledButtons = DisabledFinish = false;
         //PirService.UpdatePIR(pir);
     }
 
     public async void Update()
     {
+        DisabledDraft = DisabledButtons = true;
         if (!scrap)
         {
             pir.ScrapAt = 0;
@@ -1291,7 +1352,7 @@
         {
             SnackbarService.Add("Some went wrong updating the Draft", Severity.Error);
         }
-
+        DisabledDraft = DisabledButtons = false;
         //PirService.UpdatePIR(pir);
     }
 
@@ -1562,6 +1623,7 @@
 
     private async Task Upload()
     {
+        upload = true;
         //Upload the files here
         SnackbarService.Configuration.PositionClass = Defaults.Classes.Position.TopCenter;
         //call function upload files
@@ -1598,9 +1660,8 @@
         fileNames.Clear();
         fileNames2.Clear();
         pir = await PirService.GetPIRById(pirID);
-        StateHasChanged();
-
         upload = true;
+        StateHasChanged();
 
     }
 

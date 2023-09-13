@@ -39,6 +39,7 @@ else
                 {
                     @if (!notification.IsAccepted)
                     {
+                        bool disabled = false;
                         <MudCard Elevation="3" Style="max-height: 500px; overflow-y: scroll; max-width: 800px; overflow-x: scroll">
                             <MudCardHeader>
                                 <CardHeaderContent>
@@ -63,10 +64,10 @@ else
                                         <MudSpacer />
                                         <MudButton Variant="Variant.Outlined" Color="Color.Warning" OnClick="@(() => NavToPir())">Rise a new PIR</MudButton>
                                         <MudSpacer />
-                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read"
-                                        @onclick="@(() => updateStatus(notification))" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read" Disabled=@disabled
+                                        @onclick="@(() => {disabled = true;updateStatus(notification);})" />
                                         <MudSpacer />
-                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => Delete(notification, relation.PartNumber))" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Disabled=@disabled @onclick="@(() => {disabled=true;Delete(notification, relation.PartNumber);})" />
                                         <MudSpacer />
                                     </MudCardActions>
                                 }
@@ -82,9 +83,9 @@ else
                                     <MudCardActions>
                                         <MudSpacer />
                                         <MudSpacer />
-                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read"
-                                        @onclick="@(() => updateStatus(notification))" />
-                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => Delete(notification, relation.ControlNumber))" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read" Disabled=@disabled
+                                        @onclick="@(() =>{disabled = true; updateStatus(notification);})" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Disabled=@disabled @onclick="@(() => {disabled=true;Delete(notification, relation.ControlNumber);})" />
                                     </MudCardActions>
                                 }
                                 else if (notification.NotificationType == "RevisionError")
@@ -101,9 +102,9 @@ else
                                         <MudSpacer />
                                         <MudSpacer />
                                         <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Color="Color.Info" @onclick="@(() => See(notification.TargetRelation))" />
-                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read"
-                                        @onclick="@(() => updateStatus(notification))" />
-                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => Delete(notification, relation.ControlNumber))" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read" Disabled=@disabled
+                                        @onclick="@(() => {disabled=true;updateStatus(notification);})" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Disabled=@disabled @onclick="@(() => {disabled=true;Delete(notification, relation.ControlNumber);})" />
                                     </MudCardActions>
                                 }
                                 else if (notification.NotificationType == "RejectedPIR")
@@ -120,9 +121,9 @@ else
                                         <MudSpacer />
                                         <MudSpacer />
                                         <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Color="Color.Info" @onclick="@(() => See(notification.TargetRelation))" />
-                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read"
-                                        @onclick="@(() => updateStatus(notification))" />
-                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => Delete(notification, relation.ControlNumber))" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read" Disabled=@disabled
+                                        @onclick="@(() => {disabled=true;updateStatus(notification);})" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => {disabled=true;Delete(notification, relation.ControlNumber);})" />
                                     </MudCardActions>
                                 }
                                 else if (notification.NotificationType == "LimitDate")
@@ -139,9 +140,9 @@ else
                                         <MudSpacer />
                                         <MudSpacer />
                                         <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Color="Color.Info" @onclick="@(() => See(notification.TargetRelation))" />
-                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read"
-                                        @onclick="@(() => updateStatus(notification))" />
-                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => Delete(notification, relation.ControlNumber))" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read" Disabled=@disabled
+                                        @onclick="@(() => {disabled=true;updateStatus(notification);})" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Disabled=@disabled @onclick="@(() => {disabled=true;Delete(notification, relation.ControlNumber);})" />
                                     </MudCardActions>
                                 }
                                 else if (notification.NotificationType == "ForRevision")
@@ -158,9 +159,9 @@ else
                                         <MudSpacer />
                                         <MudSpacer />
                                         <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Color="Color.Info" @onclick="@(() => ForRevision(notification.TargetRelation))" />
-                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read"
-                                        @onclick="@(() => updateStatus(notification))" />
-                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => Delete(notification, relation.ControlNumber))" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read" Disabled=@disabled
+                                        @onclick="@(() => {disabled=true;updateStatus(notification);})" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Disabled=@disabled @onclick="@(() => {disabled=true;Delete(notification, relation.ControlNumber);})" />
                                     </MudCardActions>
                                 }
                                 else if (notification.NotificationType == "ForRevisionMC")
@@ -178,9 +179,9 @@ else
                                         <MudSpacer/>
                                         <MudButton Variant=Variant.Outlined Color="Color.Primary" @onclick="@(() => Received(notification.TargetRelation))" >I'm Aware'</MudButton>
                                         <MudSpacer />
-                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read"
-                                            @onclick="@(() => updateStatus(notification))" />
-                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => Delete(notification, relation.ControlNumber))" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read" Disabled=@disabled
+                                            @onclick="@(() => {disabled=true;updateStatus(notification);})" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Disabled=@disabled @onclick="@(() => {disabled=true;Delete(notification, relation.ControlNumber);})" />
                                     </MudCardActions>
                                 }
                                 else if (notification.NotificationType == "MotherCOmpanyAware")
@@ -196,9 +197,9 @@ else
                                     <MudCardActions>
                                         <MudSpacer />
                                         <MudSpacer />
-                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read"
-                                        @onclick="@(() => updateStatus(notification))" />
-                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => Delete(notification, pir.ControlNumber))" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read" Disabled=@disabled
+                                        @onclick="@(() => {disabled=true;updateStatus(notification);})" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Disabled=@disabled @onclick="@(() => {disabled=true;Delete(notification, pir.ControlNumber);})" />
                                     </MudCardActions>
                                 }
                                 else if (notification.NotificationType == "TicketAccepted")
@@ -219,9 +220,9 @@ else
                                     <MudCardActions>
                                         <MudSpacer />
                                         <MudSpacer />
-                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read"
-                                        @onclick="@(() => updateStatus(notification))" />
-                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => Delete(notification, notification.NotificationType))" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read" Disabled=@disabled
+                                        @onclick="@(() => {disabled=true;updateStatus(notification);})" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Disabled=@disabled @onclick="@(() => {disabled=true;Delete(notification, notification.NotificationType);})" />
                                     </MudCardActions>
                                 }
                                 else if (notification.NotificationType == "TicketRejection")
@@ -235,9 +236,9 @@ else
                                     <MudCardActions>
                                         <MudSpacer />
                                         <MudSpacer />
-                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read"
-                                        @onclick="@(() => updateStatus(notification))" />
-                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => Delete(notification, notification.NotificationType))" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read" Disabled=@disabled
+                                        @onclick="@(() => {disabled=true;updateStatus(notification);})" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => {disabled=true;Delete(notification, notification.NotificationType);})" />
                                     </MudCardActions>
                                 }
                             </MudCardContent>

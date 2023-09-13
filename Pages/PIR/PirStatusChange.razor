@@ -2,37 +2,74 @@
 @inject NavigationManager NavManager
 @inject ISnackbar Snackbar
 
-<MudDialog>
-    <DialogContent>
-        <MudRadioGroup @bind-SelectedOption="@pir.Status">
-            <MudGrid>
-                <MudItem xs="4">
-                    <MudRadio Size="Size.Small" Color="Color.Info" Class="mt-3" Option=0>New</MudRadio>
-                </MudItem>
-                <MudItem xs="4">
-                    <MudRadio Size="Size.Small" Color="Color.Info" Class="mt-3" Option=1>Continuation</MudRadio>
-                </MudItem>
-                <MudItem xs="4">
-                    <MudRadio Size="Size.Small" Color="Color.Info" Class="mt-3" Option=2>Recurrent</MudRadio>
-                </MudItem>
-            </MudGrid>
-        </MudRadioGroup>
-    </DialogContent>
-    <DialogActions>
-        <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit">Save</MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel">Cancel</MudButton>
-    </DialogActions>
-</MudDialog>
+@if (Loaded)
+{
+    <MudDialog>
+        <DialogContent>
+            <MudRadioGroup @bind-SelectedOption="@status">
+                <MudGrid>
+                    <MudItem xs="4">
+                        <MudRadio Size="Size.Small" Color="Color.Info" Class="mt-3" Option=0>New</MudRadio>
+                    </MudItem>
+                    <MudItem xs="4">
+                        <MudRadio Size="Size.Small" Color="Color.Info" Class="mt-3" Option=1>Continuation</MudRadio>
+                    </MudItem>
+                    <MudItem xs="4">
+                        <MudRadio Size="Size.Small" Color="Color.Info" Class="mt-3" Option=2>Recurrent</MudRadio>
+                    </MudItem>
+                </MudGrid>
+            </MudRadioGroup>
+            @if (status == 1 || status == 2) {
+                <BlazoredTypeahead SearchMethod="SearchPIRS" @bind-Value="@pir.PreviousPIR" placeholder="Search by Control Number" PreventDefault="true">
+                    <SelectedTemplate Context="selpir">@selpir</SelectedTemplate>
+                    <ResultTemplate Context="result">@result</ResultTemplate>
+                    <NotFoundTemplate Context="huh">
+                        Sorry, there weren't any search results.
+                    </NotFoundTemplate>
+                </BlazoredTypeahead>
+            }
+        </DialogContent>
+        <DialogActions>
+            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit" Disabled=@DisabledButton>
+                @if (DisabledButton)
+                {
+                    <MudText>Loading</MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Save</MudText>
+                }
+            </MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel">Cancel</MudButton>
+        </DialogActions>
+    </MudDialog>
+}
 
 @code {
     [CascadingParameter] MudDialogInstance MudDialog { get; set; }
     [Parameter] public Models.PIR pir { get; set; } = new Models.PIR();
 
-    //protected override async Task OnInitializedAsync(){}
+    int status;
+    bool Loaded;
+
+    private bool DisabledButton;
+
+    protected override async Task OnInitializedAsync()
+    {
+        status = pir.Status;
+        Loaded = true;
+    }
 
     public async void Submit()
     {
-        if (await PirService.UpdateStatus(pir.PIRID, pir.Status))
+        DisabledButton = true;
+        pir.Status = status;
+
+        if (status == 0)
+            pir.PreviousPIR = null;
+
+        if (await PirService.UpdateStatus(pir.PIRID, pir.Status, pir.PreviousPIR))
         {
             Snackbar.Add("The PIR was Updated Succesfully ", Severity.Success);
             NavManager.NavigateTo("pir-page");
@@ -41,7 +78,14 @@
         {
             Snackbar.Add("There was an error updating the PIR ", Severity.Error);
         }
+        DisabledButton = false;
         MudDialog.Close();
+    }
+
+    private async Task<IEnumerable<string>> SearchPIRS(string search)
+    {
+        var pirs = await PirService.GetPIRsCtrl(pir.Company.CompanyID, search);
+        return pirs;
     }
 
     void Cancel() => MudDialog.Cancel();
