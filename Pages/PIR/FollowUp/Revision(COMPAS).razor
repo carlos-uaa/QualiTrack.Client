@@ -559,23 +559,24 @@
                     </MudGrid>
                 </MudItem>
             </MudGrid>
+            <MudCardActions>
+                <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Error" Class="ml-auto">Cancel</MudButton>
+                <MudSpacer />
+                <MudButton OnClick=@(() => NotificateError()) Variant="Variant.Filled" Color="Color.Warning" Class=" ml-2">Reject</MudButton>
+                <MudButton OnClick=@(() => confirmation()) Variant="Variant.Filled" Color="Color.Info" Class="ml-2" >
+                    @if (DisabledButton)
+                    {
+                        <MudText>Loading</MudText>
+                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                    }
+                    else
+                    {
+                        <MudText>Finish Revision</MudText>
+                    }
+                </MudButton>
+            </MudCardActions>
         </MudContainer>
-        <MudCardActions>
-            <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Error" Class="ml-auto">Cancel</MudButton>
-            <MudSpacer/>
-        <MudButton OnClick=@(() => NotificateError()) Variant="Variant.Filled" Color="Color.Warning" Class="ml-auto ml-2">Reject</MudButton>
-        <MudButton OnClick=@(() => RevisionFinished()) Variant="Variant.Filled" Color="Color.Info" Class="ml-auto ml-2" Disabled=@DisabledButton>
-            @if (DisabledButton)
-            {
-                <MudText>Loading</MudText>
-                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
-            }
-            else
-            {
-                <MudText>Finish Revision</MudText>
-            }
-        </MudButton>
-        </MudCardActions>
+        
 
     <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForNoti" Options="closeOnEscapeKey">
         <DialogContent>
@@ -603,6 +604,29 @@
                 }
             </MudButton>
             <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Close">Cancel</MudButton>
+        </DialogActions>
+    </MudDialog>
+
+    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForConfirmation" Options="closeOnEscapeKey">
+        <TitleContent>
+            <MudText Typo="Typo.h6">Finish Revision</MudText>
+        </TitleContent>
+        <DialogContent>
+            <MudText>Are you sure you want to finish the revision and send the PIR to the supplier?</MudText>
+        </DialogContent>
+        <DialogActions>
+            <MudButton OnClick="Close">Cancel</MudButton>
+            <MudButton Color="Color.Info" Variant="Variant.Filled" OnClick="RevisionFinished" Disabled=@DisabledButton>
+                @if (DisabledReject)
+                {
+                    <MudText>Loading</MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Confirm</MudText>
+                }
+            </MudButton>
         </DialogActions>
     </MudDialog>
 }
@@ -719,6 +743,7 @@
     public void Close()
     {
         visibleForNoti = false;
+        visibleForConfirmation = false;
     }
 
     private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
@@ -741,6 +766,13 @@
         await PirService.CreateActionHistory(action);
         await PirService.UpdateFollowStatus(pir.PIRID, 8, userLoged.UserID);
         NavManager.NavigateTo("pir-page");
+    }
+
+    private bool visibleForConfirmation = false;
+
+    private void confirmation()
+    {
+        visibleForConfirmation = true;
     }
 
     public async Task RevisionFinished()

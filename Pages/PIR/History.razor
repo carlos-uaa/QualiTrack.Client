@@ -1,6 +1,8 @@
 ﻿@inject IPIRService PirService
 @inject NavigationManager NavManager
 @inject ISnackbar Snackbar
+@inject ILocalStorageService LocalStorage
+
 
 <MudDialog>
     <DialogContent>
@@ -47,23 +49,25 @@
     [CascadingParameter] MudDialogInstance MudDialog { get; set; }
     [Parameter] public Models.PIR pir { get; set; } = new Models.PIR();
 
-    private List<Models.PIR_ActionHistory> actionsHistory { get; set; }
+    private Models.Users LoggedUser;
+
     private List<Models.PIR_ActionHistory> historyOfPir { get; set; } = new List<Models.PIR_ActionHistory>();
 
     protected override async Task OnInitializedAsync()
     {
-        actionsHistory = await PirService.GetHistory();
-        await setHistory();
+        LoggedUser = await LocalStorage.GetItemAsync<Models.Users>("User");
+        await loadHistory();
     }
 
-    private async Task setHistory()
+    private async Task loadHistory()
     {
-        foreach (var action in actionsHistory)
+        if (LoggedUser.UserType.Position == 4)
         {
-            if (action.Pir.PIRID == pir.PIRID)
-            {
-                historyOfPir.Add(action);
-            }
+            historyOfPir = await PirService.GetSuppliersPIR_History(pir.PIRID);
+        }
+        else
+        {
+            historyOfPir = await PirService.GetHistory(pir.PIRID);
         }
     }
 

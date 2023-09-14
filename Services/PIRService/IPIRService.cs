@@ -26,7 +26,8 @@ namespace DigitalPIR.Client.Services.PIRService
         Task<bool> RemoveDocumentation(int pirId, int fileUploadId);
 
         Task<bool> CreateActionHistory(PIR_ActionHistory request);
-        Task<List<PIR_ActionHistory>> GetHistory();
+        Task<List<PIR_ActionHistory>> GetHistory(int id);
+        Task<List<PIR_ActionHistory>> GetSuppliersPIR_History(int id);
 
         Task<PIR> Get8Ds(int id);
         Task<bool> Upload8Ds(MultipartFormDataContent pir);

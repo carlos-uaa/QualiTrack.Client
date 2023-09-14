@@ -173,7 +173,7 @@
                                 }
                                 @if (context.FollowUpStatus == 3 && Extras.CanAnalyzeSupplier)
                                 {
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>Acceptation(context)" @ontouchstart="()=>Acceptation(context)">Accept</MudMenuItem>
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>Acceptation(context)" @ontouchstart="()=>Acceptation(context)">Analysis (Supplier)</MudMenuItem>
                                 }
                                 @if (context.FollowUpStatus == 4 && Extras.CanMarkAsSendParts)
                                 {
@@ -1173,7 +1173,16 @@ else
     private async void Submit()
     {
         DisabledButton = true;
-        if (await PirService.Update3rdLevelEscalation(pirFor3rdEscalation.PIRID, true, LoggedUser.UserID))
+
+        Models.PIR_ActionHistory action = new Models.PIR_ActionHistory();
+        action.Pir = pirFor3rdEscalation;
+        action.EditedBy = new Models.Users{ UserID = LoggedUser.UserID };
+        action.Type = 0;
+        action.ActionType = 12;
+        action.Message = "";
+        action.Date = DateTime.Now;
+
+        if (await PirService.Update3rdLevelEscalation(pirFor3rdEscalation.PIRID, true, LoggedUser.UserID) && await PirService.CreateActionHistory(action))
         {
             Snackbar.Add("The pir set on 3rd Level Escalation ", Severity.Success);
             pirFor3rdEscalation._3rdLevelEscalation = true;
