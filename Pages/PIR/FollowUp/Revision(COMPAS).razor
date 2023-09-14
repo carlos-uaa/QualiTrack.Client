@@ -563,16 +563,16 @@
         <MudCardActions>
             <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Error" Class="ml-auto">Cancel</MudButton>
             <MudSpacer/>
-        <MudButton OnClick=@(() => NotificateError()) Variant="Variant.Filled" Color="Color.Warning" Class="ml-auto ml-2">
-            @if (DisabledFirstReject)
+        <MudButton OnClick=@(() => NotificateError()) Variant="Variant.Filled" Color="Color.Warning" Class="ml-auto ml-2" Disabled=@DisabledButton>
+            @*@if (DisabledFirstReject)
             {
                 <MudText>Loading</MudText>
                 <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
             }
             else
-            {
+            {*@
                 <MudText>Reject</MudText>
-            }
+            @*}*@
         </MudButton>
         <MudButton OnClick=@(() => RevisionFinished()) Variant="Variant.Filled" Color="Color.Info" Class="ml-auto ml-2" Disabled=@DisabledButton>
             @if (DisabledFinish)
