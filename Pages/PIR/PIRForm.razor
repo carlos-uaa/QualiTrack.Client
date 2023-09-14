@@ -549,7 +549,8 @@
         {"MCStaff", false},
         {"Defect", false},
         {"Area", false},
-        {"Defect Description", false}
+        {"Defect Description", false},
+        {"Evidence", false}
     };
 
     public string date;
@@ -716,6 +717,7 @@
         importantFields["Defect"] = false;
         importantFields["Area"] = false;
         importantFields["Defect Description"] = false;
+        importantFields["Evidence"] = false;
 
         pir.TotalTally.Inspected = Inspected;
         pir.TotalTally.Reworked_Scraped = Reworked_Scraped;
@@ -770,6 +772,12 @@
         //pir.DefectDescription = "defect";
 
         int nulls = 0;
+
+        if(pir.Resources.Count <= 0)
+        {
+            importantFields["Evidence"] = true;
+            nulls++;
+        }
 
         //var stringContent = new StringContent(SelectedCompany.CompanyID.ToString());
         content.Add(content: new StringContent(pir.PIRID.ToString()),name: "PIRID");
@@ -906,7 +914,7 @@
             foreach (var field in importantFields.Where(f => f.Value == true))
             {
                 string emptyField = field.Key;
-                Snackbar.Add($"The field -{emptyField}- is empty. Please verify again ", Severity.Warning);
+                Snackbar.Add($"The -{emptyField}- is empty. Please verify again ", Severity.Warning);
             }
         }
         DisabledButtons = DisabledFinish = false;
