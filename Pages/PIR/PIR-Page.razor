@@ -12,7 +12,7 @@
 
 
 <PageTitle>Digital PIR | PIR</PageTitle>
-<MudBreadcrumbs Class="mb-10" Items="_links">
+<MudBreadcrumbs Class="mb-5" Items="_links">
     <ItemTemplate Context="item">
         <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
     </ItemTemplate>
@@ -20,12 +20,6 @@
 
 @if(dataloaded)
 {
-    <MudItem Class="d-flex justify-content-between" Style="align-items: center;">
-        <MudSpacer/>
-        <MudText Typo="Typo.h6" Class="ml-10">PIRs</MudText>
-        <MudSpacer/>
-    </MudItem>
-
     @if(table == 0)
     {
         <MudTable ServerData="@(new Func<TableState, Task<TableData<DataModels.PIR>>>(LoadPirs))"

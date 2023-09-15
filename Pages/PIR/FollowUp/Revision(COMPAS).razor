@@ -559,33 +559,34 @@
                     </MudGrid>
                 </MudItem>
             </MudGrid>
+            <MudCardActions>
+                <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Error" Class="ml-auto">Cancel</MudButton>
+                <MudSpacer />
+                <MudButton OnClick=@(() => NotificateError()) Variant="Variant.Filled" Color="Color.Warning" Class="ml-3" Disabled=@DisabledButton>
+                    @*@if (DisabledFirstReject)
+                {
+                <MudText>Loading</MudText>
+                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {*@
+                    <MudText>Reject</MudText>
+                    @*}*@
+                </MudButton>
+                <MudButton OnClick=@(() => confirmation()) Variant="Variant.Filled" Color="Color.Info" Class="ml-3" Disabled=@DisabledButton>
+                    @if (DisabledFinish)
+                    {
+                        <MudText>Loading</MudText>
+                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                    }
+                    else
+                    {
+                        <MudText>Finish Revision</MudText>
+                    }
+                </MudButton>
+            </MudCardActions>
         </MudContainer>
-        <MudCardActions>
-            <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Error" Class="ml-auto">Cancel</MudButton>
-            <MudSpacer/>
-        <MudButton OnClick=@(() => NotificateError()) Variant="Variant.Filled" Color="Color.Warning" Class="ml-auto ml-2" Disabled=@DisabledButton>
-            @*@if (DisabledFirstReject)
-            {
-                <MudText>Loading</MudText>
-                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
-            }
-            else
-            {*@
-                <MudText>Reject</MudText>
-            @*}*@
-        </MudButton>
-        <MudButton OnClick=@(() => confirmation()) Variant="Variant.Filled" Color="Color.Info" Class="ml-auto ml-2" Disabled=@DisabledButton>
-            @if (DisabledFinish)
-            {
-                <MudText>Loading</MudText>
-                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
-            }
-            else
-            {
-                <MudText>Finish Revision</MudText>
-            }
-        </MudButton>
-        </MudCardActions>
+        
 
     <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForNoti" Options="closeOnEscapeKey">
         <DialogContent>
@@ -638,6 +639,10 @@
             </MudButton>
         </DialogActions>
     </MudDialog>
+}
+else
+{
+    <MudProgressLinear Color="Color.Info" Indeterminate="true" Class="my-7" Striped="true" Size="Size.Large" />
 }
 
 @code {

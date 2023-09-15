@@ -584,17 +584,7 @@
             <MudButton OnClick=@(() => NotificateError()) Variant="Variant.Filled" Color="Color.Warning" Class="ml-3" Disabled=@DisableAccept>Reject</MudButton>
             @if (pir.ScrapAt >= 3 && pir.ScrapAt <= 9)
             {
-                <MudButton OnClick=@(() => RevisionFinished()) Variant="Variant.Filled" Color="Color.Info" Class="ml-3" Disabled=@DisableAccept>
-                    @if (DisableAccept)
-                    {
-                        <MudText>Loading</MudText>
-                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
-                    }
-                    else
-                    {
-                        <MudText>Accept</MudText>
-                    }
-                </MudButton>
+                <MudButton OnClick=@(() => confirmation()) Variant="Variant.Filled" Color="Color.Info" Class="ml-3">Accept</MudButton>
             }
         </MudCardActions>
 
@@ -615,11 +605,11 @@
                 </MudGrid>
             </DialogContent>
             <DialogActions>
-            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Save" Disabled=@DisableReject>
-                @if (DisableReject)
+            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Save">
+                @if(DisableReject)
                 {
-                    <MudText>Loading</MudText>
-                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                    <MudText>Saving</MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true"/>
                 }
                 else
                 {
@@ -629,6 +619,29 @@
                 <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Close">Cancel</MudButton>
             </DialogActions>
         </MudDialog>
+
+    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForConfirmation" Options="closeOnEscapeKey">
+        <TitleContent>
+            <MudText Typo="Typo.h6">Finish Revision</MudText>
+        </TitleContent>
+        <DialogContent>
+            <MudText>Are you sure you want to Accept this PIR?</MudText>
+        </DialogContent>
+        <DialogActions>
+            <MudButton OnClick="Close">Cancel</MudButton>
+            <MudButton Color="Color.Info" Variant="Variant.Filled" OnClick="RevisionFinished" Disabled=@DisableAccept>
+                @if (DisableReject)
+                {
+                    <MudText>Loading</MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Accept</MudText>
+                }
+            </MudButton>
+        </DialogActions>
+    </MudDialog>
 }
 else
 {
@@ -757,6 +770,14 @@ else
     public void Close()
     {
         visibleForNoti = false;
+        visibleForConfirmation = false;
+    }
+
+    private bool visibleForConfirmation = false;
+
+    private void confirmation()
+    {
+        visibleForConfirmation = true;
     }
 
     private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
