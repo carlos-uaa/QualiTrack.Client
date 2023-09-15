@@ -574,7 +574,7 @@
                 <MudText>Reject</MudText>
             @*}*@
         </MudButton>
-        <MudButton OnClick=@(() => RevisionFinished()) Variant="Variant.Filled" Color="Color.Info" Class="ml-auto ml-2" Disabled=@DisabledButton>
+        <MudButton OnClick=@(() => confirmation()) Variant="Variant.Filled" Color="Color.Info" Class="ml-auto ml-2" Disabled=@DisabledButton>
             @if (DisabledFinish)
             {
                 <MudText>Loading</MudText>
