@@ -132,7 +132,7 @@
 
                     @if (current.UserType.NgTicketsExtras.CanMarkAsPartsMovedToWarehouse && context.Status == 2)
                     {
-                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>MoveParts(context)" @ontouchstart="()=>MoveParts(context)">Set as parts already moved</MudMenuItem>
+                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>confirmationMoveParts(context)" @ontouchstart="()=>confirmationMoveParts(context)">Set as parts already moved</MudMenuItem>
                     }
 
                     @if (NgPerms.Update && context.Status < 1)
@@ -330,6 +330,23 @@
         var dialog = DialogService.Show<NGTickets.TicketInfo>($"NG Ticket", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await table.ReloadServerData();
+    }
+
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
+    private async Task confirmationMoveParts(Models.NGTicket ticket)
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", "Do you really want to set this ticket parts as moved?");
+        parameters.Add("ButtonText", "Yes");
+
+        var dialog = await DialogService.ShowAsync<Confirmation>("Parts Movement", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            await MoveParts(ticket);
+        }
     }
 
     private async Task MoveParts(Models.NGTicket ticket)

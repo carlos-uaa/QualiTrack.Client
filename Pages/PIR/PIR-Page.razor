@@ -155,7 +155,7 @@
                                 <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.History" Size="Size.Small" IconColor="Color.Default" @onclick="()=>OpenCreateDialog2(context)" @ontouchstart="()=>OpenCreateDialog2(context)">History</MudMenuItem>
                                 @if ((context.FollowUpStatus == 0 || context.FollowUpStatus == 8) && Extras.CanSendToStaff)
                                 {
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.ArrowOutward" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>SendToRevisionCOMPAS(context)" @ontouchstart="()=>SendToRevisionCOMPAS(context)">Send to Revision</MudMenuItem>
+                                <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.ArrowOutward" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>confirmation(context)" @ontouchstart="()=>confirmation(context)">Send to Revision</MudMenuItem>
                                 }
                                 @if (context.FollowUpStatus == 1)
                                 {
@@ -515,6 +515,29 @@
                 else
                 {
                     <MudText>Yes</MudText>
+                }
+            </MudButton>
+        </DialogActions>
+    </MudDialog>
+
+    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForConfirmation" Options="closeOnEscapeKey">
+        <TitleContent>
+            <MudText Typo="Typo.h6">Send PIR to Revision</MudText>
+        </TitleContent>
+        <DialogContent>
+            <MudText>Are you sure you want to send this PIR to Revision to the COMPAS Staff?</MudText>
+        </DialogContent>
+        <DialogActions>
+            <MudButton OnClick="Close">Cancel</MudButton>
+            <MudButton Color="Color.Info" Variant="Variant.Filled" OnClick="()=>SendToRevisionCOMPAS(pirToSend)" Disabled=@DisabledButton>
+                @if (DisabledButton)
+                {
+                    <MudText>Sending... </MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Confirm</MudText>
                 }
             </MudButton>
         </DialogActions>
@@ -1008,6 +1031,14 @@ else
     //} 
     private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true};
 
+    private bool visibleForConfirmation = false;
+    private Models.PIR pirToSend = new Models.PIR();
+
+    private void confirmation(Models.PIR thePIR)
+    {
+        visibleForConfirmation = true;
+        pirToSend = thePIR;
+    }
 
     private async void SendToRevisionCOMPAS(Models.PIR thePIR)
     {
@@ -1065,6 +1096,8 @@ else
             Snackbar.Add("Something went wrong ", Severity.Error);
         }
         //await Close();
+        pirToSend = new Models.PIR();
+        Close();
         StateHasChanged();
         await LoadData();
     }
@@ -1160,8 +1193,10 @@ else
         days = 0;
         pirForDaysRemaining = new Models.PIR();
         pirFor3rdEscalation = new Models.PIR();
+        pirToSend = new Models.PIR();
         daysRemaining = false;
         _3rdEscalation = false;
+        visibleForConfirmation = false;
     }
 
     private async void Submit()

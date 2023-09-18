@@ -255,7 +255,7 @@
     </DialogContent>
     <DialogActions>
         @if(Action){
-                <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Accept" Disabled=@DisabledButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="confirmation" Disabled=@DisabledButton>
                     @if (DisabledButton && !switching)
                     {
                         <MudText>Loading</MudText>
@@ -356,6 +356,23 @@ else
             }
         }
         //}
+    }
+
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
+    private async Task confirmation()
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", "Do you really want to Accept this NG Ticket?");
+        parameters.Add("ButtonText", "Accept");
+
+        var dialog = await DialogService.ShowAsync<Confirmation>("Accept Ticket", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            Accept();
+        }
     }
 
     private async Task Accept()
