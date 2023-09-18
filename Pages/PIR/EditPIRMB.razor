@@ -11,6 +11,7 @@
 @inject NavigationManager NavManager
 @inject IJSRuntime JS
 @inject ISnackbar SnackbarService
+@inject IDialogService DialogService
 @inject ILocalStorageService LocalStorage
 
 <PageTitle>Digital PIR | Edit PIR</PageTitle>
@@ -630,7 +631,7 @@
             <MudCardActions>
                 <MudSpacer/>
                 <MudButton OnClick=@(() => Cancel()) Class="ml-2" ButtonType="ButtonType.Reset" Variant="Variant.Outlined" Color="Color.Error">Cancel</MudButton>
-                <MudButton OnClick=@(() => Done()) Class="ml-2" ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Info" Disabled=@DisabledButton>
+                <MudButton OnClick=@(() => confirmation()) Class="ml-2" ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Info" Disabled=@DisabledButton>
                     @if (DisabledButton)
                     {
                         <MudText>Loading</MudText>
@@ -949,7 +950,24 @@ else
         NavManager.NavigateTo("pir-page");
     }
 
-    public async void Done()
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
+    private async Task confirmation()
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", "Do you really want modify the PIR?");
+        parameters.Add("ButtonText", "Yes");
+
+        var dialog = await DialogService.ShowAsync<Confirmation>("Edit PIR", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            await Done();
+        }
+    }
+
+    public async Task Done()
     {
         DisabledButton = true;
         if (!scrap)

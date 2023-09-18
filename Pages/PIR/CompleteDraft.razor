@@ -13,6 +13,7 @@
 @inject NavigationManager NavManager
 @inject IJSRuntime JS
 @inject ISnackbar SnackbarService
+@inject IDialogService DialogService
 @inject ILocalStorageService LocalStorage
 
 <PageTitle>Digital PIR | Edit Draft</PageTitle>
@@ -665,10 +666,10 @@
             </MudGrid>
         </MudContainer>
         <MudCardActions>
-            <MudButton Class="mr-2" OnClick=@(() => Done()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Success" Disabled=@DisabledButtons>
+            <MudButton Class="mr-2" OnClick=@(() => confirmation()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Success" Disabled=@DisabledButtons>
                 @if (DisabledFinish)
                 {
-                    <MudText>Loading</MudText>
+                    <MudText>Creating... </MudText>
                     <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
                 }
                 else
@@ -676,10 +677,10 @@
                     <MudText>Finish PIR</MudText>
                 }
             </MudButton>
-            <MudButton Class="mr-2" OnClick=@(() => Update()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Info" Disabled=@DisabledButtons>
+            <MudButton Class="mr-2" OnClick=@(() => confirmationUpdate()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Info" Disabled=@DisabledButtons>
                 @if (DisabledDraft)
                 {
-                    <MudText>Loading</MudText>
+                    <MudText>Updating... </MudText>
                     <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
                 }
                 else
@@ -1025,7 +1026,24 @@
         NavManager.NavigateTo("pir-page");
     }
 
-    public async void Done()
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
+    private async Task confirmation()
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", "Do you really want to Create the PIR?");
+        parameters.Add("ButtonText", "Create");
+
+        var dialog = await DialogService.ShowAsync<Confirmation>("Create PIR", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            await Done();
+        }
+    }
+
+    public async Task Done()
     {
         DisabledFinish = DisabledButtons = true;
         importantFields["Model"] = false;
@@ -1087,8 +1105,11 @@
 
         if (NewFiles.Count <= 0)
         {
-            importantFields["Evidence"] = true;
-            nullables++;
+            if (pir.Resources.Count <= 0)
+            {
+                importantFields["Evidence"] = true;
+                nullables++;
+            }
         }
 
 
@@ -1246,7 +1267,22 @@
         //PirService.UpdatePIR(pir);
     }
 
-    public async void Update()
+    private async Task confirmationUpdate()
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", "Do you really want to Update this draft?");
+        parameters.Add("ButtonText", "Update");
+
+        var dialog = await DialogService.ShowAsync<Confirmation>("Update Draft", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            await Update();
+        }
+    }
+
+    public async Task Update()
     {
         DisabledDraft = DisabledButtons = true;
         if (!scrap)
