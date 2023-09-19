@@ -562,9 +562,22 @@
             </MudItem>
         </MudGrid>
         <MudCardActions>
-            <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Error" Class="ml-auto">Cancel</MudButton>
+            <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Error" Class="ml-3">Cancel</MudButton>
             <MudSpacer />
-            <MudButton OnClick=@(() => RevisionFinished()) Variant="Variant.Filled" Color="Color.Info" Class="ml-auto" Disabled=@DisabledButton>
+            <MudButton OnClick=@(() => confirmation()) Variant="Variant.Filled" Color="Color.Info" Class="ml-3" Disabled=@DisabledButton>Parts Sent</MudButton>
+        </MudCardActions>
+    </MudContainer>
+
+    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForConfirmation" Options="closeOnEscapeKey">
+        <TitleContent>
+            <MudText Typo="Typo.h6">Set parts as sent</MudText>
+        </TitleContent>
+        <DialogContent>
+            <MudText>Are you sure you want to set the parts as "Sent"?</MudText>
+        </DialogContent>
+        <DialogActions>
+            <MudButton OnClick="Close">Cancel</MudButton>
+            <MudButton Color="Color.Info" Variant="Variant.Filled" OnClick="RevisionFinished" Disabled=@DisabledButton>
                 @if (DisabledButton)
                 {
                     <MudText>Loading</MudText>
@@ -572,11 +585,11 @@
                 }
                 else
                 {
-                    <MudText>Parts Sent</MudText>
+                    <MudText>Confirm</MudText>
                 }
             </MudButton>
-        </MudCardActions>
-    </MudContainer>
+        </DialogActions>
+    </MudDialog>
             
 }
 
@@ -677,6 +690,20 @@
     public void Cancel()
     {
         NavManager.NavigateTo("pir-page");
+    }
+
+    private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+
+    private void Close()
+    {
+        visibleForConfirmation = false;
+    }
+
+    private bool visibleForConfirmation = false;
+
+    private void confirmation()
+    {
+        visibleForConfirmation = true;
     }
 
     public async Task RevisionFinished()

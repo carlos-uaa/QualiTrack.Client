@@ -118,9 +118,14 @@ namespace DigitalPIR.Client.Services.PIRService
             return null;
         }
 
-        public async Task<List<PIR_ActionHistory>> GetHistory()
+        public async Task<List<PIR_ActionHistory>> GetHistory(int id)
         {
-            return await _http.GetFromJsonAsync<List<PIR_ActionHistory>>("PIRs/ActionHistory");
+            return await _http.GetFromJsonAsync<List<PIR_ActionHistory>>($"PIRs/PIR_History/{id}");
+        }
+
+        public async Task<List<PIR_ActionHistory>> GetSuppliersPIR_History(int id)
+        {
+            return await _http.GetFromJsonAsync<List<PIR_ActionHistory>>($"PIRs/PIR_HistoryForSuppliers/{id}");
         }
 
         public async Task<bool> UpdatePIR(MultipartFormDataContent request)

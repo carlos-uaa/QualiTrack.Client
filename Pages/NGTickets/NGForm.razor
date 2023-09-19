@@ -423,27 +423,27 @@
     </DialogContent>
     <DialogActions>
         @if(Ticket.Status == 0){
-                <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Draft" Disabled=@DisabledButton>
-                    @if (DisabledDraft)
-                    {
-                        <MudText>Loading</MudText>
-                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
-                    }
-                    else
-                    {
-                        <MudText>Save as Draft</MudText>
-                    }
-                </MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="confirmationDraft" Disabled=@DisabledButton>
+                @if (DisabledDraft)
+                {
+                    <MudText>Saving... </MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Save Draft</MudText>
+                }
+            </MudButton>
         }
-        <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Save" Disabled=@DisabledButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="confirmation" Disabled=@DisabledButton>
             @if (DisabledFinish)
             {
-                <MudText>Loading</MudText>
+                <MudText>Creating... </MudText>
                 <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
             }
             else
             {
-                <MudText>@message NG Ticket</MudText>
+                <MudText>@message</MudText>
             }
         </MudButton>
         <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel">Cancel</MudButton>
@@ -513,6 +513,38 @@
                 message = "Finish";
         }
 
+    }
+
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true};
+
+    private async Task confirmationDraft()
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", "Do you really want to save the Ticket as a Draft?");
+        parameters.Add("ButtonText", "Yes");
+
+        var dialog = await DialogService.ShowAsync<Confirmation>("Save Draft", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            Draft();
+        }
+    }
+
+    private async Task confirmation()
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", "Are you sure you want to create the NG Ticket?");
+        parameters.Add("ButtonText", "Yes");
+
+        var dialog = await  DialogService.ShowAsync<Confirmation>("Create NG Ticket", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            Save();
+        }
     }
 
     private async Task<IEnumerable<Models.PartMaster>> SearchParts(string search)
@@ -985,7 +1017,6 @@
         StateHasChanged();
 
         MudDialog.Close();
-
 
     }
 

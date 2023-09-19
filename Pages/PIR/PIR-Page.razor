@@ -12,7 +12,7 @@
 
 
 <PageTitle>Digital PIR | PIR</PageTitle>
-<MudBreadcrumbs Class="mb-10" Items="_links">
+<MudBreadcrumbs Class="mb-5" Items="_links">
     <ItemTemplate Context="item">
         <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
     </ItemTemplate>
@@ -20,12 +20,6 @@
 
 @if(dataloaded)
 {
-    <MudItem Class="d-flex justify-content-between" Style="align-items: center;">
-        <MudSpacer/>
-        <MudText Typo="Typo.h6" Class="ml-10">PIRs</MudText>
-        <MudSpacer/>
-    </MudItem>
-
     @if(table == 0)
     {
         <MudTable ServerData="@(new Func<TableState, Task<TableData<DataModels.PIR>>>(LoadPirs))"
@@ -161,7 +155,7 @@
                                 <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.History" Size="Size.Small" IconColor="Color.Default" @onclick="()=>OpenCreateDialog2(context)" @ontouchstart="()=>OpenCreateDialog2(context)">History</MudMenuItem>
                                 @if ((context.FollowUpStatus == 0 || context.FollowUpStatus == 8) && Extras.CanSendToStaff)
                                 {
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.ArrowOutward" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>SendToRevisionCOMPAS(context)" @ontouchstart="()=>SendToRevisionCOMPAS(context)">Send to Revision</MudMenuItem>
+                                <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.ArrowOutward" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>confirmation(context)" @ontouchstart="()=>confirmation(context)">Send to Revision</MudMenuItem>
                                 }
                                 @if (context.FollowUpStatus == 1)
                                 {
@@ -173,7 +167,7 @@
                                 }
                                 @if (context.FollowUpStatus == 3 && Extras.CanAnalyzeSupplier)
                                 {
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>Acceptation(context)" @ontouchstart="()=>Acceptation(context)">Accept</MudMenuItem>
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>Acceptation(context)" @ontouchstart="()=>Acceptation(context)">Analysis (Supplier)</MudMenuItem>
                                 }
                                 @if (context.FollowUpStatus == 4 && Extras.CanMarkAsSendParts)
                                 {
@@ -521,6 +515,29 @@
                 else
                 {
                     <MudText>Yes</MudText>
+                }
+            </MudButton>
+        </DialogActions>
+    </MudDialog>
+
+    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForConfirmation" Options="closeOnEscapeKey">
+        <TitleContent>
+            <MudText Typo="Typo.h6">Send PIR to Revision</MudText>
+        </TitleContent>
+        <DialogContent>
+            <MudText>Are you sure you want to send this PIR to Revision to the COMPAS Staff?</MudText>
+        </DialogContent>
+        <DialogActions>
+            <MudButton OnClick="Close">Cancel</MudButton>
+            <MudButton Color="Color.Info" Variant="Variant.Filled" OnClick="()=>SendToRevisionCOMPAS(pirToSend)" Disabled=@DisabledButton>
+                @if (DisabledButton)
+                {
+                    <MudText>Sending... </MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Confirm</MudText>
                 }
             </MudButton>
         </DialogActions>
@@ -1014,6 +1031,14 @@ else
     //} 
     private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true};
 
+    private bool visibleForConfirmation = false;
+    private Models.PIR pirToSend = new Models.PIR();
+
+    private void confirmation(Models.PIR thePIR)
+    {
+        visibleForConfirmation = true;
+        pirToSend = thePIR;
+    }
 
     private async void SendToRevisionCOMPAS(Models.PIR thePIR)
     {
@@ -1101,6 +1126,8 @@ else
             Snackbar.Add("Something went wrong ", Severity.Error);
         }
         //await Close();
+        pirToSend = new Models.PIR();
+        Close();
         StateHasChanged();
         await LoadData();
     }
@@ -1196,14 +1223,25 @@ else
         days = 0;
         pirForDaysRemaining = new Models.PIR();
         pirFor3rdEscalation = new Models.PIR();
+        pirToSend = new Models.PIR();
         daysRemaining = false;
         _3rdEscalation = false;
+        visibleForConfirmation = false;
     }
 
     private async void Submit()
     {
         DisabledButton = true;
-        if (await PirService.Update3rdLevelEscalation(pirFor3rdEscalation.PIRID, true, LoggedUser.UserID))
+
+        Models.PIR_ActionHistory action = new Models.PIR_ActionHistory();
+        action.Pir = pirFor3rdEscalation;
+        action.EditedBy = new Models.Users{ UserID = LoggedUser.UserID };
+        action.Type = 0;
+        action.ActionType = 12;
+        action.Message = "";
+        action.Date = DateTime.Now;
+
+        if (await PirService.Update3rdLevelEscalation(pirFor3rdEscalation.PIRID, true, LoggedUser.UserID) && await PirService.CreateActionHistory(action))
         {
             Snackbar.Add("The pir set on 3rd Level Escalation ", Severity.Success);
             pirFor3rdEscalation._3rdLevelEscalation = true;

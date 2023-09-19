@@ -410,7 +410,7 @@
                 <br>
                 <br>
 
-                <MudButton OnClick=@(async () => await Submit()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Success" Class="mr-2" Disabled=@DisabledButtons>
+                <MudButton OnClick=@(async () => await confirmation()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Success" Class="mr-2" Disabled=@DisabledButtons>
                     @if (DisabledFinish)
                     {
                         <MudText>Loading</MudText>
@@ -422,7 +422,7 @@
                     }
                 </MudButton>
                 <DataAnnotationsValidator />
-                <MudButton OnClick=@(async () => await SubmitAsDraft()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Info" Class="mr-2" Disabled=@DisabledButtons>
+                <MudButton OnClick=@(async () => await confirmationDraft()) ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Info" Class="mr-2" Disabled=@DisabledButtons>
                     @if (DisabledDraft)
                     {
                         <MudText>Loading</MudText>
@@ -709,6 +709,23 @@
     Notification notification = new Notification();
     PIR_ActionHistory actionHistory = new PIR_ActionHistory();
 
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
+    private async Task confirmation()
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", "Do you really want to Create the PIR?");
+        parameters.Add("ButtonText", "Yes");
+
+        var dialog = await DialogService.ShowAsync<Confirmation>("Create PIR", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            await Submit();
+        }
+    }
+
     public async Task Submit()
     {
         DisabledButtons = DisabledFinish = true;
@@ -921,6 +938,21 @@
         //PirService.CreatePIR(pir);
 
         //NotiService.CreateNotification(notification);
+    }
+
+    private async Task confirmationDraft()
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", "Do you really want to Save the PIR as a Draft?");
+        parameters.Add("ButtonText", "Yes");
+
+        var dialog = await DialogService.ShowAsync<Confirmation>("Save as Draft", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            await SubmitAsDraft();
+        }
     }
 
     public async Task SubmitAsDraft()
