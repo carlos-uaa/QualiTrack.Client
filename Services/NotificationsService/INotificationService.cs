@@ -5,11 +5,13 @@
         Task<List<Notification>> GetNotification(int id);
         Task<Notification> GetNotificationById(int id);
         Task<int> CheckLimitDates();
-        Task<Notification> CreateNotification(Notification notification);
+        Task<int> CreateNotification(Notification notification);
         Task<Notification> CreateNotificationWMessage(Notification notification);
-        Task<bool> CreateMany(Notification notification, int? position = null, int? type = null);
+        Task<int> CreateMany(Notification notification, int? position = null, int? type = null);
         Task<Notification> UpdateNotification(Notification notification);
         Task<bool> DeleteNotification(Notification notification);
         Task<bool> UpdateRead(int id, int state);
+        Task<Tuple<bool, string?>> ValidateEmail(string? email, string user);
+        Task<int> ValidateMany(int? position = null, int? type = null);
     }
 }

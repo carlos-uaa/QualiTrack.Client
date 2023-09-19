@@ -1043,6 +1043,29 @@ else
     private async void SendToRevisionCOMPAS(Models.PIR thePIR)
     {
         DataModels.PIR selectedPIR = await PirService.GetPIRById(thePIR.PIRID);
+
+        var validation2 = await NotiService.ValidateEmail(selectedPIR.MadeBy.Email, selectedPIR.MadeBy.DisplayName);
+
+        if (validation2.Item1)
+        {
+            string usermessage = string.Empty;
+            usermessage += $"<b style=\"color:rgba(255,152,0,1);\">The pir staff {selectedPIR.MadeBy.DisplayName} does not have a valid email</b><br/>";
+            usermessage += "Do you wish to continue...<br/><h5>Or contact the user directly or an admin</h5>";
+            var parameters = new DialogParameters();
+            parameters.Add("message", usermessage);
+            DialogOptions closeOnEscapeKey = new DialogOptions()
+                { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true, CloseButton = true };
+
+            var dialog = DialogService.Show<ConfirmationDialog>($"Warning", parameters, closeOnEscapeKey);
+            var dialogresult = await dialog.Result;
+
+            if (dialogresult.Canceled || !dialogresult.Data.Equals(true))
+            {
+                return;
+            }
+        }
+
+        
         noti.MadeBy = selectedPIR.MadeBy.DisplayName;
         noti.IsAccepted = false;
         noti.EntryDate = selectedPIR.Date.Value;
@@ -1050,13 +1073,20 @@ else
         noti.TargetRelation = selectedPIR.PIRID;
         noti.NotificationType = "PIR";
 
-        if (await NotiService.CreateNotification(noti) != null)
+        switch (await NotiService.CreateNotification(noti))
         {
-            Snackbar.Add("The PQA Staff was notified", Severity.Info);
-        }
-        else
-        {
-            Snackbar.Add("Some went wrong creating the Notification ", Severity.Error);
+            case 1:
+                Snackbar.Add("The PQA Staff was notified", Severity.Info);
+                break;
+            case 503:
+                Snackbar.Add("Could not notify trough email", Severity.Error);
+                break;
+            case 418:
+                Snackbar.Add("PQA does not have a valid email contact", Severity.Warning);
+                break;
+            default:
+                Snackbar.Add("Some went wrong creating the Notification ", Severity.Error);
+                break;
         }
 
         Models.PIR_ActionHistory action = new Models.PIR_ActionHistory();

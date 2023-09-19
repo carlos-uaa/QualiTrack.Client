@@ -724,7 +724,7 @@
         noti.NotificationType = "LogisticNotification";
         noti.EntryDate = DateTime.Now;
         noti.TargetRelation = pir.PIRID;
-        noti.Message = $"The PIR {pir.ControlNumber} is ready to star the parts sent process";
+        noti.Message = $"The PIR {pir.ControlNumber} is ready to start the parts shipment process";
         //noti.StaffId = 
 
         if (await PirService.UpdateFollowStatus(pir.PIRID, 5, Logged.UserID))

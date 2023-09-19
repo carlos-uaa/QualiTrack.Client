@@ -1,4 +1,5 @@
-﻿using DocumentFormat.OpenXml.Office2010.Excel;
+﻿using DigitalPIR.Client.DataModels;
+using DocumentFormat.OpenXml.Office2010.Excel;
 using DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.AspNetCore.Routing;
 using System.Net.Http.Json;
@@ -18,7 +19,7 @@ namespace DigitalPIR.Client.Services.NotificationsService
             _http = http;
             _options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
         }
-        public async Task<Notification> CreateNotification(Notification notification)
+        public async Task<int> CreateNotification(Notification notification)
         {
             var response = await _http.PostAsJsonAsync("Notifications", new
             {
@@ -30,8 +31,8 @@ namespace DigitalPIR.Client.Services.NotificationsService
                 EntryDate = notification.EntryDate,
                 NotificationType = notification.NotificationType
             });
-            notification = await response.Content.ReadFromJsonAsync<Notification>();
-            return notification;
+            //notification = await response.Content.ReadFromJsonAsync<Notification>();
+            return response.IsSuccessStatusCode?1:(int)response.StatusCode;
         }
 
         public async Task<Notification> CreateNotificationWMessage(Notification notification)
@@ -55,7 +56,7 @@ namespace DigitalPIR.Client.Services.NotificationsService
             return notification;
         }
         
-        public async Task<bool> CreateMany(Notification notification, int? position = null, int? type = null)
+        public async Task<int> CreateMany(Notification notification, int? position = null, int? type = null)
         {
 
             var parameters = new
@@ -77,7 +78,8 @@ namespace DigitalPIR.Client.Services.NotificationsService
             var json = JsonSerializer.Serialize(parameters);
             var content = new StringContent(json, Encoding.UTF8, "application/json");
             var response = await _http.PostAsync("Notifications/Many", content);
-            return response.IsSuccessStatusCode;
+
+            return response.IsSuccessStatusCode?1:((int)response.StatusCode);
         }
 
         public async Task<bool> DeleteNotification(Notification notification)
@@ -132,6 +134,43 @@ namespace DigitalPIR.Client.Services.NotificationsService
         {
             return await _http.GetFromJsonAsync<int>($"Notifications/LimitsPIR");
 
+        }
+
+        public async Task<int> ValidateMany(int? position = null, int? type = null)
+        {
+            var parameters = new
+            {
+                position = position,
+                typeId = type
+            };
+            var json = JsonSerializer.Serialize(parameters);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            var response = await _http.PostAsync("Notifications/ValidateMany", content);
+
+            return response.IsSuccessStatusCode ? 1 : ((int)response.StatusCode);
+        }
+
+        public async Task<Tuple<bool, string?>> ValidateEmail(string? email, string user)
+        {
+            if (string.IsNullOrEmpty(email))
+            {
+                return new Tuple<bool, string?>(false, $"The User {user} does not have an email related to them");
+            }
+            var trimmedEmail = email.Trim();
+
+            if (trimmedEmail.EndsWith("."))
+            {
+                return new Tuple<bool, string?>( false, $"The User {user} does not have a valid email" );
+            }
+            try
+            {
+                var addr = new System.Net.Mail.MailAddress(email);
+                return new Tuple<bool, string?>(addr.Address == trimmedEmail, string.Empty);
+            }
+            catch
+            {
+                return new Tuple<bool, string?>(false, $"The User {user} does not have a valid email");
+            }
         }
     }
 }
