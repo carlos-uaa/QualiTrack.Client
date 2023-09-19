@@ -9,6 +9,7 @@
 @inject NavigationManager NavManager
 @inject ISnackbar Snackbar
 @inject ILocalStorageService LocalStorage
+@inject IDialogService DialogService
 @inject IPartStatusService PartStatus
 
 <PageTitle>Digital PIR | PIR Acceptation</PageTitle>
@@ -764,6 +765,29 @@ else
     public async Task Save()
     {
         DisableReject = true;
+
+        var validation2 = await NotiService.ValidateEmail(pir.MadeBy.Email, pir.MadeBy.DisplayName);
+
+        if (validation2.Item1)
+        {
+            string usermessage = string.Empty;
+            usermessage += $"<b style=\"color:rgba(255,152,0,1);\">The pir staff {pir.MadeBy.DisplayName} does not have a valid email</b><br/>";
+            usermessage += "Do you wish to continue...<br/><h5>Or contact the user directly or an admin</h5>";
+            var parameters = new DialogParameters();
+            parameters.Add("message", usermessage);
+            DialogOptions closeOnEscapeKey = new DialogOptions()
+                { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true, CloseButton = true };
+
+            var dialog = DialogService.Show<ConfirmationDialog>($"Warning", parameters, closeOnEscapeKey);
+            var dialogresult = await dialog.Result;
+
+            if (dialogresult.Canceled || !dialogresult.Data.Equals(true))
+            {
+                DisableReject = false;
+                return;
+            }
+        }
+
         await NotiService.CreateNotificationWMessage(notification);
         visibleForNoti = false;
 
@@ -795,7 +819,7 @@ else
         if (await PirService.UpdateFollowStatus(pir.PIRID, 2, userLoged.UserID))
         {
             await PirService.CreateActionHistory(action);
-            @if (await PirService.UpdatePartsReturn(pir.PIRID, pir.ScrapAt.Value))
+            if (await PirService.UpdatePartsReturn(pir.PIRID, pir.ScrapAt.Value))
             {
                 using var content = new MultipartFormDataContent();
                 content.Add(content: new StringContent(pir.PIRID.ToString()), name: "Pir");

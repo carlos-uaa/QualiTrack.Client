@@ -2,6 +2,7 @@
 @inject INGTicketService TicketService
 @inject ILocalStorageService LocalStorage
 @inject INotificationService NotiService
+@inject IDialogService DialogService
 
 <MudDialog>
     <DialogContent>
@@ -51,6 +52,49 @@
         Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
         //call function upload files
 
+        var validation = await NotiService.ValidateMany(position: 10);
+        var validation2 = await NotiService.ValidateEmail(Ticket.MadeBy.Email, Ticket.MadeBy.DisplayName);
+        string usermessage = string.Empty;
+
+        if (validation2.Item1)
+        {
+            usermessage += $"<b style=\"color:rgba(255,152,0,1);\">The ticket creator {Ticket.MadeBy.DisplayName} does not have a valid email</b><br/>";
+        }
+        if (validation != 1)
+        {
+            switch (validation)
+            {
+                case 404:
+                    usermessage += "<b style=\"color:red;\">No material handling users found</b><br/>";
+                    break;
+                case 409:
+                    usermessage += "<b style=\"color:red;\">Not one single material handling user has a valid email</b><br/>";
+                    break;
+                case 418:
+                    usermessage += "<b style=\"color:rgba(255,152,0,1);\">Some material handling users do not have a valid email</b><br/>";
+                    break;
+            }
+
+        }
+
+        if (!string.IsNullOrEmpty(usermessage))
+        {
+            usermessage += "Do you wish to continue...<br/><h5>Or contact the users directly or an admin</h5>";
+            var parameters = new DialogParameters();
+            parameters.Add("message", usermessage);
+            DialogOptions closeOnEscapeKey = new DialogOptions()
+                { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true, CloseButton = true };
+
+            var dialog = DialogService.Show<ConfirmationDialog>($"Warning", parameters, closeOnEscapeKey);
+            var dialogresult = await dialog.Result;
+
+            if (dialogresult.Canceled || !dialogresult.Data.Equals(true))
+            {
+                DisabledButton = false;
+                return;
+            }
+        }
+
         using var content = new MultipartFormDataContent();
 
         content.Add(content: new StringContent(1.ToString()), name: "Status");
@@ -76,19 +120,37 @@
             noti.NotificationType = "TicketRejection";
             noti.EntryDate = DateTime.Now;
 
-            await NotiService.CreateMany(noti, position: 8);
+            Snackbar.Clear();
+            Snackbar.Configuration.MaxDisplayedSnackbars = 10;
+            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+            Snackbar.Add($"Action Successfull", Severity.Success);
+
+            switch (await NotiService.CreateMany(noti, position: 10))
+            {
+                case 1:
+                    Snackbar.Add($"Material Handling notified", Severity.Info);
+                    break;
+                case 503:
+                    Snackbar.Add($"Could not notify Material Handling through email", Severity.Error);
+                    break;
+                case 404:
+                    Snackbar.Add($"No one was notified, No material handling users found", Severity.Warning);
+                    break;
+                case 418:
+                    Snackbar.Add($"Some users where not notified through email", Severity.Warning);
+                    break;
+                default:
+                    Snackbar.Add($"Something went wrong", Severity.Error);
+                    break;
+            }
 
             if (await NotiService.CreateNotificationWMessage(noti) != null)
             {
-                Snackbar.Configuration.MaxDisplayedSnackbars = 10;
-                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-                Snackbar.Add($"Action Successfull", Severity.Info);
+                Snackbar.Add($"Ticket creator notified", Severity.Info);
             }
             else
             {
-                Snackbar.Clear();
-                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-                Snackbar.Add($"Action Failed (notification error)", Severity.Warning);
+                Snackbar.Add($"Ticket creator could not be notified", Severity.Warning);
             }
         }
         else

@@ -308,7 +308,11 @@ else
         DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small };
         var dialog = DialogService.Show<NGTickets.RejectDialog>($"Reject NG Ticket", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
-        MudDialog.Close();
+        if(!result.Canceled)
+        {
+            MudDialog.Close();
+        }
+        DisabledButton = false;
     }
 
     private Models.Users loged;
@@ -366,6 +370,41 @@ else
         Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
         //call function upload files
 
+        var validation = await NotiService.ValidateMany(position: 10);
+        if (validation != 1)
+        {
+            var message = string.Empty;
+            var parameters = new DialogParameters();
+
+            switch (validation)
+            {
+                case 404:
+                    message = "<b style=\"color:red;\">No material handling users found</b><br/>";
+                    break;
+                case 409:
+                    message = "<b style=\"color:red;\">Not one single material handling user has a valid email</b><br/>";
+                    break;
+                case 418:
+                    message = "<b style=\"color:rgba(255,152,0,1);\">Some material handling users do not have a valid email</b><br/>";
+                    break;
+            }
+
+            message += "Do you wish to continue...<br/><h5>Or contact material handling directly or an admin</h5>";
+
+            parameters.Add("message", message);
+            DialogOptions closeOnEscapeKey = new DialogOptions()
+                { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true, CloseButton = true };
+
+            var dialog = DialogService.Show<ConfirmationDialog>($"Warning", parameters, closeOnEscapeKey);
+            var dialogresult = await dialog.Result;
+
+            if (dialogresult.Canceled || !dialogresult.Data.Equals(true))
+            {
+                DisabledButton = false;
+                return;
+            }
+        }
+
         using var content = new MultipartFormDataContent();
 
         content.Add(content: new StringContent(2.ToString()), name: "Status");
@@ -388,18 +427,33 @@ else
             noti.NotificationType = "TicketAccepted";
             noti.EntryDate = DateTime.Now;
 
-            if(await NotiService.CreateMany(noti,position:8) != null)
+            Snackbar.Clear();
+            Snackbar.Configuration.MaxDisplayedSnackbars = 10;
+            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+            Snackbar.Add($"Action Successfull", Severity.Success);
+
+            switch(await NotiService.CreateMany(noti,position:10))
             {
-                Snackbar.Configuration.MaxDisplayedSnackbars = 10;
-                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-                Snackbar.Add($"Action Successfull", Severity.Info);
+                case 1:
+                    Snackbar.Add($"Material Handling notified", Severity.Info);
+                    break;
+                case 503:
+                    Snackbar.Add($"Could not notify users through email", Severity.Error);
+                    break;
+                case 404:
+                    Snackbar.Add($"No one was notified, No material handling users found", Severity.Warning);
+                    break;
+                case 409:
+                    Snackbar.Add($"Failed to notified any one through email", Severity.Warning);
+                    break;
+                case 418:
+                    Snackbar.Add($"Some users where not notified through email", Severity.Warning);
+                    break;
+                default:
+                    Snackbar.Add($"Something went wrong", Severity.Error);
+                    break;
             }
-            else
-            {
-                Snackbar.Clear();
-                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-                Snackbar.Add($"Action Failed (notification error)", Severity.Warning);
-            }
+                
         }
         else
         {

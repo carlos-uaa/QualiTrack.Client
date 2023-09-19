@@ -33,7 +33,7 @@
                     <MudSpacer />
                     <MudTextField @bind-Value="searchString1" OnKeyUp="@Enter" Label="Search" Adornment="Adornment.Start" IconSize="Size.Medium"></MudTextField>
                     <MudIconButton @onclick="EmptyString" Variant="Variant.Filled" Size="Size.Small" Icon="@Icons.Material.Filled.Clear" Color="Color.Error"></MudIconButton>
-                    @if (current.UserType.NgTicketsExtras.CanMarkAsPartsMovedToWarehouse)
+                    @if (current.UserType.NgTicketsExtras.CanMarkAsPartsMovedToWarehouse && !ready)
                     {
                         <MudSpacer />
                         <MudButton @onclick="ShowReady" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.CheckCircle" Color="Color.Success">Show Ready</MudButton>
