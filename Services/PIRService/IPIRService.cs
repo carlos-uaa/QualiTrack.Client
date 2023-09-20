@@ -15,8 +15,8 @@ namespace DigitalPIR.Client.Services.PIRService
         Task<bool> UpdatePIR(MultipartFormDataContent request);
         Task<bool> LogicDeletePIR(PIR pir);
         Task<bool> DeletePIR(PIR pir);
-
         Task<bool> UpdateStatus(int id, int status, string? ctrl);
+        Task<bool> AddShippingInfo(OverseasSupplierInformation request, int pirID);
         Task<bool> UpdateFollowStatus(int id, int status, int UserID);
         Task<bool> UpdateLimitDay(int id, int addDays);
         Task<bool> UpdatePartsReturn(int id, int returnState);

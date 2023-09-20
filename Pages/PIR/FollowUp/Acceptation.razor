@@ -1,5 +1,6 @@
 ﻿@page "/pir-acceptation/{pirID:int}"
 @*@using System.Net;*@
+@using System.ComponentModel.DataAnnotations
 @inject IPIRService PirService
 @inject IPartsService PartsService
 @inject ICompanyService CompanyService
@@ -560,24 +561,48 @@
                     </MudItem>
                 </MudGrid>
             </MudItem>
-            <MudCard Class="mt-4" Elevation="1" Style="padding: 1rem;  box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                <MudRadioGroup T="int?" @bind-SelectedOption=@pir.ScrapAt>
+            <MudItem xs="6">
+                <MudCard Class="mt-4" Elevation="1" Style="padding: 1rem;  box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
+                    <MudRadioGroup T="int?" @bind-SelectedOption=@pir.ScrapAt>
 
-                    <MudRadio T="int?" Option="3" Color="Color.Info" UnCheckedColor="Color.Error">Return by truck</MudRadio>
-                    <br />
-                    <MudRadio T="int?" Option="4" Color="Color.Info" UnCheckedColor="Color.Error">Pick up by supplier</MudRadio>
-                    <br />
-                    <MudRadio T="int?" Option="5" Color="Color.Info" UnCheckedColor="Color.Error">Return by shipping account (expense of supplier)</MudRadio>
-                    <br />
-                    <MudRadio T="int?" Option="6" Color="Color.Info" UnCheckedColor="Color.Error">Return by container (Overseas Only)</MudRadio>
-                    <br />
-                    <MudRadio T="int?" Option="7" Color="Color.Info" UnCheckedColor="Color.Error">Scrap at COMPAS (Overseas/sub assy Only)</MudRadio>
-                    <br />
-                    <MudRadio T="int?" Option="8" Color="Color.Info" UnCheckedColor="Color.Error">Return by dollies (Vesta Park Only)</MudRadio>
-                    <br />
-                    <MudRadio T="int?" Option="9" Color="Color.Info" UnCheckedColor="Color.Error">By Airfreight (Expense of supplier)</MudRadio>
-                </MudRadioGroup>
-            </MudCard>
+                        <MudRadio T="int?" Option="3" Color="Color.Info" UnCheckedColor="Color.Error">Return by truck</MudRadio>
+                        <br />
+                        <MudRadio T="int?" Option="4" Color="Color.Info" UnCheckedColor="Color.Error">Pick up by supplier</MudRadio>
+                        <br />
+                        <MudRadio T="int?" Option="5" Color="Color.Info" UnCheckedColor="Color.Error">Return by shipping account (expense of supplier)</MudRadio>
+                        <br />
+                        <MudRadio T="int?" Option="6" Color="Color.Info" UnCheckedColor="Color.Error">Return by container (Overseas Only)</MudRadio>
+                        <br />
+                        <MudRadio T="int?" Option="7" Color="Color.Info" UnCheckedColor="Color.Error">Scrap at COMPAS (Overseas/sub assy Only)</MudRadio>
+                        <br />
+                        <MudRadio T="int?" Option="8" Color="Color.Info" UnCheckedColor="Color.Error">Return by dollies (Vesta Park Only)</MudRadio>
+                        <br />
+                        <MudRadio T="int?" Option="9" Color="Color.Info" UnCheckedColor="Color.Error">By Airfreight (Expense of supplier)</MudRadio>
+                    </MudRadioGroup>
+                </MudCard>
+            </MudItem>
+            @if(pir.ScrapAt == 5)
+            {
+                RequiredShippingInformation = true;
+                <MudItem xs="6">
+                    <MudCard Class="mt-4" Elevation="1" Style="padding: 1rem;  box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
+                        <MudCardContent>
+                            <MudTextField @bind-Value="shippingInfo.SupplierName" For="@(() => shippingInfo.SupplierName)" Immediate="true" Label="Supplier Name" Validation="ValidateNotEmpty"/>
+                            <MudTextField @bind-Value="shippingInfo.TaxID" For="@(() => shippingInfo.TaxID)" Immediate="true" Label="Tax ID" Validation="ValidateNotEmpty"/>
+                            <MudTextField @bind-Value="shippingInfo.Adress" For="@(() => shippingInfo.Adress)" Immediate="true" Label="Address (Supplier address)" Validation="ValidateNotEmpty"/>
+                            <MudTextField @bind-Value="shippingInfo.FedexAccount" For="@(() => shippingInfo.FedexAccount)" Immediate="true" Label="Fedex account (9 digits)" Validation="ValidateFedexAccount" ErrorText="9 Digits required"/>
+                            <MudTextField @bind-Value="shippingInfo.NameOfResponsible" For="@(() => shippingInfo.NameOfResponsible)" Immediate="true" Label="Name of Responsible" Validation="ValidateNotEmpty"/>
+                            <MudTextField @bind-Value="shippingInfo.Email" For="@(() => shippingInfo.Email)" Immediate="true" Label="Email" Validation="ValidateEmail" ErrorText="Not a valid email"/>
+                            <MudTextField @bind-Value="shippingInfo.Phone" For="@(() => shippingInfo.Phone)" Immediate="true" Label="Phone Number" Validation="ValidateNotEmpty"/>
+                            <MudTextField @bind-Value="shippingInfo.PackInstructions" For="@(() => shippingInfo.PackInstructions)" Immediate="true" Label="Pack Instructions" Validation="ValidateNotEmpty" />
+                        </MudCardContent>
+                    </MudCard>
+                </MudItem>
+            }
+            else
+            {
+                RequiredShippingInformation = false;
+            }
         </MudGrid>
         <MudCardActions>
             <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Error" Class="ml-2">Cancel</MudButton>
@@ -630,17 +655,36 @@
         </DialogContent>
         <DialogActions>
             <MudButton OnClick="Close">Cancel</MudButton>
-            <MudButton Color="Color.Info" Variant="Variant.Filled" OnClick="RevisionFinished" Disabled=@DisableAccept>
-                @if (DisableReject)
-                {
-                    <MudText>Loading</MudText>
-                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
-                }
-                else
-                {
-                    <MudText>Accept</MudText>
-                }
-            </MudButton>
+            @if (RequiredShippingInformation)
+            {
+                <EditForm Model="@shippingInfo" OnValidSubmit="RevisionFinishedShipping" OnInvalidSubmit="HandleInvalidSubmit">
+                    <MudButton Color="Color.Info" Variant="Variant.Filled" ButtonType="ButtonType.Submit" Disabled=@DisableAccept>
+                        @if (DisableReject)
+                        {
+                            <MudText>Loading</MudText>
+                            <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                        }
+                        else
+                        {
+                            <MudText>Accept</MudText>
+                        }
+                    </MudButton>
+                    <DataAnnotationsValidator/>
+                </EditForm>
+            }
+            else{
+                <MudButton Color="Color.Info" Variant="Variant.Filled" OnClick="RevisionFinished" Disabled=@DisableAccept>
+                    @if (DisableReject)
+                    {
+                        <MudText>Loading</MudText>
+                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                    }
+                    else
+                    {
+                        <MudText>Accept</MudText>
+                    }
+                </MudButton>
+            }
         </DialogActions>
     </MudDialog>
 }
@@ -666,9 +710,14 @@ else
     public bool scrap = false;
     public bool visibleForNoti = false;
 
+    private EditForm form;
+    private ShippingInfo shippingInfo = new ShippingInfo();
+
     public bool DisableReject;
     public bool DisableAccept;
 
+    private bool RequiredShippingInformation = false;
+    private bool RequiredSupplierName = false;
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -829,17 +878,19 @@ else
     {
         DisableAccept = true;
         Models.PIR_ActionHistory action = new PIR_ActionHistory
-            {
-                Pir = pir,
-                EditedBy = new Models.Users { UserID = userLoged.UserID },
-                Type = 0,
-                ActionType = 4,
-                Message = "",
-                Date = DateTime.Now
-            };
+        {
+            Pir = pir,
+            EditedBy = new Models.Users { UserID = userLoged.UserID },
+            Type = 0,
+            ActionType = 4,
+            Message = "",
+            Date = DateTime.Now
+        };
         if (await PirService.UpdateFollowStatus(pir.PIRID, 2, userLoged.UserID))
         {
             await PirService.CreateActionHistory(action);
+
+                
             if (await PirService.UpdatePartsReturn(pir.PIRID, pir.ScrapAt.Value))
             {
                 using var content = new MultipartFormDataContent();
@@ -857,16 +908,92 @@ else
             {
                 Snackbar.Add("The Acceptation had an error saving the parts return ", Severity.Warning);
             }
-            
-
             NavManager.NavigateTo("pir-page");
         }
         else
         {
             Snackbar.Add("Error saving the Acceptation ", Severity.Error);
         }
-        DisableAccept = false;
+        DisableAccept = false;   
     }
+
+    public async Task RevisionFinishedShipping()
+    {
+        DisableAccept = true;
+
+        if (ValidateEmail(shippingInfo.Email) && ValidateFedexAccount(shippingInfo.FedexAccount))
+        {
+            pir.ShippingInformation = new OverseasSupplierInformation();
+
+            pir.ShippingInformation.SupplierName = shippingInfo.SupplierName;
+            pir.ShippingInformation.TaxID = shippingInfo.TaxID;
+            pir.ShippingInformation.Adress = shippingInfo.Adress;
+            pir.ShippingInformation.FedexAccount = shippingInfo.FedexAccount;
+            pir.ShippingInformation.NameOfResponsible = shippingInfo.NameOfResponsible;
+            pir.ShippingInformation.Email = shippingInfo.Email;
+            pir.ShippingInformation.Phone = shippingInfo.Phone;
+            pir.ShippingInformation.PackInstructions = shippingInfo.PackInstructions;
+            if (await PirService.AddShippingInfo(pir.ShippingInformation, pir.PIRID))
+            {
+
+                Models.PIR_ActionHistory action = new PIR_ActionHistory
+                    {
+                        Pir = pir,
+                        EditedBy = new Models.Users { UserID = userLoged.UserID },
+                        Type = 0,
+                        ActionType = 4,
+                        Message = "",
+                        Date = DateTime.Now
+                    };
+                if (await PirService.UpdateFollowStatus(pir.PIRID, 2, userLoged.UserID))
+                {
+                    await PirService.CreateActionHistory(action);
+
+
+                    if (await PirService.UpdatePartsReturn(pir.PIRID, pir.ScrapAt.Value))
+                    {
+                        using var content = new MultipartFormDataContent();
+                        content.Add(content: new StringContent(pir.PIRID.ToString()), name: "Pir");
+                        content.Add(content: new StringContent(pir.ControlNumber), name: "CtrlNmbr");
+                        //content.Add(content: new StringContent(action.EditedBy.UserID.ToString()), name: "Responsible");
+                        content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "Date");
+                        content.Add(content: new StringContent(1.ToString()), name: "StatusStep");
+
+                        await PartStatus.Create(content);
+
+                        Snackbar.Add("The PIR was Accepted ", Severity.Success);
+                    }
+                    else
+                    {
+                        Snackbar.Add("The Acceptation had an error saving the parts return ", Severity.Warning);
+                    }
+                    NavManager.NavigateTo("pir-page");
+                }
+                else
+                {
+                    Snackbar.Add("Error saving the Acceptation ", Severity.Error);
+                }
+                DisableAccept = false;
+            }
+            else
+            {
+                Snackbar.Add("The Shipping information had an error while saving", Severity.Warning);
+                DisableAccept = false;
+            }
+        }
+        else
+        {
+            DisableAccept = false;
+            HandleInvalidSubmit();
+        }
+    }
+
+    private void HandleInvalidSubmit()
+    {
+        Snackbar.Add("A required field is empty or incorrect, please verify your Shipping Information", Severity.Error);
+        Close();
+    }
+
 
     private bool FilterFunc1(Models.ReviewedParts element) => FilterFunc(element, searchString1);
 
@@ -903,6 +1030,45 @@ else
     private async Task DownloadDocumentationFile(int fileId, string filename)
     {
         await FilesServices.DownloadFileEvidence(fileId, filename, 4, pir.Company.Flags.DocumentationName);
+    }
+
+    private bool ValidateFedexAccount(string value)
+    {
+        return !string.IsNullOrWhiteSpace(value) && value.Length == 9 && value.All(char.IsDigit);
+    }
+
+    private bool ValidateEmail(string value)
+    {
+        // Expresión regular para validar un correo electrónico
+        var emailRegex = new System.Text.RegularExpressions.Regex(@"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$");
+
+        return !string.IsNullOrWhiteSpace(value) && emailRegex.IsMatch(value);
+    }
+
+    private bool ValidateNotEmpty(string value)
+    {
+        return !string.IsNullOrWhiteSpace(value);
+    }
+
+    public class ShippingInfo
+    {
+        [Required]
+        public string SupplierName { get; set; }
+        [Required]
+        public string TaxID {get; set;}
+        [Required]
+        public string Adress {get; set;}
+        [Required]
+        public string FedexAccount {get; set;}
+        [Required]
+        public string NameOfResponsible {get; set;}
+        [Required]
+        public string Email {get; set;}
+        [Required]
+        public string Phone {get; set;}
+        [Required]
+        public string PackInstructions { get; set; }
+
     }
 }
 

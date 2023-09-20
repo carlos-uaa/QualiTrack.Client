@@ -713,7 +713,7 @@
             </DialogActions>
         </MudDialog>
 
-            <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForParts" Options="closeOnEscapeKey">
+        <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForParts" Options="closeOnEscapeKey">
             <DialogContent>
                 <MudContainer>
                     <MudGrid>
@@ -1012,8 +1012,7 @@ else
 
         if (pir.Status == 0)
             pir.PreviousPIR = null;
-        else
-            pir.PreviousPIR = this.previousPir.ControlNumber;
+
         //pir.PreviousPIR = "old";
         //pir.DefectDescription = "defect";
 

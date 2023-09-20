@@ -22,7 +22,7 @@
                     <MudItem xs="6" Style="text-align: center">
                         @if(Ticket.To != null)
                         {
-                            <MudField Label="To" DisableUnderLine="true" Variant="Variant.Text">@Ticket.To.DisplayName</MudField>
+                            <MudField Label="To" DisableUnderLine="true" Variant="Variant.Text">@Ticket.To.DisplayName | @Ticket.To.JobTitle</MudField>
                         }
                         else
                         {
@@ -30,7 +30,7 @@
                         }
                     </MudItem>
                     <MudItem xs="6" Style="text-align: center">
-                        <MudField Label="From" DisableUnderLine="true" Variant="Variant.Text">@Ticket.MadeBy.DisplayName</MudField>
+                        <MudField Label="From" DisableUnderLine="true" Variant="Variant.Text">@Ticket.MadeBy.DisplayName | @Ticket.MadeBy.JobTitle</MudField>
                     </MudItem>
                     <MudItem xs="6">
                         <MudItem xs="12"><b>Evidence</b></MudItem>

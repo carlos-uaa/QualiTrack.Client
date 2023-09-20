@@ -29,8 +29,8 @@
                 </MudItem>
                 <MudItem xs="12" Style="text-align: center">
                     <BlazoredTypeahead SearchMethod="SearchUsers" @bind-Value="Ticket.To" placeholder="Search Users" PreventDefault="true">
-                        <SelectedTemplate>@context.DisplayName</SelectedTemplate>
-                        <ResultTemplate>@context.DisplayName / @context.Email</ResultTemplate>
+                            <SelectedTemplate>@context.DisplayName / @context.JobTitle</SelectedTemplate>
+                        <ResultTemplate>@context.DisplayName / @context.JobTitle</ResultTemplate>
                         <NotFoundTemplate>
                             Sorry, there weren't any search results.
                         </NotFoundTemplate>
