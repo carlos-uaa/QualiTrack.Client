@@ -1054,13 +1054,14 @@ else
             var parameters = new DialogParameters();
             parameters.Add("message", usermessage);
             DialogOptions closeOnEscapeKey = new DialogOptions()
-                { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true, CloseButton = true };
+                { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, DisableBackdropClick = true, CloseButton = true };
 
             var dialog = DialogService.Show<ConfirmationDialog>($"Warning", parameters, closeOnEscapeKey);
             var dialogresult = await dialog.Result;
 
             if (dialogresult.Canceled || !dialogresult.Data.Equals(true))
             {
+                Close();
                 return;
             }
         }

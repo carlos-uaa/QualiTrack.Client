@@ -40,7 +40,7 @@ else
                     @if (!notification.IsAccepted)
                     {
                         bool disabled = false;
-                        <MudCard Elevation="3" Style="max-height: 500px; overflow-y: scroll; max-width: 800px; overflow-x: scroll">
+                        <MudCard Elevation="3" Class="mt-3" Style="max-height: 500px; overflow-y: scroll; max-width: 800px; overflow-x: scroll; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                             <MudCardHeader>
                                 <CardHeaderContent>
                                     <MudText Typo="Typo.subtitle1">@notification.NotificationType</MudText>

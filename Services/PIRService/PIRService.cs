@@ -265,5 +265,25 @@ namespace DigitalPIR.Client.Services.PIRService
 
             return response.IsSuccessStatusCode;
         }
+
+        public async Task<bool> AddShippingInfo(OverseasSupplierInformation request, int pirID)
+        {
+            var parameters = new
+            {
+                PIRID = pirID,
+                SupplierName = request.SupplierName,
+                TaxID = request.TaxID,
+                Adress = request.Adress,
+                FedexAccount = request.FedexAccount,
+                NameOfResponsible = request.NameOfResponsible,
+                Email = request.Email,
+                Phone = request.Phone,
+                PackInstructions = request.PackInstructions
+            };
+            var json = JsonSerializer.Serialize(parameters);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            var response = await _http.PatchAsync("PIRs/ShippingInfo", content);
+            return response.IsSuccessStatusCode;
+        }
     }
 }
