@@ -1017,7 +1017,7 @@
     private async Task<IEnumerable<Models.PartMaster>> SearchParts(string search)
     {
         int? sID = supplierID == 0 ? null : supplierID;
-        var response = await PartService.GetParts(1, 20, search, sID, company.CompanyID);
+        var response = await PartService.GetParts(1, 20, null, null, search, sID, company.CompanyID);
         return response.Parts;
     }
 

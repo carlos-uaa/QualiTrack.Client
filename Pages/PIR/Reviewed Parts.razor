@@ -159,7 +159,7 @@
     {
         firstPart.SupplierInfo ??= new Models.Supplier(); 
         int? sID = firstPart.SupplierInfo.SupplierID == 0 ? null : firstPart.SupplierInfo.SupplierID;
-        var response = await PartService.GetParts(1, 20, search, sID, ReviewedParts.Company.CompanyID);
+        var response = await PartService.GetParts(1, 20, null, null, search, sID, ReviewedParts.Company.CompanyID);
         return response.Parts;
     }
 

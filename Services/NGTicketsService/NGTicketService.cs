@@ -17,14 +17,14 @@ namespace DigitalPIR.Client.Services.NGTicketsService
             _options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
         }
 
-        public async Task<TicketPaginationDto> GetAll(int page, int size, string? filter = null, DateTime? start = null, DateTime? end = null)
+        public async Task<TicketPaginationDto> GetAll(int page, int size, int? sortOrder, string? sortLabel, string? filter = null, DateTime? start = null, DateTime? end = null)
         {
-            return await _http.GetFromJsonAsync<TicketPaginationDto>($"NGTickets/All?page={page}&&entries={size}&&filter={filter}&&start={start}&&end={end}");
+            return await _http.GetFromJsonAsync<TicketPaginationDto>($"NGTickets/All?page={page}&&entries={size}&&sortO={sortOrder}&&sortL={sortLabel}&&filter={filter}&&start={start}&&end={end}");
         }
 
-        public async Task<TicketPaginationDto> GetAllReady(int page, int size, string? filter = null, DateTime? start = null, DateTime? end = null)
+        public async Task<TicketPaginationDto> GetAllReady(int page, int size, int? sortOrder, string? sortLabel, string? filter = null, DateTime? start = null, DateTime? end = null)
         {
-            return await _http.GetFromJsonAsync<TicketPaginationDto>($"NGTickets/AllReady?page={page}&&entries={size}&&filter={filter}&&start={start}&&end={end}");
+            return await _http.GetFromJsonAsync<TicketPaginationDto>($"NGTickets/AllReady?page={page}&&entries={size}&&sortO={sortOrder}&&sortL={sortLabel}&&filter={filter}&&start={start}&&end={end}");
         }
 
         public async Task<NGTicket> GetSingle(int tid)
@@ -32,9 +32,9 @@ namespace DigitalPIR.Client.Services.NGTicketsService
             return await _http.GetFromJsonAsync<NGTicket>($"NGTickets/{tid}");
         }
 
-        public async Task<TicketPaginationDto> GetTicketsByUsr(int uid, int page, int size, string? filter = null, DateTime? start = null, DateTime? end = null)
+        public async Task<TicketPaginationDto> GetTicketsByUsr(int uid, int page, int size, int? sortOrder, string? sortLabel, string? filter = null, DateTime? start = null, DateTime? end = null)
         {
-            return await _http.GetFromJsonAsync<TicketPaginationDto>($"NGTickets?uid={uid}&&page={page}&&entries={size}&&filter={filter}&&start={start}&&end={end}");
+            return await _http.GetFromJsonAsync<TicketPaginationDto>($"NGTickets?uid={uid}&&page={page}&&entries={size}&&sortO={sortOrder}&&sortL={sortLabel}&&filter={filter}&&start={start}&&end={end}");
         }
 
         public async Task<bool> CreateTicket(MultipartFormDataContent content)

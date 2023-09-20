@@ -549,7 +549,7 @@
 
     private async Task<IEnumerable<Models.PartMaster>> SearchParts(string search)
     {
-        var response = await PartService.GetParts(1, 20, search);
+        var response = await PartService.GetParts(1, 20, null, null, search);
         return response.Parts;
     }
 
