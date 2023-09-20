@@ -1044,12 +1044,12 @@ else
     {
         DataModels.PIR selectedPIR = await PirService.GetPIRById(thePIR.PIRID);
 
-        var validation2 = await NotiService.ValidateEmail(selectedPIR.MadeBy.Email, selectedPIR.MadeBy.DisplayName);
+        var validation2 = await NotiService.ValidateEmail(selectedPIR.Staff.Email, selectedPIR.Staff.DisplayName);
 
-        if (validation2.Item1)
+        if (!validation2.Item1)
         {
             string usermessage = string.Empty;
-            usermessage += $"<b style=\"color:rgba(255,152,0,1);\">The pir staff {selectedPIR.MadeBy.DisplayName} does not have a valid email</b><br/>";
+            usermessage += $"<b style=\"color:rgba(255,152,0,1);\">The pir staff {selectedPIR.Staff.DisplayName} does not have a valid email</b><br/>";
             usermessage += "Do you wish to continue...<br/><h5>Or contact the user directly or an admin</h5>";
             var parameters = new DialogParameters();
             parameters.Add("message", usermessage);

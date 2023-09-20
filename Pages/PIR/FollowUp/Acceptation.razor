@@ -836,12 +836,12 @@ else
     {
         DisableReject = true;
 
-        var validation2 = await NotiService.ValidateEmail(pir.MadeBy.Email, pir.MadeBy.DisplayName);
+        var validation2 = await NotiService.ValidateEmail(pir.Staff.Email, pir.Staff.DisplayName);
 
-        if (validation2.Item1)
+        if (!validation2.Item1)
         {
             string usermessage = string.Empty;
-            usermessage += $"<b style=\"color:rgba(255,152,0,1);\">The pir staff {pir.MadeBy.DisplayName} does not have a valid email</b><br/>";
+            usermessage += $"<b style=\"color:rgba(255,152,0,1);\">The pir staff {pir.Staff.DisplayName} does not have a valid email</b><br/>";
             usermessage += "Do you wish to continue...<br/><h5>Or contact the user directly or an admin</h5>";
             var parameters = new DialogParameters();
             parameters.Add("message", usermessage);
