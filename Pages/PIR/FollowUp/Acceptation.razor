@@ -563,6 +563,7 @@
             </MudItem>
             <MudItem xs="6">
                 <MudCard Class="mt-4" Elevation="1" Style="padding: 1rem;  box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
+                    <MudItem xs="6" Style="text-align: center"><b style="color: #045c72;">Select the Scrap type</b></MudItem><br/>
                     <MudRadioGroup T="int?" @bind-SelectedOption=@pir.ScrapAt>
 
                         <MudRadio T="int?" Option="3" Color="Color.Info" UnCheckedColor="Color.Error">Return by truck</MudRadio>
@@ -586,6 +587,7 @@
                 RequiredShippingInformation = true;
                 <MudItem xs="6">
                     <MudCard Class="mt-4" Elevation="1" Style="padding: 1rem;  box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
+                        <MudItem xs="6" Style="text-align: center"><b style="color: #045c72;">Shipping Information</b></MudItem>
                         <MudCardContent>
                             <MudTextField @bind-Value="shippingInfo.SupplierName" For="@(() => shippingInfo.SupplierName)" Immediate="true" Label="Supplier Name" Validation="ValidateNotEmpty"/>
                             <MudTextField @bind-Value="shippingInfo.TaxID" For="@(() => shippingInfo.TaxID)" Immediate="true" Label="Tax ID" Validation="ValidateNotEmpty"/>
