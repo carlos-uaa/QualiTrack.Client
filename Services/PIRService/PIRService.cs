@@ -86,9 +86,9 @@ namespace DigitalPIR.Client.Services.PIRService
             return null;
         }
 
-        public async Task<PirPaginationDto> GetPIRs(int page, int size, int StsFilter, int? FollowSts = null, string? filter = null, DateTime? start = null, DateTime? end = null)
+        public async Task<PirPaginationDto> GetPIRs(int page, int size, int StsFilter, int? sortOrder, string? sortLabel, int? FollowSts = null, string? filter = null, DateTime? start = null, DateTime? end = null)
         {
-            return await _http.GetFromJsonAsync<PirPaginationDto>($"PIRs?page={page}&&entries={size}&&StsFilter={StsFilter}&&FollowSts={FollowSts}&&filter={filter}&&start={start}&&end={end}");
+            return await _http.GetFromJsonAsync<PirPaginationDto>($"PIRs?page={page}&&entries={size}&&StsFilter={StsFilter}&&sortO={sortOrder}&&sortL={sortLabel}&&FollowSts={FollowSts}&&filter={filter}&&start={start}&&end={end}");
         }
 
         public async Task<List<string>> GetPIRsCtrl(int cpId, string? filter = null)
@@ -96,14 +96,14 @@ namespace DigitalPIR.Client.Services.PIRService
             return await _http.GetFromJsonAsync<List<string>>($"PIRs/CTRLNMBRs/{cpId}?filter={filter}");
         }
 
-        public async Task<PirPaginationDto> GetPIRsByUser(int id, int page, int size, int StsFilter, int? FollowSts = null, string? filter = null, DateTime? start = null, DateTime? end = null)
+        public async Task<PirPaginationDto> GetPIRsByUser(int id, int page, int size, int StsFilter, int? sortOrder, string? sortLabel, int? FollowSts = null, string? filter = null, DateTime? start = null, DateTime? end = null)
         {
-            return await _http.GetFromJsonAsync<PirPaginationDto>($"PIRs/ToUser/{id}?page={page}&&entries={size}&&StsFilter={StsFilter}&&FollowSts={FollowSts}&&filter={filter}&&start={start}&&end={end}");
+            return await _http.GetFromJsonAsync<PirPaginationDto>($"PIRs/ToUser/{id}?page={page}&&entries={size}&&StsFilter={StsFilter}&&sortO={sortOrder}&&sortL={sortLabel}&&FollowSts={FollowSts}&&filter={filter}&&start={start}&&end={end}");
         }
 
-        public async Task<PirPaginationDto> GetInactivePIRs(int page, int size, int StsFilter, string? filter = null, DateTime? start = null, DateTime? end = null)
+        public async Task<PirPaginationDto> GetInactivePIRs(int page, int size, int StsFilter, int? sortOrder, string? sortLabel, string? filter = null, DateTime? start = null, DateTime? end = null)
         {
-            return await _http.GetFromJsonAsync<PirPaginationDto>($"PIRs/Inactives?page={page}&&entries={size}&&StsFilter={StsFilter}&&filter={filter}&&start={start}&&end={end}");
+            return await _http.GetFromJsonAsync<PirPaginationDto>($"PIRs/Inactives?page={page}&&entries={size}&&StsFilter={StsFilter}&&sortO={sortOrder}&&sortL={sortLabel}&&filter={filter}&&start={start}&&end={end}");
         }
 
         public async Task<string> GetQR(int pirId)

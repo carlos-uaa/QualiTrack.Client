@@ -220,37 +220,37 @@
         {
             if (current.UserType.Position == 0)
             {
-                response = await TicketService.GetAll(state.Page + 1, state.PageSize, searchString1, filterStart, filterEnd);
+                response = await TicketService.GetAll(state.Page + 1, state.PageSize, (int)state.SortDirection, state.SortLabel, searchString1, filterStart, filterEnd);
             }
             else if (current.UserType.NgTicketsPermits.Create || current.UserType.NgTicketsExtras.CanAnalyzeNgTickets)
             {
-                response = await TicketService.GetTicketsByUsr(current.UserID, state.Page + 1, state.PageSize, searchString1, filterStart, filterEnd);
+                response = await TicketService.GetTicketsByUsr(current.UserID, state.Page + 1, state.PageSize, (int)state.SortDirection, state.SortLabel, searchString1, filterStart, filterEnd);
             }
             else if (ready || current.UserType.NgTicketsExtras.CanMarkAsPartsMovedToWarehouse)
             {
-                response = await TicketService.GetAllReady(state.Page + 1, state.PageSize, searchString1, filterStart, filterEnd);
+                response = await TicketService.GetAllReady(state.Page + 1, state.PageSize, (int)state.SortDirection, state.SortLabel, searchString1, filterStart, filterEnd);
             }
         }
         else
         {
-            response = await TicketService.GetAllReady(state.Page + 1, state.PageSize, searchString1, filterStart, filterEnd);
+            response = await TicketService.GetAllReady(state.Page + 1, state.PageSize, (int)state.SortDirection, state.SortLabel, searchString1, filterStart, filterEnd);
         }
 
-        switch (state.SortLabel)
-        {
-            case "pn_field":
-                response.Tickets = response.Tickets.OrderByDirection(state.SortDirection, o => o.Part).ToList();
-                break;
-            case "md_field":
-                response.Tickets = response.Tickets.OrderByDirection(state.SortDirection, o => o.Model).ToList();
-                break;
-            case "jt_field":
-                response.Tickets = response.Tickets.OrderByDirection(state.SortDirection, o => o.Judgement).ToList();
-                break;
-            case "st_field":
-                response.Tickets = response.Tickets.OrderByDirection(state.SortDirection, o => o.Status).ToList();
-                break;
-        }
+        //switch (state.SortLabel)
+        //{
+        //    case "pn_field":
+        //        response.Tickets = response.Tickets.OrderByDirection(state.SortDirection, o => o.Part).ToList();
+        //        break;
+        //    case "md_field":
+        //        response.Tickets = response.Tickets.OrderByDirection(state.SortDirection, o => o.Model).ToList();
+        //        break;
+        //    case "jt_field":
+        //        response.Tickets = response.Tickets.OrderByDirection(state.SortDirection, o => o.Judgement).ToList();
+        //        break;
+        //    case "st_field":
+        //        response.Tickets = response.Tickets.OrderByDirection(state.SortDirection, o => o.Status).ToList();
+        //        break;
+        //}
 
         var pps = response.Tickets.ToArray();
 

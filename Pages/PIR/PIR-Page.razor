@@ -659,41 +659,41 @@ else
 
         if(table == 2)
         {
-            response = await PirService.GetInactivePIRs(state.Page + 1, state.PageSize, statusId, searchString1, filterDateInit, filterDateFin);
+            response = await PirService.GetInactivePIRs(state.Page + 1, state.PageSize, statusId, (int)state.SortDirection, state.SortLabel, searchString1, filterDateInit, filterDateFin);
         }
         else if (LoggedUser.UserType.Position == 0)
         {
-            response = await PirService.GetPIRs(state.Page + 1, state.PageSize, statusId, table == 1? 4:null, searchString1, filterDateInit, filterDateFin);
+            response = await PirService.GetPIRs(state.Page + 1, state.PageSize, statusId, (int)state.SortDirection, state.SortLabel, table == 1 ? 4 : null, searchString1, filterDateInit, filterDateFin);
         }
         else
         {
-            response = await PirService.GetPIRsByUser(LoggedUser.UserID, state.Page + 1, state.PageSize, statusId, table == 1? 4:null, searchString1, filterDateInit, filterDateFin);
+            response = await PirService.GetPIRsByUser(LoggedUser.UserID, state.Page + 1, state.PageSize, statusId, (int)state.SortDirection, state.SortLabel, table == 1 ? 4 : null, searchString1, filterDateInit, filterDateFin);
         }
 
-        switch (state.SortLabel)
-        {
-            case "cn_field":
-                response.Pirs = response.Pirs.OrderByDirection(state.SortDirection, o => o.ControlNumber).ToList();
-                break;
-            case "st_field":
-                response.Pirs = response.Pirs.OrderByDirection(state.SortDirection, o => o.Status).ToList();
-                break;
-            case "mb_field":
-                response.Pirs = response.Pirs.OrderByDirection(state.SortDirection, o => o.MadeBy.DisplayName).ToList();
-                break;
-            case "dt_field":
-                response.Pirs = response.Pirs.OrderByDirection(state.SortDirection, o => o.Date).ToList();
-                break;
-            case "fu_field":
-                response.Pirs = response.Pirs.OrderByDirection(state.SortDirection, o => o.FollowUpStatus).ToList();
-                break;
-            case "cd_field":
-                response.Pirs = response.Pirs.OrderByDirection(state.SortDirection, o => o.Date).ToList();
-                break;
-            case "ad_field":
-                response.Pirs = response.Pirs.OrderByDirection(state.SortDirection, o => o.LastMoveDate).ToList();
-                break;
-        }
+        //switch (state.SortLabel)
+        //{
+        //    case "cn_field":
+        //        response.Pirs = response.Pirs.OrderByDirection(state.SortDirection, o => o.ControlNumber).ToList();
+        //        break;
+        //    case "st_field":
+        //        response.Pirs = response.Pirs.OrderByDirection(state.SortDirection, o => o.Status).ToList();
+        //        break;
+        //    case "mb_field":
+        //        response.Pirs = response.Pirs.OrderByDirection(state.SortDirection, o => o.MadeBy.DisplayName).ToList();
+        //        break;
+        //    case "dt_field":
+        //        response.Pirs = response.Pirs.OrderByDirection(state.SortDirection, o => o.Date).ToList();
+        //        break;
+        //    case "fu_field":
+        //        response.Pirs = response.Pirs.OrderByDirection(state.SortDirection, o => o.FollowUpStatus).ToList();
+        //        break;
+        //    case "cd_field":
+        //        response.Pirs = response.Pirs.OrderByDirection(state.SortDirection, o => o.Date).ToList();
+        //        break;
+        //    case "ad_field":
+        //        response.Pirs = response.Pirs.OrderByDirection(state.SortDirection, o => o.LastMoveDate).ToList();
+        //        break;
+        //}
 
         var pps = response.Pirs.ToArray();
 
