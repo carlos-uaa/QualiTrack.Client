@@ -56,7 +56,7 @@
         var validation2 = await NotiService.ValidateEmail(Ticket.MadeBy.Email, Ticket.MadeBy.DisplayName);
         string usermessage = string.Empty;
 
-        if (validation2.Item1)
+        if (!validation2.Item1)
         {
             usermessage += $"<b style=\"color:rgba(255,152,0,1);\">The ticket creator {Ticket.MadeBy.DisplayName} does not have a valid email</b><br/>";
         }
