@@ -8,6 +8,7 @@
 @inject IJSRuntime JS
 @inject ISnackbar Snackbar
 @inject ILocalStorageService LocalStorage
+@inject IDialogService DialogService
 
 <PageTitle>Digital PIR | Full PIR</PageTitle>
 <MudBreadcrumbs Items="_links">
@@ -327,7 +328,7 @@
                                             }
                                             else if (pir.ScrapAt == 5)
                                             {
-                                                <MudChip Text="Return by shipping account (expense of supplier)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                                <MudChip OnClick="OpenShippingInfoDialog" Text="Return by shipping account (expense of supplier)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
                                             }
                                             else if (pir.ScrapAt == 6)
                                             {
@@ -656,13 +657,13 @@
             //}
             //catch(Exception e)
             //{
-                //Console.WriteLine(e);
-                var name = pir.Resources.ElementAt(i).Uri.Split(new char[] { '/', '\\' }).Last();
-                var b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
-                if (!string.IsNullOrEmpty(b64Uri))
-                {
-                    pir.Resources.ElementAt(i).Uri = b64Uri;
-                }
+            //Console.WriteLine(e);
+            var name = pir.Resources.ElementAt(i).Uri.Split(new char[] { '/', '\\' }).Last();
+            var b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
+            if (!string.IsNullOrEmpty(b64Uri))
+            {
+                pir.Resources.ElementAt(i).Uri = b64Uri;
+            }
             //    continue;
             //}
         }
@@ -726,5 +727,15 @@
     private async Task DownloadDocumentationFile(int fileId, string filename)
     {
         await FilesServices.DownloadFileEvidence(fileId, filename, 4, $"{pir.Company.Flags.DocumentationName}\\{pir.ControlNumber}");
+    }
+
+    private void OpenShippingInfoDialog()
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("pirID", pirId);
+
+        DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, MaxWidth = MaxWidth.Small, FullWidth=true};
+
+        DialogService.ShowAsync<ShippingInformation>("Shipping Information", parameters, options);
     }
 }

@@ -1,0 +1,73 @@
+﻿@inject IPIRService PirService
+
+@if (dataLoaded)
+{
+    <MudDialog>
+        <TitleContent>
+            <MudText Typo="Typo.h6">
+                <MudIcon Color="Color.Info" Icon="@Icons.Material.Filled.LocalShipping" Class="mr-3 mb-n1" />
+                Shipping Information
+            </MudText>
+        </TitleContent>
+        <DialogContent>
+            <MudContainer Style="max-height: 73vh; overflow-y: scroll">
+                @if (ShippingInfo != null)
+                {
+                    <MudGrid>
+                        <MudItem xs="3" Class="mt-7" Style="text-align: start"><b style="color: #045c72;">Supplier Name</b></MudItem>
+                        <MudItem xs="9"><MudTextField Value="@ShippingInfo.SupplierName" ReadOnly="true" /></MudItem>
+
+                        <MudItem xs="3" Class="mt-7" Style="text-align: start"><b style="color: #045c72;">Tax ID</b></MudItem>
+                        <MudItem xs="9"><MudTextField Value="@ShippingInfo.TaxID" ReadOnly="true" /></MudItem>
+
+                        <MudItem xs="3" Class="mt-7" Style="text-align: start"><b style="color: #045c72;">Address</b></MudItem>
+                        <MudItem xs="9"><MudTextField Value="@ShippingInfo.Adress" ReadOnly="true" /></MudItem>
+
+                        <MudItem xs="3" Class="mt-7" Style="text-align: start"><b style="color: #045c72;">Fedex Account</b></MudItem>
+                        <MudItem xs="9"><MudTextField Value="@ShippingInfo.FedexAccount" ReadOnly="true" /></MudItem>
+
+                        <MudItem xs="3" Class="mt-7" Style="text-align: start"><b style="color: #045c72;">Responsible</b></MudItem>
+                        <MudItem xs="9"><MudTextField Value="@ShippingInfo.NameOfResponsible" ReadOnly="true" /></MudItem>
+
+                        <MudItem xs="3" Class="mt-7" Style="text-align: start"><b style="color: #045c72;">Email</b></MudItem>
+                        <MudItem xs="9"><MudTextField Value="@ShippingInfo.Email" ReadOnly="true" /></MudItem>
+
+                        <MudItem xs="3" Class="mt-7" Style="text-align: start"><b style="color: #045c72;">Phone Number</b></MudItem>
+                        <MudItem xs="9"><MudTextField Value="@ShippingInfo.Phone" ReadOnly="true" /></MudItem>
+
+                        <MudItem xs="3" Class="mt-5" Style="text-align: start"><b style="color: #045c72;">Pack Instructions</b></MudItem>
+                        <MudItem xs="9"><MudTextField Value="@ShippingInfo.PackInstructions" ReadOnly="true" /></MudItem>
+                    </MudGrid>
+                }
+                else
+                {
+                    <MudAlert Severity="Severity.Error">Some information is wrong or empty, Please contact an administrator</MudAlert>
+                }
+            </MudContainer>
+        </DialogContent>
+        <DialogActions>
+            <MudButton  Color="Color.Info" Variant='Variant.Filled' OnClick="Cancel">Done</MudButton>
+        </DialogActions>
+    </MudDialog>
+}
+
+@code{
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+
+    [Parameter] public int pirID { get; set; }
+    Models.PIR pir = new Models.PIR();
+    Models.OverseasSupplierInformation ShippingInfo = new OverseasSupplierInformation();
+    private bool dataLoaded = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        pir = await PirService.GetPIRById(pirID);
+        ShippingInfo = pir.ShippingInformation;
+        dataLoaded = true;
+    }
+
+    private void Cancel()
+    {
+        MudDialog.Cancel();
+    }
+}
