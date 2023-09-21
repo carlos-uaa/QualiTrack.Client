@@ -78,5 +78,14 @@ namespace DigitalPIR.Client.DataModels
         public ICollection<FileUpload>? Documentation { get; set; } = new List<FileUpload>();
 
         public bool _3rdLevelEscalation { get; set; }
+
+        public Transport? Transport { get; set; }
+    }
+
+    public class Transport
+    {
+        public string TransportNumber { get; set; }
+        public string ContainerNumber { get; set; }
+        public string TransportistName { get; set; }
     }
 }
