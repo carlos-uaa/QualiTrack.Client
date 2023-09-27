@@ -35,7 +35,7 @@ namespace DigitalPIR.Client.Services.NotificationsService
             return response.IsSuccessStatusCode?1:(int)response.StatusCode;
         }
 
-        public async Task<Notification> CreateNotificationWMessage(Notification notification)
+        public async Task<Notification?> CreateNotificationWMessage(Notification notification)
         {
 
             var parameters = new
@@ -52,8 +52,15 @@ namespace DigitalPIR.Client.Services.NotificationsService
             var json = JsonSerializer.Serialize(parameters);
             var content = new StringContent(json, Encoding.UTF8, "application/json");
             var response = await _http.PostAsync("Notifications/WithMessage", content);
-            notification = await response.Content.ReadFromJsonAsync<Notification>();
-            return notification;
+            if (response.IsSuccessStatusCode)
+            {
+                notification = await response.Content.ReadFromJsonAsync<Notification>();
+                return notification;
+            }
+            else
+            {
+                return null;
+            }
         }
         
         public async Task<int> CreateMany(Notification notification, int? position = null, int? type = null)

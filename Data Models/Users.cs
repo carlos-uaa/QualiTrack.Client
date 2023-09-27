@@ -8,31 +8,24 @@ namespace DigitalPIR.Client.DataModels
     {
         public int UserID { get; set; }
 
-        [Required]
         public Guid ID { get; set; }
 
-        [Required]
-        [MaxLength(100)]
-        [StringLength(100)]
         public string UserPrincipalName { get; set; }
 
-        [Required]
-        [MaxLength(100)]
-        [StringLength(100)]
         public string DisplayName { get; set; }
 
-        [Required]
-        [MaxLength(100)]
-        [StringLength(100)]
-        public string JobTitle { get; set; }
+        public string? JobTitle { get; set; }
 
-        [Required]
-        public string Email { get; set; }
-        public string PhoneNumber { get; set; }
+        public string? Email { get; set; }
+        public string? PhoneNumber { get; set; }
 
         public int? UserTypeID { get; set; }
 
         public UserType? UserType { get; set; }
-        public bool IsActive { get; set; } = true;
+
+        public bool IsActive { get; set; }
+
+        public Users? Superiror { get; set; }
+        
     }
 }

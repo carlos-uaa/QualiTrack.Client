@@ -1074,6 +1074,7 @@ else
 
     public void Close()
     {
+        DisabledButton = DisabledFirstReject = false;
         visibleForNoti = false;
         visibleForConfirmation = false;
         visibleForParts = false;
@@ -1127,8 +1128,45 @@ else
 
     public async Task Save()
     {
-        DisabledReject = true;
-        await NotiService.CreateNotificationWMessage(notification);
+        DisabledReject = DisabledButton = true;
+
+        var validation2 = await NotiService.ValidateEmail(pir.MadeBy.Email, pir.MadeBy.DisplayName);
+        string usermessage = string.Empty;
+
+        if (!validation2.Item1)
+        {
+            usermessage += $"<b style=\"color:rgba(255,152,0,1);\">The ticket creator {pir.MadeBy.DisplayName} does not have a valid email</b><br/>";
+        }
+
+        if (!string.IsNullOrEmpty(usermessage))
+        {
+            usermessage += "Do you wish to continue...<br/><h5>Or contact the users directly or an admin</h5>";
+            var parameters = new DialogParameters();
+            parameters.Add("message", usermessage);
+            DialogOptions closeOnEscapeKey = new DialogOptions()
+                { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true, CloseButton = true };
+
+            var dialog = DialogService.Show<ConfirmationDialog>($"Warning", parameters, closeOnEscapeKey);
+            var dialogresult = await dialog.Result;
+
+            if (dialogresult.Canceled || !dialogresult.Data.Equals(true))
+            {
+                DisabledReject = DisabledButton = false;
+                return;
+            }
+        }
+
+        //await NotiService.CreateNotificationWMessage(notification);
+
+        if (await NotiService.CreateNotificationWMessage(notification) != null)
+        {
+            Snackbar.Add($"Ticket creator notified", Severity.Info);
+        }
+        else
+        {
+            Snackbar.Add($"Ticket creator could not be notified", Severity.Warning);
+        }
+
         visibleForNoti = false;
 
         Models.PIR_ActionHistory action = new PIR_ActionHistory
@@ -1295,8 +1333,84 @@ else
         notification.TargetRelation = pir.PIRID;
         notification.StaffId = pir.CompanyStaff.UserID;
         notification.Message = "Here is the PIR, you can check the information";
-        await NotiService.CreateNotificationWMessage(notification);
-        await NotiService.CreateMany(notification, position: 9);
+        //await NotiService.CreateNotificationWMessage(notification);
+
+        var validation = await NotiService.ValidateMany(position: 9);
+        var validation2 = await NotiService.ValidateEmail(pir.CompanyStaff.Email, pir.CompanyStaff.DisplayName);
+        string usermessage = string.Empty;
+
+        if (!validation2.Item1)
+        {
+            usermessage += $"<b style=\"color:rgba(255,152,0,1);\">The ticket creator {pir.CompanyStaff.DisplayName} does not have a valid email</b><br/>";
+        }
+        if (validation != 1)
+        {
+            switch (validation)
+            {
+                case 404:
+                    usermessage += "<b style=\"color:red;\">No production controller users found</b><br/>";
+                    break;
+                case 409:
+                    usermessage += "<b style=\"color:red;\">Not one single production controller user has a valid email</b><br/>";
+                    break;
+                case 418:
+                    usermessage += "<b style=\"color:rgba(255,152,0,1);\">Some material handling users do not have a valid email</b><br/>";
+                    break;
+            }
+
+        }
+
+        if (!string.IsNullOrEmpty(usermessage))
+        {
+            usermessage += "Do you wish to continue...<br/><h5>Or contact the users directly or an admin</h5>";
+            var parameters = new DialogParameters();
+            parameters.Add("message", usermessage);
+            DialogOptions closeOnEscapeKey = new DialogOptions()
+                { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true, CloseButton = true };
+
+            var dialog = DialogService.Show<ConfirmationDialog>($"Warning", parameters, closeOnEscapeKey);
+            var dialogresult = await dialog.Result;
+
+            if (dialogresult.Canceled || !dialogresult.Data.Equals(true))
+            {
+                DisabledFinish = DisabledButton = false;
+                return;
+            }
+        }
+
+        if (await NotiService.CreateNotificationWMessage(notification) != null)
+        {
+            Snackbar.Add($"Ticket creator notified", Severity.Info);
+        }
+        else
+        {
+            Snackbar.Add($"Ticket creator could not be notified", Severity.Warning);
+        }
+
+        //await NotiService.CreateMany(notification, position: 9);
+
+        switch(await NotiService.CreateMany(notification,position:9))
+        {
+            case 1:
+                Snackbar.Add($"Material Handling notified", Severity.Info);
+                break;
+            case 503:
+                Snackbar.Add($"Could not notify users through email", Severity.Error);
+                break;
+            case 404:
+                Snackbar.Add($"No one was notified, No production controller users found", Severity.Warning);
+                break;
+            case 409:
+                Snackbar.Add($"Failed to notified any one through email", Severity.Warning);
+                break;
+            case 418:
+                Snackbar.Add($"Some users where not notified through email", Severity.Warning);
+                break;
+            default:
+                Snackbar.Add($"Something went wrong", Severity.Error);
+                break;
+        }
+
         if (await PirService.UpdateFollowStatus(pir.PIRID, 3, userLoged.UserID))
         {
             await PirService.CreateActionHistory(action);

@@ -8,12 +8,14 @@ namespace DigitalPIR.Client.DataModels
     {
         public int ContactGroupId { get; set; }
 
-        public virtual ICollection<Users>? Contacts { get; set; }
+        public List<Users>? Contacts { get; set; }
+        public List<OutsideContacts>? OutsideContacts { get; set; }
 
         public string Description { get; set; }
 
         public int SupplierID { get; set; }
 
-        public virtual Supplier Supplier { get; set; }
+        [JsonIgnore]
+        public Supplier Supplier { get; set; }
     }
 }

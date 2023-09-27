@@ -860,7 +860,17 @@ else
             }
         }
 
-        await NotiService.CreateNotificationWMessage(notification);
+        //await NotiService.CreateNotificationWMessage(notification);
+
+        if (await NotiService.CreateNotificationWMessage(notification) != null)
+        {
+            Snackbar.Add($"Ticket creator notified", Severity.Info);
+        }
+        else
+        {
+            Snackbar.Add($"Ticket creator could not be notified", Severity.Warning);
+        }
+
         visibleForNoti = false;
 
         Models.PIR_ActionHistory action = new PIR_ActionHistory

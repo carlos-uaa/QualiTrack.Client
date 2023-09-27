@@ -1113,7 +1113,7 @@ else
             content.Add(content: new StringContent(pir.PIRID.ToString()), name: "Pir");
             content.Add(content: new StringContent(pir.ControlNumber), name: "CtrlNmbr");
             content.Add(content: new StringContent(pir.Staff.UserID.ToString()), name: "Responsible");
-            content.Add(content: new StringContent(DateTime.Now.ToString()), name: "Date");
+            content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "Date");
             content.Add(content: new StringContent(0.ToString()), name: "StatusStep");
 
             if(await PartStatus.Create(content))
