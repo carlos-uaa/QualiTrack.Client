@@ -970,7 +970,31 @@ else
             notification.TargetRelation = pir.PIRID;
             notification.StaffId = pir.CompanyStaff.UserID;
             notification.Message = "The PIR CDCP/SQMS documentation has been uploaded";
-            await NotiService.CreateMany(notification, position: 11);
+
+            //await NotiService.CreateMany(notification, position: 11);
+
+            switch(await NotiService.CreateMany(notification,position:11))
+            {
+                case 1:
+                    Snackbar.Add($"Material Handling notified", Severity.Info);
+                    break;
+                case 503:
+                    Snackbar.Add($"Could not notify users through email", Severity.Error);
+                    break;
+                case 404:
+                    Snackbar.Add($"No one was notified, No production controller users found", Severity.Warning);
+                    break;
+                case 409:
+                    Snackbar.Add($"Failed to notified any one through email", Severity.Warning);
+                    break;
+                case 418:
+                    Snackbar.Add($"Some users where not notified through email", Severity.Warning);
+                    break;
+                default:
+                    Snackbar.Add($"Something went wrong", Severity.Error);
+                    break;
+            }
+
             await PirService.CreateActionHistory(action);
             @if (await PirService.UpdatePartsReturn(pir.PIRID, pir.ScrapAt.Value))
             {
@@ -1042,7 +1066,7 @@ else
 
 
     private bool upload = true;
-    private bool LoadingFlag = true;
+    private bool LoadingFlag;
 
     private int maxAllowedFiles = 5;
     private long maxFileSize = long.MaxValue;
@@ -1139,9 +1163,9 @@ else
         fileNames.Clear();
         fileNames2.Clear();
         pir = await PirService.GetPIRById(pir.PIRID);
+        LoadingFlag = false;
         StateHasChanged();
 
-        upload = LoadingFlag = false;
 
     }
 

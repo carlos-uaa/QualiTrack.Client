@@ -28,13 +28,29 @@
                     <MudTextField Value="@Ticket.Model" Disabled=true AdornmentColor="Color.Info" />
                 </MudItem>
                 <MudItem xs="12" Style="text-align: center">
-                    <BlazoredTypeahead SearchMethod="SearchUsers" @bind-Value="Ticket.To" placeholder="Search Users" PreventDefault="true">
-                            <SelectedTemplate>@context.DisplayName / @context.JobTitle</SelectedTemplate>
-                        <ResultTemplate>@context.DisplayName / @context.JobTitle</ResultTemplate>
-                        <NotFoundTemplate>
-                            Sorry, there weren't any search results.
-                        </NotFoundTemplate>
-                    </BlazoredTypeahead>
+                    <MudItem xs="2">
+                        <MudIconButton Color="Color.Info" Icon="@Icons.Material.Filled.Add" Size="Size.Medium"
+                                        OnClick="@(()=>addEntry())" />
+                    </MudItem>
+                    <MudText>Select user(s) to send the ticket to</MudText>
+                    @foreach (var item in Ticket.To.Select((value, index) => new { index, value }))
+                    {
+                        <MudItem xs="10">                            
+                            <BlazoredTypeahead SearchMethod="SearchUsers" TValue="DataModels.Users" TItem="DataModels.Users" 
+                                Value="item.value" ValueChanged="(args)=>setUser(args, item.index)" ValueExpression="@(()=>item.value)"
+                                placeholder="Search Users" PreventDefault="true">
+                                <SelectedTemplate>@context.DisplayName / @context.JobTitle</SelectedTemplate>
+                                <ResultTemplate>@context.DisplayName / @context.JobTitle</ResultTemplate>
+                                <NotFoundTemplate>
+                                    Sorry, there weren't any search results.
+                                </NotFoundTemplate>
+                            </BlazoredTypeahead>
+                        </MudItem>
+                        <MudItem xs="2">
+                            <MudIconButton Color="Color.Error" Icon="@Icons.Material.Filled.Remove" Size="Size.Medium"
+                                            OnClick="@(()=>removeEntry(item))" />
+                        </MudItem>
+                    }
                 </MudItem>
                 <MudItem xs="12">
                     <MudGrid Justify="Justify.Center">
@@ -507,6 +523,13 @@
             }
             //}
         }
+
+        if(Ticket.To == null)
+        {
+            Ticket.To = new List<Models.Users>();
+            Ticket.To.Add(new Models.Users());
+        }
+
         if(UpdateFlag){
             message = "Update";
             if (Ticket.Status == 0)
@@ -833,7 +856,10 @@
         content.Add(content: new StringContent(Ticket.Model), name: "Model");
 
         if(Ticket.To != null)
-            content.Add(content: new StringContent(Ticket.To.UserID.ToString()), name: "To");
+            foreach (var item in Ticket.To)
+            {
+                content.Add(content: new StringContent(item.UserID.ToString()), name: "To");
+            }
 
 
         content.Add(content: new StringContent(0.ToString()), name: "Status");
@@ -966,15 +992,18 @@
         content.Add(content: new StringContent(Ticket.Part), name: "Part");
         content.Add(content: new StringContent(Ticket.Model), name: "Model");
 
-        if(Ticket.To == null)
+        if(Ticket.To == null || !Ticket.To.Any() || (Ticket.To.Count == 1 && Ticket.To.First().UserID == 0))
         {
             Snackbar.Configuration.MaxDisplayedSnackbars = 10;
-            Snackbar.Add($"You need to select a User to send the ticket to", Severity.Warning);
+            Snackbar.Add($"You need to select at least an User to send the ticket to", Severity.Warning);
             DisabledButton = DisabledFinish = false;
             return;
         }
 
-        content.Add(content: new StringContent(Ticket.To.UserID.ToString()), name: "To");
+        foreach (var item in Ticket.To) 
+        {
+            content.Add(content: new StringContent(item.UserID.ToString()), name: "To");
+        }
         content.Add(content: new StringContent(1.ToString()), name: "Status");
         content.Add(content: new StringContent(0.ToString()), name: "Judgement");
 
@@ -1027,5 +1056,32 @@
         public string name { get; set; }
         public string ftype { get; set; }
         public string message { get; set; }
+    }
+
+    public void removeEntry(dynamic item)
+    {
+        if (Ticket.To.Count > 1)
+        {
+            Ticket.To.Remove(item.value);
+        }
+        else
+        {
+            Ticket.To = new List<Models.Users>();
+            Ticket.To.Add(new Models.Users());
+        }
+    }
+
+    public async Task setUser(DataModels.Users user, int index)
+    {
+
+        if (Ticket.To != null)
+        {
+            Ticket.To[index] = user;
+        }
+        StateHasChanged();
+    }
+
+    public void addEntry(){
+        Ticket.To.Add(new Models.Users());
     }
 }
