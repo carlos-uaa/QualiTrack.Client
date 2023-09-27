@@ -285,5 +285,20 @@ namespace DigitalPIR.Client.Services.PIRService
             var response = await _http.PatchAsync("PIRs/ShippingInfo", content);
             return response.IsSuccessStatusCode;
         }
+        
+        public async Task<bool> AddTransportInfo(Transport request, int pirID)
+        {
+            var parameters = new
+            {
+                PIRID = pirID,
+                TransportNumber = request.TransportNumber,
+                TransportistName = request.TransportistName,
+                ContainerNumber = request.ContainerNumber,
+            };
+            var json = JsonSerializer.Serialize(parameters);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            var response = await _http.PatchAsync("PIRs/TransportInfo", content);
+            return response.IsSuccessStatusCode;
+        }
     }
 }

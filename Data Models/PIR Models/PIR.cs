@@ -84,8 +84,11 @@ namespace DigitalPIR.Client.DataModels
 
     public class Transport
     {
+        [Required]
         public string TransportNumber { get; set; }
+        [Required]
         public string ContainerNumber { get; set; }
+        [Required]
         public string TransportistName { get; set; }
     }
 }

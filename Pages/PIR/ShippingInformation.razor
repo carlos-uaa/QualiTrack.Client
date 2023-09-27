@@ -6,12 +6,12 @@
         <TitleContent>
             <MudText Typo="Typo.h6">
                 <MudIcon Color="Color.Info" Icon="@Icons.Material.Filled.LocalShipping" Class="mr-3 mb-n1" />
-                Shipping Information
+                @title
             </MudText>
         </TitleContent>
         <DialogContent>
             <MudContainer Style="max-height: 73vh; overflow-y: scroll">
-                @if (ShippingInfo != null)
+                @if (ShippingInfo != null && type == 1)
                 {
                     <MudGrid>
                         <MudItem xs="3" Class="mt-7" Style="text-align: start"><b style="color: #045c72;">Supplier Name</b></MudItem>
@@ -39,6 +39,19 @@
                         <MudItem xs="9"><MudTextField Value="@ShippingInfo.PackInstructions" ReadOnly="true" /></MudItem>
                     </MudGrid>
                 }
+                else if (TransportInfo != null && type == 2)
+                {
+                    <MudGrid>
+                        <MudItem xs="3" Class="mt-5" Style="text-align: start"><b style="color: #045c72;">Transport Number</b></MudItem>
+                        <MudItem xs="9"><MudTextField Value="@TransportInfo.TransportNumber" ReadOnly="true" /></MudItem>
+
+                        <MudItem xs="3" Class="mt-5" Style="text-align: start"><b style="color: #045c72;">Container Number</b></MudItem>
+                        <MudItem xs="9"><MudTextField Value="@TransportInfo.ContainerNumber" ReadOnly="true" /></MudItem>
+
+                        <MudItem xs="3" Class="mt-5" Style="text-align: start"><b style="color: #045c72;">Transportist Name</b></MudItem>
+                        <MudItem xs="9"><MudTextField Value="@TransportInfo.TransportistName" ReadOnly="true" /></MudItem>
+                    </MudGrid>
+                }
                 else
                 {
                     <MudAlert Severity="Severity.Error">Some information is wrong or empty, Please contact an administrator</MudAlert>
@@ -55,14 +68,19 @@
     [CascadingParameter] MudDialogInstance MudDialog { get; set; }
 
     [Parameter] public int pirID { get; set; }
+    [Parameter] public int type { get; set; }
+    [Parameter] public string title { get; set; }
+
     Models.PIR pir = new Models.PIR();
     Models.OverseasSupplierInformation ShippingInfo = new OverseasSupplierInformation();
+    Models.Transport TransportInfo = new Transport();
     private bool dataLoaded = false;
 
     protected override async Task OnInitializedAsync()
     {
         pir = await PirService.GetPIRById(pirID);
         ShippingInfo = pir.ShippingInformation;
+        TransportInfo = pir.Transport;
         dataLoaded = true;
     }
 

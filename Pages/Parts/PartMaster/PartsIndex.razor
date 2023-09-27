@@ -337,7 +337,7 @@ else
     {
         var parameters = new DialogParameters();
         parameters.Add("partID", part.PartID);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, DisableBackdropClick = true, CloseButton = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true, DisableBackdropClick = true, CloseButton = true };
         var dialog = DialogService.Show<FullPartInfo>("Full Part Information", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await table.ReloadServerData();

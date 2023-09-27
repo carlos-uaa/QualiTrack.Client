@@ -8,26 +8,29 @@
 @if (loaded)
 {
     <MudDialog>
+        <TitleContent>
+            <MudText Typo="Typo.h6"><MudIcon Color="Color.Info" Icon="@Icons.Material.Filled.HomeRepairService" Class="mr-3 mb-n1" /><b>Full Part Information</b></MudText>
+        </TitleContent>
         <DialogContent>
             <MudContainer Style="max-height: 80vh">
                 <MudGrid>
                     <MudItem xs="6">
-                        <label><b>Part Number</b></label>
+                        <MudText Color="Color.Info"><b>Part Number</b></MudText>
                         <MudTextField Margin="Margin.Dense" Value="@part.PartNumber" ReadOnly="true" Variant="Variant.Text" AdornmentColor="Color.Info" />
                     </MudItem>
                     <MudItem xs="6">
                         @if (company.Flags.UsesAditionalPartNumber)
                         {
-                            <label><b>@company.CompanyName Part Number</b></label>
+                            <MudText Color="Color.Info"><b>@company.CompanyName Part Number</b></MudText>
                             <MudTextField Margin="Margin.Dense" Value="@part.AditionalPartNumber" ReadOnly="true" Variant="Variant.Text" />
                         }
                     </MudItem>
                     <MudItem xs="6">
-                        <label><b>Part Name</b></label>
+                        <MudText Color="Color.Info"><b>Part Name</b></MudText>
                         <MudTextField Margin="Margin.Dense" Value="@part.PartDescription" ReadOnly="true" Variant="Variant.Text" />
                     </MudItem>
                     <MudItem xs="6">
-                        <label><b>Plant</b></label>
+                        <MudText Color="Color.Info"><b>Plant</b></MudText>
                         @if (part.Plant != null)
                         {
                             <MudTextField Margin="Margin.Dense" Value="@part.Plant.Code" Variant="Variant.Text" ReadOnly="true" Color="Color.Info" />
@@ -38,16 +41,16 @@
                         }
                     </MudItem>
                     <MudItem xs="6">
-                        <label><b>Company</b></label>
+                        <MudText Color="Color.Info"><b>Company</b></MudText>
                         <MudTextField Margin="Margin.Dense" Value="@part.Company.CompanyName" ReadOnly="true" Variant="Variant.Text" />
                     </MudItem>
 
                     <MudItem xs="6">
-                        <label><b>Model</b></label>
+                        <MudText Color="Color.Info"><b>Model</b></MudText>
                         <MudTextField Margin="Margin.Dense" Value="@part.Model.Code" ReadOnly="true" Variant="Variant.Text" />
                     </MudItem>
                     <MudItem xs="6">
-                        <label><b>COMPAS Staff</b></label>
+                        <MudText Color="Color.Info"><b>COMPAS Staff</b></MudText>
                         @if (part.CompasStaff != null)
                         {
                             <MudTextField Margin="Margin.Dense" Value="@part.CompasStaff.DisplayName" ReadOnly="true" Variant="Variant.Text" Color="Color.Info" />
@@ -61,7 +64,7 @@
                     <MudItem xs="6">
                         @if (company.Flags.UsesMotherCompanyStaff)
                         {
-                            <label><b>@company.Flags.PositionName</b></label>
+                            <MudText Color="Color.Info"><b>@company.Flags.PositionName</b></MudText>
                             @if (part.MotherCompanyStaff != null)
                             {
                                 <MudTextField Margin="Margin.Dense" Value="@part.MotherCompanyStaff.DisplayName" ReadOnly="true" Variant="Variant.Text" Color="Color.Info" />
@@ -75,21 +78,22 @@
                     </MudItem>
                     
                     <MudItem xs="6">
-                        <label><b>Supplier ID</b></label>
+                        <MudText Color="Color.Info"><b>Supplier ID</b></MudText>
                         <MudTextField Margin="Margin.Dense" Value="@part.SupplierInfo.SupplierNumber" Variant="Variant.Text" ReadOnly="true" Color="Color.Info" />
                     </MudItem>
                     <MudItem xs="6">
-                        <label><b>Supplier Name</b></label>
+                        <MudText Color="Color.Info"><b>Supplier Name</b></MudText>
                         <MudTextField Margin="Margin.Dense" Value="@part.SupplierInfo.SupplierName" Variant="Variant.Text" ReadOnly="true" Color="Color.Info" />
                     </MudItem>
                     <MudItem xs="6">
-                        <label><b>Supplier Country</b></label>
+                        <MudText Color="Color.Info"><b>Supplier Country</b></MudText>
                         <MudTextField Margin="Margin.Dense" Value="@part.SupplierInfo.CountryCode" Variant="Variant.Text" ReadOnly="true" Color="Color.Info" />
                     </MudItem>
-                    <MudItem xs="6">
-                        <label><b>Shop</b></label>
-                        @if (company.Flags.UsesShop)
-                        {
+                    @if (company.Flags.UsesShop)
+                    {
+                        <MudItem xs="6">
+                        <MudText Color="Color.Info"><b>Shop</b></MudText>
+                        
                             @if (part.Shop != null)
                             {
                                 <MudTextField Margin="Margin.Dense" Value="@part.Shop" Variant="Variant.Text" ReadOnly="true" Color="Color.Info" />
@@ -98,14 +102,14 @@
                             {
                                 <MudTextField Margin="Margin.Dense" Value="@("-Empty-")" Variant="Variant.Text" ReadOnly="true" Color="Color.Info" />
                             }
-                        }
-                    </MudItem>
+                        </MudItem>
+                    }
                 </MudGrid>
                 <br/>
             </MudContainer>
         </DialogContent>
         <DialogActions>
-            <MudButton @onclick="@(() => cancel())" Variant="Variant.Text" Color="Color.Info">Close</MudButton>
+            <MudButton @onclick="@(() => cancel())" Variant="Variant.Filled" Color="Color.Info">Close</MudButton>
         </DialogActions>
     </MudDialog>
 }
