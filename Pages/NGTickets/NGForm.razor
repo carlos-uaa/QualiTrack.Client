@@ -5,6 +5,7 @@
 @inject IFileService FilesServices
 @inject ISnackbar Snackbar
 @inject IDialogService DialogService
+@inject INotificationService NotiService
 @inject IJSRuntime JS
 
 @if(Loaded){
@@ -1024,6 +1025,61 @@
             content.Add(content: new StringContent(TickID.ToString()), name: "TicketID");
             result = await TicketService.UpdateTicket(content);
         }
+
+        var validation = await NotiService.ValidateMany(position: 8);
+        int errorValidation2 = 0;
+
+        foreach(var user in Ticket.To)
+        {
+            var validation2 = await NotiService.ValidateEmail(user.Email, user.DisplayName);
+            if (!validation2.Item1)
+                errorValidation2++;
+        }
+
+        //string usermessage = string.Empty;
+
+        //if (errorValidation2 != 0 && errorValidation2 < Ticket.To.Count)
+        //{
+        //    usermessage += $"<b style=\"color:rgba(255,152,0,1);\">Some of the users choosen do not have a valid email</b><br/>";
+        //}
+        //else if(errorValidation2 == Ticket.To.Count)
+        //{
+        //    usermessage += "<b style=\"color:red;\">Not a single one of the users choosen have a valid email</b><br/>";
+        //}
+        //if (validation != 1)
+        //{
+        //    switch (validation)
+        //    {
+        //        case 404:
+        //            usermessage += "<b style=\"color:red;\">No material handling users found</b><br/>";
+        //            break;
+        //        case 409:
+        //            usermessage += "<b style=\"color:red;\">Not one single material handling user has a valid email</b><br/>";
+        //            break;
+        //        case 418:
+        //            usermessage += "<b style=\"color:rgba(255,152,0,1);\">Some material handling users do not have a valid email</b><br/>";
+        //            break;
+        //    }
+
+        //}
+
+        //if (!string.IsNullOrEmpty(usermessage))
+        //{
+        //    usermessage += "Do you wish to continue...<br/><h5>Or contact the users directly or an admin</h5>";
+        //    var parameters = new DialogParameters();
+        //    parameters.Add("message", usermessage);
+        //    DialogOptions closeOnEscapeKey = new DialogOptions()
+        //        { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true, CloseButton = true };
+
+        //    var dialog = DialogService.Show<ConfirmationDialog>($"Warning", parameters, closeOnEscapeKey);
+        //    var dialogresult = await dialog.Result;
+
+        //    if (dialogresult.Canceled || !dialogresult.Data.Equals(true))
+        //    {
+        //        DisabledButton = false;
+        //        return;
+        //    }
+        //}
 
         if (result)
         {

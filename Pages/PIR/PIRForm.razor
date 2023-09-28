@@ -231,32 +231,47 @@
                                     }*@
                                 </MudItem>
                                 <MudItem xs="4">
-                                    <MudSelect Error=!defectRequired HelperText="This field is required" HelperTextOnFocus=true T="int" Label="Defect" InputMode="InputMode.text" Variant="Variant.Text" Placeholder="Select a Defect" AnchorOrigin="Origin.BottomCenter" @bind-Value="@defectid" SelectedValuesChanged="setDefect">
-                                        <MudSelectItem Disabled="true" Value="0">Select the Defect</MudSelectItem>
-                                        @if (defects != null)
-                                        {
-                                            @foreach (var type in defects)
-                                            {
-                                                <MudSelectItem Value="type.DefectID">@($"{type.Description}")</MudSelectItem>
-                                            }
-                                        }
-                                    </MudSelect>
+                                    <MudGrid>
+                                        <MudItem xs="10">
+                                            <MudSelect Error=!defectRequired HelperText="This field is required" HelperTextOnFocus=true T="int" Label="Defect" InputMode="InputMode.text" Variant="Variant.Text" Placeholder="Select a Defect" AnchorOrigin="Origin.BottomCenter" @bind-Value="@defectid" SelectedValuesChanged="setDefect">
+                                                <MudSelectItem Disabled="true" Value="0">Select the Defect</MudSelectItem>
+                                                @if (defects != null)
+                                                {
+                                                    @foreach (var type in defects)
+                                                    {
+                                                        <MudSelectItem Value="type.DefectID">@($"{type.Description}")</MudSelectItem>
+                                                    }
+                                                }
+                                            </MudSelect>
+                                        </MudItem>
+                                        <MudItem xs="2">
+                                            <MudIconButton Variant=Variant.Outlined Color="Color.Success" Icon="@Icons.Material.Filled.Add" OnClick="OpenMakeADefect" />
+                                        </MudItem>
+                                    </MudGrid>
                                     <ValidationMessage For="@(() => pir.Category)"/>
                                 </MudItem>
                                 <MudItem xs="4">
-                                    <MudSelect Error=!areaRequired HelperText="This field is required" HelperTextOnFocus=true T="int" Label="Area Detected" InputMode="InputMode.text" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@areaid" SelectedValuesChanged="setArea">
-                                        <MudSelectItem Disabled="true" Value="0">Select the Area</MudSelectItem>
-                                        @if (areas != null)
-                                        {
-                                            @foreach (var type in areas)
-                                            {
-                                                if (type.IsActive)
+                                    <MudGrid>
+                                        <MudItem xs="10">
+                                            <MudSelect Error=!areaRequired HelperText="This field is required" HelperTextOnFocus=true T="int" Label="Area Detected" InputMode="InputMode.text" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@areaid" SelectedValuesChanged="setArea">
+                                                <MudSelectItem Disabled="true" Value="0">Select the Area</MudSelectItem>
+                                                @if (areas != null)
                                                 {
-                                                    <MudSelectItem Value="type.AreaID">@($"{type.Description}")</MudSelectItem>
+                                                    @foreach (var type in areas)
+                                                    {
+                                                        if (type.IsActive)
+                                                        {
+                                                            <MudSelectItem Value="type.AreaID">@($"{type.Description}")</MudSelectItem>
+                                                        }
+                                                    }
                                                 }
-                                            }
-                                        }
-                                    </MudSelect>    
+                                            </MudSelect>
+                                        </MudItem>
+                                        <MudItem xs="2">
+                                            <MudIconButton Variant=Variant.Outlined Color="Color.Success" Icon="@Icons.Material.Filled.Add" OnClick="OpenMakeAnArea" />
+                                        </MudItem>
+                                    </MudGrid>
+                                    
                                     @*<ValidationMessage For="@(() => pir.Area)"/>*@
                                 </MudItem>
                             </MudGrid>
@@ -1306,6 +1321,51 @@
     private void OpenMakeARelation()
     {
         visibleForRelate = true;
+    }
+
+    async void OpenMakeADefect()
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("Save", RelateDefect);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        var dialog = DialogService.Show<DefectsCategory.DefectsForm>("Create a Defect Category", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+    }
+
+    public void RelateDefect(Models.DefectsCategory defect)
+    {
+        defects.Add(defect);
+        StateHasChanged();
+
+        pir.Category = defect;
+        defectRequired = true;
+        selectDefect = true;
+
+        defectid = defect.DefectID;
+
+        StateHasChanged();
+    }
+
+    async void OpenMakeAnArea()
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("Save", RelateArea);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        var dialog = DialogService.Show<Areas.AreasForm>("Create an area", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+    }
+
+    public void RelateArea(Models.Areas area)
+    {
+        areas.Add(area);
+        StateHasChanged();
+
+        pir.Area = area.Description;
+        areaRequired = true;
+
+        areaid = area.AreaID;
+
+        StateHasChanged();
     }
 
     async void Relate(){

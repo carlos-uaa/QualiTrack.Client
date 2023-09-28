@@ -37,6 +37,7 @@
     [Parameter] public string TxtBtn { get; set; } = "Save Changes";
     [Parameter] public String Title { get; set; } = "Defect Information";
     [Parameter] public bool ActionFlag { get; set; } = false;
+    [Parameter] public Action<Models.Areas>? Save { get; set; }
 
     public List<Models.Areas> areas { get; set; }
     private bool exist = false;
@@ -69,7 +70,7 @@
             }
             if (!exist)
             {
-                await AreaService.UpdateArea(Area);
+                Area = await AreaService.UpdateArea(Area);
             }
         }
         else
@@ -83,9 +84,15 @@
             }
             if (!exist)
             {
-                await AreaService.CreateArea(Area);
+                Area = await AreaService.CreateArea(Area);
             }
         }
+
+        if (Save != null)
+        {
+            Save.Invoke(Area);
+        }
+
         MudDialog.Close();
     }
 

@@ -237,37 +237,51 @@
                                     <MudGrid Class="mt-1">
                                     <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Defect</b></MudItem>
                                         <MudItem xs="9">
-                                            <MudSelect Error=!defectRequired HelperText="This field is required" HelperTextOnFocus=true T="int" InputMode="InputMode.text" Variant="Variant.Text" AnchorOrigin="Origin.CenterCenter" @bind-Value="@defectid" SelectedValuesChanged="setDefect">
-                                                <MudSelectItem Disabled="true" Value="0">Select the Defect</MudSelectItem>
-                                                @if (areas != null)
-                                                {
-                                                    @foreach (var type in defects)
-                                                    {
-                                                        if (type.IsActive)
+                                            <MudGrid>
+                                                <MudItem xs="10">
+                                                    <MudSelect Error=!defectRequired HelperText="This field is required" HelperTextOnFocus=true T="int" InputMode="InputMode.text" Variant="Variant.Text" AnchorOrigin="Origin.CenterCenter" @bind-Value="@defectid" SelectedValuesChanged="setDefect">
+                                                        <MudSelectItem Disabled="true" Value="0">Select the Defect</MudSelectItem>
+                                                        @if (areas != null)
                                                         {
-                                                            <MudSelectItem Value="type.DefectID">@($"{type.Description}")</MudSelectItem>
+                                                            @foreach (var type in defects)
+                                                            {
+                                                                if (type.IsActive)
+                                                                {
+                                                                    <MudSelectItem Value="type.DefectID">@($"{type.Description}")</MudSelectItem>
+                                                                }
+                                                            }
                                                         }
-                                                    }
-                                                }
-                                            </MudSelect>
+                                                    </MudSelect>
+                                                </MudItem>
+                                                <MudItem xs="2">
+                                                    <MudIconButton Variant=Variant.Outlined Color="Color.Success" Icon="@Icons.Material.Filled.Add" OnClick="OpenMakeADefect" />
+                                                </MudItem>
+                                            </MudGrid>
                                         </MudItem>
                                         <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Concern</b></MudItem>
                                         <MudItem xs="9"><MudTextField Error=!descriptionRequired HelperText="This field is required" HelperTextOnFocus=true @bind-Value="@pir.DefectDescription" Variant="Variant.Text" Margin="Margin.Dense" /></MudItem>
                                     <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Area Detected</b></MudItem>
                                         <MudItem xs="9">
-                                            <MudSelect Error=!areaRequired HelperText="This field is required" HelperTextOnFocus=true T="int" InputMode="InputMode.text" Variant="Variant.Text" AnchorOrigin="Origin.CenterCenter" @bind-Value="@areaId" SelectedValuesChanged="setArea">
-                                                <MudSelectItem Disabled="true" Value="0">Select the Area</MudSelectItem>
-                                                @if (areas != null)
-                                                {
-                                                    @foreach (var type in areas)
-                                                    {
-                                                        if (type.IsActive)
+                                            <MudGrid>
+                                                <MudItem xs="10">
+                                                    <MudSelect Error=!areaRequired HelperText="This field is required" HelperTextOnFocus=true T="int" InputMode="InputMode.text" Variant="Variant.Text" AnchorOrigin="Origin.CenterCenter" @bind-Value="@areaId" SelectedValuesChanged="setArea">
+                                                        <MudSelectItem Disabled="true" Value="0">Select the Area</MudSelectItem>
+                                                        @if (areas != null)
                                                         {
-                                                            <MudSelectItem Value="type.AreaID">@($"{type.Description}")</MudSelectItem>
+                                                            @foreach (var type in areas)
+                                                            {
+                                                                if (type.IsActive)
+                                                                {
+                                                                    <MudSelectItem Value="type.AreaID">@($"{type.Description}")</MudSelectItem>
+                                                                }
+                                                            }
                                                         }
-                                                    }
-                                                }
-                                            </MudSelect>
+                                                    </MudSelect>
+                                                </MudItem>
+                                                <MudItem xs="2">
+                                                    <MudIconButton Variant=Variant.Outlined Color="Color.Success" Icon="@Icons.Material.Filled.Add" OnClick="OpenMakeAnArea" />
+                                                </MudItem>
+                                            </MudGrid>
                                         </MudItem>
                                     </MudGrid>
                                 </MudCard>
@@ -1728,5 +1742,49 @@
     private void setMotherCompanyStaff(){
         pir.CompanyStaff = user.Where(u => u.UserID == mcstaffID).FirstOrDefault();
         mcRequired = true;
+    }
+
+    async void OpenMakeADefect()
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("Save", RelateDefect);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        var dialog = DialogService.Show<DefectsCategory.DefectsForm>("Create a Defect Category", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+    }
+
+    public void RelateDefect(Models.DefectsCategory defect)
+    {
+        defects.Add(defect);
+        StateHasChanged();
+
+        pir.Category = defect;
+        defectRequired = true;
+
+        defectid = defect.DefectID;
+
+        StateHasChanged();
+    }
+
+    async void OpenMakeAnArea()
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("Save", RelateArea);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        var dialog = DialogService.Show<Areas.AreasForm>("Create an area", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+    }
+
+    public void RelateArea(Models.Areas area)
+    {
+        areas.Add(area);
+        StateHasChanged();
+
+        pir.Area = area.Description;
+        areaRequired = true;
+
+        areaId = area.AreaID;
+
+        StateHasChanged();
     }
 }
