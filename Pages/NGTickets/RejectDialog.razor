@@ -6,116 +6,138 @@
 
 <MudDialog>
     <DialogContent>
-        <MudTextField Label="Message" Variant="Variant.Text" @bind-Value="@message" />
-        <MudItem xs="12"><b>Attachments</b></MudItem>
-        <MudItem xs="12" Style="max-height: 400px;">
-            <MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="OnInputFilesChanged">
-                <ButtonTemplate Context="evidence">
-                    <MudGrid>
-                        <MudItem xs="12">
-                            <MudButton HtmlTag="label"
-                                       Variant="Variant.Filled"
-                                       Color="Color.Primary"
-                                       StartIcon="@Icons.Material.Filled.CloudUpload"
-                                       for="@evidence">
-                                Attachments
-                            </MudButton> <!--Cambiar esto del paper nomas por un boton y luego del file upload poner la del archivo-->
-                        </MudItem>
-                        <tbody>
-                            <tr>
-                                <td class="d-flex" style="flex-direction: row; flex-wrap: wrap; justify-content: center;">
-                                    @foreach (var file in fileNames)
-                                    {
-                                        <!--Apartado de los subidos en el cliente-->
-                                        <MudItem style="text-align:center" Class="d-flex justify-center flex-column align-content-center align-center">
-                                            <MudText Typo="Typo.h6">@file.message</MudText>
+        <MudContainer Style="max-height: 75vh; overflow-y: scroll">
+            <MudTextField Label="Reason" Error=required Variant="Variant.Text" @bind-Value="@message" For="@(() => message)" Immediate="true" Validation="ValidateNotEmpty" />
+            <MudItem Class="mt-3" xs="12"><MudText><b>Rejection Attachments</b></MudText></MudItem>
+            <MudItem xs="12" Style="max-height: 400px;">
+                <MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="OnInputFilesChanged">
+                    <ButtonTemplate Context="evidence">
+                        <MudGrid>
+                            <MudItem xs="12" Style="align-content: center">
+                                <MudButton HtmlTag="label"
+                                           Variant="Variant.Filled"
+                                           Color="Color.Info"
+                                           StartIcon="@Icons.Material.Filled.CloudUpload"
+                                           for="@evidence">
+                                    Upload Files
+                                </MudButton> <!--Cambiar esto del paper nomas por un boton y luego del file upload poner la del archivo-->
+                            </MudItem>
+                            <MudItem xs="12">
+                                @if(fileNames.Count != 0)
+                                {
+                                    <tbody>
+                                        <tr>
+                                            <td class="d-flex" style="flex-direction: row; flex-wrap: wrap; justify-content: center;">
+                                                @foreach (var file in fileNames)
+                                                {
+                                                    <!--Apartado de los subidos en el cliente-->
+                                                    <MudGrid>
+                                                        <MudItem xs="1" Style="text-align:center" Class="d-flex mt-2">
+                                                            <MudText Typo="Typo.h6">@file.message</MudText>
 
-                                            @switch (file.ftype)
-                                            {
-                                                case "application/pdf":
-                                                    <img src="Images/pdf.png" Height="70" Width="70" />
-                                                    break;
+                                                            @switch (file.ftype)
+                                                            {
+                                                                case "application/pdf":
+                                                                    <MudImage src="Images/pdf.png" Height="25" Width="25" />
+                                                                    break;
 
-                                                case "application/msword":
-                                                    // Para documentos Word con extensión .doc
-                                                    <img src="Images/doc.png" Height="70" Width="70" />
+                                                                case "application/msword":
+                                                                    // Para documentos Word con extensión .doc
+                                                                    <MudImage src="Images/doc.png" Height="25" Width="25" />
+                                                                    break;
 
-                                                    break;
+                                                                case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+                                                                    <MudImage src="Images/docx.png" Height="25" Width="25" />
 
-                                                case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
-                                                    <img src="Images/docx.png" Height="70" Width="70" />
+                                                                    // Para documentos Word con extensión .docx
+                                                                    break;
 
-                                                    // Para documentos Word con extensión .docx
-                                                    break;
+                                                                case "application/vnd.ms-powerpoint":
+                                                                    <MudImage src="Images/ppt.png" Height="25" Width="25" />
+                                                                    // Para presentaciones PowerPoint con extensión .ppt
+                                                                    break;
 
-                                                case "application/vnd.ms-powerpoint":
-                                                    <img src="Images/ppt.png" Height="70" Width="70" />
-                                                    // Para presentaciones PowerPoint con extensión .ppt
-                                                    break;
+                                                                case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+                                                                    <MudImage src="Images/pptx.png" Height="25" Width="25" />
 
-                                                case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
-                                                    <img src="Images/pptx.png" Height="70" Width="70" />
+                                                                    // Para presentaciones PowerPoint con extensión .pptx
+                                                                    break;
 
-                                                    // Para presentaciones PowerPoint con extensión .pptx
-                                                    break;
+                                                                case "application/vnd.ms-excel":
+                                                                    // Para hojas de cálculo Excel con extensión .xls
+                                                                    <MudImage src="Images/xls.png" Height="25" Width="25" />
+                                                                    break;
 
-                                                case "application/vnd.ms-excel":
-                                                    // Para hojas de cálculo Excel con extensión .xls
-                                                    <img src="Images/xls.png" Height="70" Width="70" />
-                                                    break;
+                                                                case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+                                                                    // Para hojas de cálculo Excel con extensión .xlsx
+                                                                    <MudImage src="Images/xlsx.png" Height="25" Width="25" />
 
-                                                case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
-                                                    // Para hojas de cálculo Excel con extensión .xlsx
-                                                    <img src="Images/xlsx.png" Height="70" Width="70" />
+                                                                    break;
 
-                                                    break;
+                                                                case "image/jpeg":
+                                                                    <MudImage src="Images/jpg.png" Height="25" Width="25" />
 
-                                                case "image/jpeg":
-                                                    <img src="Images/jpg.png" Height="70" Width="70" />
+                                                                    // Para imágenes JPEG con extensión .jpg o .jpeg
+                                                                    break;
 
-                                                    // Para imágenes JPEG con extensión .jpg o .jpeg
-                                                    break;
+                                                                case "image/png":
+                                                                    // Para imágenes PNG con extensión .png
+                                                                    <MudImage src="Images/png.png" Height="25" Width="25" />
 
-                                                case "image/png":
-                                                    // Para imágenes PNG con extensión .png
-                                                    <img src="Images/png.png" Height="70" Width="70" />
+                                                                    break;
 
-                                                    break;
+                                                                case "image/gif":
+                                                                    // Para imágenes GIF con extensión .gif
+                                                                    <MudImage src="Images/gif.png" Height="25" Width="25" />
+                                                                    break;
 
-                                                case "image/gif":
-                                                    // Para imágenes GIF con extensión .gif
-                                                    <img src="Images/gif.png" Height="70" Width="70" />
-                                                    break;
-
-                                                default:
-                                                    <img src="Images/error.png" Height="70" Width="70" />
-                                                    break;
-                                            }
-                                            <MudButton Target="_blank"
-                                                       Variant="Variant.Text"
-                                                       Color="Color.Secondary"
-                                                       Style="text-transform:none">
-                                                @file.name
-                                            </MudButton>
+                                                                default:
+                                                                    <MudImage src="Images/error.png" Height="25" Width="25" />
+                                                                    break;
+                                                            }
+                                                        </MudItem>
+                                                        <MudItem xs="10">
+                                                            <MudButton Target="_blank"
+                                                                       Variant="Variant.Text"
+                                                                       Style="text-transform:none">
+                                                                <b>@file.name</b>
+                                                            </MudButton>
+                                                        </MudItem>
+                                                        <!--El boton de borrar pero solo del lado cliente-->
+                                                        <MudItem xs="1" Class="mt-2" Style="text-align:end !important">
+                                                            <MudIconButton Icon="@Icons.Material.Filled.Cancel" Size="Size.Small" Color="Color.Error" @onclick="(() => fileNames.Remove(file))"></MudIconButton>
+                                                        </MudItem>
+                                                    </MudGrid>
+                                                }
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                }
+                                else
+                                {
+                                    <MudGrid Style="text-align: center;">
+                                        <MudItem xs="12" Style="display: flex; justify-content: center; align-items: center;">
+                                            <MudImage Src="Images/No-File.png" Height="100" Width="100" />
+                                            <MudAlert NoIcon=true Severity="Severity.Error" Dense="true" Class="my-2">No Files Uploaded Yet</MudAlert>
                                         </MudItem>
-                                        <!--El boton de borrar pero solo del lado cliente-->
-                                        <MudItem xs="1" Class="mt-2" Style="text-align:end !important">
-                                            <MudIconButton Icon="@Icons.Material.Filled.Cancel" Size="Size.Small" Color="Color.Error" @onclick="(() => fileNames.Remove(file))"></MudIconButton>
-                                        </MudItem>
-                                    }
-                                </td>
-                            </tr>
-                        </tbody>
-                    </MudGrid>
-                </ButtonTemplate>
-            </MudFileUpload>
-            <MudToolBar DisableGutters="true" Class="gap-4">
-                <MudButton Size="Size.Small" OnClick="Clear3" Disabled="@(!fileNames.Any() || (Ticket.Attachments != null && Ticket.Attachments.Any() ))" Color="Color.Error" Variant="Variant.Filled">Clear</MudButton>
-            </MudToolBar>
-        </MudItem>
+                                    </MudGrid>
+                                }
+                            </MudItem>
+                        </MudGrid>
+                    </ButtonTemplate>
+                </MudFileUpload>
+                @if (!(!fileNames.Any() || (Ticket.Attachments != null && Ticket.Attachments.Any())))
+                {
+                    <MudToolBar DisableGutters="true" Class="gap-4">
+                        <MudButton Size="Size.Small" Disabled="@(!fileNames.Any() || (Ticket.Attachments != null && Ticket.Attachments.Any()))" OnClick="Clear3" Color="Color.Error" Variant="Variant.Filled">Clear</MudButton>
+                    </MudToolBar>
+                }
+            </MudItem>
+        </MudContainer>
     </DialogContent>
     <DialogActions>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Submit" Class="px-10" Disabled=@DisabledButton>
+        <MudButton Variant="Variant.Text" OnClick="Close" Class="mr-2">Cancel</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit" Class="px-10" Disabled=@DisabledButton>
             @if (DisabledButton)
             {
                 <MudText>Loading</MudText>
@@ -138,6 +160,7 @@
     private bool loaded;
     private string message;
     private bool DisabledButton;
+    private bool required = false;
 
     protected override async Task OnInitializedAsync()
     {
@@ -155,132 +178,146 @@
     {
         DisabledButton = true;
         //Upload the files here
-        Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-        //call function upload files
-
-        var validation = await NotiService.ValidateMany(position: 8);
-        var validation2 = await NotiService.ValidateEmail(Ticket.MadeBy.Email, Ticket.MadeBy.DisplayName);
-        string usermessage = string.Empty;
-
-        if (!validation2.Item1)
+        if (ValidateNotEmpty(message))
         {
-            usermessage += $"<b style=\"color:rgba(255,152,0,1);\">The ticket creator {Ticket.MadeBy.DisplayName} does not have a valid email</b><br/>";
-        }
-        if (validation != 1)
-        {
-            switch (validation)
-            {
-                case 404:
-                    usermessage += "<b style=\"color:red;\">No material handling users found</b><br/>";
-                    break;
-                case 409:
-                    usermessage += "<b style=\"color:red;\">Not one single material handling user has a valid email</b><br/>";
-                    break;
-                case 418:
-                    usermessage += "<b style=\"color:rgba(255,152,0,1);\">Some material handling users do not have a valid email</b><br/>";
-                    break;
-            }
-
-        }
-
-        if (!string.IsNullOrEmpty(usermessage))
-        {
-            usermessage += "Do you wish to continue...<br/><h5>Or contact the users directly or an admin</h5>";
-            var parameters = new DialogParameters();
-            parameters.Add("message", usermessage);
-            DialogOptions closeOnEscapeKey = new DialogOptions()
-                { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true, CloseButton = true };
-
-            var dialog = DialogService.Show<ConfirmationDialog>($"Warning", parameters, closeOnEscapeKey);
-            var dialogresult = await dialog.Result;
-
-            if (dialogresult.Canceled || !dialogresult.Data.Equals(true))
-            {
-                DisabledButton = false;
-                return;
-            }
-        }
-
-        using var content = new MultipartFormDataContent();
-
-        content.Add(content: new StringContent(1.ToString()), name: "Status");
-        content.Add(content: new StringContent(2.ToString()), name: "Judgement"); //1 accepted 2 rejected
-
-        if (fileNames2.Count > 0)
-        {
-            foreach (var file in fileNames2)
-            {
-
-                var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
-                fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
-
-                content.Add(
-                         content: fileContent,
-                         name: "RejectEv",
-                         fileName: file.Name);
-
-            }
-        }
-
-        content.Add(content: new StringContent(message), name: "Message");
-
-        bool result;
-
-
-        content.Add(content: new StringContent(TickID.ToString()), name: "TicketID");
-        result = await TicketService.ChangeStatus(content);
-
-        if (result)
-        {
-            Models.Notification noti = new Models.Notification();
-            noti.Message = message;
-            noti.StaffId = Ticket.MadeBy.UserID;
-            noti.MadeBy = userLogged.DisplayName;
-            noti.TargetRelation = Ticket.TicketID;
-            noti.NotificationType = "TicketRejection";
-            noti.EntryDate = DateTime.Now;
-
-            Snackbar.Clear();
-            Snackbar.Configuration.MaxDisplayedSnackbars = 10;
             Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-            Snackbar.Add($"Action Successfull", Severity.Success);
+            //call function upload files
 
-            switch (await NotiService.CreateMany(noti, position: 8))
+            var validation = await NotiService.ValidateMany(position: 8);
+            var validation2 = await NotiService.ValidateEmail(Ticket.MadeBy.Email, Ticket.MadeBy.DisplayName);
+            string usermessage = string.Empty;
+
+            if (!validation2.Item1)
             {
-                case 1:
-                    Snackbar.Add($"Material Handling notified", Severity.Info);
-                    break;
-                case 503:
-                    Snackbar.Add($"Could not notify Material Handling through email", Severity.Error);
-                    break;
-                case 404:
-                    Snackbar.Add($"No one was notified, No material handling users found", Severity.Warning);
-                    break;
-                case 418:
-                    Snackbar.Add($"Some users where not notified through email", Severity.Warning);
-                    break;
-                default:
-                    Snackbar.Add($"Something went wrong", Severity.Error);
-                    break;
+                usermessage += $"<b style=\"color:rgba(255,152,0,1);\">The ticket creator {Ticket.MadeBy.DisplayName} does not have a valid email</b><br/>";
+            }
+            if (validation != 1)
+            {
+                switch (validation)
+                {
+                    case 404:
+                        usermessage += "<b style=\"color:red;\">No material handling users found</b><br/>";
+                        break;
+                    case 409:
+                        usermessage += "<b style=\"color:red;\">Not one single material handling user has a valid email</b><br/>";
+                        break;
+                    case 418:
+                        usermessage += "<b style=\"color:rgba(255,152,0,1);\">Some material handling users do not have a valid email</b><br/>";
+                        break;
+                }
+
             }
 
-            if (await NotiService.CreateNotificationWMessage(noti) != null)
+            if (!string.IsNullOrEmpty(usermessage))
             {
-                Snackbar.Add($"Ticket creator notified", Severity.Info);
+                usermessage += "Do you wish to continue...<br/><h5>Or contact the users directly or an admin</h5>";
+                var parameters = new DialogParameters();
+                parameters.Add("message", usermessage);
+                DialogOptions closeOnEscapeKey = new DialogOptions()
+                    { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true, CloseButton = true };
+
+                var dialog = DialogService.Show<ConfirmationDialog>($"Warning", parameters, closeOnEscapeKey);
+                var dialogresult = await dialog.Result;
+
+                if (dialogresult.Canceled || !dialogresult.Data.Equals(true))
+                {
+                    DisabledButton = false;
+                    return;
+                }
+            }
+
+            using var content = new MultipartFormDataContent();
+
+            content.Add(content: new StringContent(1.ToString()), name: "Status");
+            content.Add(content: new StringContent(2.ToString()), name: "Judgement"); //1 accepted 2 rejected
+
+            if (fileNames2.Count > 0)
+            {
+                foreach (var file in fileNames2)
+                {
+
+                    var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
+                    fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+
+                    content.Add(
+                             content: fileContent,
+                             name: "RejectEv",
+                             fileName: file.Name);
+
+                }
+            }
+
+            content.Add(content: new StringContent(message), name: "Message");
+
+            bool result;
+
+
+            content.Add(content: new StringContent(TickID.ToString()), name: "TicketID");
+            result = await TicketService.ChangeStatus(content);
+
+            if (result)
+            {
+                Models.Notification noti = new Models.Notification();
+                noti.Message = message;
+                noti.StaffId = Ticket.MadeBy.UserID;
+                noti.MadeBy = userLogged.DisplayName;
+                noti.TargetRelation = Ticket.TicketID;
+                noti.NotificationType = "TicketRejection";
+                noti.EntryDate = DateTime.Now;
+
+                Snackbar.Clear();
+                Snackbar.Configuration.MaxDisplayedSnackbars = 10;
+                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+                Snackbar.Add($"Action Successfull", Severity.Success);
+
+                switch (await NotiService.CreateMany(noti, position: 8))
+                {
+                    case 1:
+                        Snackbar.Add($"Material Handling notified", Severity.Info);
+                        break;
+                    case 503:
+                        Snackbar.Add($"Could not notify Material Handling through email", Severity.Error);
+                        break;
+                    case 404:
+                        Snackbar.Add($"No one was notified, No material handling users found", Severity.Warning);
+                        break;
+                    case 418:
+                        Snackbar.Add($"Some users where not notified through email", Severity.Warning);
+                        break;
+                    default:
+                        Snackbar.Add($"Something went wrong", Severity.Error);
+                        break;
+                }
+
+                if (await NotiService.CreateNotificationWMessage(noti) != null)
+                {
+                    Snackbar.Add($"Ticket creator notified", Severity.Info);
+                }
+                else
+                {
+                    Snackbar.Add($"Ticket creator could not be notified", Severity.Warning);
+                }
             }
             else
             {
-                Snackbar.Add($"Ticket creator could not be notified", Severity.Warning);
+                Snackbar.Clear();
+                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+                Snackbar.Add($"Action Failed", Severity.Error);
             }
+
+
+            MudDialog.Close();
         }
         else
         {
-            Snackbar.Clear();
-            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-            Snackbar.Add($"Action Failed", Severity.Error);
+            required = true;
+            Snackbar.Add($"ALERT: The Reason field is Required!", Severity.Error);
+            DisabledButton = false;
         }
+    }
 
-
+    private void Close()
+    {
         MudDialog.Close();
     }
 
@@ -333,5 +370,10 @@
         public string name { get; set; }
         public string ftype { get; set; }
         public string message { get; set; }
+    }
+
+    private bool ValidateNotEmpty(string value)
+    {
+        return !string.IsNullOrWhiteSpace(value);
     }
 }

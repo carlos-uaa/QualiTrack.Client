@@ -11,122 +11,31 @@
 @if(loaded){
 <MudDialog DisableSidePadding="false">
     <TitleContent>
-        NG Ticket
-        @if(!Action)
-        {
-            @switch (Ticket.Judgement)
+        <MudGrid>
+                <MudText Class="mt-3 mr-2" Typo="Typo.h6"><b>NG Ticket</b></MudText>
+            @if (!Action)
             {
-                case 1:
-                    <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Success" Dense="true" Class="my-2">Accepted</MudAlert>
-                    break;
-                case 2:
-                    <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Error" Dense="true" Class="my-2">Rejected</MudAlert>
-                    break;
-                default:
-                    <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Info" Dense="true" Class="my-2">Under Revision</MudAlert>
-                    break;
-            }
-        }
+                @switch (Ticket.Judgement)
+                {
+                    case 1:
+                        <MudAlert ContentAlignment="HorizontalAlignment.Center" Severity="Severity.Success" Dense="true" Class="my-2">Accepted</MudAlert>
+                        break;
+                    case 2:
+                        <MudAlert ContentAlignment="HorizontalAlignment.Center" Severity="Severity.Error" Dense="true" Class="my-2">Rejected</MudAlert>
+                        break;
+                    default:
+                        <MudAlert ContentAlignment="HorizontalAlignment.Center" Severity="Severity.Info" Dense="true" Class="my-2">Under Revision</MudAlert>
+                        break;
+                }
+                }
+        </MudGrid>
     </TitleContent>
     <DialogContent>
+            <MudContainer Style="max-height: 75vh; overflow-y: scroll">
             @if(Ticket.Judgement==2)
             {
                 <MudField Label="Rejection reason" DisableUnderLine="true" Variant="Variant.Text">@Ticket.Reason</MudField>
-                <MudItem xs="12" Style="max-height: 250px; overflow-y: scroll;">
-                    <MudItem xs="12"><b>Rejection file attachments</b></MudItem>
-                    <tbody>
-                        <tr>
-                            <td class="d-flex" style="flex-direction: row; flex-wrap: wrap; justify-content: flex-start;">
-                                @if (Ticket.RejectionEvidence != null)
-                                {
-                                    @foreach (var file in Ticket.RejectionEvidence)
-                                    {
-                                        <MudItem xs="1" Style="text-align:center" Class="d-flex mt-2">
-                                            @switch (file?.ContentType)
-                                            {
-                                                case "application/pdf":
-                                                    <MudImage Src="Images/pdf.png" Height="25" Width="25" />
-                                                    break;
-
-                                                case "application/msword":
-                                                    // Para documentos Word con extensión .doc
-                                                    <MudImage Src="Images/doc.png" Height="25" Width="25" />
-
-                                                    break;
-
-                                                case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
-                                                    <MudImage Src="Images/docx.png" Height="25" Width="25" />
-
-                                                    // Para documentos Word con extensión .docx
-                                                    break;
-
-                                                case "application/vnd.ms-powerpoint":
-                                                    <MudImage Src="Images/ppt.png" Height="25" Width="25" />
-                                                    // Para presentaciones PowerPoint con extensión .ppt
-                                                    break;
-
-                                                case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
-                                                    <MudImage Src="Images/pptx.png" Height="25" Width="25" />
-
-                                                    // Para presentaciones PowerPoint con extensión .pptx
-                                                    break;
-
-                                                case "application/vnd.ms-excel":
-                                                    // Para hojas de cálculo Excel con extensión .xls
-                                                    <MudImage Src="Images/xls.png" Height="25" Width="25" />
-                                                    break;
-
-                                                case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
-                                                    // Para hojas de cálculo Excel con extensión .xlsx
-                                                    <MudImage Src="Images/xlsx.png" Height="25" Width="25" />
-
-                                                    break;
-
-                                                case "image/jpeg":
-                                                    <MudImage Src="Images/jpg.png" Height="25" Width="25" />
-
-                                                    // Para imágenes JPEG con extensión .jpg o .jpeg
-                                                    break;
-
-                                                case "image/png":
-                                                    // Para imágenes PNG con extensión .png
-                                                    <MudImage Src="Images/png.png" Height="25" Width="25" />
-
-                                                    break;
-
-                                                case "image/gif":
-                                                    // Para imágenes GIF con extensión .gif
-                                                    <MudImage Src="Images/gif.png" Height="25" Width="25" />
-                                                    break;
-
-                                                default:
-                                                    <MudImage src="Images/error.png" Height="25" Width="25" />
-                                                    break;
-                                            }
-                                        </MudItem>
-                                        <MudItem xs="11" Style="align-content: start">
-                                            <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
-                                                <MudButton @onclick="@(() => DownloadFile(file.FileUploadId, file?.FileName) )">
-                                                    <MudItem>
-                                                        <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
-                                                    </MudItem>
-                                                </MudButton>
-                                            </MudTooltip>
-                                        </MudItem>
-                                    }
-                                }
-                                else
-                                {
-                                    <MudItem xs="12">
-                                        No Files Uploaded yet
-                                    </MudItem>
-                                }
-                            </td>
-                        </tr>
-                    </tbody>
-                </MudItem>
             }
-            <MudContainer Style="max-height: 70vh; overflow-y: scroll">
                 <MudGrid>
                     <MudItem xs="6" Style="text-align: center">
                         <MudField Label="Part" DisableUnderLine="true" Variant="Variant.Text">@Ticket.Part</MudField>
@@ -137,10 +46,24 @@
                     <MudItem xs="6" Style="text-align: center">
                         @if(Ticket.To != null)
                         {
-                            foreach (var item in Ticket.To)
-                            {
-                                <MudField Label="To" DisableUnderLine="true" Variant="Variant.Text">@item.DisplayName | @item.JobTitle</MudField>
-                            }
+                            <MudField Label="@To" DisableUnderLine="true" Variant="Variant.Text">
+                                <MudCarousel Class="mud-width-full" Style="height:45px;" ShowArrows="true" ShowBullets="false" EnableSwipeGesture=true AutoCycle="true" TData="object">
+                                    <PreviousButtonTemplate>
+                                        <MudIcon Style="cursor: pointer;" Class="mb-5" Icon="@Icons.Material.Filled.ArrowBackIosNew" Color="@Color.Info" />
+                                    </PreviousButtonTemplate>
+                                    <NextButtonTemplate>
+                                        <MudIcon Style="cursor: pointer;" Class="mb-5" Icon="@Icons.Material.Filled.ArrowForwardIos" Color="@Color.Info" />
+                                    </NextButtonTemplate>
+                                    <ChildContent>
+                                        @foreach (var item in Ticket.To)
+                                        {
+                                            <MudCarouselItem Transition="Transition.Slide">
+                                                <MudText Align="Align.Center">@item.DisplayName | @item.JobTitle</MudText>
+                                            </MudCarouselItem>
+                                        }
+                                    </ChildContent>
+                                </MudCarousel>
+                            </MudField>
                         }
                         else
                         {
@@ -151,7 +74,7 @@
                         <MudField Label="From" DisableUnderLine="true" Variant="Variant.Text">@Ticket.MadeBy.DisplayName | @Ticket.MadeBy.JobTitle</MudField>
                     </MudItem>
                     <MudItem xs="6">
-                        <MudItem xs="12"><b>Evidence</b></MudItem>
+                        <MudItem xs="12"><MudText Color="Color.Info"><b>Evidence</b></MudText></MudItem>
                         <MudItem xs="9">
                             <MudList>
                                 @if (Ticket.Evidence != null)
@@ -171,9 +94,7 @@
                                 }
                                 else
                                 {
-                                    <MudListItem xs="10">
-                                        No Files Uploaded yet
-                                    </MudListItem>
+                                    <MudAlert NoIcon=true Severity="Severity.Warning" Dense="true" Class="my-2">No Evidence Added Yet</MudAlert>
                                 }
                             </MudList>
                         </MudItem>
@@ -183,7 +104,7 @@
 
                     <MudItem xs="6" Style="max-height: 380px;">
                         <MudGrid>
-                            <MudItem xs="12" Class="ml-10"><b>4M Analysis</b></MudItem>
+                            <MudItem xs="12" Class="ml-10"><MudText Color="Color.Info"><b>4M Analysis</b></MudText></MudItem>
                             @if (fileName != null)
                             {
                                 <MudItem Style="text-align:center" Class="mt-15 d-flex justify-center flex-column align-content-center align-center">
@@ -265,21 +186,19 @@
                             }
                             else
                             {
-                                <MudItem xs="10">
-                                    No Files Uploaded yet
-                                </MudItem>
+                                <MudAlert NoIcon=true Severity="Severity.Warning" Dense="true" Class="my-2">No 4M Analysis Fille Added Yet</MudAlert>
                             }
                         </MudGrid>
                     </MudItem>
 
 
 
-                    <MudItem xs="12" Style="max-height: 250px; overflow-y: scroll;">
-                        <MudItem xs="12"><b>Attachments</b></MudItem>
+                    <MudItem xs="6" Style="max-height: 250px; overflow-y: scroll;">
+                        <MudItem xs="12"><MudText Color="Color.Info"><b>Attachments</b></MudText></MudItem>
                         <tbody>
                             <tr>
                                 <td class="d-flex" style="flex-direction: row; flex-wrap: wrap; justify-content: flex-start;">
-                                    @if (Ticket.Attachments != null)
+                                    @if (Ticket.Attachments.Count != 0)
                                     {
                                         @foreach (var file in Ticket.Attachments)
                                         {
@@ -359,14 +278,106 @@
                                     }
                                     else
                                     {
-                                        <MudItem xs="12">
-                                            No Files Uploaded yet
-                                        </MudItem>
+                                        <MudAlert NoIcon=true Severity="Severity.Warning" Dense="true" Class="my-2">No Attachment Files Added</MudAlert>
                                     }
                                 </td>
                             </tr>
                         </tbody>
                     </MudItem>
+                    @if(Ticket.Judgement == 2)
+                    {
+                        <MudItem xs="6" Style="max-height: 250px; overflow-y: scroll;">
+                            <MudItem xs="12"><MudText Color="Color.Info"><b>Rejection files attachments</b></MudText></MudItem>
+                            <tbody>
+                                <tr>
+                                    <td class="d-flex" style="flex-direction: row; flex-wrap: wrap; justify-content: flex-start;">
+                                        @if (Ticket.RejectionEvidence.Count != 0)
+                                        {
+                                            @foreach (var file in Ticket.RejectionEvidence)
+                                            {
+                                                <MudItem xs="1" Style="text-align:center" Class="d-flex mt-2">
+                                                    @switch (file?.ContentType)
+                                                    {
+                                                        case "application/pdf":
+                                                            <MudImage Src="Images/pdf.png" Height="25" Width="25" />
+                                                            break;
+
+                                                        case "application/msword":
+                                                            // Para documentos Word con extensión .doc
+                                                            <MudImage Src="Images/doc.png" Height="25" Width="25" />
+
+                                                            break;
+
+                                                        case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+                                                            <MudImage Src="Images/docx.png" Height="25" Width="25" />
+
+                                                            // Para documentos Word con extensión .docx
+                                                            break;
+
+                                                        case "application/vnd.ms-powerpoint":
+                                                            <MudImage Src="Images/ppt.png" Height="25" Width="25" />
+                                                            // Para presentaciones PowerPoint con extensión .ppt
+                                                            break;
+
+                                                        case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+                                                            <MudImage Src="Images/pptx.png" Height="25" Width="25" />
+
+                                                            // Para presentaciones PowerPoint con extensión .pptx
+                                                            break;
+
+                                                        case "application/vnd.ms-excel":
+                                                            // Para hojas de cálculo Excel con extensión .xls
+                                                            <MudImage Src="Images/xls.png" Height="25" Width="25" />
+                                                            break;
+
+                                                        case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+                                                            // Para hojas de cálculo Excel con extensión .xlsx
+                                                            <MudImage Src="Images/xlsx.png" Height="25" Width="25" />
+
+                                                            break;
+
+                                                        case "image/jpeg":
+                                                            <MudImage Src="Images/jpg.png" Height="25" Width="25" />
+
+                                                            // Para imágenes JPEG con extensión .jpg o .jpeg
+                                                            break;
+
+                                                        case "image/png":
+                                                            // Para imágenes PNG con extensión .png
+                                                            <MudImage Src="Images/png.png" Height="25" Width="25" />
+
+                                                            break;
+
+                                                        case "image/gif":
+                                                            // Para imágenes GIF con extensión .gif
+                                                            <MudImage Src="Images/gif.png" Height="25" Width="25" />
+                                                            break;
+
+                                                        default:
+                                                            <MudImage src="Images/error.png" Height="25" Width="25" />
+                                                            break;
+                                                    }
+                                                </MudItem>
+                                                <MudItem xs="11" Style="align-content: start">
+                                                    <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
+                                                        <MudButton @onclick="@(() => DownloadFile(file.FileUploadId, file?.FileName) )">
+                                                            <MudItem>
+                                                                <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
+                                                            </MudItem>
+                                                        </MudButton>
+                                                    </MudTooltip>
+                                                </MudItem>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <MudAlert NoIcon=true Severity="Severity.Warning" Dense="true" Class="my-2">No Rejection Files Attached</MudAlert>
+                                        }
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </MudItem>
+                    }
                 </MudGrid>
         </MudContainer>
             
@@ -384,7 +395,7 @@
                         <MudText>Accept</MudText>
                     }
                 </MudButton>
-                <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="OpenDialog" Disabled=@DisabledButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="OpenDialog" Disabled=@DisabledButton>
                     @if (DisabledButton && switching)
                     {
                         <MudText>Loading</MudText>
@@ -416,6 +427,7 @@ else
     private bool loaded;
     private bool DisabledButton;
     private bool switching;
+    private string To = "To (";
 
     private async Task OpenDialog()
     {
@@ -423,7 +435,7 @@ else
         switching = true;
         var parameters = new DialogParameters();
         parameters.Add("TickID", TickID);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth=true };
         var dialog = DialogService.Show<NGTickets.RejectDialog>($"Reject NG Ticket", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         if(!result.Canceled)
@@ -477,6 +489,8 @@ else
                 Ticket.Evidence.Uri = b64Uri;
             }
         }
+
+        To = To + Ticket.To.Count + " Users)";
         //}
     }
 
