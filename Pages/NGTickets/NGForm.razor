@@ -13,7 +13,6 @@
     <DialogContent>
         <MudContainer Style="max-height: 70vh; overflow-y: scroll">
             <MudGrid>
-                <MudItem xs="12" Style="text-align: center"><b>New NG Ticket</b></MudItem>
                 <MudItem xs="12" Style="text-align: center">
                     <BlazoredTypeahead SearchMethod="SearchParts"
                             ConvertMethod="ConvertTicket"
@@ -26,31 +25,41 @@
                         </NotFoundTemplate>
                     </BlazoredTypeahead>
                     <MudSpacer/>
-                    <MudTextField Value="@Ticket.Model" Disabled=true AdornmentColor="Color.Info" />
+                    <MudTextField Value="@Ticket.Model" Label="Model" Disabled=true AdornmentColor="Color.Info" />
                 </MudItem>
                 <MudItem xs="12" Style="text-align: center">
-                    <MudItem xs="2">
-                        <MudIconButton Color="Color.Info" Icon="@Icons.Material.Filled.Add" Size="Size.Medium"
-                                        OnClick="@(()=>addEntry())" />
-                    </MudItem>
-                    <MudText>Select user(s) to send the ticket to</MudText>
+                    <MudGrid>
+                        <MudItem xs="11">
+                                <MudText Typo="Typo.subtitle2" Color="Color.Info" Class="mt-3"><b>Select user(s) to send the ticket to</b></MudText>
+                        </MudItem>
+                        <MudItem xs="1">
+                            <MudTooltip Text="Add User" Color="Color.Info" Placement="Placement.Top">
+                                    <MudIconButton Color="Color.Info" Icon="@Icons.Material.Filled.Add" Size="Size.Medium"
+                                                   OnClick="@(()=>addEntry())" />
+                            </MudTooltip>
+                        </MudItem>
+                    </MudGrid>
                     @foreach (var item in Ticket.To.Select((value, index) => new { index, value }))
                     {
-                        <MudItem xs="10">                            
-                            <BlazoredTypeahead SearchMethod="SearchUsers" TValue="DataModels.Users" TItem="DataModels.Users" 
-                                Value="item.value" ValueChanged="(args)=>setUser(args, item.index)" ValueExpression="@(()=>item.value)"
-                                placeholder="Search Users" PreventDefault="true">
-                                <SelectedTemplate>@context.DisplayName / @context.JobTitle</SelectedTemplate>
-                                <ResultTemplate>@context.DisplayName / @context.JobTitle</ResultTemplate>
-                                <NotFoundTemplate>
-                                    Sorry, there weren't any search results.
-                                </NotFoundTemplate>
-                            </BlazoredTypeahead>
-                        </MudItem>
-                        <MudItem xs="2">
-                            <MudIconButton Color="Color.Error" Icon="@Icons.Material.Filled.Remove" Size="Size.Medium"
-                                            OnClick="@(()=>removeEntry(item))" />
-                        </MudItem>
+                        <MudGrid>
+                            <MudItem xs="11">
+                                <BlazoredTypeahead SearchMethod="SearchUsers" TValue="DataModels.Users" TItem="DataModels.Users"
+                                                    Value="item.value" ValueChanged="(args)=>setUser(args, item.index)" ValueExpression="@(()=>item.value)"
+                                                    placeholder="Search Users" PreventDefault="true">
+                                    <SelectedTemplate>@context.DisplayName / @context.JobTitle</SelectedTemplate>
+                                    <ResultTemplate>@context.DisplayName / @context.JobTitle</ResultTemplate>
+                                    <NotFoundTemplate>
+                                        Sorry, there weren't any search results.
+                                    </NotFoundTemplate>
+                                </BlazoredTypeahead>
+                            </MudItem>
+                            <MudItem xs="1">
+                                    <MudTooltip Text="Quit User" Color="Color.Error" Placement="Placement.Bottom">
+                                        <MudIconButton Color="Color.Error" Icon="@Icons.Material.Filled.Remove" Size="Size.Medium"
+                                                       OnClick="@(()=>removeEntry(item))" />
+                                </MudTooltip>
+                            </MudItem>
+                        </MudGrid>
                     }
                 </MudItem>
                 <MudItem xs="12">
