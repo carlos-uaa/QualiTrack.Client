@@ -20,7 +20,8 @@ namespace DigitalPIR.Client.DataModels
         public List<FileUpload>? RejectionEvidence { get; set; }
 
         public Users? MadeBy { get; set; }
-        public List<Users>? To { get; set; }
+		public Users? Staff { get; set; }
+		public List<Users>? To { get; set; }
 
         public int Judgement { get; set; }
 
@@ -30,7 +31,10 @@ namespace DigitalPIR.Client.DataModels
 
         public string? Reason { get; set; }
 
-        public bool IsActive { get; set; } = true;
+		public int? PIRID { get; set; }
+		public PIR PIR { get; set; } = null;
+
+		public bool IsActive { get; set; } = true;
 
     }
 }

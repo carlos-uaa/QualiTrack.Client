@@ -80,7 +80,8 @@ namespace DigitalPIR.Client.DataModels
         public bool _3rdLevelEscalation { get; set; }
 
         public Transport? Transport { get; set; }
-    }
+		public NGTicket? Ticket { get; set; }
+	}
 
     public class Transport
     {
