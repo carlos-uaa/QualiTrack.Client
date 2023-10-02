@@ -87,56 +87,57 @@
                 <MudTh><b style="color: white">Actions</b></MudTh>
             </HeaderContent>
             <RowTemplate>
-                
-                @if (context._3rdLevelEscalation)
+                @if (context.IsActive)
                 {
-                    int days = (int)(DateTime.Now - context._3rdLevelEscalationDate).TotalDays;
-                    <MudTd Style="text-align: center">
-                            
-                        <MudBadge Content="days.ToString()" Bordered="true" Color="Color.Warning" Class="mx-6 my-4">
-                            @context.ControlNumber
-                        </MudBadge>
+                    @if (context._3rdLevelEscalation)
+                    {
+                        int days = (int)(DateTime.Now - context._3rdLevelEscalationDate).TotalDays;
+                        <MudTd Style="text-align: center">
+
+                            <MudBadge Content="days.ToString()" Bordered="true" Color="Color.Warning" Class="mx-6 my-4">
+                                @context.ControlNumber
+                            </MudBadge>
+                        </MudTd>
+                    }
+                    else
+                    {
+                        <MudTd Style="text-align: center">@context.ControlNumber</MudTd>
+                    }
+                    <MudTd>
+                        @if (context.Status == 0)
+                        {
+                            <MudText Color="Color.Success">New</MudText>
+                        }
+                        else if (context.Status == 1)
+                        {
+                            <MudText Color="Color.Warning">Continuation</MudText>
+                        }
+                        else if (context.Status == 2)
+                        {
+                            <MudText Color="Color.Error">Recurrent</MudText>
+                        }
+                        else if (context.Status == 3)
+                        {
+                            <MudText Color="Color.Info">Draft</MudText>
+                        }
                     </MudTd>
-                }
-                else
-                {
-                    <MudTd Style="text-align: center">@context.ControlNumber</MudTd>
-                }
-                <MudTd>
-                    @if (context.Status == 0)
-                    {
-                        <MudText Color="Color.Success">New</MudText>
-                    }
-                    else if (context.Status == 1)
-                    {
-                        <MudText Color="Color.Warning">Continuation</MudText>
-                    }
-                    else if (context.Status == 2)
-                    {
-                        <MudText Color="Color.Error">Recurrent</MudText>
-                    }
-                    else if (context.Status == 3)
-                    {
-                        <MudText Color="Color.Info">Draft</MudText>
-                    }
-                </MudTd>
-                <MudTd>@context.MadeBy.DisplayName</MudTd>
-                <MudTd>@context.Date.Value.ToString("dd/MM/yyyy")</MudTd>
-                <MudTd>
-                    @if (TimeStatus(context) == 1 || context.FollowUpStatus == 6)
-                    {
-                        <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Success" Dense="true" Class="my-2">@followUp(context)</MudAlert>
-                    }
-                    else if (TimeStatus(context) == 2)
-                    {
-                        <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Warning" Dense="true" Class="my-2">@followUp(context)</MudAlert>
-                    }
-                    else if (TimeStatus(context) == 3)
-                    {
-                        <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Error" Dense="true" Class="my-2">@followUp(context)</MudAlert>
-                    }
-                </MudTd>
-                <MudTd>
+                    <MudTd>@context.MadeBy.DisplayName</MudTd>
+                    <MudTd>@context.Date.Value.ToString("dd/MM/yyyy")</MudTd>
+                    <MudTd>
+                        @if (TimeStatus(context) == 1 || context.FollowUpStatus == 6)
+                        {
+                            <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Success" Dense="true" Class="my-2">@followUp(context)</MudAlert>
+                        }
+                        else if (TimeStatus(context) == 2)
+                        {
+                            <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Warning" Dense="true" Class="my-2">@followUp(context)</MudAlert>
+                        }
+                        else if (TimeStatus(context) == 3)
+                        {
+                            <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Error" Dense="true" Class="my-2">@followUp(context)</MudAlert>
+                        }
+                    </MudTd>
+                    <MudTd>
                         <MudMenu Size="Size.Small" StartIcon="@Icons.Material.Filled.Construction" Variant="Variant.Outlined" Color="Color.Primary" EndIcon="@Icons.Material.Filled.ExpandMore" Dense=true>
                             @if (context.Status == 3)
                             {
@@ -155,7 +156,7 @@
                                 <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.History" Size="Size.Small" IconColor="Color.Default" @onclick="()=>OpenCreateDialog2(context)" @ontouchstart="()=>OpenCreateDialog2(context)">History</MudMenuItem>
                                 @if ((context.FollowUpStatus == 0 || context.FollowUpStatus == 8) && Extras.CanSendToStaff)
                                 {
-                                <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.ArrowOutward" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>confirmation(context)" @ontouchstart="()=>confirmation(context)">Send to Revision</MudMenuItem>
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.ArrowOutward" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>confirmation(context)" @ontouchstart="()=>confirmation(context)">Send to Revision</MudMenuItem>
                                 }
                                 @if (context.FollowUpStatus == 1)
                                 {
@@ -194,7 +195,7 @@
                                 {
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.AccountTree" Size="Size.Small" IconColor="Color.Error" @onclick="@(() => Open8DDialog(context))" @ontouchstart="@(() => Open8DDialog(context))">8D Documentation</MudMenuItem>
                                 }
-                                @if(context.FollowUpStatus != 0)
+                                @if (context.FollowUpStatus != 0)
                                 {
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.LinearScale" Size="Size.Small" IconColor="Color.Primary" @onclick="@(() => OpenPSDialog(context))" @ontouchstart="@(() => OpenPSDialog(context))">Part Status</MudMenuItem>
                                 }
@@ -203,8 +204,9 @@
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Size="Size.Small" IconColor="Color.Error" @onclick="@(() => DeletePIR(context))" @ontouchstart="@(() => DeletePIR(context))">Delete PIR</MudMenuItem>
                                 }
                             }
-                    </MudMenu>
-                </MudTd>
+                        </MudMenu>
+                    </MudTd>
+                }
             </RowTemplate>
             <NoRecordsContent>
                 <MudText>No matching records found</MudText>
@@ -844,7 +846,15 @@ else
         string confirmMessage = $"Are you sure, you want to delete the PIR {pir.ControlNumber}?";
         if (await JS.InvokeAsync<bool>("confirm", confirmMessage))
         {
-            await PirService.LogicDeletePIR(pir);
+            if(await PirService.LogicDeletePIR(pir))
+            {
+                Snackbar.Add("The PIR was removed from the Active PIRs", Severity.Info);
+                pir.IsActive = false;
+            }
+            else
+            {
+                Snackbar.Add("The PIR can't be removed, there was an error trying to remove the PIR", Severity.Error);
+            }
             foreach(var noti in notifications)
             {
                 if (noti.NotificationType == "PIR" && noti.TargetRelation == pir.PIRID)
@@ -852,6 +862,7 @@ else
                     await NotiService.DeleteNotification(noti);
                 }
             }
+            StateHasChanged();
             await LoadData();
         }
     }
@@ -861,7 +872,14 @@ else
         string confirmMessage = $"Are you sure, you want to delete permanently the PIR {pir.ControlNumber}?";
         if (await JS.InvokeAsync<bool>("confirm", confirmMessage))
         {
-            await PirService.DeletePIR(pir);
+            if (await PirService.DeletePIR(pir))
+            {
+                Snackbar.Add("The PIR was Permanently removed from the Database", Severity.Info);
+            }
+            else
+            {
+                Snackbar.Add("The PIR can't be removed, there was an error trying to remove the PIR", Severity.Error);
+            }
             foreach (var noti in notifications)
             {
                 if (noti.NotificationType == "PIR" && noti.TargetRelation == pir.PIRID)
@@ -869,6 +887,7 @@ else
                     await NotiService.DeleteNotification(noti);
                 }
             }
+            StateHasChanged();
             await LoadData();
         }
     }

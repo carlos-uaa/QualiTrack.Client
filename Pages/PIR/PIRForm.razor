@@ -526,6 +526,10 @@
         </DialogActions>
     </MudDialog>
 }
+else
+{
+    <MudProgressLinear Color="Color.Info" Indeterminate="true" Class="my-7" Striped="true" Size="Size.Large" />
+}
 
 @code {
     [Parameter]public Models.PIR pir { get; set; } = new Models.PIR();
