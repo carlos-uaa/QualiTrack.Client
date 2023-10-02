@@ -32,6 +32,7 @@
     [Parameter] public string TxtBtn { get; set; } = "Save Changes";
     [Parameter] public String Title { get; set; } = "Defect Information";
     [Parameter] public bool ActionFlag { get; set; } = false;
+    [Parameter] public Action<Models.DefectsCategory>? Save { get; set; }
 
     private bool DisabledButton;
 
@@ -40,12 +41,18 @@
         DisabledButton = true;
         if (ActionFlag)
         {
-            await DCService.UpdateDefect(Defect);
+            Defect = await DCService.UpdateDefect(Defect);
         }
         else
         {
-            await DCService.CreateDefect(Defect);
+            Defect = await DCService.CreateDefect(Defect);
         }
+
+        if(Save != null)
+        {
+            Save.Invoke(Defect);
+        }
+
         MudDialog.Close();
     }
 
