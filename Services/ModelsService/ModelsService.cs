@@ -34,9 +34,9 @@ namespace DigitalPIR.Client.Services.ModelsService
             return await _http.GetFromJsonAsync<List<VehicleModel>>("Models");
         }
 
-        public Task<VehicleModel> GetModeleById(int id)
+        public async Task<VehicleModel> GetModeleById(int id)
         {
-            throw new NotImplementedException();
+            return await _http.GetFromJsonAsync<VehicleModel>($"Models/{id}");
         }
 
         public async Task<VehicleModel?> UpdateModel(VehicleModel model)

@@ -85,6 +85,34 @@ namespace DigitalPIR.Client.Services.PIRService
             await _js.InvokeVoidAsync("alert", $"Error : {response.Content.ReadAsStringAsync().Result}");
             return null;
         }
+        
+        public async Task<PIR> GetPIRByControlNumber(string cNumber)
+        {
+            var response = await _http.GetAsync($"PIRs/ControlNumber/{cNumber}");
+            if (response.IsSuccessStatusCode)
+            {
+                var content = await response.Content.ReadAsStringAsync();
+
+                var pir = JsonSerializer.Deserialize<PIR>(content, _options);
+                return pir;
+            }
+            await _js.InvokeVoidAsync("alert", $"Error : {response.Content.ReadAsStringAsync().Result}");
+            return null;
+        }
+
+        public async Task<bool> MakeRelation(int tID, int pID)
+        {
+            var parameters = new
+            {
+                TicketID = tID,
+                PirID = pID
+            };
+
+            var json = JsonSerializer.Serialize(parameters);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            var response = await _http.PatchAsync("PIRs/RelatePIR", content);
+            return response.IsSuccessStatusCode;
+        }
 
         public async Task<PirPaginationDto> GetPIRs(int page, int size, int StsFilter, int? sortOrder, string? sortLabel, int? FollowSts = null, string? filter = null, DateTime? start = null, DateTime? end = null)
         {
@@ -94,6 +122,11 @@ namespace DigitalPIR.Client.Services.PIRService
         public async Task<List<string>> GetPIRsCtrl(int cpId, string? filter = null)
         {
             return await _http.GetFromJsonAsync<List<string>>($"PIRs/CTRLNMBRs/{cpId}?filter={filter}");
+        }
+
+        public async Task<List<string>> GetPIRsToRelate(int cpId, string? filter = null)
+        {
+            return await _http.GetFromJsonAsync<List<string>>($"PIRs/ControlNumbers/{cpId}?filter={filter}");
         }
 
         public async Task<PirPaginationDto> GetPIRsByUser(int id, int page, int size, int StsFilter, int? sortOrder, string? sortLabel, int? FollowSts = null, string? filter = null, DateTime? start = null, DateTime? end = null)

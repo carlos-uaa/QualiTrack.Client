@@ -2,7 +2,9 @@
 @inject IPIRService PirService
 @inject IUserService UserService
 @inject ILocalStorageService LocalStorage
+@inject INGTicketService TicketService
 @inject INotificationService NotiService
+@inject IModelsService ModelsService
 @inject IAlertTimeLimitService AlertService
 @inject IJSRuntime JS
 @inject IDialogService DialogService
@@ -191,6 +193,10 @@
                                 {
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.IntegrationInstructions" Size="Size.Small" IconColor="Color.Dark" @onclick="@(() => Open3rdEcalatiopnDialog(context))" @ontouchstart="@(() => Open3rdEcalatiopnDialog(context))">Set in 3rd Level Escalation</MudMenuItem>
                                 }
+                                @if(context.Ticket == null)
+                                {
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.JoinRight" Size="Size.Small" IconColor="Color.Success" @onclick="()=>RelateToTicket(context)" @ontouchstart="()=>RelateToTicket(context)">Relate To Ticket</MudMenuItem>
+                                }
                                 @if (LoggedUser.UserType._8DPermits.View)
                                 {
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.AccountTree" Size="Size.Small" IconColor="Color.Error" @onclick="@(() => Open8DDialog(context))" @ontouchstart="@(() => Open8DDialog(context))">8D Documentation</MudMenuItem>
@@ -285,8 +291,8 @@
             <MudTh><b style="color: white">Actions</b></MudTh>
         </HeaderContent>
         <RowTemplate>
-
-
+            @if(context.IsActive)
+            {
                 @if (context._3rdLevelEscalation)
                 {
                     int days = (int)(DateTime.Now - context._3rdLevelEscalationDate).TotalDays;
@@ -348,6 +354,7 @@
                         }
                     </MudMenu>
                 </MudTd>
+            }
             </RowTemplate>
             <NoRecordsContent>
                 <MudText>No matching records found</MudText>
@@ -436,38 +443,38 @@
                         </MudBadge>
                     </MudTd>
                 }
-                    else
+                else
+                {
+                    <MudTd>@context.ControlNumber</MudTd>
+                }
+                <MudTd>
+                    @if (context.Status == 0)
                     {
-                        <MudTd>@context.ControlNumber</MudTd>
+                        <MudText Color="Color.Success">New</MudText>
                     }
-                    <MudTd>
-                        @if (context.Status == 0)
-                        {
-                            <MudText Color="Color.Success">New</MudText>
-                        }
-                        else if (context.Status == 1)
-                        {
-                            <MudText Color="Color.Warning">Continuation</MudText>
-                        }
-                        else if (context.Status == 2)
-                        {
-                            <MudText Color="Color.Error">Recurrent</MudText>
-                        }
-                        else if (context.Status == 3)
-                        {
-                            <MudText Color="Color.Info">Draft</MudText>
-                        }
-                    </MudTd>
-                    <MudTd>@context.MadeBy.DisplayName</MudTd>
-                    <MudTd>@context.Date.Value.ToString("dd/MM/yyyy")</MudTd>
-                    <MudTd>@followUp(context)</MudTd>
-                    <MudTd>
-                        <MudIconButton Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Info" Size="Size.Small" Color="Color.Warning" @onclick="()=>NavToPIR(context)">Full Info</MudIconButton>
-                        @if (permition.Delete)
-                        {
-                            <MudIconButton Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" @onclick="@(() => DeletePIRPermanently(context))"/>
-                        }
-                    </MudTd>
+                    else if (context.Status == 1)
+                    {
+                        <MudText Color="Color.Warning">Continuation</MudText>
+                    }
+                    else if (context.Status == 2)
+                    {
+                        <MudText Color="Color.Error">Recurrent</MudText>
+                    }
+                    else if (context.Status == 3)
+                    {
+                        <MudText Color="Color.Info">Draft</MudText>
+                    }
+                </MudTd>
+                <MudTd>@context.MadeBy.DisplayName</MudTd>
+                <MudTd>@context.Date.Value.ToString("dd/MM/yyyy")</MudTd>
+                <MudTd>@followUp(context)</MudTd>
+                <MudTd>
+                    <MudIconButton Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Info" Size="Size.Small" Color="Color.Warning" @onclick="()=>NavToPIR(context)">Full Info</MudIconButton>
+                    @if (permition.Delete)
+                    {
+                        <MudIconButton Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" @onclick="@(() => DeletePIRPermanently(context))"/>
+                    }
+                </MudTd>
             </RowTemplate>
             <NoRecordsContent>
                 <MudText>No matching records found</MudText>
@@ -540,6 +547,46 @@
                 else
                 {
                     <MudText>Confirm</MudText>
+                }
+            </MudButton>
+        </DialogActions>
+    </MudDialog>
+
+    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForRelate" Options="dialogOptions">
+        <TitleContent>
+            <MudText Typo="Typo.h6">Relate PIR & Ticket</MudText>
+        </TitleContent>
+        <DialogContent>
+            <MudText><b>Select a Ticket for this PIR</b></MudText>
+            <BlazoredTypeahead SearchMethod="SearchTickets" @bind-Value="@tkt" placeholder="Search: Part / MadeBy" PreventDefault="true">
+                <SelectedTemplate Context="selpir">
+                        @selpir.Part
+                        @if(selpir.MadeBy != null){
+                            @($" / {selpir.MadeBy.DisplayName}")
+                        }
+                </SelectedTemplate>
+                <ResultTemplate Context="result">
+                        @result.Part
+                        @if(result.MadeBy != null){
+                            @($" / {result.MadeBy.DisplayName}")
+                        }
+                </ResultTemplate>
+                <NotFoundTemplate Context="huh">
+                    Sorry, there weren't any search results.
+                </NotFoundTemplate>
+            </BlazoredTypeahead>
+        </DialogContent>
+        <DialogActions>
+            <MudButton OnClick="Cancel">Cancel</MudButton>
+            <MudButton Color="Color.Info" Variant="Variant.Filled" OnClick="()=>SaveRelation()" Disabled=@DisableRelateButton>
+                @if (DisableRelateButton)
+                {
+                    <MudText>Saving... </MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Save</MudText>
                 }
             </MudButton>
         </DialogActions>
@@ -1085,7 +1132,7 @@ else
             }
         }
 
-        
+
         noti.MadeBy = selectedPIR.MadeBy.DisplayName;
         noti.IsAccepted = false;
         noti.EntryDate = selectedPIR.Date.Value;
@@ -1301,5 +1348,61 @@ else
         var dialog = DialogService.Show<PirStatusChange>("Update Status", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadData();
+    }
+
+    private DialogOptions dialogOptions = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private bool visibleForRelate = false;
+    private bool DisableRelateButton = false;
+    private bool ticketRequired = false;
+    private DTOs.NgTktDto tkt = new DTOs.NgTktDto();
+    Models.PIR pirToRelate = new Models.PIR();
+
+    private async Task<IEnumerable<DTOs.NgTktDto?>> SearchTickets(string search)
+    {
+        Models.VehicleModel model = await ModelsService.GetModeleById(pirToRelate.Model.ModelID);
+        var tickets = await TicketService.GetTicketsToRelate(model.Code, search);
+       
+        return tickets;
+    }
+
+    private void Cancel()
+    {
+        visibleForRelate = false;
+        pirToRelate = new Models.PIR();
+        ticketRequired = false;
+        tkt = new DTOs.NgTktDto();
+
+    }
+
+    private void RelateToTicket(Models.PIR pir)
+    {
+        pirToRelate = pir;
+        visibleForRelate = true;
+    }
+
+    private async Task SaveRelation()
+    {
+        DisableRelateButton = true;
+        if (tkt.Part == null)
+        {
+            Snackbar.Add("The Ticket is Empty", Severity.Error);
+            ticketRequired = true;
+            DisableRelateButton = false;
+        }
+        else
+        {
+            Models.NGTicket ticketToRelate = await TicketService.GetSingle(tkt.TicketID);
+            if (await PirService.MakeRelation(ticketToRelate.TicketID, pirToRelate.PIRID))
+            {
+                Snackbar.Add("The Ticket & PIR was related", Severity.Success);
+                Cancel();
+            }
+            else
+            {
+                Snackbar.Add("The Relation failed, please try again later", Severity.Error);
+            }
+            DisableRelateButton = false;
+            MainTable.ReloadServerData();
+        }
     }
 }

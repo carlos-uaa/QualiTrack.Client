@@ -27,8 +27,17 @@
                         <MudAlert ContentAlignment="HorizontalAlignment.Center" Severity="Severity.Info" Dense="true" Class="my-2">Under Revision</MudAlert>
                         break;
                 }
-                }
-        </MudGrid>
+            }
+            <MudSpacer/>
+            @if(Ticket.PIR != null)
+            {
+                <MudField Label="PIR Related" DisableUnderLine="true" Variant="Variant.Text">@Ticket.PIR.ControlNumber</MudField>
+            }
+            else
+            {
+                <MudField Label="PIR Related" DisableUnderLine="true" Variant="Variant.Text">No relation yet</MudField>
+            }
+            </MudGrid>
     </TitleContent>
     <DialogContent>
             <MudContainer Style="max-height: 75vh; overflow-y: scroll">

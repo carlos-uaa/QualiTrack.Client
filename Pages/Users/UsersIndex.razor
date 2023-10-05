@@ -235,12 +235,15 @@ else
             return true;
         if (element.DisplayName.Contains(searchString, StringComparison.OrdinalIgnoreCase))
             return true;
-        if (element.Email.Contains(searchString, StringComparison.OrdinalIgnoreCase))
-            return true;
-        if (element.PhoneNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase))
-            return true;
-        if (element.JobTitle.Contains(searchString, StringComparison.OrdinalIgnoreCase))
-            return true;
+        if (element.Email != null)
+            if (element.Email.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+                return true;
+        if(element.PhoneNumber != null)
+            if (element.PhoneNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+                return true;
+        if (element.JobTitle != null)
+            if (element.JobTitle.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+                return true;
         if (SolveType(element.UserType).Contains(searchString, StringComparison.OrdinalIgnoreCase))
             return true;
         return false;

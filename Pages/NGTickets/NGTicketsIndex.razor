@@ -5,6 +5,7 @@
 @inject NavigationManager NavManager
 @inject ILocalStorageService LocalStorage
 @inject IModelsService ModelService
+@inject IPIRService PirService
 @inject ISnackbar Snackbar
 
 <PageTitle>Digital PIR | NG Tickets</PageTitle>
@@ -139,6 +140,10 @@
                     {
                         <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" IconColor="Color.Info" @onclick="()=>OpenUpdateDialog(context)" @ontouchstart="()=>OpenUpdateDialog(context)">Edit Ticket</MudMenuItem>
                     }
+                    @if(context.PIR == null)
+                    {
+                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.JoinLeft" Size="Size.Small" IconColor="Color.Success" @onclick="()=>RelateToPIR(context)" @ontouchstart="()=>RelateToPIR(context)">Relate To PIR</MudMenuItem>
+                    }
                     @if (NgPerms.Deactivate)
                     {
                         <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Size="Size.Small" IconColor="Color.Error" @onclick="@(() =>
@@ -157,6 +162,36 @@
             <MudTablePager />
         </PagerContent>
     </MudTable>
+
+    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForRelate" Options="dialogOptions">
+        <TitleContent>
+            <MudText Typo="Typo.h6">Relate Ticket & PIR</MudText>
+        </TitleContent>
+        <DialogContent>
+            <MudText><b>Select a PIR for this Ticket</b></MudText>
+            <BlazoredTypeahead SearchMethod="SearchPIRS" @bind-Value="@ctrlNumber" placeholder="Search by Control Number" PreventDefault="true">
+                <SelectedTemplate Context="selpir">@selpir</SelectedTemplate>
+                <ResultTemplate Context="result">@result</ResultTemplate>
+                <NotFoundTemplate Context="huh">
+                    Sorry, there weren't any search results.
+                </NotFoundTemplate>
+            </BlazoredTypeahead>
+        </DialogContent>
+        <DialogActions>
+            <MudButton OnClick="Close">Cancel</MudButton>
+            <MudButton Color="Color.Info" Variant="Variant.Filled" OnClick="()=>SaveRelation()" Disabled=@DisableRelateButton>
+                @if (DisableRelateButton)
+                {
+                    <MudText>Saving... </MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Save</MudText>
+                }
+            </MudButton>
+        </DialogActions>
+    </MudDialog>
 }
 
 @code {
@@ -381,5 +416,59 @@
         await table.ReloadServerData();
     }
 
+    private DialogOptions dialogOptions = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private bool visibleForRelate = false;
+    private bool DisableRelateButton = false;
+    private bool pirRequired = false;
+    private string ctrlNumber = "";
+    Models.NGTicket ticketToRelate = new Models.NGTicket();
+
+    private async Task<IEnumerable<string>> SearchPIRS(string search)
+    {
+        Models.VehicleModel model = Models.Where(m => m.Code == ticketToRelate.Model).FirstOrDefault();
+        var pirs = await PirService.GetPIRsToRelate(model.Company.CompanyID, search);
+
+        return pirs;
+    }
+
+    private void Close()
+    {
+        visibleForRelate = false;
+        ticketToRelate = new Models.NGTicket();
+        pirRequired = false;
+        ctrlNumber = "";
+
+    }
+
+    private void RelateToPIR(Models.NGTicket ticket)
+    {
+        ticketToRelate = ticket;
+        visibleForRelate = true;
+    }
+
+    private async Task SaveRelation()
+    {
+        DisableRelateButton = true;
+        if (ctrlNumber == "" || ctrlNumber == null)
+        {
+            Snackbar.Add("The PIR is Empty", Severity.Error);
+            pirRequired = true;
+            DisableRelateButton = false;
+        }
+        else
+        {
+            Models.PIR pirToRelate = await PirService.GetPIRByControlNumber(ctrlNumber);
+            if(await PirService.MakeRelation(ticketToRelate.TicketID, pirToRelate.PIRID))
+            {
+                Snackbar.Add("The Ticket & PIR was related", Severity.Success);
+                Close();
+            }
+            else
+            {
+                Snackbar.Add("The Relation failed, please try again later", Severity.Error);
+            }
+            DisableRelateButton = false;
+        }
+    }
 }
 
