@@ -1,11 +1,12 @@
 ﻿
 <MudGrid>
     <MudItem xs="12">
-        <MudPaper Class="d-flex align-center justify-center mud-width-full py-8" 
+        <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 rounded-lg border-2 border-dashed mud-border-lines-default" 
+            Style="border-radius: 15px; background: #f2f2f2; cursor: grab"
             @ondragstart="@((e)=>Drag.Invoke(e,Zone))" 
             @ondragend="@((e)=>End.Invoke(e))"
             @ondrop="@((e)=>Drop.Invoke(e,Zone.ItemID))" ondragover="event.preventDefault();"
-            ><MudText> @Zone.Name | @Zone.ItemID </MudText></MudPaper>
+        ><MudText> @Zone.Name | @Zone.ItemID </MudText></MudPaper>
     </MudItem>
     @if (Zone.Childs.Any())
     {
@@ -30,5 +31,5 @@
     [Parameter] public Action<DragEventArgs> End { get; set; }
     [Parameter] public bool Grabbed { get; set; }
     //[CascadingParameter] public string GrabbedClass { get; set; }
-    [Parameter] public Organigram.Zone Zone { get; set; }
+    [Parameter] public DigitalPIR.Client.Pages.Users.Organigram.Zone Zone { get; set; }
 }

@@ -140,10 +140,10 @@
                     {
                         <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" IconColor="Color.Info" @onclick="()=>OpenUpdateDialog(context)" @ontouchstart="()=>OpenUpdateDialog(context)">Edit Ticket</MudMenuItem>
                     }
-                    @if(context.PIR == null)
+                    @*@if(context.PIR == null)
                     {
                         <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.JoinLeft" Size="Size.Small" IconColor="Color.Success" @onclick="()=>RelateToPIR(context)" @ontouchstart="()=>RelateToPIR(context)">Relate To PIR</MudMenuItem>
-                    }
+                    }*@
                     @if (NgPerms.Deactivate)
                     {
                         <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Size="Size.Small" IconColor="Color.Error" @onclick="@(() =>

@@ -5,7 +5,7 @@
 @inject ILocalStorageService LocalStorage
 @inject NavigationManager NavManager
 
-<MudBreadcrumbs Class="mb-10" Items="_links">
+<MudBreadcrumbs Class="mb-3" Items="_links">
 	<ItemTemplate Context="item">
 		<MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
 	</ItemTemplate>
@@ -13,29 +13,35 @@
 
 @if (dataloaded) {
 	<div class="d-flex flex-wrap justify-space-between">
-		<MudContainer Class="@UserboxClass" @ondrop="DropInUsers" ondragover="event.preventDefault();">
-			<MudText Typo="Typo.h6" Class="mb-4">User List</MudText>
-			<div style="width:200px">
-				<MudSelect T="int?" Label="Filter by user type" Variant="Variant.Outlined" Margin="Margin.Dense" FullWidth=false AdornmentIcon="@Icons.Material.Filled.Groups" AdornmentColor="Color.Info" Class="mt-3 ml-6" AnchorOrigin="Origin.BottomCenter"
-				@bind-Value="typeid">
-					<MudSelectItem T="int?" Value="0">All</MudSelectItem>
-					<MudSelectItem T="int?" Value="null">No UserType</MudSelectItem>
-					@foreach (var type in types)
-					{
-						<MudSelectItem T="int?" Value="type.UserTypeID">@type.Description</MudSelectItem>
-					}
-				</MudSelect>
-				@foreach (var item in _items.Where(p=> typeid==0 || p.TypeID == typeid).ToList())
-				{
-					<MudPaper Height="54px" Class="pa-2" Elevation="2" Style="margin:0.5rem 0 0.5rem 0" draggable="true" @ondragstart="@((e)=>DragStartUserBox(e,item))" @ondragend="DragEnd">
-						<MudText>@item.Name</MudText>
-					</MudPaper>
-				}
-			</div>
-		</MudContainer>
-		<MudContainer>
-			<DisplayZones Zone="_zones" Drag="DragStartZone" Grabbed="Grabbed" End="DragEnd" Drop="DropInZones"/>
-		</MudContainer>
+		<MudGrid>
+			<MudItem xs="12" sm="2">
+				<MudContainer Style="background: white; margin:0.5rem 0 0.5rem 0; box-shadow: 10px 10px 5px rgb(218, 214, 213 );" Class="@UserboxClass" @ondrop="DropInUsers" ondragover="event.preventDefault();">
+					<MudText Typo="Typo.h6" Class="mb-4">User List</MudText>
+					<div style="width:225px">
+						<MudSelect T="int?" Label="Filter by user type" Variant="Variant.Outlined" Margin="Margin.Dense" FullWidth=false AdornmentIcon="@Icons.Material.Filled.Groups" AdornmentColor="Color.Info" Class="mt-2 mb-2 ml-6" AnchorOrigin="Origin.BottomCenter"
+						@bind-Value="typeid">
+							<MudSelectItem T="int?" Value="0">All</MudSelectItem>
+							<MudSelectItem T="int?" Value="null">No UserType</MudSelectItem>
+							@foreach (var type in types)
+							{
+								<MudSelectItem T="int?" Value="type.UserTypeID">@type.Description</MudSelectItem>
+							}
+						</MudSelect>
+						@foreach (var item in _items.Where(p => typeid == 0 || p.TypeID == typeid).ToList())
+						{
+							<MudPaper Height="54px" Class="pa-2 mt-1" Elevation="2" Style="@dragSryle" draggable="true" @ondragstart="@((e)=>DragStartUserBox(e,item))" @ondragend="DragEnd">
+								<MudText>@item.Name</MudText>
+							</MudPaper>
+						}
+					</div>
+				</MudContainer>
+			</MudItem>
+			<MudItem xs="12" sm="10">
+				<MudContainer Class="@UserboxClass" Style="background: white; box-shadow: 10px 10px 5px rgb(218, 214, 213 );">
+					<DisplayZones Zone="_zones" Drag="DragStartZone" Grabbed="Grabbed" End="DragEnd" Drop="DropInZones" />
+				</MudContainer>
+			</MudItem>
+		</MudGrid>
 	</div>
 }
 @code {
@@ -54,6 +60,7 @@
 
 	string UserboxClass = "rounded-lg border-2 border-solid mud-border-lines-default pa-6 ma-8";
 	string ZonesBoxClass = "rounded-lg border-2 border-dashed mud-border-lines-default pa-6 ma-8 flex-grow-1";
+	string dragSryle = "cursor: grab; margin:0.5rem 0 0.5rem 0;border-radius: 15px; border: 2px solid #045c72";
 
 
 	private List<Models.Users> users;
