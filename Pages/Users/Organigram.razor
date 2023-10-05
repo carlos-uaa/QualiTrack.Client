@@ -200,6 +200,8 @@
 
 	void DropInUsers(DragEventArgs e)
 	{
+		if (Selected != null)
+			return;
 		transform2Item(SelectedZone);
 		DeleteZone(_zones, SelectedZone.ItemID);
 		DragEnd(e);
@@ -252,6 +254,12 @@
 	private Zone _zones = new Zone { Name="Organization", ItemID=null };
 	private DropItem? Selected;
 	private Zone? SelectedZone;
+
+	public class UserItem
+	{
+		public int userid { get; init; }
+		public int? superid { get; init; }
+	}
 
 	public class DropItem
 	{
