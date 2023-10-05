@@ -1,0 +1,262 @@
+﻿@page "/Users/Organigram"
+@inject IUserService UserService
+@inject IJSRuntime JS
+@inject ISnackbar Snackbar
+@inject ILocalStorageService LocalStorage
+@inject NavigationManager NavManager
+
+<MudBreadcrumbs Class="mb-10" Items="_links">
+	<ItemTemplate Context="item">
+		<MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
+	</ItemTemplate>
+</MudBreadcrumbs>
+
+@if (dataloaded) {
+	<div class="d-flex flex-wrap justify-space-between">
+		<MudContainer Class="@UserboxClass" @ondrop="DropInUsers" ondragover="event.preventDefault();">
+			<MudText Typo="Typo.h6" Class="mb-4">User List</MudText>
+			<div style="width:200px">
+				<MudSelect T="int?" Label="Filter by user type" Variant="Variant.Outlined" Margin="Margin.Dense" FullWidth=false AdornmentIcon="@Icons.Material.Filled.Groups" AdornmentColor="Color.Info" Class="mt-3 ml-6" AnchorOrigin="Origin.BottomCenter"
+				@bind-Value="typeid">
+					<MudSelectItem T="int?" Value="0">All</MudSelectItem>
+					<MudSelectItem T="int?" Value="null">No UserType</MudSelectItem>
+					@foreach (var type in types)
+					{
+						<MudSelectItem T="int?" Value="type.UserTypeID">@type.Description</MudSelectItem>
+					}
+				</MudSelect>
+				@foreach (var item in _items.Where(p=> typeid==0 || p.TypeID == typeid).ToList())
+				{
+					<MudPaper Height="54px" Class="pa-2" Elevation="2" Style="margin:0.5rem 0 0.5rem 0" draggable="true" @ondragstart="@((e)=>DragStartUserBox(e,item))" @ondragend="DragEnd">
+						<MudText>@item.Name</MudText>
+					</MudPaper>
+				}
+			</div>
+		</MudContainer>
+		<MudContainer>
+			<DisplayZones Zone="_zones" Drag="DragStartZone" Grabbed="Grabbed" End="DragEnd" Drop="DropInZones"/>
+		</MudContainer>
+	</div>
+}
+@code {
+	private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
+	{
+		new BreadcrumbItem("Home", href: "#"),
+		new BreadcrumbItem("Administration", href: "/administration"),
+		new BreadcrumbItem("Users", href: "/Users"),
+		new BreadcrumbItem("Organigram", href: "/Organigram", disabled: true)
+	};
+
+	private Models.Users Logged;
+	private Models.Permits perms;
+	private bool dataloaded = false;
+	private bool Grabbed = false;
+
+	string UserboxClass = "rounded-lg border-2 border-solid mud-border-lines-default pa-6 ma-8";
+	string ZonesBoxClass = "rounded-lg border-2 border-dashed mud-border-lines-default pa-6 ma-8 flex-grow-1";
+
+
+	private List<Models.Users> users;
+	private List<Models.UserType> types;
+	private int? typeid = 0;
+
+	protected override async Task OnInitializedAsync()
+	{
+		if (!await LocalStorage.ContainKeyAsync("User"))
+		{
+			Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+			NavManager.NavigateTo("/");
+		}
+
+		Logged = await LocalStorage.GetItemAsync<Models.Users>("User");
+		perms = Logged.UserType.UsersPermits;
+
+		if (!perms.Update)
+		{
+			Snackbar.Add("You do not have permition to see this page", Severity.Error);
+			await JS.InvokeVoidAsync("history.back");
+		}
+
+		await LoadUserResources();
+		dataloaded = true;
+	}
+
+	async Task LoadUserResources()
+	{
+		users = await UserService.GetUsers();
+
+		PopulateZones();
+
+		types = await UserService.GetUserTypes();
+	}
+
+	private void PopulateZones()
+	{
+		_items = new List<DropItem>();
+		foreach(var user in users)
+		{
+			if (user.Superiror != null)
+			{
+				var zoneSearch = FindZone(_zones, user.Superiror.UserID);
+				if (zoneSearch.Item1)
+					zoneSearch.Item2.Childs.Add(new Zone { ItemID = user.UserID, Name = user.DisplayName });
+				else
+				{
+					var tempzone = new Zone { Name = user.Superiror.DisplayName, ItemID = user.Superiror.UserID };
+					tempzone.Childs.Add(new Zone { Name = user.DisplayName, ItemID = user.UserID });
+					_zones.Childs.Add(tempzone);
+				}
+			}
+			else if (users.Where(p => p.Superiror?.UserID == user.UserID).Any())
+			{
+				var zoneSearch = FindZone(_zones, user.UserID);
+				if (!zoneSearch.Item1)
+					_zones.Childs.Add(new Zone { Name = user.DisplayName, ItemID = user.UserID });
+			}
+			else
+			{
+				_items.Add(new DropItem { Name = user.DisplayName, ItemID = user.UserID, TypeID = user.UserTypeID });
+			}
+		}
+	}
+
+	private Tuple<bool,Zone?> FindZone(Zone zone, int? ZoneID)
+	{
+		if (zone.ItemID == ZoneID)
+			return new Tuple<bool, Zone?>(true,zone);
+		foreach(var child in zone.Childs)
+		{
+			var validation = FindZone(child, ZoneID);
+			if (validation.Item1)
+				return new Tuple<bool, Zone?>(true, validation.Item2);
+		}
+		return new Tuple<bool, Zone?>(false, null);
+	}
+
+	private void Reset()
+	{
+		PopulateZones();
+	}
+
+	void DragStartUserBox(DragEventArgs e, DropItem drop)
+	{
+		ZonesBoxClass += " mud-border-success";
+		Grabbed = true;
+		Selected = drop;
+	}
+
+	void DragStartZone(DragEventArgs e, Zone drop)
+	{
+		UserboxClass += " mud-border-success";
+		Grabbed = true;
+		SelectedZone = drop;
+	}
+
+	void DropInZones(DragEventArgs e, int? zoneid)
+	{
+		if(Selected != null)
+		{
+			if (zoneid == null)
+			{
+				_zones.Childs.Add(new Zone { Name = Selected.Name, ItemID = Selected.ItemID });
+			}
+			else
+			{
+				var findzone = FindZone(_zones, zoneid);
+				if (findzone.Item1)
+					findzone.Item2.Childs.Add(new Zone { Name = Selected.Name, ItemID = Selected.ItemID });
+			}
+			_items.Remove(Selected);
+		}
+
+		if (SelectedZone != null && SelectedZone.ItemID != zoneid)
+		{
+			if (zoneid == null)
+			{
+				_zones.Childs.Add(SelectedZone);
+			}
+			else
+			{
+				var findzone = FindZone(_zones, zoneid);
+				DeleteZone(_zones, SelectedZone.ItemID);
+				if (findzone.Item1)
+					findzone.Item2.Childs.Add(SelectedZone);
+			}
+		}
+
+		DragEnd(e);
+
+		StateHasChanged();
+		//var FZone = FindZone(_zones, zoneid);
+
+	}
+
+	void DropInUsers(DragEventArgs e)
+	{
+		transform2Item(SelectedZone);
+		DeleteZone(_zones, SelectedZone.ItemID);
+		DragEnd(e);
+		StateHasChanged();
+	}
+
+	void transform2Item(Zone zone)
+	{
+		foreach(var child in zone.Childs)
+		{
+			transform2Item(child);
+		}
+		var user = users.First(p=>p.UserID == zone.ItemID);
+		_items.Add(new DropItem { Name = user.DisplayName, ItemID = user.UserID, TypeID = user.UserTypeID });
+	}
+
+	bool DeleteZone(Zone zone, int? zoneid)
+	{
+		foreach (var child in zone.Childs)
+		{
+			if(child.ItemID == zoneid)
+			{
+				zone.Childs.Remove(child);
+				return true;
+			}
+			if (DeleteZone(child, zoneid))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	void DragEnd(DragEventArgs e)
+	{
+		ZonesBoxClass = "rounded-lg border-2 border-dashed mud-border-lines-default pa-6 ma-8 flex-grow-1";
+		UserboxClass = "rounded-lg border-2 border-solid mud-border-lines-default pa-6 ma-8";
+		Grabbed = false;
+		Selected = null;
+		SelectedZone = null;
+	}
+
+	private Dictionary<string, int?> switchMap = new Dictionary<string, int?>
+	{
+		{ "UserList", null },
+		{ "Organization", null }
+	};
+
+	private List<DropItem> _items;
+	private Zone _zones = new Zone { Name="Organization", ItemID=null };
+	private DropItem? Selected;
+	private Zone? SelectedZone;
+
+	public class DropItem
+	{
+		public string Name { get; init; }
+		public int ItemID { get; init; }
+		public int? TypeID { get; init; }
+	}
+
+	public class Zone
+	{
+		public string Name { get; init; }
+		public int? ItemID { get; init; }
+		public List<Zone> Childs { get; set; } = new List<Zone>(); 
+	}
+}

@@ -1,0 +1,34 @@
+﻿
+<MudGrid>
+    <MudItem xs="12">
+        <MudPaper Class="d-flex align-center justify-center mud-width-full py-8" 
+            @ondragstart="@((e)=>Drag.Invoke(e,Zone))" 
+            @ondragend="@((e)=>End.Invoke(e))"
+            @ondrop="@((e)=>Drop.Invoke(e,Zone.ItemID))" ondragover="event.preventDefault();"
+            ><MudText> @Zone.Name | @Zone.ItemID </MudText></MudPaper>
+    </MudItem>
+    @if (Zone.Childs.Any())
+    {
+        <MudItem xs="2" Style="display: flex;align-items:center;">
+            @if (Grabbed)
+            {
+                <MudText Style="transform: rotate(-90deg);">Drop Here</MudText>
+            }
+        </MudItem>
+        <MudItem xs="10">
+            @foreach (var zone in Zone.Childs)
+            {
+                <DisplayZones Zone="zone" Drag="Drag" Grabbed="Grabbed" End="End" Drop="Drop" />
+            }
+        </MudItem>
+    }
+</MudGrid>
+
+@code {
+    [Parameter] public Action<DragEventArgs,int?> Drop { get; set; }
+    [Parameter] public Action<DragEventArgs, Organigram.Zone> Drag { get; set; }
+    [Parameter] public Action<DragEventArgs> End { get; set; }
+    [Parameter] public bool Grabbed { get; set; }
+    //[CascadingParameter] public string GrabbedClass { get; set; }
+    [Parameter] public Organigram.Zone Zone { get; set; }
+}

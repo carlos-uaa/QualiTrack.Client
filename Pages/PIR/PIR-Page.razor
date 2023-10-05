@@ -909,8 +909,7 @@ else
                     await NotiService.DeleteNotification(noti);
                 }
             }
-            StateHasChanged();
-            await LoadData();
+            MainTable.ReloadServerData();
         }
     }
 
