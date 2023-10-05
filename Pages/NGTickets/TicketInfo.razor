@@ -44,6 +44,9 @@
                         <MudField Label="Model" DisableUnderLine="true" Variant="Variant.Text">@Ticket.Model</MudField>
                     </MudItem>
                     <MudItem xs="6" Style="text-align: center">
+                        <MudField Label="Staff" DisableUnderLine="true" Variant="Variant.Text">@if(Ticket.Staff != null){ @($"{Ticket.Staff.DisplayName} | {Ticket.Staff.JobTitle}") }else{ @("No staff related yet") }</MudField>
+                    </MudItem>
+                    <MudItem xs="6" Style="text-align: center">
                         @if(Ticket.To != null)
                         {
                             <MudField Label="@To" DisableUnderLine="true" Variant="Variant.Text">

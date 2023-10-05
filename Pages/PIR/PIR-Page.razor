@@ -852,7 +852,7 @@ else
                     await NotiService.DeleteNotification(noti);
                 }
             }
-            await LoadData();
+            MainTable.ReloadServerData();
         }
     }
 
