@@ -1,6 +1,8 @@
 ﻿using DigitalPIR.Client.DataModels;
 using Microsoft.JSInterop;
+using System.Net.Http;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 
 namespace DigitalPIR.Client.Services.UserService
@@ -38,11 +40,11 @@ namespace DigitalPIR.Client.Services.UserService
             return await _http.GetFromJsonAsync<Users>($"User/{id}");
         }
 
-        public async Task<Users> CreateUser(Users user)
+        public async Task<Users> CreateUser(DTOs.UserDto user)
         {
             var response = await _http.PostAsJsonAsync("User", user);
-            user = await response.Content.ReadFromJsonAsync<Users>();
-            return user;
+            var userRet = await response.Content.ReadFromJsonAsync<Users>();
+            return userRet;
         }
 
         public async Task<UserNotFound> CreateUnregisteredUser(UserNotFound _newUser)
@@ -75,11 +77,11 @@ namespace DigitalPIR.Client.Services.UserService
             return null;
         }
 
-        public async Task<Users?> UpdateUser(Users user)
+        public async Task<Users?> UpdateUser(DTOs.UserDto user)
         {
             var response = await _http.PutAsJsonAsync("User", user);
-            user = await response.Content.ReadFromJsonAsync<Users>();
-            return user;
+            var userRet = await response.Content.ReadFromJsonAsync<Users>();
+            return userRet;
         }
 
         public async Task<bool> DeleteUser(Users user)
@@ -88,7 +90,18 @@ namespace DigitalPIR.Client.Services.UserService
             return response.IsSuccessStatusCode;
         }
 
-        public async Task<List<UserType>?> GetUserTypes()
+		public async Task<bool> Hierarchy(string jsonString)
+        {
+            //jsonString = $"{{\"value\":{jsonString}}}";
+			var request = new HttpRequestMessage(new HttpMethod("PATCH"), "User");
+
+			request.Content = new StringContent(jsonString, Encoding.UTF8, "application/json");
+			var response = await _http.SendAsync(request);
+
+            return response.IsSuccessStatusCode;
+        }
+
+		public async Task<List<UserType>?> GetUserTypes()
         {
             return await _http.GetFromJsonAsync<List<UserType>>("UserType");
         }
