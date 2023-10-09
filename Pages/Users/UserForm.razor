@@ -25,6 +25,15 @@
                 <MudTextField Label="Job Title" @bind-Value="@user.JobTitle" Variant="Variant.Text" AdornmentColor="Color.Info" />
                 <ValidationMessage For="@(()=>user.JobTitle)" />
                 <br>
+                <BlazoredTypeahead SearchMethod="SearchUsers" TValue="DataModels.Users" TItem="DataModels.Users"
+                                    @bind-Value="user.Superiror" placeholder="Search a superior" PreventDefault="true">
+                    <SelectedTemplate Context="Selected">@Selected.DisplayName / @Selected.JobTitle</SelectedTemplate>
+                    <ResultTemplate Context="Result">@Result.DisplayName</ResultTemplate>
+                    <NotFoundTemplate Context="huh">
+                        Sorry, there weren't any search results.
+                    </NotFoundTemplate>
+                </BlazoredTypeahead>
+                <br>
                 <MudSelect T="int" Label="User Type" AdornmentColor="Color.Info" Variant="Variant.Text" Placeholder="Select an User Type"
                 @bind-Value="@id" SelectedValuesChanged="setType">
                     @if (types != null)
@@ -93,18 +102,26 @@ else
 
     public async void Submit()
     {
+        var userDto = new DTOs.UserDto { UserID=user.UserID, DisplayName=user.DisplayName, Email=user.Email, ID=user.ID, JobTitle=user.JobTitle, PhoneNumber=user.PhoneNumber, UserPrincipalName=user.UserPrincipalName, UserTypeID=user.UserType.UserTypeID, Superior=user.Superiror!=null?user.Superiror.UserID:null, IsActive=true };
         DisabledButton = true;
         if (ActionFlag)
         {
-            await UserService.UpdateUser(user);
+            await UserService.UpdateUser(userDto);
         }
         else
         {
-            await UserService.CreateUser(user);
+            await UserService.CreateUser(userDto);
         }
         DisabledButton = false;
         MudDialog.Close();
     }
 
+    private async Task<IEnumerable<Models.Users>> SearchUsers(string search)
+    {
+        var response = await UserService.GetforNG(search);
+        return response;
+    }
+
     void Cancel() => MudDialog.Cancel();
+
 }

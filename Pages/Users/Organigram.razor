@@ -1,9 +1,11 @@
 ﻿@page "/Users/Organigram"
+@using System.Text.Json;
 @inject IUserService UserService
 @inject IJSRuntime JS
 @inject ISnackbar Snackbar
 @inject ILocalStorageService LocalStorage
 @inject NavigationManager NavManager
+@inject IDialogService DialogService
 
 <MudBreadcrumbs Items="_links">
 	<ItemTemplate Context="item">
@@ -12,6 +14,10 @@
 </MudBreadcrumbs>
 
 @if (dataloaded) {
+	<MudToolBar>
+		<MudSpacer/>
+		<MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Save" Color="Color.Primary" Size="Size.Medium" OnClick="Save">Save</MudButton>
+	</MudToolBar>
 	<div class="d-flex flex-wrap justify-space-between">
 		<MudGrid>
 			<MudItem xs="12" sm="3">
@@ -183,16 +189,15 @@
 
 		if (SelectedZone != null && SelectedZone.ItemID != zoneid)
 		{
-			if (zoneid == null)
+			var findzone = FindZone(_zones, zoneid);
+
+			if (findzone.Item1)
 			{
-				_zones.Childs.Add(SelectedZone);
-			}
-			else
-			{
-				var findzone = FindZone(_zones, zoneid);
-				DeleteZone(_zones, SelectedZone.ItemID);
-				if (findzone.Item1)
+				if (!findzone.Item2.Childs.Contains(SelectedZone))
+				{
+					DeleteZone(_zones, SelectedZone.ItemID);
 					findzone.Item2.Childs.Add(SelectedZone);
+				}
 			}
 		}
 
@@ -205,6 +210,8 @@
 
 	void DropInUsers(DragEventArgs e)
 	{
+		if (Selected != null)
+			return;
 		transform2Item(SelectedZone);
 		DeleteZone(_zones, SelectedZone.ItemID);
 		DragEnd(e);
@@ -247,6 +254,45 @@
 		SelectedZone = null;
 	}
 
+	public async void Save()
+	{
+		DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+		var parameters = new DialogParameters();
+		parameters.Add("ContentText", "Are you sure you want to save changes?");
+		parameters.Add("ButtonText", "Yes");
+
+		var dialog = await DialogService.ShowAsync<Confirmation>("Save", parameters, options);
+		var result = await dialog.Result;
+
+		if (result.Canceled)
+		{
+			return;
+		}
+
+		SavedUsers = new List<UserItem>();
+		populateUsers(_zones);
+
+		string jsonString = JsonSerializer.Serialize(SavedUsers);
+		if (await UserService.Hierarchy(jsonString))
+		{
+			Snackbar.Add("Hierarchy saved correctly", Severity.Success);
+		}
+		else
+		{
+			Snackbar.Add("Failed to save hierarchy", Severity.Error);
+		}
+	}
+
+	public void populateUsers(Zone zone)
+	{
+		foreach(var child in zone.Childs)
+		{
+			populateUsers(child);
+			if(zone.ItemID != null)
+				SavedUsers.Add(new UserItem { userid = child.ItemID.Value, superid = zone.ItemID });
+		}
+	}
+
 	private Dictionary<string, int?> switchMap = new Dictionary<string, int?>
 	{
 		{ "UserList", null },
@@ -257,6 +303,14 @@
 	private Zone _zones = new Zone { Name="Organization", ItemID=null };
 	private DropItem? Selected;
 	private Zone? SelectedZone;
+
+	private List<UserItem> SavedUsers = new List<UserItem>();
+
+	public class UserItem
+	{
+		public int userid { get; init; }
+		public int? superid { get; init; }
+	}
 
 	public class DropItem
 	{

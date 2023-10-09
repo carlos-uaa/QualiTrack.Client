@@ -1,25 +1,27 @@
 ﻿
 <MudGrid>
-    <MudItem xs="12">
-        <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 rounded-lg border-2 border-dashed mud-border-lines-default overflow-auto"
-                  Style="border-radius: 15px; background: #f2f2f2; cursor: grab; min-width:880px; width: auto"
+    <MudItem xs="12" Style="@(Grabbed?$"display: flex;align-items:center;{gradient};border: 5px dashed {colors[I]}1);":"display: flex;align-items:center;")">
+        <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 rounded-lg border-2 border-dashed mud-border-lines-default" 
+            Style="border-radius: 15px; background: #f2f2f2; cursor: grab; min-width: 880px" draggable="true"
             @ondragstart="@((e)=>Drag.Invoke(e,Zone))" 
             @ondragend="@((e)=>End.Invoke(e))"
             @ondrop="@((e)=>Drop.Invoke(e,Zone.ItemID))" ondragover="event.preventDefault();"
-        ><MudText> @Zone.Name | @Zone.ItemID </MudText></MudPaper>
+        ><MudText> @Zone.Name </MudText></MudPaper>
     </MudItem>
     @if (Zone.Childs.Any())
     {
-        <MudItem xs="2" Style="display: flex;align-items:center;">
+        <MudItem xs="2" Style="@(Grabbed?$"display: flex;align-items:center;{gradient};border: 5px dashed {colors[I]}1);":"display: flex;align-items:center;")"
+        @ondragend="@((e)=>End.Invoke(e))"
+        @ondrop="@((e)=>Drop.Invoke(e,Zone.ItemID))" ondragover="event.preventDefault();">
             @if (Grabbed)
             {
-                <MudText Style="transform: rotate(-90deg);">Drop Here</MudText>
+                <MudText Style="@($"transform: rotate(-90deg);color:{colors[I]}1);")">Drop Here</MudText>
             }
         </MudItem>
         <MudItem xs="10" Style="width: cakc( 100% +  )">
             @foreach (var zone in Zone.Childs)
             {
-                <DisplayZones Zone="zone" Drag="Drag" Grabbed="Grabbed" End="End" Drop="Drop" />
+                <DisplayZones Zone="zone" Drag="Drag" Grabbed="Grabbed" End="End" Drop="Drop" I="@(I==9?0:I+1)"/>
             }
         </MudItem>
     }
@@ -32,4 +34,24 @@
     [Parameter] public bool Grabbed { get; set; }
     //[CascadingParameter] public string GrabbedClass { get; set; }
     [Parameter] public DigitalPIR.Client.Pages.Users.Organigram.Zone Zone { get; set; }
+    [Parameter] public int I { get; set; } = 0;
+    public string[] colors = {
+        "rgba(76, 175, 80, ", // - Green
+        "rgba(139, 195, 74, ", // - Lime
+        "rgba(205, 220, 57, ", // - Yellow
+        "rgba(255, 235, 59, ", // - Amber
+        "rgba(255, 193, 7, ", // - Orange
+        "rgba(255, 87, 34, ", // - Deep Orange
+        "rgba(233, 30, 99, ", // - Pink
+        "rgba(156, 39, 176, ", // - Purple
+        "rgba(103, 58, 183, ", // - Deep Purple
+        "rgba(63, 81, 181, ", // - Indigo
+    };
+    public string gradient;
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        gradient = $"background: repeating-linear-gradient(45deg,{colors[I]}0.1),{colors[I]}0.1) 10px,{colors[I]}0.2) 10px,{colors[I]}0.2) 20px)";
+    }
 }
