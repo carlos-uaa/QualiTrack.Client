@@ -1,8 +1,8 @@
 ﻿
 <MudGrid>
     <MudItem xs="12">
-        <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 rounded-lg border-2 border-dashed mud-border-lines-default" 
-            Style="border-radius: 15px; background: #f2f2f2; cursor: grab; min-width: 880px"
+        <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 rounded-lg border-2 border-dashed mud-border-lines-default overflow-auto"
+                  Style="border-radius: 15px; background: #f2f2f2; cursor: grab; min-width:880px; width: auto"
             @ondragstart="@((e)=>Drag.Invoke(e,Zone))" 
             @ondragend="@((e)=>End.Invoke(e))"
             @ondrop="@((e)=>Drop.Invoke(e,Zone.ItemID))" ondragover="event.preventDefault();"
@@ -16,7 +16,7 @@
                 <MudText Style="transform: rotate(-90deg);">Drop Here</MudText>
             }
         </MudItem>
-        <MudItem xs="10">
+        <MudItem xs="10" Style="width: cakc( 100% +  )">
             @foreach (var zone in Zone.Childs)
             {
                 <DisplayZones Zone="zone" Drag="Drag" Grabbed="Grabbed" End="End" Drop="Drop" />
