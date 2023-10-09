@@ -1215,7 +1215,15 @@ else
             //NotiService.CreateNotification(notification);
 
             toSetLimit = newPir;
-            NavManager.NavigateTo("pir-page");
+            if (fromTicket == 1)
+            {
+                PirService.MakeRelation(companyid, newPir);
+                NavManager.NavigateTo("NgTickets");
+            }
+            else
+            {
+                NavManager.NavigateTo("pir-page");
+            }
         }
         else
         {
