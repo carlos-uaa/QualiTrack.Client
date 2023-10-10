@@ -1,4 +1,4 @@
-﻿@page "/pir-form/{companyid:int}"
+﻿@page "/pir-form/{companyid:int}/{fromTicket:int}"
 @using System.Text.Json;
 @inject IModelsService ModelsService
 @inject IUserService UserService
@@ -8,6 +8,7 @@
 @inject ILocalStorageService LocalStorage
 @inject IDefectsCategoryService DFService
 @inject ICompanyService CompanyService
+@inject INGTicketService TicketService
 @inject IPartsService PartService
 @inject IDialogService DialogService
 @inject IAreaService AreaService
@@ -486,7 +487,7 @@
                 <MudSelectItem Value="0" Disabled="true">select...</MudSelectItem>
                 @if (user != null)
                 {
-                    @foreach (var user in user.Where(u => u.UserType != null && u.UserType.Position == 3 && u.UserType.RelationID == companyid))
+                    @foreach (var user in user.Where(u => u.UserType != null && u.UserType.Position == 3 && u.UserType.RelationID == pir.Company.CompanyID))
                     {
                         <MudSelectItem Value="@user.UserID">@($"{user.DisplayName} / {user.UserType.Description}")</MudSelectItem>
                     }
@@ -550,6 +551,7 @@ else
     [Parameter]public Models.PIR pir { get; set; } = new Models.PIR();
     [Parameter]public EventCallback OnValidSubmit { get; set; }
     [Parameter]public int companyid { get; set; }
+    [Parameter]public int fromTicket { get; set; }
 
     private bool DisabledButtons;
     private bool DisabledFinish;
@@ -638,6 +640,7 @@ else
     public List<Models.Areas> areas { get; set; }
     public Models.PartMaster partTofill { get; set; } = new Models.PartMaster();
     public Models.Supplier contacts { get; set; } = new Models.Supplier();
+    public Models.NGTicket Ticket { get; set; } = new Models.NGTicket();
 
     //List<string> ControlNumber = new List<string> { "x2301-0023", "x2301-0025", "x2301-0027", "x2401-0023" };
 
@@ -652,71 +655,147 @@ else
     }
 
     async Task LoadData(){
-        if (!await LocalStorage.ContainKeyAsync("User"))
+        if (fromTicket == 1)
         {
-            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
-            NavManager.NavigateTo("/");
-        }
-
-        loged = await LocalStorage.GetItemAsync<Models.Users>("User");
-
-        if (!loged.UserType.PirPermits.View || !loged.UserType.PirPermits.Create)
-        {
-            Snackbar.Add("You do not have permition to see this page", Severity.Error);
-            await JS.InvokeVoidAsync("history.back");
-        }
-
-
-        if(loged.UserType.PirExtras.CanUpdateTally){
-            isPQA = true;
-        }
-
-
-        if(pir.PIRID != 0){
-            foreach(var item in pir.Resources){
-                OldFilesId.Add(item.Id);
+            if (!await LocalStorage.ContainKeyAsync("User"))
+            {
+                Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+                NavManager.NavigateTo("/");
             }
+
+            loged = await LocalStorage.GetItemAsync<Models.Users>("User");
+
+            if (!loged.UserType.PirPermits.View || !loged.UserType.PirPermits.Create)
+            {
+                Snackbar.Add("You do not have permition to see this page", Severity.Error);
+                await JS.InvokeVoidAsync("history.back");
+            }
+
+
+            if (loged.UserType.PirExtras.CanUpdateTally)
+            {
+                isPQA = true;
+            }
+
+
+            if (pir.PIRID != 0)
+            {
+                foreach (var item in pir.Resources)
+                {
+                    OldFilesId.Add(item.Id);
+                }
+            }
+            else
+            {
+                pir.TotalTally = new PartsTally();
+                pir.ShippingInformation = new OverseasSupplierInformation();
+            }
+            pir.Date = DateTime.Now.Date;
+            date = pir.Date.Value.ToString("yyyy-MM-dd");
+            suppliers = await SupplierService.GetSuppliers();
+            defects = await DFService.GetDefects();
+            areas = await AreaService.GetAreas();
+            user = await UserService.GetUsers();
+
+            year = pir.Date.Value.ToString("yy");
+            Ticket = await TicketService.GetSingle(companyid);
+
+            partTofill = await PartService.GetPartByPartNumber(Ticket.Part);
+            Models.ReviewedParts firstPart = new ReviewedParts();
+
+            firstPart.PartInfo = partTofill;
+            firstPart.Tally = new PartsTally();
+
+            pir.Parts = new List<ReviewedParts>();
+            pir.Parts.Add(firstPart);
+            modelid = partTofill.Model.ModelID;
+            pir.Model = await ModelsService.GetModeleById(partTofill.Model.ModelID);
+            pir.Company = await CompanyService.GetCompanyById(partTofill.Company.CompanyID);
+
+            models = await ModelsService.GetModel();
+            foreach (var model in models.Where(m => m.Company.CompanyID == pir.Company.CompanyID))
+            {
+                ModelIDs.Add(model.ModelID);
+            }
+            setModel();
+
+            await showFilledFields();
+
+            selectedCompany = true;
+
+            Snackbar.Add("Verify and complete the part info in the table", Severity.Warning);
         }
         else
         {
-            pir.TotalTally = new PartsTally();
-            pir.ShippingInformation = new OverseasSupplierInformation();
+            if (!await LocalStorage.ContainKeyAsync("User"))
+            {
+                Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+                NavManager.NavigateTo("/");
+            }
+
+            loged = await LocalStorage.GetItemAsync<Models.Users>("User");
+
+            if (!loged.UserType.PirPermits.View || !loged.UserType.PirPermits.Create)
+            {
+                Snackbar.Add("You do not have permition to see this page", Severity.Error);
+                await JS.InvokeVoidAsync("history.back");
+            }
+
+
+            if (loged.UserType.PirExtras.CanUpdateTally)
+            {
+                isPQA = true;
+            }
+
+
+            if (pir.PIRID != 0)
+            {
+                foreach (var item in pir.Resources)
+                {
+                    OldFilesId.Add(item.Id);
+                }
+            }
+            else
+            {
+                pir.TotalTally = new PartsTally();
+                pir.ShippingInformation = new OverseasSupplierInformation();
+            }
+            pir.Date = DateTime.Now.Date;
+            date = pir.Date.Value.ToString("yyyy-MM-dd");
+            models = await ModelsService.GetModel();
+
+            user = await UserService.GetUsers();
+            suppliers = await SupplierService.GetSuppliers();
+            defects = await DFService.GetDefects();
+            //pirs = await PirService.GetPIRs();
+            //companies = await CompanyService.GetCompanies();
+            areas = await AreaService.GetAreas();
+
+            year = pir.Date.Value.ToString("yy");
+
+            //LastCN = ControlNumber.Where(c => c.Substring(1, 2).Contains(year)).Last();
+            //if (pirs.Where(p=>p.Status != 3).Count() != 0)
+            //{
+            //    LastCN = LastCN + pirs.Where(p => p.ControlNumber.Substring(1, 2).Contains(year) && p.Status != 3).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
+
+            //    string[] LastConsecutive = LastCN.Split("-");
+            //    //LastConsecutive = LastCN.Substring(6, 9);
+            //    LastCNInt = Int32.Parse(LastConsecutive[1]);
+            //    LastCNInt++;
+            //    consecutive = LastCNInt.ToString().PadLeft(4, '0');
+            //}
+            //else
+            //{
+            //    consecutive = "0001";
+            //}
+
+            pir.Company = await CompanyService.GetCompanyById(companyid);
+            foreach (var model in models.Where(m => m.Company.CompanyID == pir.Company.CompanyID))
+            {
+                ModelIDs.Add(model.ModelID);
+            }
+            selectedCompany = true;
         }
-        pir.Date = DateTime.Now.Date;
-        date = pir.Date.Value.ToString("yyyy-MM-dd");
-        models = await ModelsService.GetModel();
-
-        user = await UserService.GetUsers();
-        suppliers = await SupplierService.GetSuppliers();
-        defects = await DFService.GetDefects();
-        //pirs = await PirService.GetPIRs();
-        //companies = await CompanyService.GetCompanies();
-        areas = await AreaService.GetAreas();
-
-        year = pir.Date.Value.ToString("yy");
-
-        //LastCN = ControlNumber.Where(c => c.Substring(1, 2).Contains(year)).Last();
-        //if (pirs.Where(p=>p.Status != 3).Count() != 0)
-        //{
-        //    LastCN = LastCN + pirs.Where(p => p.ControlNumber.Substring(1, 2).Contains(year) && p.Status != 3).OrderBy(p => p.ControlNumber.Substring(6, 4)).Last().ControlNumber;
-
-        //    string[] LastConsecutive = LastCN.Split("-");
-        //    //LastConsecutive = LastCN.Substring(6, 9);
-        //    LastCNInt = Int32.Parse(LastConsecutive[1]);
-        //    LastCNInt++;
-        //    consecutive = LastCNInt.ToString().PadLeft(4, '0');
-        //}
-        //else
-        //{
-        //    consecutive = "0001";
-        //}
-
-        pir.Company = await CompanyService.GetCompanyById(companyid);
-        foreach(var model in models.Where(m => m.Company.CompanyID == pir.Company.CompanyID))
-        {
-            ModelIDs.Add(model.ModelID);
-        }
-        selectedCompany = true;
     }
 
     private async Task<IEnumerable<string>> SearchPIRS(string search)
@@ -938,7 +1017,15 @@ else
                 Snackbar.Add("The PIR was Created Succesfully ", Severity.Success);
 
                 toSetLimit = newPir;
-                NavManager.NavigateTo("pir-page");
+                if (fromTicket == 1)
+                {
+                    PirService.MakeRelation(companyid, newPir);
+                    NavManager.NavigateTo("NgTickets");
+                }
+                else
+                {
+                    NavManager.NavigateTo("pir-page");
+                }
             }
             else
             {
@@ -1128,7 +1215,15 @@ else
             //NotiService.CreateNotification(notification);
 
             toSetLimit = newPir;
-            NavManager.NavigateTo("pir-page");
+            if (fromTicket == 1)
+            {
+                PirService.MakeRelation(companyid, newPir);
+                NavManager.NavigateTo("NgTickets");
+            }
+            else
+            {
+                NavManager.NavigateTo("pir-page");
+            }
         }
         else
         {

@@ -144,6 +144,10 @@
                     {
                         <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.JoinLeft" Size="Size.Small" IconColor="Color.Success" @onclick="()=>RelateToPIR(context)" @ontouchstart="()=>RelateToPIR(context)">Relate To PIR</MudMenuItem>
                     }*@
+                    @if(context.PIR == null)
+                    {
+                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.JoinLeft" Size="Size.Small" IconColor="Color.Success" @onclick="()=>CreatePIR(context)" @ontouchstart="()=>CreatePIR(context)">Create a PIR</MudMenuItem>
+                    }
                     @if (NgPerms.Deactivate)
                     {
                         <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Size="Size.Small" IconColor="Color.Error" @onclick="@(() =>
@@ -444,6 +448,11 @@
     {
         ticketToRelate = ticket;
         visibleForRelate = true;
+    }
+
+    private void CreatePIR(Models.NGTicket ticket)
+    {
+        NavManager.NavigateTo($"pir-form/{ticket.TicketID}/{1}");
     }
 
     private async Task SaveRelation()

@@ -18,7 +18,7 @@
                 <MudText Style="@($"transform: rotate(-90deg);color:{colors[I]}1);")">Drop Here</MudText>
             }
         </MudItem>
-        <MudItem xs="10">
+        <MudItem xs="10" Style="width: cakc( 100% +  )">
             @foreach (var zone in Zone.Childs)
             {
                 <DisplayZones Zone="zone" Drag="Drag" Grabbed="Grabbed" End="End" Drop="Drop" I="@(I==9?0:I+1)"/>
