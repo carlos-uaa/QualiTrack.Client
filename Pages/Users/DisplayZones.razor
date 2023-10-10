@@ -1,8 +1,8 @@
 ﻿
 <MudGrid>
-    <MudItem xs="12" Style="@(Grabbed?$"display: flex;align-items:center;{gradient};border: 5px dashed {colors[I]}1);":"display: flex;align-items:center;")">
+    <MudItem xs="12" Style="@(Grabbed?$"display: flex;align-items:center;{gradient};border: 2px dashed {colors[I]}1);":"display: flex;align-items:center;")">
         <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 rounded-lg border-2 border-dashed mud-border-lines-default" 
-            Style="border-radius: 15px; background: #f2f2f2; cursor: grab; min-width: 880px" draggable="true"
+            Style="border-radius: 15px; background: #f2f2f2; cursor: grab; min-width: 880px;" draggable="true"
             @ondragstart="@((e)=>Drag.Invoke(e,Zone))" 
             @ondragend="@((e)=>End.Invoke(e))"
             @ondrop="@((e)=>Drop.Invoke(e,Zone.ItemID))" ondragover="event.preventDefault();"
@@ -10,7 +10,7 @@
     </MudItem>
     @if (Zone.Childs.Any())
     {
-        <MudItem xs="2" Style="@(Grabbed?$"display: flex;align-items:center;{gradient};border: 5px dashed {colors[I]}1);":"display: flex;align-items:center;")"
+        <MudItem xs="2" Style="@(Grabbed?$"display: flex;align-items:center;{gradient};border: 2px dashed {colors[I]}1);":"display: flex;align-items:center;")"
         @ondragend="@((e)=>End.Invoke(e))"
         @ondrop="@((e)=>Drop.Invoke(e,Zone.ItemID))" ondragover="event.preventDefault();">
             @if (Grabbed)
