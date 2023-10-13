@@ -544,8 +544,8 @@
             </MudItem>
         </MudGrid>
         <MudCardActions>
-            <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Info" Class="ml-auto">Back</MudButton>
-            <MudButton OnClick=@(() => NotificateError()) Variant="Variant.Filled" Color="Color.Warning" Class="ml-2">Report an Error</MudButton>
+            <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Info" Class="ml-auto"><MudText>Done</MudText></MudButton>
+            <MudButton OnClick=@(() => NotificateError()) Variant="Variant.Filled" Color="Color.Warning" Class="ml-2"><MudText>Report an Error</MudText></MudButton>
             @*<MudButton OnClick=@(() => RevisionFinished()) Variant="Variant.Filled" Color="Color.Info" Class="ml-auto">Finish Revision</MudButton>*@
         </MudCardActions>
 
@@ -565,8 +565,8 @@
             </MudGrid>
         </DialogContent>
         <DialogActions>
-            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Save">Save</MudButton>
-            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Close">Cancel</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Save"><MudText>Save</MudText></MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Close"><MudText>Cancel</MudText></MudButton>
         </DialogActions>
     </MudDialog>
 }

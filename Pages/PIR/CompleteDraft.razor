@@ -328,7 +328,7 @@
                                                         </video>
                                                         break;
                                                 }
-                                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Cancel" Color="Color.Error" @onclick="@(() => removeOldFiles(file))"></MudIconButton>
+                                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => removeOldFiles(file))"></MudIconButton>
                                             </MudListItem>
                                         }
                                     }
@@ -351,7 +351,7 @@
                                                             Your browser does not support the video tag.
                                                         </video>
                                                     }
-                                                    <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Cancel" Color="Color.Error" @onclick="@(()=>removeFiles(item.file, item.index))"></MudIconButton>
+                                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(()=>removeFiles(item.file, item.index))"></MudIconButton>
                                                 </MudListItem>
                                             }
                                         }
@@ -414,7 +414,7 @@
                                             <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="@(() => edit(context))"></MudIconButton>
                                         </MudItem>
                                         <MudItem xs="6">
-                                            <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Cancel" Color="Color.Error" @onclick="@(() => pir.Parts.Remove(context))"></MudIconButton>
+                                        <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => pir.Parts.Remove(context))"></MudIconButton>
                                         </MudItem>
                                     </MudGrid>
                                 </MudTd>
@@ -489,7 +489,7 @@
                                     <MudItem xs="3">
                                         <MudPaper Class="mr-5 mt-5">
                                             <MudItem Style="text-align:end !important">
-                                                <MudIconButton Icon="@Icons.Material.Filled.Cancel" Size="Size.Small" Color="Color.Error" @onclick="(() => RemoveEvidence(evidence.FileUploadId))"></MudIconButton>
+                                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" @onclick="(() => RemoveEvidence(evidence.FileUploadId))"></MudIconButton>
                                             </MudItem>
                                             <MudItem style="text-align:center" Class="d-flex justify-center flex-column align-content-center align-center">
 
@@ -672,7 +672,7 @@
                                         <MudText>Upload</MudText>
                                     }
                                 </MudButton>
-                                <MudButton OnClick="Clear" Disabled="@(!fileNames.Any() )" Color="Color.Error" Variant="Variant.Filled">Clear</MudButton>
+                                <MudButton OnClick="Clear" Disabled="@(!fileNames.Any() )" Color="Color.Error" Variant="Variant.Filled"><MudText>Clear</MudText></MudButton>
                             </MudToolBar>
                         </MudStack>
                     </MudItem>
@@ -703,7 +703,7 @@
                 }
             </MudButton>
             <MudSpacer/>
-            <MudButton Class="mr-2" OnClick=@(() => Cancel()) ButtonType="ButtonType.Reset" Variant="Variant.Outlined" Color="Color.Error">Cancel</MudButton>
+            <MudButton Class="mr-2" OnClick=@(() => Cancel()) ButtonType="ButtonType.Reset" Variant="Variant.Outlined" Color="Color.Error"><MudText>Cancel</MudText></MudButton>
         </MudCardActions>
 
 
@@ -746,7 +746,7 @@
                     </MudItem>
 
                     <MudItem xs="6">
-                        <MudTextField Label="PDSN / RAN / VIN" @bind-Value="@rPart.PDSN_RAN_VIN" MaxLength=13 HelperText="Max lenght 13 Characters" Variant="Variant.Text" AdornmentColor="Color.Info" />
+                        <MudTextField Label="PDSN / RAN" @bind-Value="@rPart.PDSN_RAN_VIN" MaxLength=13 HelperText="Max lenght 13 Characters" Variant="Variant.Text" AdornmentColor="Color.Info" />
                     </MudItem>
 
                     <MudItem xs="6">
@@ -805,7 +805,7 @@
                     </MudItem>
 
                     <MudItem xs="6">
-                        <MudTextField Label="PDSN / RAN / VIN" @bind-Value="@rPart.PDSN_RAN_VIN" MaxLength=13 HelperText="Max lenght 13 Characters" Variant="Variant.Text" AdornmentColor="Color.Info" />
+                        <MudTextField Label="PDSN / RAN" @bind-Value="@rPart.PDSN_RAN_VIN" MaxLength=13 HelperText="Max lenght 13 Characters" Variant="Variant.Text" AdornmentColor="Color.Info" />
                     </MudItem>
 
                     <MudItem xs="6">
@@ -830,8 +830,8 @@
             </MudContainer>
         </DialogContent>
         <DialogActions>
-            <MudButton Class="ml-3" Color="Color.Info" OnClick="@(()=>addEntry(rPart))" Variant="Variant.Filled">Save</MudButton>
-            <MudButton Class="ml-3" Color="Color.Error" OnClick="Close" Variant="Variant.Outlined">Cancel</MudButton>
+            <MudButton Class="ml-3" Color="Color.Info" OnClick="@(()=>addEntry(rPart))" Variant="Variant.Filled"><MudText>Save</MudText></MudButton>
+            <MudButton Class="ml-3" Color="Color.Error" OnClick="Close" Variant="Variant.Outlined"><MudText>Cancel</MudText></MudButton>
         </DialogActions>
     </MudDialog>
 }

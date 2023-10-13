@@ -591,12 +591,12 @@
             }
         </MudGrid>
         <MudCardActions>
-            <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Error" Class="ml-2">Cancel</MudButton>
+            <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Error" Class="ml-2"><MudText>Cancel</MudText></MudButton>
             <MudSpacer />
-            <MudButton OnClick=@(() => NotificateError()) Variant="Variant.Filled" Color="Color.Warning" Class="ml-3" Disabled=@DisableAccept>Reject</MudButton>
+            <MudButton OnClick=@(() => NotificateError()) Variant="Variant.Filled" Color="Color.Warning" Class="ml-3" Disabled=@DisableAccept><MudText>Reject</MudText></MudButton>
             @if (pir.ScrapAt >= 3 && pir.ScrapAt <= 9)
             {
-                <MudButton OnClick=@(() => confirmation()) Variant="Variant.Filled" Color="Color.Info" Class="ml-3">Accept</MudButton>
+                <MudButton OnClick=@(() => confirmation()) Variant="Variant.Filled" Color="Color.Info" Class="ml-3"><MudText>Accept</MudText></MudButton>
             }
         </MudCardActions>
 
@@ -628,7 +628,7 @@
                     <MudText>Finish</MudText>
                 }
             </MudButton>
-                <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Close">Cancel</MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Close"><MudText>Cancel</MudText></MudButton>
             </DialogActions>
         </MudDialog>
 
@@ -640,7 +640,7 @@
             <MudText>Are you sure you want to Accept this PIR?</MudText>
         </DialogContent>
         <DialogActions>
-            <MudButton OnClick="Close">Cancel</MudButton>
+            <MudButton OnClick="Close"><MudText>Cancel</MudText></MudButton>
             @if (RequiredShippingInformation)
             {
                 <EditForm Model="@shippingInfo" OnValidSubmit="RevisionFinishedShipping" OnInvalidSubmit="HandleInvalidSubmit">

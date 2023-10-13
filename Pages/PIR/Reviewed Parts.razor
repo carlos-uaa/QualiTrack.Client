@@ -72,7 +72,7 @@
                 </MudGrid>
             </MudCardContent>
             <MudCardActions>
-                <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info" StartIcon="@Icons.Material.Filled.Add" Size="Size.Medium" OnClick="@(()=>addEntry(rPart))"> Add Part </MudButton>
+                    <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info" StartIcon="@Icons.Material.Filled.Add" Size="Size.Medium" OnClick="@(()=>addEntry(rPart))"><MudText>Add Part</MudText></MudButton>
             </MudCardActions>
         </MudCard>
     </MudItem>
@@ -117,7 +117,7 @@
                             <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="@(() => edit(context))"></MudIconButton>
                         </MudItem>
                         <MudItem xs="6">
-                            <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Cancel" Color="Color.Error" @onclick="@(() => ReviewedParts.Parts.Remove(context))"></MudIconButton>
+                            <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => ReviewedParts.Parts.Remove(context))"></MudIconButton>
                         </MudItem>
                     </MudGrid>
                 </MudTd>

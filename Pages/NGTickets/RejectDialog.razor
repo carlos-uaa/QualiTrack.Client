@@ -19,7 +19,7 @@
                                            Color="Color.Info"
                                            StartIcon="@Icons.Material.Filled.CloudUpload"
                                            for="@evidence">
-                                    Upload Files
+                                    <MudText>Upload Files</MudText>
                                 </MudButton> <!--Cambiar esto del paper nomas por un boton y luego del file upload poner la del archivo-->
                             </MudItem>
                             <MudItem xs="12">
@@ -105,7 +105,7 @@
                                                         </MudItem>
                                                         <!--El boton de borrar pero solo del lado cliente-->
                                                         <MudItem xs="1" Class="mt-2" Style="text-align:end !important">
-                                                            <MudIconButton Icon="@Icons.Material.Filled.Cancel" Size="Size.Small" Color="Color.Error" @onclick="(() => removeFiles(item.file, item.index))"></MudIconButton>
+                                                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" @onclick="(() => removeFiles(item.file, item.index))"></MudIconButton>
                                                         </MudItem>
                                                     </MudGrid>
                                                 }
@@ -136,7 +136,7 @@
         </MudContainer>
     </DialogContent>
     <DialogActions>
-        <MudButton Variant="Variant.Text" OnClick="Close" Class="mr-2">Cancel</MudButton>
+        <MudButton Variant="Variant.Text" OnClick="Close" Class="mr-2"><MudText>Cancel</MudText></MudButton>
         <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit" Class="px-10" Disabled=@DisabledButton>
             @if (DisabledButton)
             {

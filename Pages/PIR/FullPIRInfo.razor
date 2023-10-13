@@ -546,7 +546,7 @@
                     </MudItem>
             </MudGrid>
         <MudCardActions>
-            <MudButton OnClick=@(() => Done()) Variant="Variant.Filled" Color="Color.Info" Class="ml-auto">Done</MudButton>
+            <MudButton OnClick=@(() => Done()) Variant="Variant.Filled" Color="Color.Info" Class="ml-auto"><MudText>Done</MudText></MudButton>
         </MudCardActions>
     </MudContainer>
 
@@ -559,7 +559,7 @@
             }
         </DialogContent>
         <DialogActions>
-            <MudButton Color="Color.Info" OnClick="Close" Variant="Variant.Filled">Close</MudButton>
+            <MudButton Color="Color.Info" OnClick="Close" Variant="Variant.Filled"><MudText>Close</MudText></MudButton>
         </DialogActions>
     </MudDialog>
 }

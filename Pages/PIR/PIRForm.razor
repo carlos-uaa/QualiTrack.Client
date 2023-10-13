@@ -47,7 +47,7 @@
                         <Reviewed_Parts ReviewedParts="@pir" />
                         @if (!partsAdded)
                         {
-                            <MudButton Disabled="@(pir.Parts.Count == 0)" Color="Color.Info" Variant="Variant.Filled" @onclick="@(() => showFilledFields())">Done</MudButton>
+                            <MudButton Disabled="@(pir.Parts.Count == 0)" Color="Color.Info" Variant="Variant.Filled" @onclick="@(() => showFilledFields())"><MudText>Done</MudText></MudButton>
                         }
                     </MudItem>
 
@@ -305,7 +305,7 @@
                                            Color="Color.Info"
                                            StartIcon="@Icons.Material.Filled.CloudUpload"
                                            for="@fileContext">
-                                                Evidence
+                                                <MudText>Evidence</MudText>
                                             </MudButton>
                                         </ButtonTemplate>
                                     </MudFileUpload>
@@ -330,7 +330,7 @@
                                                         </video>
                                                     break;
                                                 }
-                                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Cancel" Color="Color.Error" @onclick="@(() => OldFilesId.Remove(file.Id))"></MudIconButton>
+                                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => OldFilesId.Remove(file.Id))"></MudIconButton>
                                             </MudListItem>
                                         }
                                     }
@@ -353,7 +353,7 @@
                                                                 Your browser does not support the video tag.
                                                         </video>
                                                     }
-                                                        <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Cancel" Color="Color.Error" @onclick="@(()=>removeFiles(item.file, item.index))"></MudIconButton>
+                                                        <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(()=>removeFiles(item.file, item.index))"></MudIconButton>
                                                 </MudListItem>
                                             }
                                         }
@@ -449,7 +449,7 @@
                         <MudText>Save as draft</MudText>
                     }
                 </MudButton>
-                <MudButton OnClick=@(() => Cancel()) ButtonType="ButtonType.Reset" Variant="Variant.Outlined" Color="Color.Error" Class="mr-2">Cancel</MudButton>
+                <MudButton OnClick=@(() => Cancel()) ButtonType="ButtonType.Reset" Variant="Variant.Outlined" Color="Color.Error" Class="mr-2"><MudText>Cancel</MudText></MudButton>
             </MudItem>
         </MudGrid>
     </EditForm>
@@ -463,7 +463,7 @@
             </MudContainer>
         </DialogContent>
         <DialogActions>
-            <MudButton Color="Color.Info" OnClick="Close" Variant="Variant.Filled">Close</MudButton>
+            <MudButton Color="Color.Info" OnClick="Close" Variant="Variant.Filled"><MudText>Close</MudText></MudButton>
         </DialogActions>
     </MudDialog>
 
@@ -476,7 +476,7 @@
             </MudContainer>
         </DialogContent>
         <DialogActions>
-            <MudButton Color="Color.Info" OnClick="Close" Variant="Variant.Filled">Close</MudButton>
+            <MudButton Color="Color.Info" OnClick="Close" Variant="Variant.Filled"><MudText>Close</MudText></MudButton>
         </DialogActions>
     </MudDialog>
     
@@ -495,7 +495,7 @@
             </MudSelect>
         </DialogContent>
         <DialogActions>
-            <MudButton Color="Color.Info" OnClick="Close" Variant="Variant.Filled">Done</MudButton>
+            <MudButton Color="Color.Info" OnClick="Close" Variant="Variant.Filled"><MudText>Done</MudText></MudButton>
         </DialogActions>
     </MudDialog>
 
@@ -515,7 +515,7 @@
             </MudContainer>
         </DialogContent>
         <DialogActions>
-            <MudButton Color="Color.Info" OnClick="Close" Variant="Variant.Filled">Close</MudButton>
+            <MudButton Color="Color.Info" OnClick="Close" Variant="Variant.Filled"><MudText>Close</MudText></MudButton>
         </DialogActions>
     </MudDialog>
 
@@ -537,8 +537,8 @@
             </MudSelect>
         </DialogContent>
         <DialogActions>
-            <MudButton Class="ml-3" Color="Color.Info" OnClick="Relate" Variant="Variant.Filled">Add Relation</MudButton>
-            <MudButton Class="ml-3" Color="Color.Error" OnClick="Close" Variant="Variant.Filled">Cancel</MudButton>
+            <MudButton Class="ml-3" Color="Color.Info" OnClick="Relate" Variant="Variant.Filled"><MudText>Add Relation</MudText></MudButton>
+            <MudButton Class="ml-3" Color="Color.Error" OnClick="Close" Variant="Variant.Filled"><MudText>Cancel</MudText></MudButton>
         </DialogActions>
     </MudDialog>
 }
@@ -1021,7 +1021,7 @@ else
                 toSetLimit = newPir;
                 if (fromTicket == 1)
                 {
-                    PirService.MakeRelation(companyid, newPir);
+                    await PirService.MakeRelation(companyid, newPir);
                     NavManager.NavigateTo("NgTickets");
                 }
                 else

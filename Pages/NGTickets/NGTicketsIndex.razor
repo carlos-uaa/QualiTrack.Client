@@ -182,7 +182,7 @@
             </BlazoredTypeahead>
         </DialogContent>
         <DialogActions>
-            <MudButton OnClick="Close">Cancel</MudButton>
+            <MudButton OnClick="Close"><MudText>Cancel</MudText></MudButton>
             <MudButton Color="Color.Info" Variant="Variant.Filled" OnClick="()=>SaveRelation()" Disabled=@DisableRelateButton>
                 @if (DisableRelateButton)
                 {

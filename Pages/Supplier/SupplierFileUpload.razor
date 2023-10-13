@@ -46,7 +46,7 @@
                 <MudText>Upload</MudText>
             }
         </MudButton>
-        <MudButton OnClick="Clear" Disabled="@(string.IsNullOrEmpty(fileName))" Color="Color.Error" Variant="Variant.Filled">Clear</MudButton>
+        <MudButton OnClick="Clear" Disabled="@(string.IsNullOrEmpty(fileName))" Color="Color.Error" Variant="Variant.Filled"><MudText>Clear</MudText></MudButton>
         <MudSpacer/>
         @*<MudButton @onclick="@(() => OpenContentDialog(DataTable))" StartIcon="@Icons.Material.Filled.FileOpen" Color="Color.Primary" Size="Size.Small" Disabled="@(!fileNames.Any())">See content</MudButton>*@
     </MudToolBar>

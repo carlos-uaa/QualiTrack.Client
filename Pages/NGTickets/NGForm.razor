@@ -86,7 +86,7 @@
                                                Color="Color.Primary"
                                                StartIcon="@Icons.Material.Filled.CloudUpload"
                                                for="@fileContext">
-                                        Evidence
+                                            <MudText>Evidence</MudText>
                                     </MudButton>
                                 </ButtonTemplate>
                             </MudFileUpload>
@@ -108,7 +108,7 @@
                                                 </video>
                                                 break;
                                         }
-                                        <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Cancel" Color="Color.Error" @onclick="@(() => Clear())"></MudIconButton>
+                                            <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => Clear())"></MudIconButton>
                                         <!--Este boton de clear es necesario por si se quiere eliminar la img o video de la bdd-->
                                     </MudListItem>
                                 }
@@ -130,7 +130,7 @@
                                                     </video>
                                                 }
                                             }
-                                            <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Cancel" Color="Color.Error" @onclick="@(()=>Clear())"></MudIconButton>
+                                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(()=>Clear())"></MudIconButton>
                                             <!--Este de aqui nomas remueve el que se haya cargado del lado cliente-->
                                         </MudListItem>
                                     }
@@ -154,7 +154,7 @@
                                                    Color="Color.Primary"
                                                    StartIcon="@Icons.Material.Filled.CloudUpload"
                                                    for="@evidence">
-                                            4M
+                                                <MudText>4M</MudText>
                                         </MudButton> <!--Cambiar esto del paper nomas por un boton y luego del file upload poner la del archivo-->
                                     </MudItem>
 
@@ -250,7 +250,7 @@
                                                     }
                                                 </MudItem>
                                                 <MudItem xs="1" Class="mt-2" Style="text-align:end !important">
-                                                    <MudIconButton Icon="@Icons.Material.Filled.Cancel" Size="Size.Small" Color="Color.Error" OnClick="Clear2"></MudIconButton>
+                                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" OnClick="Clear2"></MudIconButton>
                                                     <!--La de clear 2 va a quitar el archivo alv si es un archivo de la bdd lo va a marcar para eliminar osease que este boton si es necesario xd-->
                                                 </MudItem>
                                             }
@@ -274,7 +274,7 @@
                                                Color="Color.Primary"
                                                StartIcon="@Icons.Material.Filled.CloudUpload"
                                                for="@evidence">
-                                        Attachments
+                                            <MudText>Attachments</MudText>
                                     </MudButton> <!--Cambiar esto del paper nomas por un boton y luego del file upload poner la del archivo-->
                                 </MudItem>
                                 <tbody>
@@ -361,7 +361,7 @@
                                                         </MudTooltip>
                                                     </MudItem>
                                                     <MudItem xs="1" Class="mt-2" Style="text-align:end !important">
-                                                        <MudIconButton Icon="@Icons.Material.Filled.Cancel" Size="Size.Small" Color="Color.Error" @onclick="(() => RemoveFile(file.FileUploadId))"></MudIconButton>
+                                                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" @onclick="(() => RemoveFile(file.FileUploadId))"></MudIconButton>
                                                     </MudItem>
                                                 }
                                             }
@@ -441,7 +441,7 @@
                                                 </MudItem>
                                                 <!--El boton de borrar pero solo del lado cliente-->
                                                 <MudItem xs="1" Class="mt-2" Style="text-align:end !important">
-                                                        <MudIconButton Icon="@Icons.Material.Filled.Cancel" Size="Size.Small" Color="Color.Error" @onclick="(() => removeFiles(item.file, item.index))"></MudIconButton>
+                                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" @onclick="(() => removeFiles(item.file, item.index))"></MudIconButton>
                                                 </MudItem>
                                             }
                                         </td>
@@ -451,7 +451,7 @@
                         </ButtonTemplate>
                     </MudFileUpload>
                     <MudToolBar DisableGutters="true" Class="gap-4">
-                        <MudButton Size="Size.Small" OnClick="Clear3" Disabled="@(!fileNames.Any() || (Ticket.Attachments != null && Ticket.Attachments.Any() ))" Color="Color.Error" Variant="Variant.Filled">Clear</MudButton>
+                            <MudButton Size="Size.Small" OnClick="Clear3" Disabled="@(!fileNames.Any() || (Ticket.Attachments != null && Ticket.Attachments.Any() ))" Color="Color.Error" Variant="Variant.Filled"><MudText>Clear</MudText></MudButton>
                     </MudToolBar>
                 </MudItem>
             </MudGrid>
@@ -482,7 +482,7 @@
                 <MudText>@message</MudText>
             }
         </MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel">Cancel</MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel"><MudText>Cancel</MudText></MudButton>
     </DialogActions>
 </MudDialog>
 }

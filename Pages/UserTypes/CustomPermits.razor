@@ -75,8 +75,8 @@
             </MudContainer>
         </DialogContent>
         <DialogActions>
-            <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info" OnClick="InvokeOnClick">Ok</MudButton>
-            <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()">Cancel</MudButton>
+            <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info" OnClick="InvokeOnClick"><MudText>Ok</MudText></MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()"><MudText>Cancel</MudText></MudButton>
         </DialogActions>
     </MudDialog>
 }
