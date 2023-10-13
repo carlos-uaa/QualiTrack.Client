@@ -817,7 +817,7 @@ else
 
     public List<int> OldFilesId { get; set; } = new List<int>();
     public List<IBrowserFile> NewFiles { get; set; } = new List<IBrowserFile>();
-    public List<IBrowserFile> OldFiles { get; set; } = new List<IBrowserFile>();
+    public List<MemoryStream> NewFilesStreams { get; set; } = new List<MemoryStream>();
     public List<string> MediaUris = new List<string>();
 
     private int supplierID;
@@ -908,7 +908,7 @@ else
             areaId = area.AreaID;
         }
         supplierID = supplier.SupplierID;
-        
+
 
         Inspected = pir.TotalTally.Inspected;
         Accepted = pir.TotalTally.Accepted;
@@ -942,12 +942,12 @@ else
             //catch (Exception e)
             //{
             //    Console.WriteLine(e);
-                var name = pir.Resources.ElementAt(i).Uri.Split(new char[] { '/', '\\' }).Last();
-                var b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
-                if (!string.IsNullOrEmpty(b64Uri))
-                {
-                    pir.Resources.ElementAt(i).Uri = b64Uri;
-                }
+            var name = pir.Resources.ElementAt(i).Uri.Split(new char[] { '/', '\\' }).Last();
+            var b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
+            if (!string.IsNullOrEmpty(b64Uri))
+            {
+                pir.Resources.ElementAt(i).Uri = b64Uri;
+            }
             //    continue;
             //}
         }
@@ -998,18 +998,36 @@ else
         }
 
         using var content = new MultipartFormDataContent();
-
-        foreach (var file in NewFiles)
+        for (int i=0; i<NewFiles.Count;i++)
         {
-            var fileContent = new StreamContent(file.OpenReadStream(509600000));
-            fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+            NewFilesStreams.ElementAt(i).Position = 0;
+            var fileContent = new StreamContent(NewFilesStreams.ElementAt(i));
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue(NewFiles.ElementAt(i).ContentType);
 
             content.Add(
-            content: fileContent,
-            name: "Files",
-            fileName: file.Name
-        );
+                content: fileContent,
+                name: "Files",
+                fileName: NewFiles.ElementAt(i).Name
+            );
         }
+        //foreach (IBrowserFile file in NewFiles)
+        //{
+        //    using (var ms = new MemoryStream())
+        //    {
+        //        await file.OpenReadStream(509600000).CopyToAsync(ms);
+        //        var fileData = ms.ToArray();
+
+
+        //        var fileContent = new ByteArrayContent(fileData);
+        //        fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+
+        //        content.Add(
+        //            content: fileContent,
+        //            name: "Files",
+        //            fileName: file.Name
+        //        );
+        //    }
+        //}
 
         string rvdParts = "";
         List<object> parts = new List<object>();
@@ -1062,8 +1080,15 @@ else
         content.Add(content: new StringContent(pir.ProductionShutdown.ToString()), name: "pir.ProductionShutdown");
         content.Add(content: new StringContent(pir.Category.DefectID.ToString()), name: "pir.CategoryID");
         content.Add(content: new StringContent(pir.DefectDescription.ToString()), name: "pir.DefectDescription");
+
         if (OldFilesId.Count > 0)
-            content.Add(content: new StringContent(JsonSerializer.Serialize(OldFilesId).ToString(), System.Text.Encoding.UTF8, "application/json"), name: "pir.OldFileIDs");
+        {
+            foreach (var file in OldFilesId)
+            {
+                content.Add( content: new StringContent(file.ToString()), name: "pir.OldFileIDs" );
+            }
+        }
+
         content.Add(content: new StringContent(pir.Area.ToString()), name: "pir.Area");
         content.Add(content: new StringContent(pir.ScrapAt.ToString()), name: "pir.ScrapAt");
         if (pir.ScrapAt == 1)
@@ -1116,6 +1141,7 @@ else
             MediaUris.Clear();
 
         NewFiles.Remove(file);
+        NewFilesStreams.RemoveAt(index);
     }
 
     private async void UploadFiles(InputFileChangeEventArgs e)
@@ -1139,15 +1165,29 @@ else
             //content = await GetDataTableFromExcel(file);
             if (!NewFiles.Contains(file))
             {
-                using Stream mediaStream = file.OpenReadStream(file.Size);
-                using MemoryStream ms = new();
-                await mediaStream.CopyToAsync(ms);
+                using (Stream mediaStream = file.OpenReadStream(file.Size))
+                {
+                    MemoryStream ms = new();
+                    await mediaStream.CopyToAsync(ms);
+                    string MediaUri = $"data:{file.ContentType};base64,{Convert.ToBase64String(ms.ToArray())}";
 
-                string MediaUri = $"data:{file.ContentType};base64,{Convert.ToBase64String(ms.ToArray())}";
-                MediaUris.Add(MediaUri);
-
-                NewFiles.Add(file);
+                    MediaUris.Add(MediaUri);
+                    NewFiles.Add(file);
+                    NewFilesStreams.Add(ms);
+                }
             }
+
+            //if (!NewFiles.Contains(file))
+            //{
+            //    using Stream mediaStream = file.OpenReadStream(file.Size);
+            //    using MemoryStream ms = new();
+            //    await mediaStream.CopyToAsync(ms);
+
+            //    string MediaUri = $"data:{file.ContentType};base64,{Convert.ToBase64String(ms.ToArray())}";
+            //    MediaUris.Add(MediaUri);
+
+            //    NewFiles.Add(file);
+            //}
         }
         //SetDragClass();
         //ClearDragClass();
