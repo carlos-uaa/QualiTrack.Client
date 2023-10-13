@@ -547,10 +547,9 @@
             </MudItem>
         </MudGrid>
         <MudCardActions>
-            <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Error" Class="ml-auto">Cancel</MudButton>
             <MudSpacer />
-            @*<MudButton OnClick=@(() => NotificateError()) Variant="Variant.Filled" Color="Color.Warning" Class="ml-auto">Report an Error</MudButton>*@
-            <MudButton OnClick=@(() => RevisionFinished()) Variant="Variant.Filled" Color="Color.Info" Class="ml-auto">Upload Documentation</MudButton>
+            <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Error" Class="ml-auto"><MudText>Cancel</MudText></MudButton>
+            <MudButton OnClick=@(() => RevisionFinished()) Variant="Variant.Filled" Color="Color.Info" Class="ml-auto"><MudText>Upload Documentation</MudText></MudButton>
         </MudCardActions>
     </MudContainer>
         
@@ -659,7 +658,7 @@
                                             </MudTooltip>
                                         </MudItem>
                                         <MudItem xs="1" Class="mt-2" Style="text-align:end !important">
-                                            <MudIconButton Icon="@Icons.Material.Filled.Cancel" Size="Size.Small" Color="Color.Error" @onclick="(() => RemoveEvidence(file.FileUploadId))"></MudIconButton>
+                                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" @onclick="(() => RemoveEvidence(file.FileUploadId))"></MudIconButton>
                                         </MudItem>
                                     }
                                 }
@@ -771,7 +770,7 @@
                                     <MudText>Upload</MudText>
                                 }
                             </MudButton>
-                            <MudButton Size="Size.Small" OnClick="Clear" Disabled="@(!fileNames.Any() )" Color="Color.Error" Variant="Variant.Filled">Clear</MudButton>
+                            <MudButton Size="Size.Small" OnClick="Clear" Disabled="@(!fileNames.Any() )" Color="Color.Error" Variant="Variant.Filled"><MudText>Clear</MudText></MudButton>
                         </MudToolBar>
                     </MudStack>
                 </MudItem>
@@ -789,7 +788,7 @@
                     <MudText>Documentation Ready</MudText>
                 }
             </MudButton>
-            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Close">Cancel</MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Close"><MudText>Cancel</MudText></MudButton>
         </DialogActions>
     </MudDialog>
 }
@@ -976,7 +975,7 @@ else
             switch(await NotiService.CreateMany(notification,position:11))
             {
                 case 1:
-                    Snackbar.Add($"Material Handling notified", Severity.Info);
+                    Snackbar.Add($"Material Handling has been notified", Severity.Info);
                     break;
                 case 503:
                     Snackbar.Add($"Could not notify users through email", Severity.Error);

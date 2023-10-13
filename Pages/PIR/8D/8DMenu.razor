@@ -102,13 +102,13 @@
         <DialogActions>
             @if (pir.Plan.InitialFile != null || pir.Plan.FinalFile != null)
             {
-                <MudButton Color="Color.Info" OnClick="@(() => OpenFileDialog(false))" ButtonType="ButtonType.Submit" Variant="Variant.Filled">Modify current file</MudButton>
+                <MudButton Color="Color.Info" OnClick="@(() => OpenFileDialog(false))" ButtonType="ButtonType.Submit" Variant="Variant.Filled"><MudText>Modify Current File</MudText></MudButton>
             }
             @if (pir.Plan.status != 2)
             {
-                <MudButton Color="Color.Info" OnClick="@(() => OpenFileDialog())" ButtonType="ButtonType.Submit" Variant="Variant.Filled">Upload File</MudButton>
+                <MudButton Color="Color.Info" OnClick="@(() => OpenFileDialog())" ButtonType="ButtonType.Submit" Variant="Variant.Filled"><MudText>Upload File</MudText></MudButton>
             }
-            <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()">Cancel</MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()"><MudText>Cancel</MudText></MudButton>
         </DialogActions>
     </MudDialog>
     <!-- End Area -->

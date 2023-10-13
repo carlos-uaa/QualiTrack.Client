@@ -214,14 +214,14 @@
         <DialogActions>
             @if ((PrtSts.StatusStep == 3 && perms.CanMarkAsPartsMovedToReciving) || (PrtSts.StatusStep == 4 && perms.CanMarkAsPartsPacked))
             {
-                <MudButton Color="Color.Success" OnClick="@(() => CreatePartStatus())" ButtonType="ButtonType.Submit" Variant="Variant.Filled">Mark as @message</MudButton>
+                <MudButton Color="Color.Success" OnClick="@(() => CreatePartStatus())" ButtonType="ButtonType.Submit" Variant="Variant.Filled"><MudText>Mark as @message</MudText></MudButton>
             }
             @if (perms.CanUploadFiles)
             {
-                <MudButton Color="Color.Primary" OnClick="@(() => OpenUploadDialog())" ButtonType="ButtonType.Submit" Variant="Variant.Filled">Upload Files</MudButton>
+                <MudButton Color="Color.Primary" OnClick="@(() => OpenUploadDialog())" ButtonType="ButtonType.Submit" Variant="Variant.Filled"><MudText>UploadFiles</MudText></MudButton>
             }
-            <MudButton Color="Color.Info" OnClick="@(() => OpenHistoryDialog())" ButtonType="ButtonType.Submit" Variant="Variant.Filled">Open Status History</MudButton>
-            <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()">Cancel</MudButton>
+            <MudButton Color="Color.Info" OnClick="@(() => OpenHistoryDialog())" ButtonType="ButtonType.Submit" Variant="Variant.Filled"><MudText>Open Status History</MudText></MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()"><MudText>Cancel</MudText></MudButton>
         </DialogActions>
     </MudDialog>
     <!-- End Area -->

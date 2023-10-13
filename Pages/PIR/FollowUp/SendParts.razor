@@ -547,9 +547,9 @@
             </MudItem>
         </MudGrid>
         <MudCardActions>
-            <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Error" Class="ml-3">Cancel</MudButton>
+            <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Error" Class="ml-3"><MudText>Cancel</MudText></MudButton>
             <MudSpacer />
-            <MudButton OnClick=@(() => transportInfo()) Variant="Variant.Filled" Color="Color.Info" Class="ml-3" Disabled=@DisabledButton>Parts Sent</MudButton>
+            <MudButton OnClick=@(() => transportInfo()) Variant="Variant.Filled" Color="Color.Info" Class="ml-3" Disabled=@DisabledButton><MudText>Parts Sent</MudText></MudButton>
         </MudCardActions>
     </MudContainer>
 
@@ -561,7 +561,7 @@
             <MudText>Are you sure you want to set the parts as "Sent"?</MudText>
         </DialogContent>
         <DialogActions>
-            <MudButton OnClick="Close">Cancel</MudButton>
+            <MudButton OnClick="Close"><MudText>Cancel</MudText></MudButton>
             <MudButton Color="Color.Info" Variant="Variant.Filled" OnClick="RevisionFinished" Disabled=@DisabledButton>
                 @if (DisabledButton)
                 {
@@ -600,7 +600,7 @@
                         </MudGrid>
                         <br /><br />
                         <MudCardActions>
-                            <MudButton ButtonType="ButtonType.Reset" OnClick="Close">Cancel</MudButton>
+                            <MudButton ButtonType="ButtonType.Reset" OnClick="Close"><MudText>Cancel</MudText></MudButton>
                             <MudButton Color="Color.Info" Variant="Variant.Filled" ButtonType="ButtonType.Submit" Disabled=@DisabledButton>
                                 @if (DisabledButton)
                                 {
@@ -788,7 +788,7 @@
 
                 await PartStatus.Create(content);
 
-                Snackbar.Add("The Status was correctly chaged to Parts Sent ", Severity.Success);
+                Snackbar.Add("The Status was correctly changed to Parts Sent ", Severity.Success);
 
                 NavManager.NavigateTo("pir-page");
             }

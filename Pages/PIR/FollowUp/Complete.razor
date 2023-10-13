@@ -545,9 +545,9 @@
             </MudItem>
         </MudGrid>
         <MudCardActions>
-            <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Error" Class="ml-auto">Cancel</MudButton>
+            <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Error" Class="ml-auto"><MudText>Cancel</MudText></MudButton>
             <MudSpacer />
-            <MudButton OnClick=@(() => confirmation()) Variant="Variant.Filled" Color="Color.Info" Class="ml-auto" Disabled=@DisabledButton>Complete</MudButton>
+            <MudButton OnClick=@(() => confirmation()) Variant="Variant.Filled" Color="Color.Info" Class="ml-auto" Disabled=@DisabledButton><MudText>Complete</MudText></MudButton>
         </MudCardActions>
     </MudContainer>
 
@@ -559,7 +559,7 @@
             <MudText>Are you sure you want to Complete the process of the PIR?</MudText>
         </DialogContent>
         <DialogActions>
-            <MudButton OnClick="Close">Cancel</MudButton>
+            <MudButton OnClick="Close"><MudText>Cancel</MudText></MudButton>
             <MudButton Color="Color.Info" Variant="Variant.Filled" OnClick="RevisionFinished" Disabled=@DisabledButton>
                 @if (DisabledButton)
                 {

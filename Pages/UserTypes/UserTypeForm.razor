@@ -18,14 +18,14 @@
                 @if(!useTemplate)
                 {
                     <MudGrid>
-                            <MudItem><MudButton Class="mt-2 ml-2" Variant="Variant.Filled" Color="Color.Primary" @onclick="()=> useTemplate = true">Use Template</MudButton></MudItem>
+                        <MudItem><MudButton Class="mt-2 ml-2" Variant="Variant.Filled" Color="Color.Primary" @onclick="()=> useTemplate = true"><MudText>Use Template</MudText></MudButton></MudItem>
                             <MudSpacer/>
-                            <MudItem><MudButton Class="mt-2 ml-2" @onclick="OpenPermitsDialog" Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.FactCheck" Color="Color.Tertiary">Custom Permits</MudButton></MudItem>
+                        <MudItem><MudButton Class="mt-2 ml-2" @onclick="OpenPermitsDialog" Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.FactCheck" Color="Color.Tertiary"><MudText>Custom Permits</MudText></MudButton></MudItem>
                     </MudGrid>
                 }
                 else
                 {
-                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.FactCheck" @onclick="()=> useTemplate = false">Use Custom Permits</MudButton>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.FactCheck" @onclick="()=> useTemplate = false"><MudText>Use Custom Permits</MudText></MudButton>
                 }
                 <br/>
                 @if (useTemplate)
@@ -161,7 +161,7 @@
                     }
                 </MudButton>
                 <DataAnnotationsValidator />
-                <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()">Cancel</MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()"><MudText>Cancel</MudText></MudButton>
             </DialogActions>
         </MudDialog>
     </EditForm>

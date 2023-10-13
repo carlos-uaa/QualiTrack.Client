@@ -110,24 +110,18 @@
                 </MudGrid>
             </MudCardContent>
             <MudCardActions>
-                <MudGrid>
-                    <MudItem xs="3">
-                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Info" Disabled=@DisabledButton>
-                            @if (DisabledButton)
-                            {
-                                <MudText>Loading</MudText>
-                                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
-                            }
-                            else
-                            {
-                                <MudText>@ButtonText</MudText>
-                            }
-                        </MudButton>
-                    </MudItem>
-                    <MudItem xs="3">
-                        <MudButton ButtonType="ButtonType.Reset" Variant="Variant.Outlined" OnClick="Cancel" Color="Color.Error">Cancel</MudButton>
-                    </MudItem>
-                </MudGrid>
+                <MudButton ButtonType="ButtonType.Submit" Class="mr-2" Variant="Variant.Filled" Color="Color.Info" Disabled=@DisabledButton>
+                    @if (DisabledButton)
+                    {
+                        <MudText>Loading</MudText>
+                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                    }
+                    else
+                    {
+                        <MudText>@ButtonText</MudText>
+                    }
+                </MudButton>
+                <MudButton ButtonType="ButtonType.Reset" Class="mr-2" Variant="Variant.Outlined" OnClick="Cancel" Color="Color.Error"><MudText>Cancel</MudText></MudButton>
                 <DataAnnotationsValidator />
             </MudCardActions>
         </MudCard>

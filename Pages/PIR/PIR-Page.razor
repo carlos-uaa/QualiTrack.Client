@@ -193,10 +193,10 @@
                                 {
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.IntegrationInstructions" Size="Size.Small" IconColor="Color.Dark" @onclick="@(() => Open3rdEcalatiopnDialog(context))" @ontouchstart="@(() => Open3rdEcalatiopnDialog(context))">Set in 3rd Level Escalation</MudMenuItem>
                                 }
-                                @if(context.Ticket == null)
+                                @*@if(context.Ticket == null)
                                 {
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.JoinRight" Size="Size.Small" IconColor="Color.Success" @onclick="()=>RelateToTicket(context)" @ontouchstart="()=>RelateToTicket(context)">Relate To Ticket</MudMenuItem>
-                                }
+                                }*@
                                 @if (LoggedUser.UserType._8DPermits.View)
                                 {
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.AccountTree" Size="Size.Small" IconColor="Color.Error" @onclick="@(() => Open8DDialog(context))" @ontouchstart="@(() => Open8DDialog(context))">8D Documentation</MudMenuItem>

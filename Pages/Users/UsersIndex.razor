@@ -107,11 +107,11 @@
     }
     @if (perms.Create)
     {
-        <MudButton @onclick="OpenCreateDialog" Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Add" Color="Color.Tertiary">New User</MudButton>
+        <MudButton @onclick="OpenCreateDialog" Variant="Variant.Filled" Class="mt-2 mr-2" StartIcon="@Icons.Material.Filled.Add" Color="Color.Tertiary">New User</MudButton>
     }
     @if (Logged.UserType.UserTypesPermits.View)
     {
-        <MudButton @onclick="@(() => NavToTypes())" Variant="Variant.Filled" Color="Color.Secondary">See User Types</MudButton>
+        <MudButton @onclick="@(() => NavToTypes())" Class="mt-2 mr-2" Variant="Variant.Filled" Color="Color.Secondary">See User Types</MudButton>
     }
 }
 else
