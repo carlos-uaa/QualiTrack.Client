@@ -168,6 +168,7 @@
 		UserboxClass += " mud-border-success";
 		Grabbed = true;
 		SelectedZone = drop;
+		StateHasChanged();
 	}
 
 	void DropInZones(DragEventArgs e, int? zoneid)
@@ -252,6 +253,7 @@
 		Grabbed = false;
 		Selected = null;
 		SelectedZone = null;
+		StateHasChanged();
 	}
 
 	public async void Save()
