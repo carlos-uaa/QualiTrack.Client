@@ -71,26 +71,19 @@
     </MudLayout>
     @*</Authorized>
 </AuthorizeView>*@
-
-    @if (Notifications == null)
-    {
-        <MudProgressCircular Indeterminate="true"></MudProgressCircular>
-    }
-    else if (Notifications.Where(n => n.IsAccepted == false).Count() == 0)
-    {
-        <MudCard>
-            <MudCardContent>
-                <MudText>You don't have any notificatios... Yet</MudText>
-            </MudCardContent>
-            <MudCardActions>
-                <MudButton Variant="Variant.Outlined" Color="Color.Info" OnClick="Ok">Close</MudButton>
-            </MudCardActions>
-        </MudCard>
-    }
-    else
-    {
-        <MudDialog DisableSidePadding="true" IsVisible=visibleNoti>
-            <DialogContent>
+    <MudDialog DisableSidePadding="true" IsVisible=visibleNoti>
+        <TitleContent><MudText Class="mr-3 m-lg-3" Typo="Typo.h6">Notifications</MudText></TitleContent>
+        <DialogContent>
+            @if (Notifications == null)
+        {
+            <MudProgressCircular Indeterminate="true"></MudProgressCircular>
+        }
+        else if (Notifications.Where(n => n.IsAccepted == false).Count() == 0)
+        {
+            <MudCard Class="ml-3 mr-3"><MudText Class="mr-3 m-lg-3">You don't have any notifications... Yet</MudText></MudCard>
+        }
+        else
+        {
                 <MudContainer Style="max-height: 75vh; overflow-y: scroll">
                     @foreach (var notification in Notifications)
                     {
@@ -323,12 +316,12 @@
                         <MudText>You don't have any notificatios... Yet</MudText>
                     }
                 </MudContainer>
-            </DialogContent>
-            <DialogActions>
+        }
+        </DialogContent>
+        <DialogActions>
                 <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Ok">Close</MudButton>
             </DialogActions>
-        </MudDialog>
-    }
+    </MudDialog>
 }
 
 @code {
