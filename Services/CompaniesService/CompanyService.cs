@@ -37,6 +37,11 @@ namespace DigitalPIR.Client.Services.CompaniesService
         {
             return await _http.GetFromJsonAsync<Company>($"Companies/{id}");
         }
+        
+        public async Task<Company> GetCompanyByName(string name)
+        {
+            return await _http.GetFromJsonAsync<Company>($"Companies/ByName/{name}");
+        }
 
         public async Task<Company> UpdateCompany(Company company)
         {

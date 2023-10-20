@@ -1302,7 +1302,7 @@ else
 
             //pir.Model = partTofill.Model;
 
-            pir.ControlNumber = pir.ControlNumber + partTofill.Model.Code.FirstOrDefault() + pir.Date.Value.ToString("yyMM");
+            pir.ControlNumber = pir.ControlNumber + "P" + partTofill.Model.Code.FirstOrDefault() + pir.Date.Value.ToString("yyMM");
 
             pir.Supplier = suppliers.Where(s => s.SupplierID == partTofill.SupplierInfo.SupplierID).FirstOrDefault(); ;
             contacts = suppliers.Where(s => s.SupplierID == partTofill.SupplierInfo.SupplierID).FirstOrDefault();

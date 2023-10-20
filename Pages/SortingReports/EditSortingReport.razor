@@ -1,0 +1,1300 @@
+﻿@page "/edit-sorting-report-form/{reportID:int}"
+@using DigitalPIR.Client.Data_Models
+@using System.Collections.ObjectModel;
+@inject NavigationManager NavManager
+@inject ISortReportsService SortReportService
+@inject ISupplierService SupplierService
+@inject IAreaService AreaService
+@inject IDefectsCategoryService DefectsService
+@inject IUserService UserService
+@inject ICompanyService CompanyService
+@inject ILocalStorageService LocalStorage
+@inject IPartsService PartService
+@inject INotificationService NotiService
+@inject ISnackbar SnackbarService
+@inject IDialogService DialogService
+
+<PageTitle>Digital PIR | SR Edit</PageTitle>
+<MudBreadcrumbs Items="_links">
+    <ItemTemplate Context="item">
+        <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
+    </ItemTemplate>
+</MudBreadcrumbs>
+
+@if (dataloaded)
+{
+    <MudGrid>
+        <MudItem xs="12">
+            <MudGrid>
+                <MudImage ObjectPosition="ObjectPosition.Left" Src="/images/logo_compas.png" Width="170" Height="50" Elevation="25" Class="rounded-lg ma-3" />
+                <MudSpacer />
+                <MudText Align=Align.Center Class="mt-5" Typo="Typo.h6"><b>Sorting Report</b></MudText>
+                <MudSpacer />
+                <MudText Align=Align.Center Class="mt-5" Typo="Typo.h6">@sortReport.SortingCompany</MudText>
+            </MudGrid>
+        </MudItem>
+        <MudItem xs="12">
+            <MudSimpleTable Style="overflow-x: auto; height: 100%;padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px" Bordered=true Class="mt-2 mb-2">
+                <tbody>
+                    <tr>
+                        <td>
+                            <MudText Class="mt-5" Color="Color.Info"><b>PQA Responsible: </b></MudText>
+                        </td>
+                        <td>
+                            @if (firstPart.CompasStaff != null)
+                            {
+                                <MudText>@sortReport.PQAStaff.DisplayName</MudText>
+                            }
+                            else
+                            {
+                                <MudSelect T="int" @bind-Value=userId Error=PQAError Validation="ValidateSelection" Dense=true AdornmentIcon="@Icons.Material.Filled.ArrowDropDown" AdornmentColor="Color.Info" SelectedValuesChanged="setUser">
+                                    <MudSelectItem Disabled=true Value="0">Select...</MudSelectItem>
+                                    @foreach (var user in users.Where(u => u.UserType.Position == 1 || u.UserType.Position == 0 || u.UserType.Position == 2))
+                                    {
+                                        <MudSelectItem Value=user.UserID>@user.DisplayName</MudSelectItem>
+                                    }
+                                </MudSelect>
+                            }
+                        </td>
+                        <td>
+                            <MudText Class="mt-5" Color="Color.Info"><b>Date: </b></MudText>
+                        </td>
+                        <td>
+                            <MudText Class="mt-5" Align="Align.Center">@sortReport.Date.ToString("dd/MM/yyyy - HH:mm")</MudText>
+                        </td>
+                        <td>
+                            <MudText Class="mt-5" Color="Color.Info"><b>Supplier: </b></MudText>
+                        </td>
+                        <td>
+                            @if (sortReport.Supplier != null)
+                            {
+                                <MudText Class="mt-5">@sortReport.Supplier.SupplierName</MudText>
+                            }
+                            else
+                            {
+                                <MudText Class="mt-5">Add a part to get a Supplier</MudText>
+                            }
+                        </td>
+                        <td>
+                            <MudText Style="vertical-align: top;" Class="ml-2 mr-2" Align=Align.Center Color="Color.Info"><b>Control Number: </b></MudText>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <MudText Class="mt-5" Color="Color.Info"><b>Sort Reason: </b></MudText>
+                        </td>
+                        <td>
+                            <MudSelect @bind-Value=sortReport.SortingMotive Error=SortReasonError Validation=ValidateSelection Dense=true AdornmentIcon="@Icons.Material.Filled.ArrowDropDown" AdornmentColor="Color.Info">
+                                <MudSelectItem Disabled=true Value="0">Select...</MudSelectItem>
+                                <MudSelectItem Value="1">C-Aves</MudSelectItem>
+                                <MudSelectItem Value="2">CAT</MudSelectItem>
+                                <MudSelectItem Value="3">Carry Back</MudSelectItem>
+                                <MudSelectItem Value="4">Incoming</MudSelectItem>
+                            </MudSelect>
+                        </td>
+                        <td>
+                            <MudText Class="mt-5" Color="Color.Info"><b>Group: </b></MudText>
+                        </td>
+                        <td>
+                            <MudTextField T="string" @bind-Value=sortReport.Grupo Error=GroupError Validation="ValidateNotEmpty" />
+                        </td>
+                        <td>
+                            <MudText Class="mt-4" Color="Color.Info"><b>Resident's Name: </b></MudText>
+                            <MudText Class="mt-7" Color="Color.Info"><b>Phone: </b></MudText>
+                        </td>
+                        <td>
+                            <MudTextField @bind-Value=sortReport.SupplierStaffName Label="(optional)" />
+                            <MudTextField @bind-Value=sortReport.SupplierStaffPhone Label="(optional)" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Filled.Phone" AdornmentColor="Color.Info" />
+                        </td>
+                        <td>
+                            <MudText Align=Align.Center Class="mt-5 ml-2 mr-2">@sortReport.ControlNumber</MudText>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            <MudText Align=Align.Center Class="mt-4" Color="Color.Info"><b>Inspection Reason: </b></MudText>
+                        </td>
+                        <td colspan="7">
+                            <MudTextField @bind-Value=sortReport.InspectionReason Error=InspectionError Validation="ValidateNotEmpty" />
+                        </td>
+                    </tr>
+                </tbody>
+            </MudSimpleTable>
+        </MudItem>
+        <MudItem xs="12">
+            <MudSimpleTable Style="overflow-x: auto; height: 100%;padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px" Bordered=true Class="mt-2 mb-2">
+                <style>
+                    th {
+                        border: 1px solid #e0e0e0;
+                        align-content: center;
+                        background: #045c72;
+                        color: #ffffff !important;
+                    }
+
+                    td {
+                        border: 1px solid #e0e0e0;
+                        align-content: center;
+                    }
+                </style>
+                <thead>
+                    <tr>
+                        <th rowspan="2">
+                            <MudText Align=Align.Center Class="mt-4"><b>Part Number</b></MudText>
+                        </th>
+                        <th rowspan="2">
+                            <MudText Align=Align.Center Class="mt-4"><b>Part Name</b></MudText>
+                        </th>
+                        <th rowspan="2">
+                            <MudText Align=Align.Center Class="mt-4"><b>Material Receipt Schedule</b></MudText>
+                        </th>
+                        <th rowspan="2">
+                            <MudText Align=Align.Center Class="mt-4"><b>Inspection Begining</b></MudText>
+                        </th>
+                        <th rowspan="2">
+                            <MudText Align=Align.Center Class="mt-4"><b>Inspection Ending</b></MudText>
+                        </th>
+                        <th rowspan="2">
+                            <MudText Align=Align.Center Class="mt-4"><b>Material Delivery Schedule</b></MudText>
+                        </th>
+                        <th colspan="6">
+                            <MudText Align=Align.Center Class="mt-4"><b>Parts Quantity</b></MudText>
+                        </th>
+                        <th rowspan="2">
+                            <MudText Align=Align.Center Class="mt-4"><b>Defect Detected</b></MudText>
+                        </th>
+                        <th rowspan="2">
+                            <MudText Align=Align.Center Class="mt-4"><b>RAN</b></MudText>
+                        </th>
+                        @*<th rowspan="2">
+                    <MudText Align=Align.Center Class="mt-4"><b>Inspection Area</b></MudText>
+                    </th>*@
+                        <th rowspan="2">
+                            <MudText Align=Align.Center Class="mt-4"><b>Inspector</b></MudText>
+                        </th>
+                        <th rowspan="2">
+                            <MudText Align=Align.Center Class="mt-4"><b>Actions</b></MudText>
+                        </th>
+                    </tr>
+                    <tr>
+                        <th>
+                            <MudText Align=Align.Center Class="mt-4"><b>Received</b></MudText>
+                        </th>
+                        <th>
+                            <MudText Align=Align.Center Class="mt-4"><b>Sorted</b></MudText>
+                        </th>
+                        <th>
+                            <MudText Align=Align.Center Class="mt-4"><b>Ok</b></MudText>
+                        </th>
+                        <th>
+                            <MudText Align=Align.Center Class="mt-4"><b>Reworked</b></MudText>
+                        </th>
+                        <th>
+                            <MudText Align=Align.Center Class="mt-4"><b>Rejected</b></MudText>
+                        </th>
+                        <th>
+                            <MudText Align=Align.Center Class="mt-4"><b>Accepted</b></MudText>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (sortReport.ReportEntries != null)
+                    {
+                        @foreach (var entry in sortReport.ReportEntries)
+                        {
+                            <tr>
+                                <td>
+                                    <MudText Align=Align.Center>@entry.PartNumber</MudText>
+                                </td>
+                                <td>
+                                    <MudText Align=Align.Center>@entry.PartName</MudText>
+                                </td>
+                                <td>
+                                    <MudText Align=Align.Center>@entry.DateRecived.Value.ToString("dd/MM/yyyy")</MudText>
+                                </td>
+                                <td>
+                                    <MudText Align=Align.Center>@entry.InspectionBegining.Value.ToString("dd/MM/yyyy")</MudText>
+                                </td>
+                                <td>
+                                    <MudText Align=Align.Center>@entry.InspectionEnding.Value.ToString("dd/MM/yyyy")</MudText>
+                                </td>
+                                <td>
+                                    <MudText Align=Align.Center>@entry.DateDeliverd.Value.ToString("dd/MM/yyyy")</MudText>
+                                </td>
+                                <td style="align-content: center;">
+                                    <MudText Align=Align.Center>@entry.PendingMat</MudText>
+                                </td>
+                                <td style="align-content: center;">
+                                    <MudText Align=Align.Center>@entry.InspectedMaterial</MudText>
+                                </td>
+                                <td style="align-content: center;">
+                                    <MudText Align=Align.Center>@entry.MaterialOk</MudText>
+                                </td>
+                                <td style="align-content: center;">
+                                    <MudText Align=Align.Center>@entry.MaterialRW</MudText>
+                                </td>
+                                <td style="align-content: center;">
+                                    <MudText Align=Align.Center>@entry.MaterialNG</MudText>
+                                </td>
+                                <td style="align-content: center;">
+                                    <MudText Align=Align.Center>@entry.TotalOk</MudText>
+                                </td>
+                                <td>
+                                    <MudText Align=Align.Center>@entry.PartDefect</MudText>
+                                </td>
+                                <td>
+                                    <MudText Align=Align.Center>@entry.RAN</MudText>
+                                </td>
+                                @*                                  <td>
+                <MudText>@entry.AreaDetected.Code</MudText>
+                </td>*@
+                                <td>
+                                    <MudText Align=Align.Center>@entry.Inspector</MudText>
+                                </td>
+                                <td>
+                                    <MudIconButton Color="Color.Info" Icon="@Icons.Material.Filled.Edit" OnClick="@(() => EditEntry(entry.Id))" />
+                                    <MudIconButton Color="Color.Error" Icon="@Icons.Material.Filled.Delete" OnClick="@(() => RemoveEntry(entry.Id))"/>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td>
+                                <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                            </td>
+                            <td>
+                                <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                            </td>
+                            <td>
+                                <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                            </td>
+                            <td>
+                                <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                            </td>
+                            <td>
+                                <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                            </td>
+                            <td>
+                                <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                            </td>
+                            <td>
+                                <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                            </td>
+                            <td>
+                                <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                            </td>
+                            <td>
+                                <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                            </td>
+                            <td>
+                                <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                            </td>
+                            <td>
+                                <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                            </td>
+                            <td>
+                                <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                            </td>
+                            <td>
+                                <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                            </td>
+                            <td>
+                                <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                            </td>
+                            <td>
+                                <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                            </td>
+                            <td>
+                                <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                            </td>
+                            @*<td>
+                <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                </td>*@
+                            <td>
+                                <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                            </td>
+                        </tr>
+                    }
+                    <tr>
+                        @*<td colspan="4" @onclick="newEntry" @onmouseover="MouseOver" @onmouseout="MouseOut" style="@(isHovered ? " background-color: #f0f0f0; cursor: pointer" : string.Empty)">
+                            <MudText Align=Align.Center Class="mt-4" Color="Color.Success"><b>Add New Entry</b></MudText>
+                        </td>*@
+                        <td colspan="4" style=" background-color: #f0f0f0;"></td>
+                        <td colspan="2" style="align-content: center; background: #045c72; color: white !important">
+                            <MudText Align=Align.Center Typo=Typo.h6 Class="mt-4"><b>Total</b></MudText>
+                        </td>
+                        <td style="align-content: center; background: #045c72; color: white !important">
+                            <MudText Align=Align.Center Class="mt-4">@totalEntries.PendingMat</MudText>
+                        </td>
+                        <td style="align-content: center; background: #045c72; color: white !important">
+                            <MudText Align=Align.Center Class="mt-4">@totalEntries.InspectedMaterial</MudText>
+                        </td>
+                        <td style="align-content: center; background: #045c72; color: white !important">
+                            <MudText Align=Align.Center Class="mt-4">@totalEntries.MaterialOk</MudText>
+                        </td>
+                        <td style="align-content: center; background: #045c72; color: white !important">
+                            <MudText Align=Align.Center Class="mt-4">@totalEntries.MaterialRW</MudText>
+                        </td>
+                        <td style="align-content: center; background: #045c72; color: white !important">
+                            <MudText Align=Align.Center Class="mt-4">@totalEntries.MaterialNG</MudText>
+                        </td>
+                        <td style="align-content: center; background: #045c72; color: white !important">
+                            <MudText Align=Align.Center Class="mt-4">@totalEntries.TotalOk</MudText>
+                        </td>
+                        <td colspan="3" style=" background-color: #f0f0f0;"></td>
+                    </tr>
+                    <tr @onclick="newEntry" @onmouseover="MouseOver" @onmouseout="MouseOut" style="@(isHovered ? " background-color: #f0f0f0; cursor: pointer" : string.Empty)">
+                        <td colspan="18">
+                            <MudText Align=Align.Center Class="mt-4" Color="Color.Success"><b>Add New Entry</b></MudText>
+                        </td>
+                    </tr>
+                </tbody>
+            </MudSimpleTable>
+        </MudItem>
+        <MudItem xs="12">
+            <MudButton Disabled=DisableSaveButton Class="mt-2 mr-1 ml-2" OnClick=confirmEdit Variant=Variant.Filled Color="Color.Info">
+                @if (DisableSaveButton)
+                {
+                    <MudText>Saving... </MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Save Changes</MudText>
+                }
+            </MudButton>
+            <MudButton Class="mt-2 mr-1 ml-1" Href="Sorting-Reports-Index" Variant=Variant.Outlined Color="Color.Error"><MudText>Cancel</MudText></MudButton>
+        </MudItem>
+    </MudGrid>
+
+    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForAdd" Options="options">
+        <TitleContent>
+            <MudGrid>
+                <MudIcon Class="mt-3 ml-3" Icon="@Icons.Material.Filled.ContentPasteSearch" Color="Color.Info" />
+                <MudSpacer />
+                <MudText Class="mt-3" Typo=Typo.h6 Align=Align.Center Color="Color.Info"><b>Part For Sorting Report Entry</b></MudText>
+                <MudSpacer />
+            </MudGrid>
+        </TitleContent>
+        <DialogContent>
+            <MudContainer Style="overflow-y: scroll; max-height: 70vh">
+                <MudSimpleTable Style="overflow-x: auto; height: 100%;padding: 1rem; border-radius: 15px" Bordered=true Class="ml-2 mr-2">
+                    <style>
+                        th, td {
+                            border: 1px solid #e0e0e0;
+                            align-content: center;
+                        }
+                    </style>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <MudText Align=Align.Center Color="Color.Info"><b>Part Number / Name:</b></MudText>
+                            </td>
+                            <td colspan="2">
+                                <BlazoredTypeahead @bind-Value=part SearchMethod="SearchParts" placeholder="Search by Part Number" PreventDefault="true" EnableDropDown="true" MaximumSuggestions="20">
+                                    <SelectedTemplate>@context.PartNumber / @context.PartDescription</SelectedTemplate>
+                                    <ResultTemplate>@context.PartNumber / @context.PartDescription</ResultTemplate>
+                                    <NotFoundTemplate>Sorry, there weren't any search results.</NotFoundTemplate>
+                                </BlazoredTypeahead>
+                            </td>
+                            <td>
+                                <MudText Align=Align.Center Color="Color.Info"><b>Supplier:</b></MudText>
+                            </td>
+                            <td colspan="2">
+                                @if (part.SupplierInfo != null)
+                                {
+                                    <MudText>@part.SupplierInfo.SupplierName</MudText>
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><MudText Color="Color.Info"><b>Material Receipt:</b></MudText></td>
+                            <td><MudText Color="Color.Info"><b>Inspection Begining:</b></MudText></td>
+                            <td><MudText Color="Color.Info"><b>Inspection Ending:</b></MudText></td>
+                            <td><MudText Color="Color.Info"><b>Material Delivery:</b></MudText></td>
+                            <td colspan="2"><MudText Align=Align.Center Color="Color.Info"><b>New / Rep:</b></MudText></td>
+                        </tr>
+                        <tr>
+                            <td><MudDatePicker Color="Color.Info" @bind-Date="reportEntry.DateRecived" /></td>
+                            <td><MudDatePicker Color="Color.Tertiary" @bind-Date="reportEntry.InspectionBegining" /></td>
+                            <td><MudDatePicker Color="Color.Warning" @bind-Date="reportEntry.InspectionEnding" /></td>
+                            <td><MudDatePicker Color="Color.Secondary" @bind-Date="reportEntry.DateDeliverd" /></td>
+                            <td colspan="2" style="justify-content: center; align-items: center;">
+                                @*<MudSwitch @bind-Checked="@reportEntry.Repetition" Color="Color.Warning" UnCheckedColor="Color.Success" />*@
+                                <MudRadioGroup Style="justify-content: center; align-items: center;" T="bool" @bind-SelectedOption="@reportEntry.Repetition">
+                                    <MudRadio Option="false" Color="Color.Info" UnCheckedColor="Color.Default" Dense="true">New</MudRadio>
+                                    <MudRadio Option="true" Color="Color.Info" UnCheckedColor="Color.Default" Dense="false">Repetition</MudRadio>
+                                </MudRadioGroup>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="6"><MudText Align=Align.Center Color="Color.Info"><b>Material Quantity</b></MudText></td>
+                        </tr>
+                        <tr>
+                            <td><MudText Color="Color.Info"><b>Received</b></MudText></td>
+                            <td><MudText Color="Color.Info"><b>Sorted</b></MudText></td>
+                            <td><MudText Color="Color.Info"><b>Ok</b></MudText></td>
+                            <td><MudText Color="Color.Info"><b>Rework</b></MudText></td>
+                            <td><MudText Color="Color.Info"><b>Rejected</b></MudText></td>
+                            <td><MudText Color="Color.Info"><b>Accepted</b></MudText></td>
+
+                        </tr>
+                        <tr>
+                            <td><MudNumericField Value="reportEntry.PendingMat" Variant="Variant.Text" Min="0" ValueChanged="EventCallback.Factory.Create<decimal>(this, PendingMaterialChanged)" /></td>
+                            <td><MudNumericField Value="reportEntry.InspectedMaterial" Error=InspectedMaterialError Variant="Variant.Text" ValueChanged="EventCallback.Factory.Create<decimal>(this, TotalInspectedChanged)" /></td>
+                            <td><MudNumericField Value="reportEntry.MaterialOk" Variant="Variant.Text" Min="0" ValueChanged="EventCallback.Factory.Create<decimal>(this, MaterialOkChanged)" /></td>
+                            <td><MudNumericField Value="reportEntry.MaterialRW" Variant="Variant.Text" Min="0" ValueChanged="EventCallback.Factory.Create<decimal>(this, MaterialRWChanged)" /></td>
+                            <td><MudNumericField HideSpinButtons=true Value="reportEntry.MaterialNG" Variant="Variant.Text" Error=NGMaterialError Disabled=true /></td>
+                            <td><MudNumericField HideSpinButtons=true Value="reportEntry.TotalOk" Variant="Variant.Text" Disabled=true /></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2">
+                                <MudGrid>
+                                    <MudText Class="mt-4 ml-2" Align=Align.Center Color="Color.Info"><b>Defect deteced</b></MudText>
+                                    <MudSpacer />
+                                    <MudIconButton Color="Color.Success" Icon="@Icons.Material.Filled.Add" OnClick="OpenMakeADefect" />
+                                </MudGrid>
+                            </td>
+                            <td colspan="2"><MudText Color="Color.Info"><b>RAN</b></MudText></td>
+                            @*<td colspan="2"><MudText Color="Color.Info"><b>Inspection Area</b></MudText></td>*@
+                            <td colspan="2"><MudText Color="Color.Info"><b>Inspector</b></MudText></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2">
+                                <MudSelect T="int" @bind-Value=defectId Dense=true AdornmentIcon="@Icons.Material.Filled.ArrowDropDown" AdornmentColor="Color.Info" SelectedValuesChanged="setDefects"
+                                           Error=DefectError Immediate="true" Label="Supplier Name" Validation="ValidateSelection">
+                                    <MudSelectItem Disabled=true Value="0">Select...</MudSelectItem>
+                                    @foreach (var defect in defects)
+                                    {
+                                        <MudSelectItem Value=defect.DefectID>@defect.Description</MudSelectItem>
+                                    }
+                                </MudSelect>
+                            </td>
+                            <td colspan="2"><MudTextField @bind-Value="reportEntry.RAN" Error=RanError For="@(() => reportEntry.RAN)" Immediate="true" Validation="ValidateNotEmpty" /></td>
+                            @*<td colspan="2">
+                        <MudSelect T="int" @bind-Value=areaId Dense=true AdornmentIcon="@Icons.Material.Filled.ArrowDropDown" AdornmentColor="Color.Info" SelectedValuesChanged="setArea"
+                        Error=AreaError Immediate="true" Label="Supplier Name" Validation="ValidateSelection">
+                        <MudSelectItem Disabled=true Value="0">Select...</MudSelectItem>
+                        @foreach (var area in areas)
+                        {
+                        <MudSelectItem Value=area.AreaID>@area.Description</MudSelectItem>
+                        }
+                        </MudSelect>
+                        </td>*@
+                            <td colspan="2"><MudTextField @bind-Value="reportEntry.Inspector" Error=InspectorError For="@(() => reportEntry.Inspector)" Immediate="true" Validation="ValidateNotEmpty" /></td>
+                        </tr>
+                    </tbody>
+                </MudSimpleTable>
+            </MudContainer>
+        </DialogContent>
+        <DialogActions>
+            <MudButton Color="Color.Error" OnClick="Close" Variant="Variant.Text"><MudText>Cancel</MudText></MudButton>
+            <MudButton Disabled=DisabledEntry Color="Color.Info" OnClick=@(() => confirmationAdd()) Variant="Variant.Filled">
+                @if (DisabledEntry)
+                {
+                    <MudText>Saving... </MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>@buttonText</MudText>
+                }
+            </MudButton>
+        </DialogActions>
+    </MudDialog>
+}
+else
+{
+    <MudProgressLinear Color="Color.Info" Indeterminate="true" Class="my-7" Striped="true" Size="Size.Large" />
+
+    <MudItem xs="12">
+        <MudAlert Severity="Severity.Info" ContentAlignment="HorizontalAlignment.Center">To see the Sorting Report Form, first select a Company</MudAlert>
+    </MudItem>
+
+    <MudItem xs="12">
+        <MudSimpleTable Style="overflow-x: auto; height: 100%;padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px" Bordered=true Class="mt-2 mb-2">
+            <tbody>
+                <tr>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2">
+                        <MudSkeleton Width="90%" Animation="Animation.Wave" />
+                    </td>
+                    <td colspan="7">
+                        <MudSkeleton Width="100%" Animation="Animation.Wave" />
+                    </td>
+                </tr>
+            </tbody>
+        </MudSimpleTable>
+    </MudItem>
+    <MudItem xs="12">
+        <MudSimpleTable Style="overflow-x: auto; height: 100%;padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px" Bordered=true Class="mt-2 mb-2">
+            <style>
+                th, td {
+                    border: 1px solid #e0e0e0;
+                    align-content: center;
+                }
+            </style>
+            <thead>
+                <tr>
+                    <th rowspan="2">
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </th>
+                    <th rowspan="2">
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </th>
+                    <th rowspan="2">
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </th>
+                    <th rowspan="2">
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </th>
+                    <th rowspan="2">
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </th>
+                    <th rowspan="2">
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </th>
+                    <th rowspan="2">
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </th>
+                    <th rowspan="2">
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </th>
+                    <th colspan="6">
+                        <MudSkeleton Width="100%" Animation="Animation.Wave" />
+                    </th>
+                    <th rowspan="2">
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </th>
+                    <th rowspan="2">
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </th>
+                    @*<th rowspan="2">
+                <MudText Align=Align.Center Class="mt-4" Color="Color.Info"><b>Inspection Area</b></MudText>
+                </th>*@
+                    <th rowspan="2">
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </th>
+                </tr>
+                <tr>
+                    <th>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </th>
+                    <th>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </th>
+                    <th>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </th>
+                    <th>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </th>
+                    <th>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </th>
+                    <th>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    @*<td>
+                <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                </td>*@
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                </tr>
+                <tr>
+                    @*<td colspan="4" @onclick="newEntry" @onmouseover="MouseOver" @onmouseout="MouseOut" style="@(isHovered ? " background-color: #f0f0f0; cursor: pointer" : string.Empty)">
+                <MudText Align=Align.Center Class="mt-4" Color="Color.Success"><b>Add New Entry</b></MudText>
+                </td>*@
+                    <td colspan="6" style=" background-color: #f0f0f0;"></td>
+                    <td colspan="2">
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td>
+                        <MudSkeleton Width="70%" Animation="Animation.Wave" />
+                    </td>
+                    <td colspan="3" style=" background-color: #f0f0f0;"></td>
+                </tr>
+                <tr @onmouseover="MouseOver" @onmouseout="MouseOut" style="@(isHovered ? " background-color: #f0f0f0; cursor: pointer" : string.Empty)">
+                    <th colspan="18">
+                        <MudSkeleton Width="100%" Animation="Animation.Wave" />
+                    </th>
+                </tr>
+            </tbody>
+        </MudSimpleTable>
+    </MudItem>
+}
+
+@code {
+    private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
+    {
+        new BreadcrumbItem("Home", href: "#"),
+        new BreadcrumbItem("Sorting Reports", href: "/Sorting-Reports-Index"),
+        new BreadcrumbItem("Sorting Report Edit", href: "/edit-orting-report-form/item", disabled: true),
+    };
+
+    [Parameter] public int reportID { get; set; }
+
+    private SortReport sortReport { get; set; } = new SortReport();
+    private ReportEntry reportEntry = new ReportEntry();
+    private ReportEntry totalEntries { get; set; } = new ReportEntry();
+    private ReportEntry editedEntry { get; set; } = new ReportEntry();
+    private Models.Users loged { get; set; } = new Models.Users();
+    private Models.PartMaster part { get; set; } = new Models.PartMaster();
+    private Models.PartMaster firstPart { get; set; } = new Models.PartMaster();
+    private Models.Company company { get; set; } = new Models.Company();
+
+    private List<Models.Supplier> suppliers { get; set; }
+    private List<Models.Users> users { get; set; }
+    private List<Models.Users> pqas { get; set; }
+    private List<Models.Company> companies { get; set; }
+    private List<Models.Areas> areas { get; set; }
+    private List<Models.DefectsCategory> defects { get; set; }
+
+    private bool dataloaded = false;
+    private bool exist = false;
+    private bool DisabledEntry = false;
+
+    private int suppId = 0;
+    private int userId = 0;
+    private int areaId = 0;
+    private int defectId = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await loadData();
+        dataloaded = true;
+    }
+
+    private async Task loadData()
+    {
+        loged = await LocalStorage.GetItemAsync<Models.Users>("User");
+        suppliers = await SupplierService.GetSuppliers();
+        users = await UserService.GetUsers();
+        companies = await CompanyService.GetCompanies();
+        areas = await AreaService.GetAreas();
+        defects = await DefectsService.GetDefects();
+
+        sortReport = await SortReportService.GetSortReportByID(reportID);
+
+        foreach (var entry in sortReport.ReportEntries)
+        {
+            totalEntries.PendingMat = totalEntries.PendingMat + entry.PendingMat;
+            totalEntries.InspectedMaterial = totalEntries.InspectedMaterial + entry.InspectedMaterial;
+            totalEntries.MaterialOk = totalEntries.MaterialOk + entry.MaterialOk;
+            totalEntries.MaterialRW = totalEntries.MaterialRW + entry.MaterialRW;
+            totalEntries.MaterialNG = totalEntries.MaterialNG + entry.MaterialNG;
+            totalEntries.TotalOk = totalEntries.TotalOk + entry.TotalOk;
+        }
+
+        if(sortReport.ReportEntries.Count > 0)
+        {
+            firstPart = await PartService.GetPartByPartNumber(sortReport.ReportEntries.FirstOrDefault().PartNumber);
+        }
+
+        if(sortReport.PQAStaff != null)
+        {
+            userId = sortReport.PQAStaff.UserID;
+        }
+        if(sortReport.Supplier != null)
+        {
+            suppId = sortReport.Supplier.SupplierID;
+        }
+
+        company = await CompanyService.GetCompanyByName(sortReport.SortingCompany);
+    }
+
+    private async Task<IEnumerable<Models.PartMaster>> SearchParts(string search)
+    {
+        int? sID = null;
+        if (firstPart.SupplierInfo != null)
+        {
+            sID = firstPart.SupplierInfo.SupplierID;
+        }
+        var response = await PartService.GetParts(1, 20, null, null, search, sID, company.CompanyID);
+        return response.Parts;
+    }
+
+    private async void setValues(Models.PartMaster? part)
+    {
+        if (part != null)
+        {
+            reportEntry.PartNumber = part.PartNumber;
+            reportEntry.PartName = part.PartDescription;
+        }
+    }
+
+    private async Task TotalInspectedChanged(decimal newValue)
+    {
+        reportEntry.InspectedMaterial = (int)newValue;
+        InspectedMaterialError = false;
+        await UpdateNG();
+    }
+
+    private async Task MaterialOkChanged(decimal newValue)
+    {
+        reportEntry.MaterialOk = (int)newValue;
+        await UpdateTotalOk();
+        await UpdateNG();
+    }
+
+    private async Task UpdateNG()
+    {
+        reportEntry.MaterialNG = reportEntry.InspectedMaterial - reportEntry.MaterialOk - reportEntry.MaterialRW;
+        if (reportEntry.MaterialNG < 0)
+        {
+            NGMaterialError = true;
+        }
+        else
+        {
+            NGMaterialError = false;
+        }
+    }
+    private async Task MaterialRWChanged(decimal newValue)
+    {
+        reportEntry.MaterialRW = (int)newValue;
+        await UpdateTotalOk();
+        await UpdateNG();
+    }
+
+    private async Task PendingMaterialChanged(decimal newValue)
+    {
+        reportEntry.PendingMat = (int)newValue;
+    }
+
+    private async Task UpdateTotalOk()
+    {
+        reportEntry.TotalOk = reportEntry.MaterialOk + reportEntry.MaterialRW;
+    }
+
+    private DialogOptions options = new DialogOptions() { FullWidth = true, MaxWidth = MaxWidth.Large, CloseButton = true };
+    private bool visibleForAdd = false;
+    private string buttonText;
+
+    private void newEntry()
+    {
+        visibleForAdd = true;
+        buttonText = "Add Entry";
+        reportEntry = new ReportEntry();
+        part = new Models.PartMaster();
+        areaId = 0;
+        DisabledEntry = false;
+    }
+
+    private bool isHovered = false;
+
+    private void MouseOver()
+    {
+        isHovered = true;
+    }
+
+    private void MouseOut()
+    {
+        isHovered = false;
+    }
+
+    private async void setUser() => sortReport.PQAStaff = users.FirstOrDefault(a => a.UserID == userId);
+    private async void setDefects() => reportEntry.PartDefect = defects.FirstOrDefault(a => a.DefectID == defectId).Description;
+
+    private bool ValidateSelection(int value)
+    {
+        if (value == 0)
+        {
+            return false;
+        }
+        return true;
+    }
+
+    private bool ValidateNotEmpty(string value)
+    {
+        return !string.IsNullOrWhiteSpace(value);
+    }
+
+    void Close()
+    {
+        isEditing = false;
+        visibleForAdd = false;
+        reportEntry = new ReportEntry();
+        part = new Models.PartMaster();
+        areaId = 0;
+        defectId = 0;
+        DisabledEntry = false;
+    }
+
+    private async Task confirmationAdd()
+    {
+        DialogOptions options2 = new DialogOptions() { CloseOnEscapeKey = true, CloseButton = true };
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", "Are you sure you want to save this entry?");
+        parameters.Add("ButtonText", "Add");
+
+        var dialog = await DialogService.ShowAsync<Confirmation>("Save Entry", parameters, options2);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            addEntry(reportEntry);
+        }
+    }
+
+    private bool PartError = false;
+    private bool DefectError = false;
+    private bool RanError = false;
+    private bool AreaError = false;
+    private bool InspectorError = false;
+    private bool InspectedMaterialError = false;
+    private bool NGMaterialError = false;
+
+    private bool FullValidation(ReportEntry reportEntry)
+    {
+        int errors = 0;
+        if (part == null)
+        {
+            PartError = true;
+            errors++;
+            SnackbarService.Add("The part selection is empty, verify the information and try again", Severity.Error);
+        }
+        if (reportEntry.PartDefect == null || reportEntry.PartDefect == string.Empty)
+        {
+            DefectError = true;
+            errors++;
+            SnackbarService.Add("The part defect field is empty, verify the information and try again", Severity.Error);
+        }
+        if (reportEntry.RAN == null || reportEntry.RAN == string.Empty)
+        {
+            RanError = true;
+            errors++;
+            SnackbarService.Add("The RAN field is empty, verify the information and try again", Severity.Error);
+        }
+        //if (reportEntry.AreaDetected == null)
+        //{
+        //    AreaError = true;
+        //    errors++;
+        //    SnackbarService.Add("The Area field has a wrong selection, verify the information and try again", Severity.Error);
+        //}
+        if (reportEntry.Inspector == null || reportEntry.Inspector == string.Empty)
+        {
+            InspectorError = true;
+            errors++;
+            SnackbarService.Add("The Inspector field is empty, verify the information and try again", Severity.Error);
+        }
+        if (reportEntry.InspectedMaterial != (reportEntry.MaterialOk + reportEntry.MaterialNG + reportEntry.MaterialRW))
+        {
+            InspectedMaterialError = true;
+            errors++;
+            SnackbarService.Add("The Total inspected material doesn't match with the quantities added, verify the information and try again", Severity.Error);
+        }
+        if (reportEntry.MaterialNG < 0)
+        {
+            NGMaterialError = true;
+            errors++;
+            SnackbarService.Add("The Rejected quantity can't be negative, verify the information and try again", Severity.Error);
+        }
+        if (errors == 0)
+        {
+            PartError = false;
+            DefectError = false;
+            RanError = false;
+            AreaError = false;
+            InspectorError = false;
+            InspectedMaterialError = false;
+            return true;
+        }
+        else
+        {
+            return false;
+            DisabledEntry = true;
+        }
+    }
+
+    public async Task addEntry(ReportEntry reportEntry)
+    {
+        if (FullValidation(reportEntry))
+        {
+            exist = false;
+            DisabledEntry = true;
+            int reportDupliedPosition = -1;
+            if (sortReport.ReportEntries == null)
+            {
+                sortReport.ReportEntries = new List<ReportEntry>();
+            }
+            if (totalEntries == null)
+            {
+                totalEntries = new ReportEntry();
+            }
+            ReportEntry entry = new ReportEntry
+                {
+                    PartNumber = part.PartNumber,
+                    PartName = part.PartDescription,
+                    DateRecived = reportEntry.DateRecived,
+                    InspectionBegining = reportEntry.InspectionBegining,
+                    InspectionEnding = reportEntry.InspectionEnding,
+                    DateDeliverd = reportEntry.DateDeliverd,
+                    Repetition = reportEntry.Repetition,
+                    InspectedMaterial = reportEntry.InspectedMaterial,
+                    MaterialOk = reportEntry.MaterialOk,
+                    MaterialNG = reportEntry.MaterialNG,
+                    MaterialRW = reportEntry.MaterialRW,
+                    PendingMat = reportEntry.PendingMat,
+                    TotalOk = reportEntry.TotalOk,
+                    PartDefect = reportEntry.PartDefect,
+                    RAN = reportEntry.RAN,
+                    //AreaDetected = reportEntry.AreaDetected,
+                    Inspector = reportEntry.Inspector
+                };
+            if (sortReport.ReportEntries.Count == 0)
+            {
+                sortReport.ReportEntries.Add(entry);
+                SnackbarService.Add("Entry Added", Severity.Success);
+                firstPart = part;
+
+                sortReport.ControlNumber = sortReport.ControlNumber + part.Model.Code.FirstOrDefault() + sortReport.Date.ToString("yyMM");
+
+                totalEntries.PendingMat = totalEntries.PendingMat + entry.PendingMat;
+                totalEntries.InspectedMaterial = totalEntries.InspectedMaterial + entry.InspectedMaterial;
+                totalEntries.MaterialOk = totalEntries.MaterialOk + entry.MaterialOk;
+                totalEntries.MaterialNG = totalEntries.MaterialNG + entry.MaterialNG;
+                totalEntries.MaterialRW = totalEntries.MaterialRW + entry.MaterialRW;
+                totalEntries.TotalOk = totalEntries.TotalOk + entry.TotalOk;
+
+                if (part.CompasStaff != null)
+                {
+                    sortReport.PQAStaff = part.CompasStaff;
+                }
+                sortReport.Supplier = part.SupplierInfo;
+            }
+            else
+            {
+                foreach (var part in sortReport.ReportEntries)
+                {
+                    if (part.PartNumber == entry.PartNumber)
+                    {
+                        if (!isEditing)
+                        {
+                            SnackbarService.Add(@<h3><b>The Part -@entry.PartNumber- was already added</b></h3>, Severity.Warning);
+                        }
+                        else
+                        {
+                            reportDupliedPosition = sortReport.ReportEntries.IndexOf(part);
+
+                            totalEntries.PendingMat = totalEntries.PendingMat - editedEntry.PendingMat;
+                            totalEntries.InspectedMaterial = totalEntries.InspectedMaterial - editedEntry.InspectedMaterial;
+                            totalEntries.MaterialOk = totalEntries.MaterialOk - editedEntry.MaterialOk;
+                            totalEntries.MaterialNG = totalEntries.MaterialNG - editedEntry.MaterialNG;
+                            totalEntries.MaterialRW = totalEntries.MaterialRW - editedEntry.MaterialRW;
+                            totalEntries.TotalOk = totalEntries.TotalOk - editedEntry.TotalOk;
+
+                            if (reportDupliedPosition != -1)
+                            {
+                                if (reportDupliedPosition >= 0 && reportDupliedPosition < sortReport.ReportEntries.Count)
+                                {
+                                    sortReport.ReportEntries[reportDupliedPosition] = entry;
+
+                                    totalEntries.PendingMat = totalEntries.PendingMat + entry.PendingMat;
+                                    totalEntries.InspectedMaterial = totalEntries.InspectedMaterial + entry.InspectedMaterial;
+                                    totalEntries.MaterialOk = totalEntries.MaterialOk + entry.MaterialOk;
+                                    totalEntries.MaterialNG = totalEntries.MaterialNG + entry.MaterialNG;
+                                    totalEntries.MaterialRW = totalEntries.MaterialRW + entry.MaterialRW;
+                                    totalEntries.TotalOk = totalEntries.TotalOk + entry.TotalOk;
+                                }
+                                else
+                                {
+                                    SnackbarService.Add("There was an error trying to edit the part", Severity.Error);
+                                }
+                            }
+                        }
+                        exist = true;
+                        break;
+                    }
+                }
+                if (!exist)
+                {
+                    sortReport.ReportEntries.Add(entry);
+                    totalEntries.PendingMat = totalEntries.PendingMat + entry.PendingMat;
+                    totalEntries.InspectedMaterial = totalEntries.InspectedMaterial + entry.InspectedMaterial;
+                    totalEntries.MaterialOk = totalEntries.MaterialOk + entry.MaterialOk;
+                    totalEntries.MaterialNG = totalEntries.MaterialNG + entry.MaterialNG;
+                    totalEntries.MaterialRW = totalEntries.MaterialRW + entry.MaterialRW;
+                    totalEntries.TotalOk = totalEntries.TotalOk + entry.TotalOk;
+                    SnackbarService.Add("Entry Added", Severity.Success);
+                }
+            }
+            reportEntry = new ReportEntry();
+            part = new Models.PartMaster();
+            DisabledEntry = false;
+            StateHasChanged();
+            Close();
+        }
+    }
+
+    private async void OpenMakeADefect()
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("Save", RelateDefect);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        var dialog = DialogService.Show<DefectsCategory.DefectsForm>("Create a Defect Category", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+    }
+
+    private void RelateDefect(Models.DefectsCategory defect)
+    {
+        defects.Add(defect);
+        StateHasChanged();
+
+        reportEntry.PartDefect = defect.Description;
+        DefectError = false;
+        defectId = defect.DefectID;
+
+        StateHasChanged();
+    }
+
+    private bool PQAError = false;
+    private bool SortReasonError = false;
+    private bool GroupError = false;
+    private bool InspectionError = false;
+
+    private async Task<bool> validateReport()
+    {
+        int errors = 0;
+        if (sortReport.PQAStaff == null)
+        {
+            errors++;
+            SnackbarService.Add("The PQA Responsible is empty, verify the information and try again", Severity.Warning);
+        }
+        if (sortReport.SortingMotive == 0)
+        {
+            errors++;
+            SnackbarService.Add("The Sort Reason is empty, verify the information and try again", Severity.Warning);
+        }
+        if (sortReport.Grupo == null || sortReport.Grupo == string.Empty)
+        {
+            errors++;
+            SnackbarService.Add("The Group is empty, verify the information and try again", Severity.Warning);
+        }
+        if (sortReport.InspectionReason == null || sortReport.InspectionReason == string.Empty)
+        {
+            errors++;
+            SnackbarService.Add("The Inspection Reason is empty, verify the information and try again", Severity.Warning);
+        }
+        if (sortReport.ReportEntries == null || sortReport.ReportEntries.Count == 0)
+        {
+            errors++;
+            SnackbarService.Add("You Need at least a Part to create, verify the information and try again", Severity.Warning);
+        }
+        if (errors != 0)
+        {
+            PQAError = true;
+            SortReasonError = true;
+            GroupError = true;
+            InspectionError = true;
+            return false;
+        }
+        else
+        {
+            return true;
+        }
+    }
+
+    private async Task confirmEdit ()
+    {
+        DialogOptions options2 = new DialogOptions() { CloseOnEscapeKey = true, CloseButton = true };
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", "WARNING: By saving the changes you won't be able to restore them later. Are you sure you want to save them?");
+        parameters.Add("ButtonText", "Save");
+
+        var dialog = await DialogService.ShowAsync<Confirmation>("Edit Sorting Report", parameters, options2);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            EditSortReport();
+        }
+    }
+
+    private bool DisableSaveButton = false;
+
+    private async Task EditSortReport()
+    {
+        DisableSaveButton = true;
+        if (await validateReport())
+        {
+            int resultID = await SortReportService.EditSortReport(sortReport);
+            if (resultID == 404 || resultID == -1)
+            {
+                SnackbarService.Add("The Edition failed, please try again later or contact your supervisor", Severity.Error);
+            }
+            else
+            {
+                SortReport report = new SortReport();
+                report = await SortReportService.GetSortReportByID(resultID);
+                SnackbarService.Add($"The Report with Control Number {report.ControlNumber} was edited Succesfully", Severity.Success);
+                NavManager.NavigateTo("Sorting-Reports-Index");
+            }
+        }
+        DisableSaveButton = false;
+    }
+
+    private async Task RemoveEntry(int id)
+    {
+        DialogOptions options2 = new DialogOptions() { CloseOnEscapeKey = true, CloseButton = true };
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", "Are you sure you want to remove this entry?");
+        parameters.Add("ButtonText", "Remove");
+        parameters.Add("Color", Color.Error);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>("Remove Entry", parameters, options2);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            if(sortReport.ReportEntries.Count <= 1)
+            {
+                SnackbarService.Add("You can't do this, you need at least a part. Please try edit or add another before delete this", Severity.Warning);
+            }
+            else
+            {
+                sortReport.ReportEntries.Remove(sortReport.ReportEntries.FirstOrDefault(r => r.Id == id));                
+            }
+        }
+    }
+
+    private bool isEditing = false;
+
+    private async Task EditEntry(int id)
+    {
+        isEditing = true;
+        buttonText = "Edit Entry";
+        reportEntry = sortReport.ReportEntries.FirstOrDefault(r => r.Id == id);
+
+        editedEntry.PendingMat = reportEntry.PendingMat;
+        editedEntry.InspectedMaterial = reportEntry.InspectedMaterial;
+        editedEntry.MaterialOk = reportEntry.MaterialOk;
+        editedEntry.MaterialRW = reportEntry.MaterialRW;
+        editedEntry.MaterialNG = reportEntry.MaterialNG;
+        editedEntry.TotalOk = reportEntry.TotalOk;
+
+        Models.DefectsCategory defect = await DefectsService.GetDefectsByDescription(reportEntry.PartDefect);
+        if (defect != null)
+        {
+            defectId = defect.DefectID;
+        }
+        part = await PartService.GetPartByPartNumber(reportEntry.PartNumber);
+        setValues(part);
+        areaId = 0;
+        DisabledEntry = false;
+        visibleForAdd = true;
+    }
+}

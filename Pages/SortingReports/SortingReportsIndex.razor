@@ -1,0 +1,425 @@
+﻿@page "/Sorting-Reports-Index"
+@using DigitalPIR.Client.Data_Models
+@inject ISortReportsService SortReportService
+@inject IPIRService PirService
+@inject INGTicketService TicketService
+@inject ICompanyService CompanyService
+@inject IPartsService PartService
+@inject IModelsService ModelService
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+@inject NavigationManager NavManager
+
+<PageTitle>Digital PIR | Sorting Reports</PageTitle>
+<MudBreadcrumbs Items="_links">
+    <ItemTemplate Context="item">
+        <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
+    </ItemTemplate>
+</MudBreadcrumbs>
+
+@if (dataloaded)
+{
+    <MudTable Items="@sortReports" Dense=true Striped=true SortLabel="Sort By" Filter="new Func<SortReport,bool>(FilterFunc1)" Class="styled-table">
+        <ToolBarContent>
+            <MudGrid>
+                <MudItem xs="12">
+                    <MudGrid>
+                        <MudSpacer />
+                        <MudText Class="mt-7" Typo="Typo.h6">Sorting Reports</MudText>
+                        <MudSpacer />
+                    </MudGrid>
+                </MudItem>
+                <MudItem xs="12">
+                    <MudGrid>
+                        <MudSpacer />
+                        <MudTextField @bind-Value="searchString1" Placeholder="Search" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0"></MudTextField>
+                        <MudSpacer />
+                        <MudButton Class="mt-4" Variant="Variant.Text" Color="Color.Tertiary" StartIcon="@Icons.Material.Filled.AddCircleOutline" Href="Sorting-report-form">Create</MudButton>
+                    </MudGrid>
+                </MudItem>
+            </MudGrid>
+        </ToolBarContent>
+        <HeaderContent>
+            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<SortReport, object>(x=>x?.ControlNumber)"><b style="color: white">Control Number</b></MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<SortReport, object>(x=>x?.Date)"><b style="color: white">Date</b></MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<SortReport, object>(x=>x?.SupplierStaffName)"><b style="color: white">Supplier</b></MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<SortReport, object>(x=>x?.PQAStaff)"><b style="color: white">PQA Staff</b></MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<SortReport, object>(x=>x?.PQAStaff)"><b style="color: white">Sorting Reason</b></MudTableSortLabel></MudTh>
+            <MudTh><b style="color: white">PIR</b></MudTh>
+            <MudTh><b style="color: white">NG Ticket</b></MudTh>
+            <MudTh>Actions</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            @if (sortReports == null)
+            {
+                <MudTd><MudSkeleton Width="70%" Animation="Animation.Wave" /></MudTd>
+                <MudTd><MudSkeleton Width="70%" Animation="Animation.Wave" /></MudTd>
+                <MudTd><MudSkeleton Width="70%" Animation="Animation.Wave" /></MudTd>
+                <MudTd><MudSkeleton Width="70%" Animation="Animation.Wave" /></MudTd>
+                <MudTd><MudSkeleton Width="70%" Animation="Animation.Wave" /></MudTd>
+                <MudTd><MudSkeleton Width="70%" Animation="Animation.Wave" /></MudTd>
+                <MudTd><MudSkeleton Width="70%" Animation="Animation.Wave" /></MudTd>
+                <MudTd><MudSkeleton Width="70%" Animation="Animation.Wave" /></MudTd>
+            }
+            else if (sortReports.Count == 0)
+            {
+                <MudText Typo="Typo.h6">No Sorting Reports Found</MudText>
+            }
+            else
+            {
+                <MudTd>@context.ControlNumber</MudTd>
+                <MudTd>@context.Date</MudTd>
+                <MudTd>@context.Supplier.SupplierName</MudTd>
+                <MudTd>@context.PQAStaff.DisplayName</MudTd>
+                <MudTd>
+                    @switch (context.SortingMotive)
+                    {
+                        case 1: <MudText>C-aves</MudText> break;
+                        case 2: <MudText>CAT</MudText> break;
+                        case 3: <MudText>Carry Back</MudText> break;
+                        case 4: <MudText>Incoming</MudText> break;
+                        default: <MudText>Error</MudText> break;
+                    }
+                </MudTd>
+                <MudTd>
+                    @if (context.PIR != null)
+                    {
+                        <MudText>@context.PIR.ControlNumber</MudText>
+                    }
+                    else
+                    {
+                        <MudText>No Relation</MudText>
+                    }
+                </MudTd>
+                <MudTd>
+                    @if (context.NGTicket != null)
+                    {
+                        <MudText>@context.NGTicket.Part</MudText>
+                    }
+                    else
+                    {
+                        <MudText>No Relation</MudText>
+                    }
+                </MudTd>
+                <MudTd>
+                    <MudMenu Size="Size.Small" StartIcon="@Icons.Material.Filled.Construction" Variant="Variant.Outlined" Color="Color.Primary" EndIcon="@Icons.Material.Filled.ExpandMore" Dense=true>
+                        <MudMenuItem Class="mr-2" Icon="@Icons.Material.Filled.Info" IconColor="Color.Default" @onclick=@(() => ReportInfo(context.ReporttID)) @ontouchstart=@(() => ReportInfo(context.ReporttID))>Full Report</MudMenuItem>
+                        <MudMenuItem Class="mr-2" Icon="@Icons.Material.Filled.JoinLeft" IconColor="Color.Tertiary" @onclick=@(() => MakeRelation(context.ReporttID)) @ontouchstart=@(() => MakeRelation(context.ReporttID))>Relate PIR / NG Ticket</MudMenuItem>
+                        <MudMenuItem Class="mr-2" Icon="@Icons.Material.Filled.Edit" IconColor="Color.Info" @onclick=@(() => EditReport(context.ReporttID)) @ontouchstart=@(() => EditReport(context.ReporttID))>Edit</MudMenuItem>
+                        <MudMenuItem Class="mr-2" Icon="@Icons.Material.Filled.Delete" IconColor="Color.Error" @onclick=@(() => LogicDelete(context.ReporttID)) @ontouchstart=@(() => LogicDelete(context.ReporttID))>Delete</MudMenuItem>
+                    </MudMenu>
+                </MudTd>
+             }
+        </RowTemplate>
+        <PagerContent>
+            <MudTablePager />
+        </PagerContent>
+    </MudTable>
+
+    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForRelate" Options="dialogOptions">
+        <TitleContent>
+            <MudSpacer />
+            <MudText Typo=Typo.h6 Align=Align.Center Color="Color.Info"><b>Make Relation</b></MudText>
+            <MudSpacer />
+        </TitleContent>
+        <DialogContent>
+            <MudText Align="Align.Center">Select The type of Relation</MudText>
+            <MudRadioGroup @bind-SelectedOption=typo Style="text-align: center">
+                <MudRadio Color=Color.Info Option="1" UnCheckedColor="Color.Default" Dense="true">PIR</MudRadio>
+                <MudRadio Color=Color.Info Option="2" UnCheckedColor="Color.Default" Dense="true">NG Ticket</MudRadio>
+            </MudRadioGroup>
+            @if(typo == 1)
+            {
+                <MudText><b>Select a PIR for this Ticket</b></MudText>
+                <BlazoredTypeahead SearchMethod="SearchPIRS" @bind-Value="@ctrlNumber" placeholder="Search by Control Number" PreventDefault="true">
+                    <SelectedTemplate Context="selpir">@selpir</SelectedTemplate>
+                    <ResultTemplate Context="result">@result</ResultTemplate>
+                    <NotFoundTemplate Context="huh">
+                        Sorry, there weren't any search results.
+                    </NotFoundTemplate>
+                </BlazoredTypeahead>
+            }
+            else if(typo == 2)
+            {
+                <MudText><b>Select a Ticket for this PIR</b></MudText>
+                <BlazoredTypeahead SearchMethod="SearchTickets" @bind-Value="@tkt" placeholder="Search: Part / MadeBy" PreventDefault="true">
+                    <SelectedTemplate Context="selpir">
+                        @selpir.Part
+                        @if (selpir.MadeBy != null)
+                        {
+                            @($" / {selpir.MadeBy.DisplayName}")
+                        }
+                    </SelectedTemplate>
+                    <ResultTemplate Context="result">
+                        @result.Part
+                        @if (result.MadeBy != null)
+                        {
+                            @($" / {result.MadeBy.DisplayName}")
+                        }
+                    </ResultTemplate>
+                    <NotFoundTemplate Context="huh">
+                        Sorry, there weren't any search results.
+                    </NotFoundTemplate>
+                </BlazoredTypeahead>
+            }
+        </DialogContent>
+        <DialogActions>
+            <MudButton OnClick="Close"><MudText>Cancel</MudText></MudButton>
+            <MudButton Disabled=relateDisabled OnClick="Relate" Color="Color.Info" Variant="Variant.Filled">
+                @if (relateDisabled)
+                {
+                    <MudText>Saving... </MudText>
+                }
+                else
+                {
+                    <MudText>Relate</MudText>
+                }
+            </MudButton>
+        </DialogActions>
+    </MudDialog>
+
+}
+else
+{
+    <MudProgressLinear Color="Color.Info" Indeterminate="true" Class="my-7" Striped="true" Size="Size.Large" />
+}
+
+@code {
+    private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
+    {
+        new BreadcrumbItem("Home", href: "#"),
+        new BreadcrumbItem("Sorting Reports", href: "/Sorring-Reports-Index", disabled: true)
+    };
+
+    private List<SortReport> sortReports { get; set; } = new List<SortReport>();
+
+    private DTOs.NgTktDto tkt = new DTOs.NgTktDto();
+
+    private bool dataloaded = false;
+    private bool relateDisabled = false;
+    private string searchString1 = "";
+    private string ctrlNumber = "";
+    private int RelationID = 0;
+    private int ObjectiveRelationID = 0;
+    private int typo = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await loadData();
+        dataloaded = true;
+    }
+
+    private async Task loadData()
+    {
+        sortReports = await SortReportService.GetSortReports();
+    }
+
+    private bool FilterFunc1(SortReport element) => FilterFunc(element, searchString1);
+
+    private bool FilterFunc(SortReport element, string searchString)
+    {
+        if (string.IsNullOrWhiteSpace(searchString))
+            return true;
+        if (element.ControlNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        if (element.Supplier.SupplierName.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        if (element.PQAStaff.DisplayName.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        if(element.PIR != null)
+            if (element.PIR.ControlNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+                return true;
+        if (element.NGTicket != null)
+            if (element.NGTicket.Part.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+                return true;
+        if (element.SortingMotive == 1)
+            if ("C-Aves".Contains(searchString, StringComparison.OrdinalIgnoreCase))
+                return true;
+        else if (element.SortingMotive == 2)
+            if ("CAT".Contains(searchString, StringComparison.OrdinalIgnoreCase))
+                return true;
+        else if (element.SortingMotive == 2)
+            if ("Carry Back".Contains(searchString, StringComparison.OrdinalIgnoreCase))
+                return true;
+        else if (element.SortingMotive == 4)
+            if ("Incoming".Contains(searchString, StringComparison.OrdinalIgnoreCase))
+                return true;
+        return false;
+    }
+
+    private async void ReportInfo(int id)
+    {
+        NavManager.NavigateTo($"Full-Report/{id}");
+    }
+
+    private async void EditReport(int id)
+    {
+        NavManager.NavigateTo($"edit-sorting-report-form//{id}");
+    }
+
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
+    private async void LogicDelete(int id)
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", "Are you sure you want to delete this Sorting Report?");
+        parameters.Add("ButtonText", "Delete");
+        parameters.Add("Color", Color.Error);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>("Delete Sorting Report", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            if(await SortReportService.LogicDeleteSortReport(id))
+            {
+                Snackbar.Add("Sorting Report Deleted", Severity.Success);
+                StateHasChanged();
+            }
+            else
+            {
+                Snackbar.Add("Something went wrong deleting the Sorting Report", Severity.Success);
+            }
+        }
+    }
+
+    private async void PermaDelete(int id)
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", "Are you sure you want to delete this Sorting Report?");
+        parameters.Add("ButtonText", "Delete");
+        parameters.Add("Color", Color.Error);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>("Delete Sorting Report", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            if(await SortReportService.DeleteSortReport(id))
+            {
+                Snackbar.Add("Sorting Report Deleted", Severity.Success);
+                StateHasChanged();
+            }
+            else
+            {
+                Snackbar.Add("Something went wrong deleting the Sorting Report", Severity.Success);
+            }
+        }
+    }
+
+    private DialogOptions dialogOptions = new DialogOptions() { FullWidth = true, MaxWidth = MaxWidth.ExtraSmall, CloseButton = true };
+    private bool visibleForRelate = false;
+
+    private async void MakeRelation(int id)
+    {
+        RelationID = id;
+
+        OpenRelateDialog();
+    }
+
+    private void OpenRelateDialog()
+    {
+        visibleForRelate = true;
+    }
+
+    private async Task<IEnumerable<string>> SearchPIRS(string search)
+    {
+        Models.Company company = await CompanyService.GetCompanyByName(sortReports.FirstOrDefault(r => r.ReporttID == RelationID).SortingCompany);
+        var pirs = await PirService.GetPIRsToRelate(company.CompanyID, search);
+
+        return pirs;
+    }
+
+    private async Task<IEnumerable<DTOs.NgTktDto?>> SearchTickets(string search)
+    {
+        PartMaster Part = await PartService.GetPartByPartNumber(sortReports.FirstOrDefault(r => r.ReporttID == RelationID).ReportEntries.FirstOrDefault().PartNumber);
+        Models.VehicleModel model = await ModelService.GetModeleById(Part.Model.ModelID);
+        var tickets = await TicketService.GetTicketsToRelate(model.Code, search);
+
+        return tickets;
+    }
+
+    private bool ticketRequired = false;
+    private bool pirRequired = false;
+
+    private void Close()
+    {
+        visibleForRelate = false;
+        ctrlNumber = "";
+        RelationID = 0;
+        ObjectiveRelationID = 0;
+        typo = 0;
+    }
+
+    private async Task Relate()
+    {
+        relateDisabled = true;
+        if(typo == 2)
+        {
+            if (tkt.Part == null)
+            {
+                Snackbar.Add("The Ticket is Empty", Severity.Error);
+                ticketRequired = true;
+                relateDisabled = false;
+            }
+            else
+            {
+                Models.NGTicket ticketToRelate = await TicketService.GetSingle(tkt.TicketID);
+                int result = await SortReportService.MakeRelation(2, ticketToRelate.TicketID, RelationID);
+                if (result == 0)
+                {
+                    Snackbar.Add("The Ticket was related to the Sorting Report", Severity.Success);
+                    Close();
+                }
+                else if (result == 1)
+                {
+                    Snackbar.Add("The Ticket was related to the Sorting Report", Severity.Success);
+                    Snackbar.Add("The Ticket has a related PIR and it was related to the Sorting Report too", Severity.Info);
+                    Close();
+                }
+                else
+                {
+                    Snackbar.Add("The Relation failed, please try again later", Severity.Error);
+                }
+                relateDisabled = false;
+                StateHasChanged();
+            }
+        }
+        else if(typo == 1)
+        {
+            if (ctrlNumber == "" || ctrlNumber == null)
+            {
+                Snackbar.Add("The PIR is Empty", Severity.Error);
+                pirRequired = true;
+                relateDisabled = false;
+            }
+            else
+            {
+                Models.PIR pirToRelate = await PirService.GetPIRByControlNumber(ctrlNumber);
+                int result = await SortReportService.MakeRelation(1, pirToRelate.PIRID, RelationID);
+                if (result == 0)
+                {
+                    Snackbar.Add("The PIR was related to the Sorting Report", Severity.Success);
+                    Close();
+                }
+                else if (result == 1)
+                {
+                    Snackbar.Add("The PIR was related to the Sorting Report", Severity.Success);
+                    Snackbar.Add("The PIR has a related Ticket and it was related to the Sorting Report too", Severity.Info);
+                    Close();
+                }
+                else
+                {
+                    Snackbar.Add("The Relation failed, please try again later", Severity.Error);
+                }
+                relateDisabled = false;
+                StateHasChanged();
+            }
+        }
+        else
+        {
+            Snackbar.Add("Please select a relation type valid", Severity.Warning);
+            relateDisabled = false;
+        }
+    }
+}
