@@ -1,5 +1,6 @@
 ﻿@page "/pir-form/{companyid:int}/{fromTicket:int}"
 @using System.Text.Json;
+@using System.Text;
 @inject IModelsService ModelsService
 @inject IUserService UserService
 @inject IPIRService PirService
@@ -15,6 +16,7 @@
 @inject NavigationManager NavManager
 @inject IJSRuntime JS
 @inject ISnackbar Snackbar
+@inject IFileService FilesServices
 
 <PageTitle>Digital PIR | PIR Creation</PageTitle>
 <MudBreadcrumbs Class="mb-10" Items="_links">
@@ -312,12 +314,12 @@
                                 </MudItem>
                                 <MudItem xs="9">
                                     <MudList>
-                                    @if(pir.Resources!=null)
+                                    @*@if(pir.Resources!=null)
                                     {
                                         @foreach (var file in pir.Resources)
                                         {
                                             <MudListItem Icon="@Icons.Material.Filled.AttachFile">
-                                                @*file.Name <code>@file.Size bytes</code>*@
+                                                <!--file.Name <code>@file.Size bytes</code>-->
                                                 @switch (file.type)
                                                 {
                                                     case "img":
@@ -333,6 +335,24 @@
                                                 <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => OldFilesId.Remove(file.Id))"></MudIconButton>
                                             </MudListItem>
                                         }
+                                    }*@
+                                    @if (!string.IsNullOrEmpty(TicketEvUri) && TicketEvidence != null) 
+                                    {
+                                        <MudListItem Icon="@Icons.Material.Filled.AttachFile">
+                                            @switch (TicketEvidence.type)
+                                            {
+                                                case "img":
+                                                    <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@TicketEvUri" Elevation="25" Class="rounded-lg" />
+                                                    break;
+                                                case "vdo":
+                                                    <video width="400" height="200" controls>
+                                                            <source src="@TicketEvUri">
+                                                        Your browser does not support the video tag.
+                                                    </video>
+                                                    break;
+                                            }
+                                            <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => {TicketEvidence = null;TicketEvUri = null;})"></MudIconButton>
+                                        </MudListItem>
                                     }
                                     @if (NewFiles != null || NewFiles.Count != 0)
                                     {
@@ -649,6 +669,10 @@ else
     public List<MemoryStream> NewFilesStreams { get; set; } = new List<MemoryStream>();
     public List<string> MediaUris = new List<string>();
 
+    public ResourceUri? TicketEvidence = null;
+    public string TicketEvUri = null;
+    public List<FileUpload>? TicketAttachments = new List<FileUpload>();
+
     protected override async Task OnInitializedAsync()
     {
         await LoadData();
@@ -700,6 +724,26 @@ else
 
             year = pir.Date.Value.ToString("yy");
             Ticket = await TicketService.GetSingle(companyid);
+
+            if (Ticket.Evidence != null)
+            {
+                TicketEvidence = Ticket.Evidence;
+                var name = Ticket.Evidence.Uri.Split(new char[] { '/', '\\' }).Last();
+                var b64Uri = await FilesServices.RecoverImage(Ticket.TicketID, 1, name);
+                if (!string.IsNullOrEmpty(b64Uri))
+                {
+                    TicketEvUri = b64Uri;
+                }
+            }
+
+            if(Ticket.File4M != null)
+            {
+                TicketAttachments.Add(Ticket.File4M);
+            }
+            if (Ticket.Attachments != null && Ticket.Attachments.Any())
+            {
+                TicketAttachments.AddRange(Ticket.Attachments);
+            }
 
             partTofill = await PartService.GetPartByPartNumber(Ticket.Part);
             Models.ReviewedParts firstPart = new ReviewedParts();
@@ -869,6 +913,12 @@ else
             );
         }
 
+        var jsonEv = Newtonsoft.Json.JsonConvert.SerializeObject(TicketEvidence);
+        content.Add(content: new StringContent(jsonEv), name: "pir.TicketEvidence");
+
+        var jsonAtt = Newtonsoft.Json.JsonConvert.SerializeObject(TicketAttachments);
+        content.Add(content: new StringContent(jsonAtt), name: "pir.TicketAttachments");
+
         string rvdParts = "";
         List<object> parts = new List<object>();
         foreach (var item in pir.Parts)
@@ -890,7 +940,7 @@ else
 
         int nulls = 0;
 
-        if (NewFiles.Count <= 0)
+        if (NewFiles.Count <= 0 && TicketEvidence == null)
         {
             importantFields["Evidence"] = true;
             nulls++;
