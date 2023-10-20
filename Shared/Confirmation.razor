@@ -4,7 +4,7 @@
     </DialogContent>
     <DialogActions>
         <MudButton OnClick="Cancel"><MudText>Cancel</MudText></MudButton>
-        <MudButton Color="Color.Info" Variant="Variant.Filled" OnClick="Submit"><MudText>@ButtonText</MudText></MudButton>
+        <MudButton Color="@Color" Variant="Variant.Filled" OnClick="Submit"><MudText>@ButtonText</MudText></MudButton>
     </DialogActions>
 </MudDialog>
 @code {
@@ -13,6 +13,8 @@
     [Parameter] public string ContentText { get; set; }
 
     [Parameter] public string ButtonText { get; set; }
+
+    [Parameter] public Color Color { get; set; } = Color.Info;
 
     void Submit() => MudDialog.Close(DialogResult.Ok(true));
     void Cancel() => MudDialog.Cancel();

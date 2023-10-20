@@ -6,6 +6,7 @@ namespace DigitalPIR.Client.Services.CompaniesService
     {
         Task<List<Company>> GetCompanies();
         Task<Company> GetCompanyById(int id);
+        Task<Company> GetCompanyByName(string name);
         Task<Company> CreateCompany(Company company);
         Task<Company> UpdateCompany(Company company);
         Task<bool> DeleteCompany(Company company);

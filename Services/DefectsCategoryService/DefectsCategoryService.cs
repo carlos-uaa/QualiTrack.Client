@@ -33,6 +33,11 @@ namespace DigitalPIR.Client.Services.DefectsCategoryService
             return await _http.GetFromJsonAsync<List<DefectsCategory>>("Defects");
         }
 
+        public async Task<DefectsCategory> GetDefectsByDescription(string description)
+        {
+            return await _http.GetFromJsonAsync<DefectsCategory>($"Defects/ByDescription/{description}");
+        }
+
         public Task<DefectsCategory> GetDefectsById(int id)
         {
             throw new NotImplementedException();
