@@ -28,14 +28,14 @@
                                     <tbody>
                                         <tr>
                                             <td class="d-flex" style="flex-direction: row; flex-wrap: wrap; justify-content: center;">
-                                                @foreach (var file in fileNames)
+                                                @foreach (var item in fileNames.Select((file, index) => new { index, file }))
                                                 {
                                                     <!--Apartado de los subidos en el cliente-->
                                                     <MudGrid>
                                                         <MudItem xs="1" Style="text-align:center" Class="d-flex mt-2">
-                                                            <MudText Typo="Typo.h6">@file.message</MudText>
+                                                            <MudText Typo="Typo.h6">@item.file.message</MudText>
 
-                                                            @switch (file.ftype)
+                                                            @switch (item.file.ftype)
                                                             {
                                                                 case "application/pdf":
                                                                     <MudImage src="Images/pdf.png" Height="25" Width="25" />
@@ -100,12 +100,12 @@
                                                             <MudButton Target="_blank"
                                                                        Variant="Variant.Text"
                                                                        Style="text-transform:none">
-                                                                <b>@file.name</b>
+                                                                <b>@item.file.name</b>
                                                             </MudButton>
                                                         </MudItem>
                                                         <!--El boton de borrar pero solo del lado cliente-->
                                                         <MudItem xs="1" Class="mt-2" Style="text-align:end !important">
-                                                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" @onclick="(() => fileNames.Remove(file))"></MudIconButton>
+                                                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" @onclick="(() => removeFiles(item.file, item.index))"></MudIconButton>
                                                         </MudItem>
                                                     </MudGrid>
                                                 }
@@ -233,17 +233,17 @@
 
             if (fileNames2.Count > 0)
             {
-                foreach (var file in fileNames2)
+                for (int i = 0; i < fileNames2.Count; i++)
                 {
-
-                    var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
-                    fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+                    NewFilesStreams.ElementAt(i).Position = 0;
+                    var fileContent = new StreamContent(NewFilesStreams.ElementAt(i));
+                    fileContent.Headers.ContentType = new MediaTypeHeaderValue(fileNames2.ElementAt(i).ContentType);
 
                     content.Add(
-                             content: fileContent,
-                             name: "RejectEv",
-                             fileName: file.Name);
-
+                        content: fileContent,
+                        name: "RejectEv",
+                        fileName: fileNames2.ElementAt(i).Name
+                    );
                 }
             }
 
@@ -322,6 +322,7 @@
     }
 
     private List<FileToDisplay>? fileNames = new List<FileToDisplay>();
+    public List<MemoryStream> NewFilesStreams { get; set; } = new List<MemoryStream>();
     private List<IBrowserFile>? fileNames2 = new List<IBrowserFile>();
 
     private int maxAllowedFiles = 5;
@@ -333,6 +334,12 @@
         {
             foreach (var file in e.GetMultipleFiles(5))
             {
+                using (Stream mediaStream = file.OpenReadStream(file.Size))
+                {
+                    MemoryStream ms = new();
+                    mediaStream.CopyTo(ms);
+                    NewFilesStreams.Add(ms);
+                }
                 fileNames2.Add(file);
                 fileNames.Add(new FileToDisplay() { name = file.Name, ftype = file.ContentType });
             }
@@ -360,9 +367,16 @@
 
         fileNames.Clear();
         fileNames2.Clear();
+        NewFilesStreams.Clear();
 
         //ClearDragClass();
         await Task.Delay(100);
+    }
+    private void removeFiles(FileToDisplay file, int index)
+    {
+        fileNames.Remove(file);
+        fileNames2.RemoveAt(index);
+        NewFilesStreams.RemoveAt(index);
     }
 
     private class FileToDisplay

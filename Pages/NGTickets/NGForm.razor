@@ -365,13 +365,13 @@
                                                     </MudItem>
                                                 }
                                             }
-                                            @foreach (var file in fileNames)
+                                                @foreach (var item in fileNames.Select((file, index) => new { index, file }))
                                             {
                                                 <!--Apartado de los subidos en el cliente-->
                                                 <MudItem style="text-align:center" Class="d-flex justify-center flex-column align-content-center align-center">
-                                                    <MudText Typo="Typo.h6">@file.message</MudText>
+                                                    <MudText Typo="Typo.h6">@item.file.message</MudText>
 
-                                                    @switch (file.ftype)
+                                                    @switch (item.file.ftype)
                                                     {
                                                         case "application/pdf":
                                                             <img src="Images/pdf.png" Height="70" Width="70" />
@@ -436,12 +436,12 @@
                                                                Variant="Variant.Text"
                                                                Color="Color.Secondary"
                                                                Style="text-transform:none">
-                                                        @file.name
+                                                        @item.file.name
                                                     </MudButton>
                                                 </MudItem>
                                                 <!--El boton de borrar pero solo del lado cliente-->
                                                 <MudItem xs="1" Class="mt-2" Style="text-align:end !important">
-                                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" @onclick="(() => fileNames.Remove(file))"></MudIconButton>
+                                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" @onclick="(() => removeFiles(item.file, item.index))"></MudIconButton>
                                                 </MudItem>
                                             }
                                         </td>
@@ -661,6 +661,7 @@
     private bool old4M;
 
     private List<FileToDisplay>? fileNames = new List<FileToDisplay>();
+    public List<MemoryStream> NewFilesStreams { get; set; } = new List<MemoryStream>();
     private List<IBrowserFile>? fileNames2 = new List<IBrowserFile>();
 
     private int maxAllowedFiles = 5;
@@ -709,12 +710,25 @@
         }
     }
 
+    private void removeFiles(FileToDisplay file, int index)
+    {
+        fileNames.Remove(file);
+        fileNames2.RemoveAt(index);
+        NewFilesStreams.RemoveAt(index);
+    }
+
     private void OnInputFilesChanged(InputFileChangeEventArgs e)
     {
         if(!(fileNames.Count + e.FileCount > maxAllowedFiles))
         {
             foreach (var file in e.GetMultipleFiles(5))
             {
+                using (Stream mediaStream = file.OpenReadStream(file.Size))
+                {
+                    MemoryStream ms = new();
+                    mediaStream.CopyTo(ms);
+                    NewFilesStreams.Add(ms);
+                }
                 fileNames2.Add(file);
                 fileNames.Add(new FileToDisplay() { name = file.Name, ftype = file.ContentType });
             }
@@ -747,6 +761,7 @@
         upload = true;
         fileNames.Clear();
         fileNames2.Clear();
+        NewFilesStreams.Clear();
 
         ClearDragClass();
         await Task.Delay(100);
@@ -857,17 +872,17 @@
         }
 
         if(fileNames2.Count > 0){
-            foreach (var file in fileNames2)
+            for (int i = 0; i < fileNames2.Count; i++)
             {
-
-                var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
-                fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+                NewFilesStreams.ElementAt(i).Position = 0;
+                var fileContent = new StreamContent(NewFilesStreams.ElementAt(i));
+                fileContent.Headers.ContentType = new MediaTypeHeaderValue(fileNames2.ElementAt(i).ContentType);
 
                 content.Add(
-                         content: fileContent,
-                         name: "Attachments",
-                         fileName: file.Name);
-
+                    content: fileContent,
+                    name: "Attachments",
+                    fileName: fileNames2.ElementAt(i).Name
+                );
             }
         }
 
@@ -917,6 +932,7 @@
 
         fileNames.Clear();
         fileNames2.Clear();
+        NewFilesStreams.Clear();
         StateHasChanged();
 
         DisabledButton = DisabledDraft = false;
@@ -988,17 +1004,17 @@
 
         if (fileNames2.Count > 0)
         {
-            foreach (var file in fileNames2)
+            for (int i = 0; i < fileNames2.Count; i++)
             {
-
-                var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
-                fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+                NewFilesStreams.ElementAt(i).Position = 0;
+                var fileContent = new StreamContent(NewFilesStreams.ElementAt(i));
+                fileContent.Headers.ContentType = new MediaTypeHeaderValue(fileNames2.ElementAt(i).ContentType);
 
                 content.Add(
-                         content: fileContent,
-                         name: "Attachments",
-                         fileName: file.Name);
-
+                    content: fileContent,
+                    name: "Attachments",
+                    fileName: fileNames2.ElementAt(i).Name
+                );
             }
         }
 
@@ -1133,6 +1149,7 @@
         DisabledButton = DisabledFinish = false;
         fileNames.Clear();
         fileNames2.Clear();
+        NewFilesStreams.Clear();
         StateHasChanged();
 
         MudDialog.Close();

@@ -15,12 +15,12 @@
                                 <MudText Typo="Typo.h6">Drag and drop evidence files here or click</MudText>
 
                                 <MudGrid Class="d-flex justify-center flex-row align-content-center align-center">
-                                    @foreach (var file in fileNames)
+                                    @foreach (var item in fileNames.Select((file, index) => new { index, file }))
                                     {
                                         <MudItem style="text-align:center" Class="d-flex justify-center flex-column align-content-center align-center">
-                                            <MudText Typo="Typo.h6">@file.message</MudText>
+                                            <MudText Typo="Typo.h6">@item.file.message</MudText>
 
-                                            @switch (file.ftype)
+                                            @switch (item.file.ftype)
                                             {
                                                 case "application/pdf":
                                                     <img src="Images/pdf.png" Height="70" Width="70" />
@@ -85,8 +85,11 @@
                                                        Variant="Variant.Text"
                                                        Color="Color.Secondary"
                                                        Style="text-transform:none">
-                                                @file.name
+                                                @item.file.name
                                             </MudButton>
+                                        </MudItem>
+                                        <MudItem xs="1" Class="mt-2" Style="text-align:end !important">
+                                            <MudIconButton Icon="@Icons.Material.Filled.Cancel" Size="Size.Small" Color="Color.Error" @onclick="(() => removeFiles(item.file, item.index))"></MudIconButton>
                                         </MudItem>
                                     }
                                 </MudGrid>
@@ -126,6 +129,7 @@
     private string DragClass = DefaultDragClass;
 
     private List<FileToDisplay> fileNames = new List<FileToDisplay>();
+    public List<MemoryStream> NewFilesStreams { get; set; } = new List<MemoryStream>();
     private List<IBrowserFile> fileNames2 = new List<IBrowserFile>();
 
     private int maxAllowedFiles = 5;
@@ -140,6 +144,12 @@
         {
             foreach (var file in e.GetMultipleFiles(5))
             {
+                using (Stream mediaStream = file.OpenReadStream(file.Size))
+                {
+                    MemoryStream ms = new();
+                    mediaStream.CopyTo(ms);
+                    NewFilesStreams.Add(ms);
+                }
                 fileNames2.Add(file);
                 fileNames.Add(new FileToDisplay() { name = file.Name, ftype = file.ContentType });
             }
@@ -160,9 +170,17 @@
         upload = true;
         fileNames.Clear();
         fileNames2.Clear();
+        NewFilesStreams.Clear();
 
         ClearDragClass();
         await Task.Delay(100);
+    }
+
+    private void removeFiles(FileToDisplay file, int index)
+    {
+        fileNames.Remove(file);
+        fileNames2.RemoveAt(index);
+        NewFilesStreams.RemoveAt(index);
     }
 
     private async Task Upload()
@@ -177,15 +195,18 @@
 
         foreach (var file in fileNames2)
         {
+            for (int i = 0; i < fileNames2.Count; i++)
+            {
+                NewFilesStreams.ElementAt(i).Position = 0;
+                var fileContent = new StreamContent(NewFilesStreams.ElementAt(i));
+                fileContent.Headers.ContentType = new MediaTypeHeaderValue(fileNames2.ElementAt(i).ContentType);
 
-            var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
-            fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
-
-            content.Add(
-                     content: fileContent,
-                     name: "Files",
-                     fileName: file.Name); 
-
+                content.Add(
+                    content: fileContent,
+                    name: "Files",
+                    fileName: fileNames2.ElementAt(i).Name
+                );
+            }
         }
 
         content.Add(content: new StringContent(PrtSts.StatusID.ToString()), name: "StatusId");
@@ -212,6 +233,7 @@
 
         fileNames.Clear();
         fileNames2.Clear();
+        NewFilesStreams.Clear();
         StateHasChanged();
         upload = LoadingFlag = false;
         Cancel();

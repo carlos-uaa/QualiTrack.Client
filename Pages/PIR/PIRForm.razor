@@ -646,6 +646,7 @@ else
 
     public List<int> OldFilesId { get; set; } = new List<int>();
     public List<IBrowserFile> NewFiles { get; set; } = new List<IBrowserFile>();
+    public List<MemoryStream> NewFilesStreams { get; set; } = new List<MemoryStream>();
     public List<string> MediaUris = new List<string>();
 
     protected override async Task OnInitializedAsync()
@@ -855,15 +856,16 @@ else
 
         using var content = new MultipartFormDataContent();
 
-        foreach (var file in NewFiles)
+        for (int i=0; i<NewFiles.Count;i++)
         {
-            var fileContent = new StreamContent(file.OpenReadStream(509600000));
-            fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+            NewFilesStreams.ElementAt(i).Position = 0;
+            var fileContent = new StreamContent(NewFilesStreams.ElementAt(i));
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue(NewFiles.ElementAt(i).ContentType);
 
             content.Add(
                 content: fileContent,
                 name: "Files",
-                fileName: file.Name
+                fileName: NewFiles.ElementAt(i).Name
             );
         }
 
@@ -1086,15 +1088,16 @@ else
 
         using var content = new MultipartFormDataContent();
 
-        foreach (var file in NewFiles)
+        for (int i = 0; i < NewFiles.Count; i++)
         {
-            var fileContent = new StreamContent(file.OpenReadStream(509600000));
-            fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+            NewFilesStreams.ElementAt(i).Position = 0;
+            var fileContent = new StreamContent(NewFilesStreams.ElementAt(i));
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue(NewFiles.ElementAt(i).ContentType);
 
             content.Add(
                 content: fileContent,
                 name: "Files",
-                fileName: file.Name
+                fileName: NewFiles.ElementAt(i).Name
             );
         }
 
@@ -1334,6 +1337,7 @@ else
             MediaUris.Clear();
 
         NewFiles.Remove(file);
+        NewFilesStreams.RemoveAt(index);
     }
 
     private async void UploadFiles(InputFileChangeEventArgs e)
@@ -1357,14 +1361,16 @@ else
             //content = await GetDataTableFromExcel(file);
             if (!NewFiles.Contains(file))
             {
-                using Stream mediaStream = file.OpenReadStream(file.Size);
-                using MemoryStream ms = new();
-                await mediaStream.CopyToAsync(ms);
+                using (Stream mediaStream = file.OpenReadStream(file.Size))
+                {
+                    MemoryStream ms = new();
+                    await mediaStream.CopyToAsync(ms);
+                    string MediaUri = $"data:{file.ContentType};base64,{Convert.ToBase64String(ms.ToArray())}";
 
-                string MediaUri = $"data:{file.ContentType};base64,{Convert.ToBase64String(ms.ToArray())}";
-                MediaUris.Add(MediaUri);
-
-                NewFiles.Add(file);
+                    MediaUris.Add(MediaUri);
+                    NewFiles.Add(file);
+                    NewFilesStreams.Add(ms);
+                }
             }
         }
         //SetDragClass();
