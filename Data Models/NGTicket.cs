@@ -21,6 +21,7 @@ namespace DigitalPIR.Client.DataModels
 
         public Users? MadeBy { get; set; }
 		public Users? Staff { get; set; }
+		public Users? Lider { get; set; }
 		public List<Users>? To { get; set; }
 
         public int Judgement { get; set; }
