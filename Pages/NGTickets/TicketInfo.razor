@@ -12,7 +12,7 @@
 <MudDialog DisableSidePadding="false">
     <TitleContent>
         <MudGrid>
-                <MudText Class="mt-3 mr-2" Typo="Typo.h6"><b>NG Ticket</b></MudText>
+            <MudText Class="mt-3 mr-2" Typo="Typo.h6"><b>NG Ticket</b></MudText>
             @if (!Action)
             {
                 @switch (Ticket.Judgement)
@@ -27,6 +27,15 @@
                         <MudAlert ContentAlignment="HorizontalAlignment.Center" Severity="Severity.Info" Dense="true" Class="my-2">Under Revision</MudAlert>
                         break;
                 }
+            }
+            <MudSpacer/>
+            @if (Ticket.PIR != null)
+            {
+                <MudField Label="Control Number" DisableUnderLine="true" Variant="Variant.Text">@Ticket.ControlNumber</MudField>
+            }
+            else
+            {
+                <MudField Label="Control Number" DisableUnderLine="true" Variant="Variant.Text">No control number</MudField>
             }
             <MudSpacer/>
             @if(Ticket.PIR != null)
@@ -54,6 +63,9 @@
                     </MudItem>
                     <MudItem xs="6" Style="text-align: center">
                         <MudField Label="Staff" DisableUnderLine="true" Variant="Variant.Text">@if(Ticket.Staff != null){ @($"{Ticket.Staff.DisplayName} | {Ticket.Staff.JobTitle}") }else{ @("No staff related yet") }</MudField>
+                    </MudItem>
+                    <MudItem xs="6" Style="text-align: center">
+                        <MudField Label="Leader" DisableUnderLine="true" Variant="Variant.Text">@if(Ticket.Lider != null){ @($"{Ticket.Lider.DisplayName} | {Ticket.Lider.JobTitle}") }else{ @("No Leader related yet") }</MudField>
                     </MudItem>
                     <MudItem xs="6" Style="text-align: center">
                         @if(Ticket.To != null)
@@ -111,8 +123,6 @@
                             </MudList>
                         </MudItem>
                     </MudItem>
-
-
 
                     <MudItem xs="6" Style="max-height: 380px;">
                         <MudGrid>

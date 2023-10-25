@@ -14,6 +14,9 @@
         <MudContainer Style="max-height: 70vh; overflow-y: scroll">
             <MudGrid>
                 <MudItem xs="12" Style="text-align: center">
+                    <MudTextField Value="@Ticket.ControlNumber" Label="Control Number" Disabled=true AdornmentColor="Color.Info" />
+                </MudItem>
+                <MudItem xs="12" Style="text-align: center">
                     <BlazoredTypeahead SearchMethod="SearchParts"
                             ConvertMethod="ConvertTicket"
                             @bind-Value="Ticket.Part"
@@ -29,7 +32,7 @@
                 </MudItem>
                 <MudItem xs="12" Style="text-align: center">
                     <BlazoredTypeahead SearchMethod="SearchUsers" TValue="DataModels.Users" TItem="DataModels.Users"
-                                        @bind-Value="Ticket.Staff" placeholder="Search an user" PreventDefault="true">
+                                        @bind-Value="Ticket.Staff" placeholder="Search a PQA" PreventDefault="true">
                         <SelectedTemplate>@context.DisplayName / @context.JobTitle</SelectedTemplate>
                         <ResultTemplate>@context.DisplayName / @context.JobTitle</ResultTemplate>
                         <NotFoundTemplate>
@@ -37,6 +40,16 @@
                         </NotFoundTemplate>
                     </BlazoredTypeahead>
                 </MudItem>
+                    <MudItem xs="12" Style="text-align: center">
+                        <BlazoredTypeahead SearchMethod="SearchUsers" TValue="DataModels.Users" TItem="DataModels.Users"
+                        @bind-Value="Ticket.Lider" placeholder="Search a Leader" PreventDefault="true">
+                            <SelectedTemplate>@context.DisplayName / @context.JobTitle</SelectedTemplate>
+                            <ResultTemplate>@context.DisplayName / @context.JobTitle</ResultTemplate>
+                            <NotFoundTemplate>
+                                Sorry, there weren't any search results.
+                            </NotFoundTemplate>
+                        </BlazoredTypeahead>
+                    </MudItem>
                 <MudItem xs="12" Style="text-align: center">
                     <MudGrid>
                         <MudItem xs="11">
@@ -603,7 +616,9 @@
 
     private string? ConvertTicket(Models.PartMaster PrtMst)
     {
+        Ticket.ControlNumber = "";
         Ticket.Model = PrtMst.Model.Code;
+        Ticket.ControlNumber = Ticket.ControlNumber + "T" + PrtMst.Model.Code.FirstOrDefault() + DateTime.Today.ToString("yyMM");
         return PrtMst.PartNumber;
     }
 
@@ -887,10 +902,13 @@
 
         content.Add(content: new StringContent(UserID.ToString()), name: "MadeBy");
         content.Add(content: new StringContent(Ticket.Part), name: "Part");
+        content.Add(content: new StringContent(Ticket.ControlNumber), name: "ControlNumber");
         content.Add(content: new StringContent(Ticket.Model), name: "Model");
 
         if (Ticket.Staff != null)
             content.Add(content: new StringContent(Ticket.Staff.UserID.ToString()), name: "Staff");
+        if (Ticket.Lider != null)
+            content.Add(content: new StringContent(Ticket.Lider.UserID.ToString()), name: "Lider");
 
         if(Ticket.To != null)
             foreach (var item in Ticket.To)
@@ -1028,6 +1046,7 @@
         }
 
         content.Add(content: new StringContent(Ticket.Part), name: "Part");
+        content.Add(content: new StringContent(Ticket.ControlNumber), name: "ControlNumber");
         content.Add(content: new StringContent(Ticket.Model), name: "Model");
 
         if (Ticket.Staff == null)
@@ -1039,6 +1058,16 @@
         }
 
         content.Add(content: new StringContent(Ticket.Staff.UserID.ToString()), name: "Staff");
+
+        if (Ticket.Lider == null)
+        {
+            Snackbar.Configuration.MaxDisplayedSnackbars = 10;
+            Snackbar.Add($"You need to select the ticket leader", Severity.Warning);
+            DisabledButton = DisabledFinish = false;
+            return;
+        }
+
+        content.Add(content: new StringContent(Ticket.Lider.UserID.ToString()), name: "Lider");
 
         if (Ticket.To != null)
         {

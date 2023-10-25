@@ -52,6 +52,7 @@
                     }
         </ToolBarContent>
         <HeaderContent>
+            <MudTh><MudTableSortLabel SortLabel="pn_field" T="DataModels.NGTicket">Control Number</MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel SortLabel="pn_field" T="DataModels.NGTicket">Part Number</MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel SortLabel="md_field" T="DataModels.NGTicket">Model</MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel SortLabel="jt_field" T="DataModels.NGTicket">Judgement</MudTableSortLabel></MudTh>
@@ -59,6 +60,14 @@
             <MudTh>Actions</MudTh>
         </HeaderContent>
         <RowTemplate>
+            @if(context.ControlNumber != null)
+            {
+                <MudTd>@context.ControlNumber</MudTd>
+            }
+            else
+            {
+                <MudTd>No control Number</MudTd>
+            }
             <MudTd>@context.Part</MudTd>
             <MudTd>@context.Model</MudTd>
             @if(context.Status == 0)
