@@ -9,6 +9,7 @@ namespace DigitalPIR.Client.Services.PartStatusService
         Task<PartStatus> getLatest(int id);
         Task<bool> Create(MultipartFormDataContent request);
         Task<bool> Update(MultipartFormDataContent request);
+        Task<bool> SaveLocation(int id, string context);
         Task<bool> LogicDelete(int id);
         Task<bool> Delete(int id);
         Task<bool> DeleteFile(int sid, int fid, string clnm);

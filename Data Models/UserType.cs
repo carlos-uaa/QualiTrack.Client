@@ -26,6 +26,7 @@ namespace DigitalPIR.Client.DataModels
         public Permits UserTypesPermits { get; set; }
         public Permits AlertTimePermits { get; set; }
         public Permits LocationPermits { get; set; }
+        public Permits? ReportPermits { get; set; }
 
         public PirExtraPermits PirExtras { get; set; }
         public PartStatusExtraPermits PartStatusExtras { get; set; }
@@ -76,12 +77,14 @@ namespace DigitalPIR.Client.DataModels
         public bool CanMarkAsPartsMovedToReciving { get; set; }
         public bool CanMarkAsPartsPacked { get; set; }
         public bool CanUploadFiles { get; set; }
+        public bool CanFillLocation { get; set; }
 
-        public void set(int PM, int PP, int CU)
+        public void set(int PM, int PP, int CU, int CF)
         {
             CanMarkAsPartsMovedToReciving = Convert.ToBoolean(PM);
             CanMarkAsPartsPacked = Convert.ToBoolean(PP);
             CanUploadFiles = Convert.ToBoolean(CU);
+            CanFillLocation = Convert.ToBoolean(CF);
         }
     }
 

@@ -728,8 +728,7 @@ else
             if (Ticket.Evidence != null)
             {
                 TicketEvidence = Ticket.Evidence;
-                var name = Ticket.Evidence.Uri.Split(new char[] { '/', '\\' }).Last();
-                var b64Uri = await FilesServices.RecoverImage(Ticket.TicketID, 1, name);
+                var b64Uri = await FilesServices.RecoverImage(Ticket.TicketID, 1, Ticket.Evidence.Name);
                 if (!string.IsNullOrEmpty(b64Uri))
                 {
                     TicketEvUri = b64Uri;
