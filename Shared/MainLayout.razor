@@ -378,12 +378,12 @@
         {
 
             await GetUserAsync();
+            await loadData();
+            dataloaded = true;
 
             StateHasChanged();
         }
 
-        await loadData();
-        dataloaded = true;
         _timer = new();
         _timer.Interval = 300000;
         _timer.Elapsed += async (object? sender, ElapsedEventArgs e) =>
