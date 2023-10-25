@@ -435,7 +435,7 @@
                                     </MudItem>
                                     <MudItem xs="11">
                                         <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Right" Arrow="true" ShowOnFocus="true">
-                                            <MudButton @onclick="@(() => DownloadDocumentationFile(evidence.FileUploadId, evidence?.FileName) )">
+                                            <MudButton @onclick="@(() => DownloadFile(evidence.FileUploadId, evidence?.FileName) )">
                                                 <MudItem>
                                                     <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@evidence?.FileName" Color="Color.Info" />
                                                 </MudItem>
@@ -658,8 +658,16 @@
             //catch (Exception e)
             //{
             //Console.WriteLine(e);
-            var name = pir.Resources.ElementAt(i).Uri.Split(new char[] { '/', '\\' }).Last();
-            var b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
+            string name = pir.Resources.ElementAt(i).Name;
+            string b64Uri = string.Empty;
+            if (pir.Resources.ElementAt(i) == pir.Ticket.Evidence)
+            {
+                b64Uri = await FilesServices.RecoverImage(pir.Ticket.TicketID, 1, name);
+            }
+            else
+            {
+                b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
+            }
             if (!string.IsNullOrEmpty(b64Uri))
             {
                 pir.Resources.ElementAt(i).Uri = b64Uri;
@@ -744,7 +752,14 @@
 
     private async Task DownloadFile(int fileId, string filename)
     {
-        await FilesServices.DownloadFileEvidence(fileId, filename);
+        if (pir.Ticket.File4M.FileUploadId == fileId || pir.Ticket.Attachments.FirstOrDefault(p => p.FileUploadId == fileId) != null)
+        {
+            await FilesServices.DownloadFileEvidence(fileId, filename, 3, pir.Ticket.ControlNumber);
+        }
+        else
+        {
+            await FilesServices.DownloadFileEvidence(fileId, filename);
+        }
     }
 
     private async Task DownloadDocumentationFile(int fileId, string filename)

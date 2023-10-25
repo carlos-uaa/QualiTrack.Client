@@ -114,6 +114,23 @@
                 </MudTable>
             </MudItem>
             <br/>
+
+            <MudTextField @bind-Value="@PrtSts.Location" Label="Location" Variant="Variant.Text" HelperText="Fill with the part(s) current location" HelperTextOnFocus="true" Disabled=!flag/>
+            
+            @if (!flag)
+            {
+                <MudTooltip Text="Edit location">
+                    <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Info" OnClick="()=>flag=true"/>
+                </MudTooltip>
+            }
+            else
+            {
+                <MudTooltip Text="Save changes">
+                    <MudIconButton Icon="@Icons.Material.Filled.Save" Color="Color.Primary" OnClick="SaveLocation"/>
+                </MudTooltip>
+            }
+
+            <br/>
             <MudField DisableUnderLine="true" Variant="Variant.Text">Auxiliary Files</MudField>
             <MudGrid>
                 <MudItem xs="12" Style="max-height: 250px; overflow-y: scroll;">
@@ -235,6 +252,8 @@
     private bool dataLoaded = false;
     private string message;
 
+    private bool flag;
+
     private Models.PartStatusExtraPermits perms;
 
     protected override async Task OnInitializedAsync()
@@ -339,6 +358,25 @@
             Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
             Snackbar.Add($"Failed to remove the file", Severity.Error);
         }
+    }
+
+    public async void SaveLocation()
+    {
+        var response = await PartStatusService.SaveLocation(PrtSts.StatusID, PrtSts.Location);
+        if (response)
+        {
+            Snackbar.Clear();
+            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+            Snackbar.Add($"Location updated", Severity.Info);
+            StateHasChanged();
+        }
+        else
+        {
+            Snackbar.Clear();
+            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+            Snackbar.Add($"Failed to update location", Severity.Error);
+        }
+        flag = false;
     }
 
     public string searchString1 = "";

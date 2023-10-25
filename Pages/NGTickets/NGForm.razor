@@ -547,8 +547,7 @@
             //    Console.WriteLine(e);
             if (Ticket.Evidence != null)
             {
-                var name = Ticket.Evidence.Uri.Split(new char[] { '/', '\\' }).Last();
-                var b64Uri = await FilesServices.RecoverImage(Ticket.TicketID, 1, name);
+                var b64Uri = await FilesServices.RecoverImage(Ticket.TicketID, 1, Ticket.Evidence.Name);
                 if (!string.IsNullOrEmpty(b64Uri))
                 {
                     Ticket.Evidence.Uri = b64Uri;
@@ -703,7 +702,7 @@
 
     private async Task DownloadFile(int fileId, string filename)
     {
-        await FilesServices.DownloadFileEvidence(fileId, filename, 3, Ticket.Part + Ticket.JudgeDate.Value.ToString(CultureInfo.InvariantCulture));
+        await FilesServices.DownloadFileEvidence(fileId, filename, 3, Ticket.ControlNumber);
     }
 
     private async void RemoveFile(int fileUploadId)

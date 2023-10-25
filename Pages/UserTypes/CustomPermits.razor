@@ -19,7 +19,7 @@
                         {
                             <MudTr>
                                 <MudTh Style="position: sticky; left: 0; z-index: 1; background-color: white; text-align: center;">@item.value</MudTh>
-                                @for (int j = 0; j < 15; j++)
+                                @for (int j = 0; j < 16; j++)
                                 {
                                     int copy = j;
                                     <MudTd><MudItem Class="d-flex justify-center"><MudCheckBox @bind-Checked="perms[copy,item.index]" Color="Color.Secondary" /></MudItem></MudTd>
@@ -60,6 +60,8 @@
                         <br />
                         <MudCheckBox Label="Can upload part status files?" @bind-Checked="prStEx.CanUploadFiles" Color="Color.Secondary" />
                         <br />
+                        <MudCheckBox Label="Can upload part(s) locations?" @bind-Checked="prStEx.CanFillLocation" Color="Color.Secondary" />
+                        <br />
                     </MudContainer>
                     <br />
                     <MudDivider/>
@@ -88,11 +90,11 @@
 
     private bool loadedPerms;
 
-    int[,] perms { get; set; } = new int[15, 5];
+    int[,] perms { get; set; } = new int[16, 5];
     public Models.PirExtraPermits pirEx { get; set; } = new PirExtraPermits();
     public Models.PartStatusExtraPermits prStEx { get; set; } = new PartStatusExtraPermits();
     public Models.NgTicketsExtraPermits ngEx { get; set; } = new NgTicketsExtraPermits();
-    string[] Words { get; } = { "Areas", "Companies", "Contacts", "Defects", "Models", "NG Tickets", "Part Master", "Pirs", "Plants", "Suppliers", "Users", "User Types", "8Ds", "Alert Times", "Locations" };
+    string[] Words { get; } = { "Areas", "Companies", "Contacts", "Defects", "Models", "NG Tickets", "Part Master", "Pirs", "Plants", "Suppliers", "Users", "User Types", "8Ds", "Alert Times", "Locations", "Reports" };
     string[] Actions { get; } = { "View", "Create", "Update", "Cancel/Disable", "Delete" };
 
     protected override async Task OnInitializedAsync()
@@ -104,7 +106,7 @@
     {
         if (type != null)
         {
-            for(int i = 0; i < 15; i++)
+            for(int i = 0; i < 16; i++)
             {
                 Permits tempP = new Permits();
                 switch (i)
@@ -124,6 +126,7 @@
                     case 12: tempP = type._8DPermits; break;
                     case 13: tempP = type.AlertTimePermits; break;
                     case 14: tempP = type.LocationPermits; break;
+                    case 15: tempP = type.ReportPermits; break;
                 }
                 tempP ??= new Permits();
                 perms[i, 0] = tempP.View ? 1:0;

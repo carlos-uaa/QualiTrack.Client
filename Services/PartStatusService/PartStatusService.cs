@@ -4,6 +4,7 @@ using DocumentFormat.OpenXml.Office2010.Excel;
 using Microsoft.JSInterop;
 using MudBlazor.Charts;
 using System.Net.Http.Json;
+using System.Text;
 
 namespace DigitalPIR.Client.Services.PartStatusService
 {
@@ -48,6 +49,13 @@ namespace DigitalPIR.Client.Services.PartStatusService
         public async Task<bool> Create(MultipartFormDataContent request)
         {
             var response = await _http.PostAsync("PartStatus", request);
+            return response.IsSuccessStatusCode;
+        }
+
+        public async Task<bool> SaveLocation(int id, string context)
+        {
+
+            var response = await _http.GetAsync($"PartStatus/SaveLocation/{id}/{context}");
             return response.IsSuccessStatusCode;
         }
 

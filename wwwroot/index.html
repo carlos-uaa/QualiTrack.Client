@@ -37,20 +37,6 @@
             URL.revokeObjectURL(url);
         }
     </script>
-
-    <script>
-        var text = 'Drop Here!';
-        var canvas = document.createElement("canvas");
-        var fontSize = 24;
-        canvas.setAttribute('height', fontSize);
-        var context = canvas.getContext('2d');
-        context.rotate(45);
-        context.fillStyle = 'rgba(0,0,0,0.1)';
-        context.font = fontSize + 'px sans-serif';
-        context.fillText(text, 0, fontSize);
-
-        $('#ADropZone').css({ 'background-image': "url(" + canvas.toDataURL("image/png") + ")" });
-    </script>
 </body>
 
 </html>
