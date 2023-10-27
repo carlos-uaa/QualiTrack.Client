@@ -319,7 +319,7 @@
         }
         </DialogContent>
         <DialogActions>
-                <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Ok">Close</MudButton>
+                <MudButton Disabled=disableClose Variant="Variant.Filled" Color="Color.Info" OnClick="Ok">Close</MudButton>
             </DialogActions>
     </MudDialog>
 
@@ -524,8 +524,8 @@
     //            {
     //                await InvokeAsync(StateHasChanged);
     //                await loadData();
-                    
-                    
+
+
     //                ConectionFailed = false;
     //                StateHasChanged();
     //                Notificationtimer.Change(StartInterval, StartInterval);
@@ -555,7 +555,7 @@
     //    _timer.Interval = 300000;
     //    _timer.Elapsed += async (object? sender, ElapsedEventArgs e) =>
     //    {
-            
+
     //    };
     //    _timer.Enabled = true;
     //    StateHasChanged();
@@ -650,11 +650,14 @@
         }
     }
 
+    private bool disableClose = false;
     private async Task Close()
     {
+        disableClose = true;
         await loadData();
         notificationsRemaining = Notifications.Where(n => n.IsAccepted == false).Count();
         visibleNoti = false;
+        disableClose = false;
     }
 
     private async void updateStatus(Models.Notification notification)

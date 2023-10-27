@@ -34,7 +34,7 @@
                         <MudSpacer />
                         <MudTextField @bind-Value="searchString1" Placeholder="Search" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0"></MudTextField>
                         <MudSpacer />
-                        <MudButton Class="mt-4" Variant="Variant.Text" Color="Color.Tertiary" StartIcon="@Icons.Material.Filled.AddCircleOutline" Href="Sorting-report-form">Create</MudButton>
+                        <MudButton Class="mt-4 mr-4" Variant="Variant.Text" Color="Color.Tertiary" StartIcon="@Icons.Material.Filled.AddCircleOutline" Href="Sorting-report-form">Create</MudButton>
                     </MudGrid>
                 </MudItem>
             </MudGrid>
@@ -92,9 +92,16 @@
                     }
                 </MudTd>
                 <MudTd>
-                    @if (context.NGTicket != null)
+                    @if (context.NGTicket != null )
                     {
-                        <MudText>@context.NGTicket.Part</MudText>
+                        @if (context.NGTicket.ControlNumber != null)
+                        {
+                            <MudText>@context.NGTicket.ControlNumber</MudText>
+                        }
+                        else
+                        {
+                            <MudText>No Control Number</MudText>
+                        }
                     }
                     else
                     {
@@ -130,7 +137,7 @@
             </MudRadioGroup>
             @if(typo == 1)
             {
-                <MudText><b>Select a PIR for this Ticket</b></MudText>
+                <MudText><b>Select a PIR for this sorting report</b></MudText>
                 <BlazoredTypeahead SearchMethod="SearchPIRS" @bind-Value="@ctrlNumber" placeholder="Search by Control Number" PreventDefault="true">
                     <SelectedTemplate Context="selpir">@selpir</SelectedTemplate>
                     <ResultTemplate Context="result">@result</ResultTemplate>
@@ -141,7 +148,7 @@
             }
             else if(typo == 2)
             {
-                <MudText><b>Select a Ticket for this PIR</b></MudText>
+                <MudText><b>Select a Ticket for this sorting report</b></MudText>
                 <BlazoredTypeahead SearchMethod="SearchTickets" @bind-Value="@tkt" placeholder="Search: Part / MadeBy" PreventDefault="true">
                     <SelectedTemplate Context="selpir">
                         @selpir.Part
@@ -235,15 +242,15 @@ else
         if (element.SortingMotive == 1)
             if ("C-Aves".Contains(searchString, StringComparison.OrdinalIgnoreCase))
                 return true;
-        else if (element.SortingMotive == 2)
-            if ("CAT".Contains(searchString, StringComparison.OrdinalIgnoreCase))
-                return true;
-        else if (element.SortingMotive == 2)
-            if ("Carry Back".Contains(searchString, StringComparison.OrdinalIgnoreCase))
-                return true;
-        else if (element.SortingMotive == 4)
-            if ("Incoming".Contains(searchString, StringComparison.OrdinalIgnoreCase))
-                return true;
+            else if (element.SortingMotive == 2)
+                if ("CAT".Contains(searchString, StringComparison.OrdinalIgnoreCase))
+                    return true;
+                else if (element.SortingMotive == 2)
+                    if ("Carry Back".Contains(searchString, StringComparison.OrdinalIgnoreCase))
+                        return true;
+                    else if (element.SortingMotive == 4)
+                        if ("Incoming".Contains(searchString, StringComparison.OrdinalIgnoreCase))
+                            return true;
         return false;
     }
 
@@ -344,6 +351,7 @@ else
 
     private void Close()
     {
+        StateHasChanged();
         visibleForRelate = false;
         ctrlNumber = "";
         RelationID = 0;
@@ -369,12 +377,15 @@ else
                 if (result == 0)
                 {
                     Snackbar.Add("The Ticket was related to the Sorting Report", Severity.Success);
+                    sortReports.Where(r => r.ReporttID == RelationID).FirstOrDefault().NGTicket = ticketToRelate;
                     Close();
                 }
                 else if (result == 1)
                 {
                     Snackbar.Add("The Ticket was related to the Sorting Report", Severity.Success);
                     Snackbar.Add("The Ticket has a related PIR and it was related to the Sorting Report too", Severity.Info);
+                    sortReports.Where(r => r.ReporttID == RelationID).FirstOrDefault().NGTicket = ticketToRelate;
+                    sortReports.Where(r => r.ReporttID == RelationID).FirstOrDefault().PIR = ticketToRelate.PIR;
                     Close();
                 }
                 else
@@ -400,12 +411,15 @@ else
                 if (result == 0)
                 {
                     Snackbar.Add("The PIR was related to the Sorting Report", Severity.Success);
+                    sortReports.Where(r => r.ReporttID == RelationID).FirstOrDefault().PIR = pirToRelate;
                     Close();
                 }
                 else if (result == 1)
                 {
                     Snackbar.Add("The PIR was related to the Sorting Report", Severity.Success);
                     Snackbar.Add("The PIR has a related Ticket and it was related to the Sorting Report too", Severity.Info);
+                    sortReports.Where(r => r.ReporttID == RelationID).FirstOrDefault().PIR = pirToRelate;
+                    sortReports.Where(r => r.ReporttID == RelationID).FirstOrDefault().NGTicket = pirToRelate.Ticket;
                     Close();
                 }
                 else
