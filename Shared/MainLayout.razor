@@ -12,7 +12,7 @@
 @using DigitalPIR.Client.Pages.Login
 @inject ILocalStorageService LocalStorage
 @using DigitalPIR.Client.Pages.Notifications
-@using System.Timers;
+@using System.Threading
 @inherits LayoutComponentBase
 
 @*@attribute [Authorize]*@
@@ -322,6 +322,39 @@
                 <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Ok">Close</MudButton>
             </DialogActions>
     </MudDialog>
+
+    <MudDialog Style="border-radius: 25px" DisableSidePadding="false" IsVisible="ConectionFailed" Options="dialogErrorNetworkOptions">
+        <DialogContent>
+            <MudContainer Style="max-height: 90vh; overflow-y: scroll">
+                <MudItem Class="mud-width-full d-flex flex-column flex-column justify-center" style="height:100%">
+                    <MudItem xs="12" Style="display: flex; flex-direction: row; justify-content: center">
+                        <MudImage Width="150" Height="150" Alt="NoConnection" Src="/images/nowifi.png" />
+                    </MudItem>
+                    <MudText Align="@Align.Center" Color="Color.Error" Class="mx-auto" Typo="Typo.h3"><b>¡No server response!</b></MudText>
+                    <MudText Align="@Align.Center" Class="mx-auto">
+                        <strong style="color: #045c72">Server Status:</strong> Connection to the server has been lost.<br>
+                        Efforts will continue to be made to restore the internet connection.
+                    </MudText>
+
+                    <MudItem Class="d-flex flex-column justify-center align-self-center mt-3">
+                        <div class="hourglass"></div>
+                    </MudItem>
+
+
+                    <MudText Align="@Align.Center" Class="mx-auto">
+                        <strong style="color: #045c72">Recommendations for you:</strong><br>
+                        - Verify your internet connections. 🌐<br>
+                        - Make sure the cables are connected and your Wi-Fi is turned on.<br>
+                        - Try refreshing the page or relaunching the app in a few moments. 🔄 <br>
+                        - Contact an administrator.<br>
+                    </MudText>
+
+                    <MudText Align="@Align.Center" Class="mx-auto" Typo="Typo.subtitle1"><p>Next reconnection attempt in <strong style="color: #045c72"> @timeLeft seconds. </strong></p></MudText>
+                </MudItem>
+
+            </MudContainer>
+        </DialogContent>
+    </MudDialog>
 }
 
 @code {
@@ -339,6 +372,7 @@
     public int notificationsRemaining = 0;
     public bool visible = false;
     public bool logged = false;
+    public bool ConectionFailed = false;
 
     public List<Models.Notification> Notifications { get; set; }
     public DataModels.Users user = new();
@@ -353,48 +387,180 @@
     private bool Loading = false;
     private bool IsAccepted = false;
     private bool dataloaded = false;
+    private bool isApiConnected = false;
     private int notifications = 0;
 
-    protected override async Task OnInitializedAsync()
+    TimeSpan StartInterval = TimeSpan.FromMinutes(1);
+    TimeSpan waitInterval = TimeSpan.FromSeconds(20);
+    private int connection_attempt = 1;
+    private int timeLeft = 5; 
+
+    private System.Timers.Timer countdownTimer;
+    private Timer Notificationtimer;
+    private Timer attendanceTimer;
+    private Timer apiConnectionTimer;
+
+    private DialogOptions dialogErrorNetworkOptions = new() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Large, DisableBackdropClick = true, CloseButton = false };
+
+    protected async override Task OnInitializedAsync()
     {
-        dataloaded = false;
-        //await LocalStorage.ClearAsync();
-        //string userId = "6434b364-c1ba-41cb-a445-961fa8a6ab41";
-        //var userInfo = await UserService.GetUserById(Guid.Parse(userId));
-        //await LocalStorage.SetItemAsync("UserID", userInfo.UserID);
-        //await LocalStorage.SetItemAsync("Guid", userInfo.ID);
-        //await LocalStorage.SetItemAsync("UPN", userInfo.UserPrincipalName);
-        //await LocalStorage.SetItemAsync("DisplayName", userInfo.DisplayName);
-        //await LocalStorage.SetItemAsync("Job", userInfo.JobTitle);
-        //await LocalStorage.SetItemAsync("Phone", userInfo.PhoneNumber);
-        //await LocalStorage.SetItemAsync("Email", userInfo.Email);
-
-        //await LocalStorage.SetItemAsync("Permition", userInfo.UserType.Position);
-        //if (userInfo.UserType.Position == 3 || userInfo.UserType.Position == 4)
-        //    await LocalStorage.SetItemAsync("RelationID", userInfo.UserType.RelationID);
-        notificationsRemaining = 0;
-        logged = await HasPropertyAsync();
-        if (logged)
+        countdownTimer = new System.Timers.Timer(1000); 
+        countdownTimer.Elapsed += (sender, e) =>
         {
+            if (timeLeft > 0)
+            {
+                timeLeft--;
+                StateHasChanged(); 
+            }
+        };
+        countdownTimer.AutoReset = true;
+        countdownTimer.Enabled = true;
 
-            await GetUserAsync();
-            await loadData();
-            dataloaded = true;
+        while (!isApiConnected)
+        {
+            try
+            {
+                logged = await HasPropertyAsync();
+                if (logged)
+                {
+                    await GetUserAsync();
+                    await loadData();
+                    dataloaded = true;
+                    user = user;
+                    StateHasChanged();
+                }
 
-            StateHasChanged();
+                isApiConnected = true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Exception Api Connected: {ex.Message}");
+                ConectionFailed = true;
+                connection_attempt++;
+                StateHasChanged();
+                waitInterval += TimeSpan.FromSeconds(10);
+            }
+
+            await Task.Delay(waitInterval);
+
         }
 
-        _timer = new();
-        _timer.Interval = 300000;
-        _timer.Elapsed += async (object? sender, ElapsedEventArgs e) =>
+
+        Dispose();
+        if (user.UserID != 0)
         {
-            await InvokeAsync(StateHasChanged);
-            await loadData();
-        };
-        _timer.Enabled = true;
+            Notificationtimer = new Timer(async state =>
+            {
+                try
+                {
+                    await loadData();
+                    await InvokeAsync(StateHasChanged);
+                    ConectionFailed = false;
+                    StateHasChanged();
+                    Notificationtimer.Change(StartInterval, StartInterval);
+                    connection_attempt = 0;
+                    waitInterval = TimeSpan.FromSeconds(0);
+
+                    dataloaded = true;
+                }
+                catch (Exception ex)
+                {
+                    ConectionFailed = false;
+                    StateHasChanged();
+                    connection_attempt++;
+                    waitInterval += TimeSpan.FromSeconds(10);
+
+                    Notificationtimer.Change(waitInterval, waitInterval);
+                    timeLeft = (int)(waitInterval.TotalMinutes * 60) + 3;
+                    ConectionFailed = true;
+                    StateHasChanged();
+
+                }
+            }, null, TimeSpan.Zero, TimeSpan.FromMinutes(10));
+
+        }
+
         StateHasChanged();
-        dataloaded = true;
     }
+
+    public void Dispose()
+    {
+        if (Notificationtimer != null)
+        {
+            Notificationtimer.Dispose();
+        }
+
+        if (attendanceTimer != null)
+        {
+            attendanceTimer.Dispose();
+
+        }
+
+    }
+
+    //protected override async Task OnInitializedAsync()
+    //{
+    //    dataloaded = false;
+
+    //    notificationsRemaining = 0;
+    //    logged = await HasPropertyAsync();
+    //    if (logged)
+    //    {
+    //        countdownTimer = new System.Timers.Timer(1000); // Un segundo en milisegundos
+    //        countdownTimer.Elapsed += (sender, e) =>
+    //        {
+    //            if (timeLeft > 0)
+    //            {
+    //                timeLeft--;
+    //                StateHasChanged(); // Notificar a Blazor que se ha cambiado el estado
+    //            }
+    //        };
+    //        countdownTimer.AutoReset = true;
+    //        countdownTimer.Enabled = true;
+
+    //        Notificationtimer = new Timer(async state =>
+    //        {
+    //            try
+    //            {
+    //                await InvokeAsync(StateHasChanged);
+    //                await loadData();
+                    
+                    
+    //                ConectionFailed = false;
+    //                StateHasChanged();
+    //                Notificationtimer.Change(StartInterval, StartInterval);
+    //                connection_attempt = 0;
+    //                waitInterval = TimeSpan.FromSeconds(0);
+    //            }
+    //            catch (Exception ex)
+    //            {
+    //                ConectionFailed = false;
+    //                StateHasChanged();
+    //                connection_attempt++;
+    //                waitInterval += TimeSpan.FromSeconds(10);
+
+    //                Notificationtimer.Change(waitInterval, waitInterval);
+    //                timeLeft = (int)(waitInterval.TotalMinutes * 60) + 3;
+    //                ConectionFailed = true;
+    //                StateHasChanged();
+
+    //            }
+    //        }, null, TimeSpan.Zero, TimeSpan.FromMinutes(10));
+    //    }
+    //    await GetUserAsync();
+    //    await loadData();
+    //    dataloaded = true;
+
+    //    _timer = new();
+    //    _timer.Interval = 300000;
+    //    _timer.Elapsed += async (object? sender, ElapsedEventArgs e) =>
+    //    {
+            
+    //    };
+    //    _timer.Enabled = true;
+    //    StateHasChanged();
+    //    dataloaded = true;
+    //}
 
     private async Task<bool> HasPropertyAsync()
         => await js.InvokeAsync<bool>("localStorage.hasOwnProperty", "User");
