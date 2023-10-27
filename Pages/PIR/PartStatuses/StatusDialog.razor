@@ -115,20 +115,22 @@
             </MudItem>
             <br/>
 
-            <MudTextField @bind-Value="@PrtSts.Location" Label="Location" Variant="Variant.Text" HelperText="Fill with the part(s) current location" HelperTextOnFocus="true" Disabled=!flag/>
+            <MudGrid Style="display: flex; align-items:center; padding:0px 1rem">
+                <MudTextField @bind-Value="@PrtSts.Location" Label="Location" Variant="Variant.Text" HelperText="Fill with the part(s) current location" HelperTextOnFocus="true" Disabled=!flag/>
             
-            @if (!flag)
-            {
-                <MudTooltip Text="Edit location">
-                    <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Info" OnClick="()=>flag=true"/>
-                </MudTooltip>
-            }
-            else
-            {
-                <MudTooltip Text="Save changes">
-                    <MudIconButton Icon="@Icons.Material.Filled.Save" Color="Color.Primary" OnClick="SaveLocation"/>
-                </MudTooltip>
-            }
+                @if (!flag)
+                {
+                    <MudTooltip Text="Edit location">
+                        <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Info" OnClick="()=>flag=true"/>
+                    </MudTooltip>
+                }
+                else
+                {
+                    <MudTooltip Text="Save changes">
+                        <MudIconButton Icon="@Icons.Material.Filled.Save" Color="Color.Primary" OnClick="SaveLocation"/>
+                    </MudTooltip>
+                }
+            </MudGrid>
 
             <br/>
             <MudField DisableUnderLine="true" Variant="Variant.Text">Auxiliary Files</MudField>
@@ -235,7 +237,7 @@
             }
             @if (perms.CanUploadFiles)
             {
-                <MudButton Color="Color.Primary" OnClick="@(() => OpenUploadDialog())" ButtonType="ButtonType.Submit" Variant="Variant.Filled"><MudText>UploadFiles</MudText></MudButton>
+                <MudButton Style="background: #6c757d; color: white;" OnClick="@(() => OpenUploadDialog())" ButtonType="ButtonType.Submit" Variant="Variant.Filled"><MudText>UploadFiles</MudText></MudButton>
             }
             <MudButton Color="Color.Info" OnClick="@(() => OpenHistoryDialog())" ButtonType="ButtonType.Submit" Variant="Variant.Filled"><MudText>Open Status History</MudText></MudButton>
             <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()"><MudText>Cancel</MudText></MudButton>
