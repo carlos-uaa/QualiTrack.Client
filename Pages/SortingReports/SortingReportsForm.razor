@@ -57,9 +57,12 @@
                                 {
                                     <MudSelect T="int" @bind-Value=userId Error=PQAError Validation="ValidateSelection" Dense=true AdornmentIcon="@Icons.Material.Filled.ArrowDropDown" AdornmentColor="Color.Info" SelectedValuesChanged="setUser">
                                         <MudSelectItem Disabled=true Value="0">Select...</MudSelectItem>
-                                        @foreach (var user in users.Where(u => u.UserType.Position == 1 || u.UserType.Position == 0 || u.UserType.Position == 2))
+                                        @if (users != null)
                                         {
-                                            <MudSelectItem Value=user.UserID>@user.DisplayName</MudSelectItem>
+                                            @foreach (var user in users.Where(u => u.UserType!=null && (u.UserType.Position == 1 || u.UserType.Position == 0 || u.UserType.Position == 2)))
+                                            {
+                                                <MudSelectItem Value=user.UserID>@user.DisplayName</MudSelectItem>
+                                            }
                                         }
                                     </MudSelect>
                                 }
