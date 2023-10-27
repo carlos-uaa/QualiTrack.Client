@@ -425,11 +425,11 @@
                 {
                     await GetUserAsync();
                     await loadData();
-                    dataloaded = true;
+                    
                     user = user;
                     StateHasChanged();
                 }
-
+                dataloaded = true;
                 isApiConnected = true;
             }
             catch (Exception ex)
