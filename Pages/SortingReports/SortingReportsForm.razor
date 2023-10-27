@@ -179,6 +179,9 @@
                             <th rowspan="2">
                                 <MudText Align=Align.Center Class="mt-4"><b>Inspector</b></MudText>
                             </th>
+                            <th rowspan="2">
+                                <MudText Align=Align.Center Class="mt-4"><b>Actions</b></MudText>
+                            </th>
                         </tr>
                         <tr>
                             <th>
@@ -254,6 +257,10 @@
                                     </td>*@
                                     <td>
                                         <MudText>@entry.Inspector</MudText>
+                                    </td>
+                                    <td>
+                                        <MudIconButton Color="Color.Info" Icon="@Icons.Material.Filled.Edit" OnClick="@(() => EditEntry(entry.Id))" />
+                                        <MudIconButton Color="Color.Error" Icon="@Icons.Material.Filled.Delete" OnClick="@(() => RemoveEntry(entry.Id))" />
                                     </td>
                                 </tr>
                             }
@@ -620,9 +627,12 @@
                                 <MudText Align=Align.Center Color="Color.Info"><b>Supplier:</b></MudText>
                             </td>
                             <td colspan="4">
-                                @if(part.SupplierInfo != null)
+                                @if(part != null)
                                 {
-                                    <MudText>@part.SupplierInfo.SupplierName</MudText>
+                                    @if(part.SupplierInfo != null)
+                                    {
+                                        <MudText>@part.SupplierInfo.SupplierName</MudText>
+                                    }
                                 }
                             </td>
                         </tr>
@@ -1009,6 +1019,7 @@ else
         if (FullValidation(reportEntry))
         {
             exist = false;
+            int reportDupliedPosition = -1;
             DisabledEntry = true;
             if (sortReport.ReportEntries == null)
             {
@@ -1065,7 +1076,40 @@ else
                 {
                     if (part.PartNumber == entry.PartNumber)
                     {
-                        SnackbarService.Add(@<h3><b>The Part -@entry.PartNumber- was already added</b></h3>,Severity.Warning);
+                        if (!isEditing)
+                        {
+                            SnackbarService.Add(@<h3><b>The Part -@entry.PartNumber- was already added</b></h3>, Severity.Warning);
+                        }
+                        else
+                        {
+                            reportDupliedPosition = sortReport.ReportEntries.IndexOf(part);
+
+                            totalEntries.PendingMat = totalEntries.PendingMat - editedEntry.PendingMat;
+                            totalEntries.InspectedMaterial = totalEntries.InspectedMaterial - editedEntry.InspectedMaterial;
+                            totalEntries.MaterialOk = totalEntries.MaterialOk - editedEntry.MaterialOk;
+                            totalEntries.MaterialNG = totalEntries.MaterialNG - editedEntry.MaterialNG;
+                            totalEntries.MaterialRW = totalEntries.MaterialRW - editedEntry.MaterialRW;
+                            totalEntries.TotalOk = totalEntries.TotalOk - editedEntry.TotalOk;
+
+                            if (reportDupliedPosition != -1)
+                            {
+                                if (reportDupliedPosition >= 0 && reportDupliedPosition < sortReport.ReportEntries.Count)
+                                {
+                                    sortReport.ReportEntries[reportDupliedPosition] = entry;
+
+                                    totalEntries.PendingMat = totalEntries.PendingMat + entry.PendingMat;
+                                    totalEntries.InspectedMaterial = totalEntries.InspectedMaterial + entry.InspectedMaterial;
+                                    totalEntries.MaterialOk = totalEntries.MaterialOk + entry.MaterialOk;
+                                    totalEntries.MaterialNG = totalEntries.MaterialNG + entry.MaterialNG;
+                                    totalEntries.MaterialRW = totalEntries.MaterialRW + entry.MaterialRW;
+                                    totalEntries.TotalOk = totalEntries.TotalOk + entry.TotalOk;
+                                }
+                                else
+                                {
+                                    SnackbarService.Add("There was an error trying to edit the part", Severity.Error);
+                                }
+                            }
+                        }
                         exist = true;
                         break;
                     }
@@ -1237,5 +1281,59 @@ else
                 NavManager.NavigateTo("Sorting-Reports-Index");
             }
         }
+    }
+
+    private async Task RemoveEntry(int id)
+    {
+        DialogOptions options2 = new DialogOptions() { CloseOnEscapeKey = true, CloseButton = true };
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", "Are you sure you want to remove this entry?");
+        parameters.Add("ButtonText", "Remove");
+        parameters.Add("Color", Color.Error);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>("Remove Entry", parameters, options2);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            if (sortReport.ReportEntries.Count <= 1)
+            {
+                SnackbarService.Add("You can't do this, you need at least a part. Please try edit or add another before delete this", Severity.Warning);
+            }
+            else
+            {
+                sortReport.ReportEntries.Remove(sortReport.ReportEntries.FirstOrDefault(r => r.Id == id));
+            }
+        }
+    }
+
+    private string buttonText;
+
+    private bool isEditing = false;
+    private ReportEntry editedEntry { get; set; } = new ReportEntry();
+
+    private async Task EditEntry(int id)
+    {
+        isEditing = true;
+        buttonText = "Edit Entry";
+        reportEntry = sortReport.ReportEntries.FirstOrDefault(r => r.Id == id);
+
+        editedEntry.PendingMat = reportEntry.PendingMat;
+        editedEntry.InspectedMaterial = reportEntry.InspectedMaterial;
+        editedEntry.MaterialOk = reportEntry.MaterialOk;
+        editedEntry.MaterialRW = reportEntry.MaterialRW;
+        editedEntry.MaterialNG = reportEntry.MaterialNG;
+        editedEntry.TotalOk = reportEntry.TotalOk;
+
+        Models.DefectsCategory defect = await DefectsService.GetDefectsByDescription(reportEntry.PartDefect);
+        if (defect != null)
+        {
+            defectId = defect.DefectID;
+        }
+        part = await PartService.GetPartByPartNumber(reportEntry.PartNumber);
+        setValues(part);
+        areaId = 0;
+        DisabledEntry = false;
+        visibleForAdd = true;
     }
 }
