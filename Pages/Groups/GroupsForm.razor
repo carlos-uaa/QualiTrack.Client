@@ -1,0 +1,93 @@
+﻿@inject IGroupsService GroupsService
+@using DigitalPIR.Client.Data_Models
+
+@if (dataloaded)
+{
+    <EditForm Model="@Group" Title="@Title" TxtBtn="@TxtBtn">
+        <MudDialog>
+            <DialogContent>
+                <MudTextField Label="Code" @bind-Value="@Group.Code" />
+                <ValidationMessage For="@(() => Group.Code)"></ValidationMessage>
+                <MudTextField Label="Description" @bind-Value="@Group.Description" />
+                <ValidationMessage For="@(() => Group.Description)"></ValidationMessage>
+                @*<MudSwitch Label="Area Status" @bind-Checked="@Area.IsActive" Color="Color.Info" />
+            <ValidationMessage For="@(() => Area.IsActive)"></ValidationMessage>*@
+            </DialogContent>
+            <DialogActions>
+                <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit" Disabled=@DisabledButton>
+                    @if (DisabledButton)
+                    {
+                        <MudText>Loading</MudText>
+                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                    }
+                    else
+                    {
+                        <MudText>@TxtBtn</MudText>
+                    }
+                </MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel"><MudText>Cancel</MudText></MudButton>
+                <DataAnnotationsValidator />
+            </DialogActions>
+        </MudDialog>
+    </EditForm>
+}
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+    [Parameter] public Groups Group { get; set; } = new Groups();
+    [Parameter] public string TxtBtn { get; set; } = "Save Changes";
+    [Parameter] public String Title { get; set; } = "Groups Information";
+    [Parameter] public bool ActionFlag { get; set; } = false;
+
+    public List<Groups> groups { get; set; }
+    private bool exist = false;
+    private bool dataloaded = false;
+    private bool DisabledButton;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+        dataloaded = true;
+    }
+
+    async Task LoadData()
+    {
+        groups = await GroupsService.GetGroups();
+    }
+
+    public async void Submit()
+    {
+        DisabledButton = true;
+        if (ActionFlag)
+        {
+            foreach (var group in groups)
+            {
+                if (Group.Code == group.Code && group.GroupID != Group.GroupID)
+                {
+                    exist = true;
+                }
+            }
+            if (!exist)
+            {
+                await GroupsService.UpdateGroup(Group);
+            }
+        }
+        else
+        {
+            foreach (var group in groups)
+            {
+                if (Group.Code == group.Code)
+                {
+                    exist = true;
+                }
+            }
+            if (!exist)
+            {
+                await GroupsService.CreateGroup(Group);
+            }
+        }
+        MudDialog.Close();
+    }
+
+    void Cancel() => MudDialog.Cancel();
+}

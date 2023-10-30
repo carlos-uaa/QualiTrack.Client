@@ -44,7 +44,7 @@
             <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<SortReport, object>(x=>x?.Date)"><b style="color: white">Date</b></MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<SortReport, object>(x=>x?.SupplierStaffName)"><b style="color: white">Supplier</b></MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<SortReport, object>(x=>x?.PQAStaff)"><b style="color: white">PQA Staff</b></MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<SortReport, object>(x=>x?.PQAStaff)"><b style="color: white">Sorting Reason</b></MudTableSortLabel></MudTh>
+            <MudTh><b style="color: white">Sorting Reason</b></MudTh>
             <MudTh><b style="color: white">PIR</b></MudTh>
             <MudTh><b style="color: white">NG Ticket</b></MudTh>
             <MudTh>Actions</MudTh>
@@ -198,7 +198,7 @@ else
         new BreadcrumbItem("Sorting Reports", href: "/Sorring-Reports-Index", disabled: true)
     };
 
-    private List<SortReport> sortReports { get; set; } = new List<SortReport>();
+    public List<SortReport>? sortReports { get; set; } = new List<SortReport>();
 
     private DTOs.NgTktDto tkt = new DTOs.NgTktDto();
 
@@ -216,10 +216,7 @@ else
         dataloaded = true;
     }
 
-    private async Task loadData()
-    {
-        sortReports = await SortReportService.GetSortReports();
-    }
+    private async Task loadData() => sortReports = await SortReportService.GetSortReports();
 
     private bool FilterFunc1(SortReport element) => FilterFunc(element, searchString1);
 

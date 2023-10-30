@@ -3,13 +3,13 @@
     public class SortReport
     {
         public int ReporttID { get; set; }
-
+        public bool ShowDetails { get; set; } = false;
         public Users PQAStaff { get; set; }
         public DateTime Date { get; set; }
         public Supplier Supplier { get; set; }
         public string ControlNumber { get; set; }
         public int SortingMotive { get; set; }
-        public string Grupo { get; set; } //
+        public Groups Group { get; set; } //
         public string SupplierStaffName { get; set; }
         public string SupplierStaffPhone { get; set; }
         public string SortingCompany { get; set; }

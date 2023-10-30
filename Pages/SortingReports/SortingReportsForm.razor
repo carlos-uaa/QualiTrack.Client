@@ -10,6 +10,7 @@
 @inject ICompanyService CompanyService
 @inject ILocalStorageService LocalStorage
 @inject IPartsService PartService
+@inject IGroupsService GroupsService
 @inject INotificationService NotiService
 @inject ISnackbar SnackbarService
 @inject IDialogService DialogService
@@ -107,7 +108,16 @@
                                 <MudText Class="mt-5" Color="Color.Info"><b>Group: </b></MudText>
                             </td>
                             <td>
-                                <MudTextField T="string" @bind-Value=sortReport.Grupo Error=GroupError Validation="ValidateNotEmpty"/>
+                                <MudSelect T="int" @bind-Value=groupId Error=GroupError Validation="ValidateSelection" Dense=true AdornmentIcon="@Icons.Material.Filled.ArrowDropDown" AdornmentColor="Color.Info" SelectedValuesChanged="setGroup">
+                                    <MudSelectItem Disabled=true Value="0">Select...</MudSelectItem>
+                                    @if (groups != null)
+                                    {
+                                        @foreach (var group in groups)
+                                        {
+                                            <MudSelectItem Value=group.GroupID>@group.Description</MudSelectItem>
+                                        }
+                                    }
+                                </MudSelect>
                             </td>
                             <td>
                                 <MudText Class="mt-4" Color="Color.Info"><b>Resident's Name: </b></MudText>
@@ -760,6 +770,7 @@ else
     private List<Models.Company> companies { get; set; }
     private List<Models.Areas> areas { get; set; }
     private List<Models.DefectsCategory> defects { get; set; }
+    private List<Groups> groups { get; set; }
 
     private DateTime date = DateTime.Now;
 
@@ -774,6 +785,7 @@ else
     private int userId = 0;
     private int areaId = 0;
     private int defectId = 0;
+    private int groupId = 0;
 
     protected override async Task OnInitializedAsync()
     {
@@ -789,6 +801,7 @@ else
         companies = await CompanyService.GetCompanies();
         areas = await AreaService.GetAreas();
         defects = await DefectsService.GetDefects();
+        groups = await GroupsService.GetGroups();
 
         sortReport.ControlNumber = "";
         sortReport.Date = date;
@@ -824,6 +837,8 @@ else
     private async void setDefects() => reportEntry.PartDefect = defects.FirstOrDefault(a => a.DefectID == defectId).Description;
 
     private async void setUser() => sortReport.PQAStaff = users.FirstOrDefault(a => a.UserID == userId);
+
+    private async void setGroup() => sortReport.Group = groups.FirstOrDefault(a => a.GroupID == groupId);
 
     private async void setCompany()
     {
@@ -1192,7 +1207,7 @@ else
             errors++;
             SnackbarService.Add("The Sort Reason is empty, verify the information and try again", Severity.Warning);
         }
-        if (sortReport.Grupo == null || sortReport.Grupo == string.Empty)
+        if (sortReport.Group == null)
         {
             errors++;
             SnackbarService.Add("The Group is empty, verify the information and try again", Severity.Warning);

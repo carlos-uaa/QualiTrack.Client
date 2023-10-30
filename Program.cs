@@ -20,6 +20,7 @@ global using DigitalPIR.Client.Services.AlertTimeLimitsService;
 global using DigitalPIR.Client.Services.NGTicketsService;
 global using DigitalPIR.Client.Services.LoginService;
 global using DigitalPIR.Client.Services.SortReportsService;
+global using DigitalPIR.Client.Services.GroupsService;
 
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
@@ -61,6 +62,7 @@ builder.Services.AddScoped<INGTicketService, NGTicketService>();
 builder.Services.AddScoped<IAlertTimeLimitService, AlertTimeLimitService>();
 builder.Services.AddScoped<ILoginService, LoginService>();
 builder.Services.AddScoped<ISortReportsService, SortReportsService>();
+builder.Services.AddScoped<IGroupsService, GroupService>();
 
 await builder.Build().RunAsync();
 

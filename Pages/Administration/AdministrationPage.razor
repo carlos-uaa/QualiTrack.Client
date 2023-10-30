@@ -157,6 +157,29 @@
             <MudItem xs="12" sm="6" md="6" lg="4" Class="d-flex">
                 <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                     <MudItem Style="display: flex; align-items: center; justify-content: space-between; background-color: #f2f9fe;" Class="pa-2">
+                        <MudChip Label Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">Gp</MudChip>
+                        <MudText><b>Groups</b></MudText>
+                        <MudImage Src="Images/groups.png" Height="25" Width="25" />
+                    </MudItem>
+                    <MudItem>
+                        <MudText Class="pa-4">
+                            This is an example description, it is pending to update.
+                            This description is for explain the module's fuctionality
+                        </MudText>
+                    </MudItem>
+                    <MudItem Class="pa-3">
+                        <MudButton Href="groups-index" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
+                        <MudButton OnClick="OpenCreateGroup" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                    </MudItem>
+                </MudPaper>
+            </MudItem>
+        }
+
+        @if (Loged.UserType.LocationPermits.View)
+        {
+            <MudItem xs="12" sm="6" md="6" lg="4" Class="d-flex">
+                <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
+                    <MudItem Style="display: flex; align-items: center; justify-content: space-between; background-color: #f2f9fe;" Class="pa-2">
                         <MudChip Label Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">Loc</MudChip>
                         <MudText><b>Locations</b></MudText>
                         <MudImage Src="Images/location.png" Height="25" Width="25" />
@@ -404,6 +427,12 @@
     {
         DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
         var dialog = DialogService.Show<Locations. LocationsForm>("Create Location", closeOnEscapeKey);
+    }
+
+    async Task OpenCreateGroup()
+    {
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        var dialog = DialogService.Show<Groups.GroupsForm>("Create Group", closeOnEscapeKey);
     }
 
     async Task OpenCreateModel()
