@@ -3,7 +3,6 @@
     public class SortReport
     {
         public int ReporttID { get; set; }
-        public bool ShowDetails { get; set; } = false;
         public Users PQAStaff { get; set; }
         public DateTime Date { get; set; }
         public Supplier Supplier { get; set; }

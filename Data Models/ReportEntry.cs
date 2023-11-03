@@ -3,7 +3,7 @@
     public class ReportEntry
     {
         public int Id { get; set; }
-
+        public bool ShowDetails { get; set; } = false;
         public string PartNumber { get; set; }
         public string PartName { get; set; }
         public DateTime? DateRecived { get; set; } = DateTime.Today;

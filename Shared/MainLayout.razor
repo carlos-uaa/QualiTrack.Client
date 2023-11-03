@@ -47,7 +47,7 @@
                         Log out
                     </MudMenuItem>
                 </MudMenu>
-                <MudBadge Visible=@visible Content="@Notifications.Where(n => n.IsAccepted == false).Count()" Color="Color.Info" Overlap="true" Class="mx-6 my-4">
+                <MudBadge Visible=@(Notifications.Where(n => n.IsAccepted == false).Count() != 0) Content="@Notifications.Where(n => n.IsAccepted == false).Count()" Color="Color.Info" Overlap="true" Class="mx-6 my-4">
                     <MudIconButton Color="Color.Inherit" Edge="Edge.End" Icon="@Icons.Material.Filled.CircleNotifications" OnClick="OpenDialog" />
                 </MudBadge>
             }
@@ -71,8 +71,14 @@
     </MudLayout>
     @*</Authorized>
 </AuthorizeView>*@
-    <MudDialog DisableSidePadding="true" IsVisible=visibleNoti>
-        <TitleContent><MudText Class="mr-3 m-lg-3" Typo="Typo.h6">Notifications</MudText></TitleContent>
+    <MudDialog Style="border-radius: 20px" DisableSidePadding="true" IsVisible=visibleNoti Options="options">
+        <TitleContent>
+            <MudGrid>
+                <MudText Class="pa-3" Typo="Typo.h6" Color="Color.Info">Notifications</MudText>
+                <MudSpacer />
+                <MudIconButton Class="pa-3" OnClick="Ok" Color=Color.Default Disabled=disableClose Icon="@Icons.Material.Filled.Close" />
+            </MudGrid>
+        </TitleContent>
         <DialogContent>
             @if (Notifications == null)
         {
@@ -644,7 +650,6 @@
         {
             Notifications.Remove(selectedNoti);
             await NotiService.DeleteNotification(notification);
-            await loadData();
             notificationsRemaining = Notifications.Where(n => n.IsAccepted == false).Count();
             StateHasChanged();
         }
@@ -654,7 +659,6 @@
     private async Task Close()
     {
         disableClose = true;
-        await loadData();
         notificationsRemaining = Notifications.Where(n => n.IsAccepted == false).Count();
         visibleNoti = false;
         disableClose = false;
@@ -666,8 +670,7 @@
         //await NotiService.UpdateNotification(notification);
         if (await NotiService.UpdateRead(notification.NotificationID, 1))
         {
-            Notifications.Where(n => n.NotificationID ==  notification.NotificationID).FirstOrDefault().IsAccepted = false;
-            await loadData();
+            Notifications.Where(n => n.NotificationID ==  notification.NotificationID).FirstOrDefault().IsAccepted = true;
             notificationsRemaining = Notifications.Where(n => n.IsAccepted == false).Count();
         }
         StateHasChanged();
@@ -755,7 +758,7 @@
         _drawerOpen = !_drawerOpen;
     }
 
-    DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+    DialogOptions options = new DialogOptions() { CloseOnEscapeKey = false, DisableBackdropClick = true};
     private bool visibleNoti = false;
 
     async Task OpenDialog()

@@ -22,26 +22,26 @@
             </MudGrid>
         </MudItem>
         <MudItem xs="12">
-            <MudSimpleTable Style="overflow-x: auto; height: 100%;padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px" Bordered=true Class="mt-2 mb-2">
+            <MudSimpleTable Style="overflow-x: auto; height: 100%;padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px" Dense=true Bordered=true Class="mt-2 mb-2">
                 <tbody>
                     <tr>
                         <td>
-                            <MudText Align=Align.Center Class="mt-5" Color="Color.Info"><b>PQA Responsible: </b></MudText>
+                            <MudText Align=Align.Center Color="Color.Info"><b>PQA Responsible: </b></MudText>
                         </td>
                         <td>
-                            <MudText Align=Align.Center Class="mt-5">@sortReport.PQAStaff.DisplayName</MudText>
+                            <MudText Align=Align.Center>@sortReport.PQAStaff.DisplayName</MudText>
                         </td>
                         <td>
-                            <MudText Align=Align.Center Class="mt-5" Color="Color.Info"><b>Date: </b></MudText>
+                            <MudText Align=Align.Center Color="Color.Info"><b>Date: </b></MudText>
                         </td>
                         <td>
-                            <MudText Align=Align.Center Class="mt-5">@sortReport.Date.ToString("dd/MM/yyyy - HH:mm")</MudText>
+                            <MudText Align=Align.Center>@sortReport.Date.ToString("dd/MM/yyyy - HH:mm")</MudText>
                         </td>
                         <td>
-                            <MudText Align=Align.Center Class="mt-5" Color="Color.Info"><b>Supplier: </b></MudText>
+                            <MudText Align=Align.Center Color="Color.Info"><b>Supplier: </b></MudText>
                         </td>
                         <td>
-                            <MudText Align=Align.Center Class="mt-5">@sortReport.Supplier.SupplierName</MudText>
+                            <MudText Align=Align.Center>@sortReport.Supplier.SupplierName</MudText>
                         </td>
                         <td>
                             <MudText Style="vertical-align: top;" Class="ml-2 mr-2" Align=Align.Center Color="Color.Info"><b>Control Number: </b></MudText>
@@ -49,91 +49,95 @@
                     </tr>
                     <tr>
                         <td>
-                            <MudText Align=Align.Center Class="mt-5" Color="Color.Info"><b>Sort Reason: </b></MudText>
+                            <MudText Align=Align.Center Color="Color.Info"><b>Sort Reason: </b></MudText>
                         </td>
                         <td>
                             @switch (sortReport.SortingMotive)
                             {
                                 case 1:
-                                    <MudText Align=Align.Center Class="mt-5">C-aves</MudText>
+                                    <MudText Align=Align.Center>C-aves</MudText>
                                     break;
                                 case 2:
-                                    <MudText Align=Align.Center Class="mt-5">CAT</MudText>
+                                    <MudText Align=Align.Center>CAT</MudText>
                                     break;
                                 case 3:
-                                    <MudText Align=Align.Center Class="mt-5">Carry Back</MudText>
+                                    <MudText Align=Align.Center>Carry Back</MudText>
                                     break;
                                 case 4:
-                                    <MudText Align=Align.Center Class="mt-5">Incoming</MudText>
+                                    <MudText Align=Align.Center>Incoming</MudText>
                                     break;
                                 default:
-                                    <MudText Align=Align.Center Class="mt-5">Error</MudText>
+                                    <MudText Align=Align.Center>Error</MudText>
                                     break;
                             }
                         </td>
                         <td>
-                            <MudText Align=Align.Center Class="mt-5" Color="Color.Info"><b>Group: </b></MudText>
+                            <MudText Align=Align.Center Color="Color.Info"><b>Group: </b></MudText>
                         </td>
                         <td>
-                            <MudText Align=Align.Center Class="mt-5">@sortReport.Group.Description</MudText>
+                            <MudText Align=Align.Center>@sortReport.Group.Description</MudText>
                         </td>
                         <td>
-                            <MudText Align=Align.Center Class="mt-5" Color="Color.Info"><b>Resident's Name: </b></MudText>
-                            <MudText Align=Align.Center Class="mt-5" Color="Color.Info"><b>Phone: </b></MudText>
+                            <MudText Align=Align.Center Color="Color.Info"><b>Resident's Name: </b></MudText>
+                            <MudText Align=Align.Center Class="mt-3" Color="Color.Info"><b>Phone: </b></MudText>
                         </td>
                         <td>
                             @if(sortReport.SupplierStaffName != null && sortReport.SupplierStaffPhone != null)
                             {
-                                <MudText Align=Align.Center Class="mt-5">@sortReport.SupplierStaffName</MudText>
-                                <MudText Align=Align.Center Class="mt-5">@sortReport.SupplierStaffPhone</MudText>
+                                <MudText Align=Align.Center>@sortReport.SupplierStaffName</MudText>
+                                <MudText Align=Align.Center Class="mt-3">@sortReport.SupplierStaffPhone</MudText>
                             }
                             else if (sortReport.SupplierStaffName != null && sortReport.SupplierStaffPhone == null)
                             {
-                                <MudText Align=Align.Center Class="mt-5">@sortReport.SupplierStaffName</MudText>
-                                <MudText Align=Align.Center Class="mt-5">None</MudText>
+                                <MudText Align=Align.Center>@sortReport.SupplierStaffName</MudText>
+                                <MudText Align=Align.Center Class="mt-3">None</MudText>
                             }
                             else if (sortReport.SupplierStaffName == null && sortReport.SupplierStaffPhone != null)
                             {
-                                <MudText Align=Align.Center Class="mt-5">None</MudText>
-                                <MudText Align=Align.Center Class="mt-5">@sortReport.SupplierStaffPhone</MudText>
+                                <MudText Align=Align.Center>None</MudText>
+                                <MudText Align=Align.Center Class="mt-3">@sortReport.SupplierStaffPhone</MudText>
                             }
                             else
                             {
-                                <MudText Align=Align.Center Class="mt-5">None</MudText>
-                                <MudText Align=Align.Center Class="mt-5">None</MudText>
+                                <MudText Align=Align.Center>None</MudText>
+                                <MudText Align=Align.Center Class="mt-3">None</MudText>
                             }
                         </td>
                         <td>
-                            <MudText Align=Align.Center Class="mt-5 ml-2 mr-2">@sortReport.ControlNumber</MudText>
+                            <MudText Align=Align.Center Class="ml-2 mr-2">@sortReport.ControlNumber</MudText>
                         </td>
                     </tr>
                     <tr>
                         <td colspan="2">
-                            <MudText Align=Align.Center Class="mt-4" Color="Color.Info"><b>Inspection Reason: </b></MudText>
+                            <MudText Align=Align.Center Color="Color.Info"><b>Inspection Reason: </b></MudText>
                         </td>
                         <td colspan="7">
-                            <MudText Align=Align.Center Class="mt-5">@sortReport.InspectionReason</MudText>
+                            <MudText Align=Align.Center>@sortReport.InspectionReason</MudText>
                         </td>
                     </tr>
                 </tbody>
             </MudSimpleTable>
         </MudItem>
         <MudItem xs="12">
-            <MudSimpleTable Style="overflow-x: auto; height: 100%;padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px" Bordered=true Class="mt-2 mb-2">
+            <MudSimpleTable Style="overflow-x: auto; height: 100%;padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px" Dense=true Bordered=true Class="mt-2 mb-2">
                 <style>
                     th {
                         border: 1px solid #e0e0e0;
                         align-content: center;
-                        background: #045c72;
+                        background: #045c72 !important;
                         color: #ffffff !important;
                     }
                     td {
                         border: 1px solid #e0e0e0;
                         align-content: center;
                     }
+                    .rowtr:hover {
+                        background: #f0f0f0 !important;
+                        cursor: pointer !important;
+                    }
                 </style>
                 <thead>
-                    <tr>
+                    @*<tr>
                         <th rowspan="2">
                             <MudText Align=Align.Center Class="mt-4" Color="Color.Inherit"><b>Part Number</b></MudText>
                         </th>
@@ -161,9 +165,6 @@
                         <th rowspan="2">
                             <MudText Align=Align.Center Class="mt-4" Color="Color.Surface"><b>RAN</b></MudText>
                         </th>
-                        @*<th rowspan="2">
-                            <MudText Align=Align.Center Class="mt-4" Color="Color.Info"><b>Inspection Area</b></MudText>
-                        </th>*@
                         <th rowspan="2">
                             <MudText Align=Align.Center Class="mt-4" Color="Color.Surface"><b>Inspector</b></MudText>
                         </th>
@@ -237,13 +238,120 @@
                                 <td>
                                     <MudText Align=Align.Center Class="mt-5">@entry.RAN</MudText>
                                 </td>
-@*                              <td>
-                                    <MudText Align=Align.Center Class="mt-5">@entry.AreaDetected.Code</MudText>
-                                </td>*@
                                 <td>
                                     <MudText Align=Align.Center Class="mt-5">@entry.Inspector</MudText>
                                 </td>
+                            </tr>*@
+                    <tr>
+                        <th>
+                            <MudText Align=Align.Center Class="mt-4" Color="Color.Inherit"><b>Part Number</b></MudText>
+                        </th>
+                        <th>
+                            <MudText Align=Align.Center Class="mt-4" Color="Color.Surface"><b>Material Receipt</b></MudText>
+                        </th>
+                        <th>
+                            <MudText Align=Align.Center Class="mt-4" Color="Color.Surface"><b>Material Delivery</b></MudText>
+                        </th>
+                        <th>
+                            <MudText Align=Align.Center Class="mt-4" Color="Color.Surface"><b>Parts Received</b></MudText>
+                        </th>
+                        <th>
+                            <MudText Align=Align.Center Class="mt-4" Color="Color.Surface"><b>Defect</b></MudText>
+                        </th>
+                        <th>
+                            <MudText Align=Align.Center Class="mt-4" Color="Color.Surface"><b>Inspector</b></MudText>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (sortReport.ReportEntries != null)
+                    {
+                        @foreach (var entry in sortReport.ReportEntries)
+                        {
+                            <tr @onclick="@(() => ShowEntryDetails(entry.Id))" class="rowtr">
+                                <td>
+                                    <MudText Align=Align.Center Class="pa-2">@entry.PartNumber</MudText>
+                                </td>
+                                <td>
+                                    <MudText Align=Align.Center Class="pa-2">@entry.DateRecived.Value.ToString("dd/MM/yyyy")</MudText>
+                                </td>
+                                <td>
+                                    <MudText Align=Align.Center Class="pa-2">@entry.DateDeliverd.Value.ToString("dd/MM/yyyy")</MudText>
+                                </td>
+                                <td style="align-content: center;">
+                                    <MudText Align=Align.Center Class="pa-2">@entry.PendingMat</MudText>
+                                </td>
+                                <td>
+                                    <MudText Align=Align.Center Class="pa-2">@entry.PartDefect</MudText>
+                                </td>
+                                <td>
+                                    <MudText Align=Align.Center Class="pa-2">@entry.Inspector</MudText>
+                                </td>
                             </tr>
+		                    @if (entry.ShowDetails)
+				            {
+                                <tr>
+                                    <td colspan="6">
+                                        <MudCard Elevation="0" Class="pa-0">
+	                                        <MudCardHeader>
+	                                            <CardHeaderContent>
+                                                    <MudItem xs="12" Style="display: flex; justify-content: center;">
+	                                                    <MudText Typo="Typo.body1">Entry Details for <strong>@entry.PartNumber</strong></MudText>
+                                                    </MudItem>
+	                                            </CardHeaderContent>
+	                                        </MudCardHeader>
+	                                        <MudCardContent Class="pa-0">
+	                                            <MudGrid>
+                                                    <MudItem xs="12" Style="display: flex; justify-content: space-around;">
+                                                        <MudItem Style="display: flex;">
+                                                            <MudText Align=Align.Center Class="ml-2 mr-2" Color="Color.Info"><b>PartName: </b></MudText>
+                                                            <MudText>@entry.PartName</MudText>
+                                                        </MudItem>
+
+                                                        <MudItem Style="display: flex;">
+                                                            <MudText Align=Align.Center Class="ml-2 mr-2" Color="Color.Info"><b>Inspection Begining: </b></MudText>
+                                                            <MudText>@entry.InspectionBegining.Value.ToString("dd/MM/yyyy")</MudText>
+                                                        </MudItem>
+
+                                                        <MudItem Style="display: flex;">
+                                                            <MudText Align=Align.Center Class="ml-2 mr-2" Color="Color.Info"><b>Inspection Ending: </b></MudText>
+                                                            <MudText>@entry.InspectionEnding.Value.ToString("dd/MM/yyyy")</MudText>
+                                                        </MudItem>
+
+                                                        <MudItem Style="display: flex;">
+                                                             <MudText Align=Align.Center Class="ml-2 mr-2" Color="Color.Info"><b>RAN: </b></MudText>
+                                                            <MudText>@entry.RAN</MudText>
+                                                        </MudItem>
+                                                       
+                                                    </MudItem>
+                                                    <MudItem xs="12" Style="display: flex; justify-content: space-around">
+                                                        <MudItem Style="display: flex;">
+                                                            <MudText Align=Align.Center Class="ml-2 mr-2" Color="Color.Info"><b>Inspected: </b></MudText>
+                                                            <MudText>@entry.InspectedMaterial</MudText>
+                                                        </MudItem>
+                                                        <MudItem Style="display: flex;">
+                                                            <MudText Align=Align.Center Class="ml-2 mr-2" Color="Color.Info"><b>OK: </b></MudText>
+                                                            <MudText>@entry.MaterialOk</MudText>
+                                                        </MudItem>
+                                                        <MudItem Style="display: flex;">
+                                                            <MudText Align=Align.Center Class="ml-2 mr-2" Color="Color.Info"><b>Reworked: </b></MudText>
+                                                            <MudText>@entry.MaterialRW</MudText>
+                                                        </MudItem>
+                                                        <MudItem Style="display: flex;">
+                                                            <MudText Align=Align.Center Class="ml-2 mr-2" Color="Color.Info"><b>NG: </b></MudText>
+                                                            <MudText>@entry.MaterialNG</MudText>
+                                                        </MudItem>
+                                                        <MudItem Style="display: flex;">
+                                                            <MudText Align=Align.Center Class="ml-2 mr-2" Color="Color.Info"><b>Accepted: </b></MudText>
+                                                            <MudText>@entry.TotalOk</MudText>
+                                                        </MudItem>
+                                                    </MudItem>
+                                                </MudGrid>
+	                                        </MudCardContent>
+	                                    </MudCard>
+                                    </td>
+                                </tr>
+		                    }
                         }
                     }
                     else
@@ -297,41 +405,55 @@
                             <td>
                                 <MudSkeleton Width="70%" Animation="Animation.Wave" />
                             </td>
-                            @*<td>
-                <MudSkeleton Width="70%" Animation="Animation.Wave" />
-                            </td>*@
                             <td>
                                 <MudSkeleton Width="70%" Animation="Animation.Wave" />
                             </td>
                         </tr>
                     }
                     <tr>
-                        @*<td colspan="4" @onclick="newEntry" @onmouseover="MouseOver" @onmouseout="MouseOut" style="@(isHovered ? " background-color: #f0f0f0; cursor: pointer" : string.Empty)">
-                            <MudText Align=Align.Center Class="mt-4" Color="Color.Success"><b>Add New Entry</b></MudText>
-                        </td>*@
-                        <td colspan="4" style=" background-color: #f0f0f0;"></td>
-                        <td colspan="2" style="background: #045c72; color: white !important">
-                            <MudText Align=Align.Center Typo=Typo.h6 Class="mt-4"><b>Total</b></MudText>
+                        <td colspan="6" style="background: #045c72; color: white !important">
+                            <MudText Align=Align.Center Typo=Typo.h6><b>Total Report Parts</b></MudText>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="background: #045c72; color: white !important">
+                            <MudText Align=Align.Center><b>Received</b></MudText>
                         </td>
                         <td style="background: #045c72; color: white !important">
-                            <MudText Align=Align.Center Class="mt-4">@totalEntries.PendingMat</MudText>
+                            <MudText Align=Align.Center><b>Inspected</b></MudText>
                         </td>
                         <td style="background: #045c72; color: white !important">
-                            <MudText Align=Align.Center Class="mt-4">@totalEntries.InspectedMaterial</MudText>
+                            <MudText Align=Align.Center><b>Ok</b></MudText>
                         </td>
                         <td style="background: #045c72; color: white !important">
-                            <MudText Align=Align.Center Class="mt-4">@totalEntries.MaterialOk</MudText>
+                            <MudText Align=Align.Center><b>Rworked</b></MudText>
                         </td>
                         <td style="background: #045c72; color: white !important">
-                            <MudText Align=Align.Center Class="mt-4">@totalEntries.MaterialRW</MudText>
+                            <MudText Align=Align.Center><b>Not Good</b></MudText>
                         </td>
                         <td style="background: #045c72; color: white !important">
-                            <MudText Align=Align.Center Class="mt-4">@totalEntries.MaterialNG</MudText>
+                            <MudText Align=Align.Center><b>Total OK</b></MudText>
                         </td>
-                        <td style="background: #045c72; color: white !important">
-                            <MudText Align=Align.Center Class="mt-4">@totalEntries.TotalOk</MudText>
+                    </tr>
+                    <tr>
+                        <td>
+                            <MudText Align=Align.Center>@totalEntries.PendingMat</MudText>
                         </td>
-                        <td colspan="3" style=" background-color: #f0f0f0;"></td>
+                        <td>
+                            <MudText Align=Align.Center>@totalEntries.InspectedMaterial</MudText>
+                        </td>
+                        <td>
+                            <MudText Align=Align.Center>@totalEntries.MaterialOk</MudText>
+                        </td>
+                        <td>
+                            <MudText Align=Align.Center>@totalEntries.MaterialRW</MudText>
+                        </td>
+                        <td>
+                            <MudText Align=Align.Center>@totalEntries.MaterialNG</MudText>
+                        </td>
+                        <td>
+                            <MudText Align=Align.Center>@totalEntries.TotalOk</MudText>
+                        </td>
                     </tr>
                 </tbody>
             </MudSimpleTable>
@@ -599,5 +721,23 @@ else
             totalEntries.MaterialNG = totalEntries.MaterialNG + entry.MaterialNG;
             totalEntries.TotalOk = totalEntries.TotalOk + entry.TotalOk;
         }
+    }
+
+    private void ShowEntryDetails(int nr)
+    {
+        ReportEntry tmpentry = sortReport.ReportEntries.First(f => f.Id == nr);
+        tmpentry.ShowDetails = !tmpentry.ShowDetails;
+    }
+
+    private bool isHovered = false;
+
+    private void MouseOver()
+    {
+        isHovered = true;
+    }
+
+    private void MouseOut()
+    {
+        isHovered = false;
     }
 }
