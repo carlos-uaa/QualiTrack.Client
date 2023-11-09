@@ -298,25 +298,30 @@
                                     </td>
                                 </tr>*@
                                 <tr @onclick="@(() => ShowEntryDetails(entry.Id))" class="rowtr">
-                                    <td>
-                                        <MudText Align=Align.Center Class="pa-2">@entry.PartNumber</MudText>
+                                    <td style="width: 15%">
+                                        <MudGrid>
+                                            <MudToggleIconButton @bind-Toggled="@entry.ShowDetails"
+                                                                 Icon="@Icons.Material.Filled.ChevronRight" Color="@Color.Default" Title="Off"
+                                                                 ToggledIcon="@Icons.Material.Filled.KeyboardArrowDown" ToggledColor="@Color.Default" ToggledTitle="On" Class="pt-2 pd-2"/>
+                                            <MudText Align=Align.Center Class="pt-2 pd-2">@entry.PartNumber</MudText>
+                                        </MudGrid>
                                     </td>
-                                    <td>
+                                    <td style="width: 15%">
                                         <MudText Align=Align.Center Class="pa-2">@entry.DateRecived.Value.ToString("dd/MM/yyyy")</MudText>
                                     </td>
-                                    <td>
+                                    <td style="width: 15%">
                                         <MudText Align=Align.Center Class="pa-2">@entry.DateDeliverd.Value.ToString("dd/MM/yyyy")</MudText>
                                     </td>
-                                    <td style="align-content: center;">
+                                    <td style="align-content: center; width: 15%">
                                         <MudText Align=Align.Center Class="pa-2">@entry.PendingMat</MudText>
                                     </td>
-                                    <td>
+                                    <td style="width: 15%">
                                         <MudText Align=Align.Center Class="pa-2">@entry.PartDefect</MudText>
                                     </td>
-                                    <td>
+                                    <td style="width: 15%">
                                         <MudText Align=Align.Center Class="pa-2">@entry.Inspector</MudText>
                                     </td>
-                                    <td>
+                                    <td style="width: 10%">
                                         <MudIconButton Color="Color.Info" Icon="@Icons.Material.Filled.Edit" OnClick="@(() => EditEntry(entry.Id))" />
                                         <MudIconButton Color="Color.Error" Icon="@Icons.Material.Filled.Delete" OnClick="@(() => RemoveEntry(entry.Id))" />
                                     </td>

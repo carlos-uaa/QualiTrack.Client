@@ -270,7 +270,12 @@
                         {
                             <tr @onclick="@(() => ShowEntryDetails(entry.Id))" class="rowtr">
                                 <td>
-                                    <MudText Align=Align.Center Class="pa-2">@entry.PartNumber</MudText>
+                                    <MudGrid>
+                                        <MudToggleIconButton @bind-Toggled="@entry.ShowDetails"
+                                                             Icon="@Icons.Material.Filled.ChevronRight" Color="@Color.Default" Title="Off"
+                                                             ToggledIcon="@Icons.Material.Filled.KeyboardArrowDown" ToggledColor="@Color.Default" ToggledTitle="On" Class="pt-2 pd-2" />
+                                        <MudText Align=Align.Center Class="pt-2 pd-2">@entry.PartNumber</MudText>
+                                    </MudGrid>
                                 </td>
                                 <td>
                                     <MudText Align=Align.Center Class="pa-2">@entry.DateRecived.Value.ToString("dd/MM/yyyy")</MudText>
