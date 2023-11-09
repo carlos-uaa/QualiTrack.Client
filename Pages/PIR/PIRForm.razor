@@ -1408,7 +1408,7 @@ else
             }
             //content.Clear();
             //content = await GetDataTableFromExcel(file);
-            if (!NewFiles.Contains(file))
+            if (!NewFiles.Where(n=>n.Name == file.Name).Any())
             {
                 using (Stream mediaStream = file.OpenReadStream(file.Size))
                 {

@@ -1014,8 +1014,16 @@ else
             //catch(Exception e)
             //{
             //    Console.WriteLine(e);
-            var name = pir.Resources.ElementAt(i).Uri.Split(new char[] { '/', '\\' }).Last();
-            var b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
+            string name = pir.Resources.ElementAt(i).Name;
+            string b64Uri = string.Empty;
+            if (pir.Ticket != null && pir.Resources.ElementAt(i) == pir.Ticket.Evidence)
+            {
+                b64Uri = await FilesServices.RecoverImage(pir.Ticket.TicketID, 1, name);
+            }
+            else
+            {
+                b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
+            }
             if (!string.IsNullOrEmpty(b64Uri))
             {
                 pir.Resources.ElementAt(i).Uri = b64Uri;

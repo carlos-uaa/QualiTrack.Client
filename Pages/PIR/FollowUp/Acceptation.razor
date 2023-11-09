@@ -779,7 +779,7 @@ else
             //    Console.WriteLine(e);
             string name = pir.Resources.ElementAt(i).Name;
             string b64Uri = string.Empty;
-            if (pir.Resources.ElementAt(i) == pir.Ticket.Evidence)
+            if (pir.Ticket != null && pir.Resources.ElementAt(i) == pir.Ticket.Evidence)
             {
                 b64Uri = await FilesServices.RecoverImage(pir.Ticket.TicketID, 1, name);
             }

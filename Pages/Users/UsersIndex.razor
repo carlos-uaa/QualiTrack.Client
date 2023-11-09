@@ -52,6 +52,10 @@
                     <MudTextField @bind-Value="searchString1" Placeholder="Search" Adornment="Adornment.Start"></MudTextField>
                 }
                 <MudSpacer />
+                @if(Logged.UserType.UserTypesPermits.Update)
+                {
+                    <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.AccountTree" IconColor="Color.Primary" Href="/Users/Organigram">Organigram</MudButton>
+                }
                 @if (Logged.UserType.UsersPermits.Create)
                 {
                     <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.FileUpload" IconColor="Color.Primary" @onclick="(()=> OpenFileDialog())">Upload file</MudButton>

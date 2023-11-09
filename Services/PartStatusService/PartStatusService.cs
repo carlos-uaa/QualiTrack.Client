@@ -52,10 +52,10 @@ namespace DigitalPIR.Client.Services.PartStatusService
             return response.IsSuccessStatusCode;
         }
 
-        public async Task<bool> SaveLocation(int id, string context)
+        public async Task<bool> SaveLocation(int id, string? context)
         {
 
-            var response = await _http.GetAsync($"PartStatus/SaveLocation/{id}/{context}");
+            var response = await _http.GetAsync($"PartStatus/SaveLocation/{id}?text={context}");
             return response.IsSuccessStatusCode;
         }
 

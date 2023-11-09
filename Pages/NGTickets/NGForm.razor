@@ -731,7 +731,7 @@
         NewFilesStreams.RemoveAt(index);
     }
 
-    private void OnInputFilesChanged(InputFileChangeEventArgs e)
+    private async void OnInputFilesChanged(InputFileChangeEventArgs e)
     {
         if(!(fileNames.Count + e.FileCount > maxAllowedFiles))
         {
@@ -740,7 +740,7 @@
                 using (Stream mediaStream = file.OpenReadStream(file.Size))
                 {
                     MemoryStream ms = new();
-                    mediaStream.CopyTo(ms);
+                    await mediaStream.CopyToAsync(ms);
                     NewFilesStreams.Add(ms);
                 }
                 fileNames2.Add(file);

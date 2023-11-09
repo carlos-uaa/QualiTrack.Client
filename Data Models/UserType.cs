@@ -27,6 +27,7 @@ namespace DigitalPIR.Client.DataModels
         public Permits AlertTimePermits { get; set; }
         public Permits LocationPermits { get; set; }
         public Permits? ReportPermits { get; set; }
+        public Permits? GroupPermits { get; set; }
 
         public PirExtraPermits PirExtras { get; set; }
         public PartStatusExtraPermits PartStatusExtras { get; set; }
