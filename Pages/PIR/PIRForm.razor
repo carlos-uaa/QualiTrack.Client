@@ -912,11 +912,16 @@ else
             );
         }
 
-        var jsonEv = Newtonsoft.Json.JsonConvert.SerializeObject(TicketEvidence);
-        content.Add(content: new StringContent(jsonEv), name: "pir.TicketEvidence");
+        if (fromTicket == 1)
+        {
+            var jsonEv = Newtonsoft.Json.JsonConvert.SerializeObject(TicketEvidence);
+            content.Add(content: new StringContent(jsonEv), name: "pir.TicketEvidence");
 
-        var jsonAtt = Newtonsoft.Json.JsonConvert.SerializeObject(TicketAttachments);
-        content.Add(content: new StringContent(jsonAtt), name: "pir.TicketAttachments");
+            var jsonAtt = Newtonsoft.Json.JsonConvert.SerializeObject(TicketAttachments);
+            content.Add(content: new StringContent(jsonAtt), name: "pir.TicketAttachments");
+            
+            content.Add(content: new StringContent(companyid.ToString()), name: "pir.TicketID");
+        }
 
         string rvdParts = "";
         List<object> parts = new List<object>();
