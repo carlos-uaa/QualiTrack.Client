@@ -1321,7 +1321,7 @@ else
 
         using var content = new MultipartFormDataContent();
 
-        for (int i=0; i<NewFiles.Count;i++)
+        for (int i = 0; i < NewFiles.Count; i++)
         {
             NewFilesStreams.ElementAt(i).Position = 0;
             var fileContent = new StreamContent(NewFilesStreams.ElementAt(i));
@@ -1394,7 +1394,12 @@ else
             content.Add(content: new StringContent(pir.DefectDescription.ToString()), name: "pir.DefectDescription");
         }
         if (OldFilesId.Count > 0)
-            content.Add(content: new StringContent(JsonSerializer.Serialize(OldFilesId).ToString(), System.Text.Encoding.UTF8, "application/json"), name: "pir.OldFileIDs");
+        {
+            foreach (var file in OldFilesId)
+            {
+                content.Add( content: new StringContent(file.ToString()), name: "pir.OldFileIDs" );
+            }
+        }
         if (pir.Area != null)
         {
             content.Add(content: new StringContent(pir.Area.ToString()), name: "pir.Area");
