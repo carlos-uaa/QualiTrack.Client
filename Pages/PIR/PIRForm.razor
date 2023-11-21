@@ -868,15 +868,77 @@ else
         }
     }
 
-    public async Task Submit()
+    private bool checkValidFields()
     {
-        DisabledButtons = DisabledFinish = true;
         importantFields["Model"] = false;
         importantFields["MCStaff"] = false;
         importantFields["Defect"] = false;
         importantFields["Area"] = false;
         importantFields["Defect Description"] = false;
         importantFields["Evidence"] = false;
+
+        int nulls = 0;
+
+        if (NewFiles.Count <= 0 && TicketEvidence == null)
+        {
+            importantFields["Evidence"] = true;
+            nulls++;
+        }
+        if (pir.Model == null)
+        {
+            importantFields["Model"] = true;
+            modelRequired = false;
+            nulls++;
+        }
+        if (pir.CompanyStaff == null)
+        {
+            importantFields["MCStaff"] = true;
+            mcRequired = false;
+            nulls++;
+        }
+        if (pir.Category == null)
+        {
+            importantFields["Defect"] = true;
+            defectRequired = false;
+            nulls++;
+        }
+        if (pir.DefectDescription == null)
+        {
+            importantFields["Defect Description"] = true;
+            descriptionRequired = false;
+            nulls++;
+        }
+        if (pir.Area == null)
+        {
+            importantFields["Area"] = true;
+            areaRequired = false;
+            nulls++;
+        }
+
+        if(nulls == 0)
+        {
+            return true;
+        }
+        else
+        {
+            foreach (var field in importantFields.Where(f => f.Value == true))
+            {
+                string emptyField = field.Key;
+                Snackbar.Add($"The -{emptyField}- is empty. Please verify again ", Severity.Warning);
+            }
+            return false;
+        }
+    }
+
+    public async Task Submit()
+    {
+        DisabledButtons = DisabledFinish = true;
+
+        if (!checkValidFields())
+        {
+            DisabledButtons = DisabledFinish = false;
+            return;
+        }
 
         pir.TotalTally.Inspected = Inspected;
         pir.TotalTally.Reworked_Scraped = Reworked_Scraped;
@@ -942,28 +1004,13 @@ else
             pir.PreviousPIR = null;
         //pir.DefectDescription = "defect";
 
-        int nulls = 0;
-
-        if (NewFiles.Count <= 0 && TicketEvidence == null)
-        {
-            importantFields["Evidence"] = true;
-            nulls++;
-        }
+        
 
         //var stringContent = new StringContent(SelectedCompany.CompanyID.ToString());
         content.Add(content: new StringContent(pir.PIRID.ToString()),name: "PIRID");
         content.Add(content: new StringContent(pir.Status.ToString()),name: "pir.Status");
         content.Add(content: new StringContent(pir.Company.CompanyID.ToString()),name: "pir.CompanyID");
-        if (pir.Model != null)
-        {
-            content.Add(content: new StringContent(pir.Model.ModelID.ToString()), name: "pir.ModelID");
-        }
-        else
-        {
-            importantFields["Model"] = true;
-            modelRequired = false;
-            nulls++;
-        }
+        
         if(pir.PreviousPIR != null)
             content.Add(content: new StringContent(pir.PreviousPIR),name: "pir.PreviousPIR");
         content.Add(content: new StringContent(pir.Date.Value.ToString(CultureInfo.InvariantCulture)), name: "pir.Date");
@@ -971,18 +1018,10 @@ else
         {
             content.Add(content: new StringContent(loged.UserID.ToString()), name: "pir.MadeByUserID");
         }
-
+        content.Add(content: new StringContent(pir.Model.ModelID.ToString()), name: "pir.ModelID");
         content.Add(content: new StringContent(pir.Staff.UserID.ToString()),name: "pir.StaffUserID");
-        if(pir.CompanyStaff != null)
-        {
-            content.Add(content: new StringContent(pir.CompanyStaff.UserID.ToString()),name: "pir.CompanyStaffUserID");
-        }
-        else
-        {
-            importantFields["MCStaff"] = true;
-            mcRequired = false;
-            nulls++;
-        }
+        
+        content.Add(content: new StringContent(pir.CompanyStaff.UserID.ToString()),name: "pir.CompanyStaffUserID");
 
         content.Add(content: new StringContent(pir.Supplier.SupplierID.ToString()),name: "pir.SupplierID");
         content.Add(content: new StringContent(rvdParts),name: "pir.PartsString");
@@ -993,37 +1032,11 @@ else
         content.Add(content: new StringContent(pir.InspectionTime.ToString()), name: "pir.InspectionTime");
         content.Add(content: new StringContent(pir.ReworkTime.ToString()), name: "pir.ReworkTime");
         content.Add(content: new StringContent(pir.AdministrativeCharge.ToString()), name: "pir.AdministrativeCharge");
-        if(pir.Category != null)
-        {
-            content.Add(content: new StringContent(pir.Category.DefectID.ToString()), name: "pir.CategoryID");
-        }
-        else
-        {
-            importantFields["Defect"] = true;
-            defectRequired = false;
-            nulls++;
-        }
-        if(pir.DefectDescription != null){
-            content.Add(content: new StringContent(pir.DefectDescription), name: "pir.DefectDescription");
-        }
-        else
-        {
-            importantFields["Defect Description"] = true;
-            descriptionRequired = false;
-            nulls++;
-        }
+        content.Add(content: new StringContent(pir.Category.DefectID.ToString()), name: "pir.CategoryID");
+        content.Add(content: new StringContent(pir.DefectDescription), name: "pir.DefectDescription");
         if(OldFilesId.Count > 0)
             content.Add(content: new StringContent(JsonSerializer.Serialize(OldFilesId)), name: "pir.OldFileIDs");
-        if(pir.Area != null)
-        {
-            content.Add(content: new StringContent(pir.Area.ToString()), name: "pir.Area");
-        }
-        else
-        {
-            importantFields["Area"] = true;
-            areaRequired = false;
-            nulls++;
-        }
+        content.Add(content: new StringContent(pir.Area.ToString()), name: "pir.Area");
         content.Add(content: new StringContent(pir.ScrapAt.ToString()), name: "pir.ScrapAt");
         content.Add(content: new StringContent(pir.QuantityToCharge.ToString()), name: "pir.QuantityToCharge");
         if(pir.ScrapAt == 1){
@@ -1061,40 +1074,29 @@ else
             }
             content.Add(content: new StringContent(pir.Judgement.ToString()), name: "pir.PIR_Status");
         }
-        if(nulls == 0)
-        {
             //pir.ControlNumber = pir.ControlNumber + "-" + consecutive;
 
-            content.Add(content: new StringContent(pir.ControlNumber.ToString()),name: "pir.ControlNumber");
-            var newPir = await PirService.CreatePIR(content);
+        content.Add(content: new StringContent(pir.ControlNumber.ToString()),name: "pir.ControlNumber");
+        var newPir = await PirService.CreatePIR(content);
 
-            if (newPir != -1)
+        if (newPir != -1)
+        {
+            Snackbar.Add("The PIR was Created Succesfully ", Severity.Success);
+
+            toSetLimit = newPir;
+            if (fromTicket == 1)
             {
-                Snackbar.Add("The PIR was Created Succesfully ", Severity.Success);
-
-                toSetLimit = newPir;
-                if (fromTicket == 1)
-                {
-                    await PirService.MakeRelation(companyid, newPir);
-                    NavManager.NavigateTo("NgTickets");
-                }
-                else
-                {
-                    NavManager.NavigateTo("pir-page");
-                }
+                await PirService.MakeRelation(companyid, newPir);
+                NavManager.NavigateTo("NgTickets");
             }
             else
             {
-                Snackbar.Add("Some went wrong. Creating the PIR ", Severity.Error);
+                NavManager.NavigateTo("pir-page");
             }
         }
         else
         {
-            foreach (var field in importantFields.Where(f => f.Value == true))
-            {
-                string emptyField = field.Key;
-                Snackbar.Add($"The -{emptyField}- is empty. Please verify again ", Severity.Warning);
-            }
+            Snackbar.Add("Some went wrong. Creating the PIR ", Severity.Error);
         }
         DisabledButtons = DisabledFinish = false;
         //PirService.CreatePIR(pir);
