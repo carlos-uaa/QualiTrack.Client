@@ -1208,7 +1208,12 @@ else
             nullables++;
         }
         if (OldFilesId.Count > 0)
-            content.Add(content: new StringContent(JsonSerializer.Serialize(OldFilesId).ToString(), System.Text.Encoding.UTF8, "application/json"), name: "pir.OldFileIDs");
+        {
+            foreach (var file in OldFilesId)
+            {
+                content.Add( content: new StringContent(file.ToString()), name: "pir.OldFileIDs" );
+            }
+        }
         if(pir.Area != null)
         {
             content.Add(content: new StringContent(pir.Area.ToString()), name: "pir.Area");
