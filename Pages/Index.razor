@@ -11,6 +11,45 @@
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
 
+<style>
+
+    .menu-card {
+        width: 100%;
+        box-shadow: 5px 5px 5px rgb(218, 214, 213 );
+        border-radius: 10px;
+        transition: all 0.3s ease-out;
+        cursor: default;
+    }
+
+    .menu-card:hover {
+            box-shadow: #7f7f7f 0px 2px 4px;
+        transform: scale(1.005);
+    }
+
+    .menu-card .header {
+        border-radius: 10px 10px 0 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background-color: #f1f5f9;
+    }
+
+
+    .menu-card .content {
+        text-align: justify;
+        height: 13vh;
+        overflow-x: scroll;
+    }
+
+    .menu-card .content::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .menu-card .footer {
+        border-radius: 0 0 10px 10px;
+    }
+
+</style>
 
 @if (logged)
 {
@@ -25,20 +64,20 @@
 
         @if (CheckAdministrationPermits())
         {
-            <MudItem xs="12" sm="6" md="6" lg="4" Class="d-flex">
-                <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                    <MudItem Style="display: flex; align-items: center; justify-content: space-between; background-color: #f2f9fe;" Class="pa-2">
+            <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
+                <MudPaper Class="menu-card">
+                    <MudItem Class="pa-2 header">
                         <MudChip Label Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">ADMON</MudChip>
                         <MudText><b>Administration</b></MudText>
                         <MudImage Src="Images/configurations.png" Height="25" Width="25" />
                     </MudItem>
-                    <MudItem>
-                        <MudText Class="pa-4">
-                             This is an example description, it is pending to update.
-                             This description is for explain the module's fuctionality
+                    <MudItem Class="content">
+                        <MudText Class="px-4 pt-4">
+                             You will be able to manage the administration modules
+                             for the functionality of the system.
                         </MudText>
                     </MudItem>
-                    <MudItem Class="pa-3">
+                    <MudItem Class="pa-3 footer">
                         <MudButton Href="administration" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
                     </MudItem>
                 </MudPaper>
@@ -47,20 +86,21 @@
 
         @if (user.UserType.PirPermits.View)
         {
-            <MudItem xs="12" sm="6" md="6" lg="4" Class="d-flex">
-                <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                    <MudItem Style="display: flex; align-items: center; justify-content: space-between; background-color: #f2f9fe;" Class="pa-2">
+            <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
+                <MudPaper Class="menu-card">
+                    <MudItem Class="pa-2 header">
                         <MudChip Label Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">PIR</MudChip>
                         <MudText><b>PIRs</b></MudText>
                         <MudImage Src="Images/PIRdoc.png" Height="25" Width="25" />
                     </MudItem>
-                    <MudItem>
-                        <MudText Class="pa-4">
-                            This is an example description, it is pending to update.
-                            This description is for explain the module's fuctionality
+                    <MudItem Class="content">
+                        <MudText Class="px-4 pt-4">
+                            This module allows you make all the PIR
+                            actions like Create, Update, Delete and multiple
+                            functions for the PIR process and managment.
                         </MudText>
                     </MudItem>
-                    <MudItem Class="pa-3">
+                    <MudItem Class="pa-3 footer">
                         <MudButton Href="pir-page" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
                         <MudButton OnClick="NavToCreate" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
                     </MudItem>
@@ -70,45 +110,68 @@
 
         @if (user.UserType.NgTicketsPermits.View)
         {
-            <MudItem xs="12" sm="6" md="6" lg="4" Class="d-flex">
-                <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                    <MudItem Style="display: flex; align-items: center; justify-content: space-between; background-color: #f2f9fe;" Class="pa-2">
+            <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
+                <MudPaper Class="menu-card">
+                    <MudItem Class="pa-2 header">
                         <MudChip Label Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">NG-T</MudChip>
                         <MudText><b>NG Tickets</b></MudText>
                         <MudImage Src="Images/ngtickets.png" Height="25" Width="25" />
                     </MudItem>
-                    <MudItem>
-                        <MudText Class="pa-4">
-                            This is an example description, it is pending to update.
-                            This description is for explain the module's fuctionality
+                    <MudItem Class="content">
+                        <MudText Class="px-4 pt-4">
+                            This module allows you to manage the Ng Tickets.
+                            You will be able to create, update, delete, manage
+                            the status and create a PIR with the NG Ticket information.
                         </MudText>
                     </MudItem>
-                    <MudItem Class="pa-3">
+                    <MudItem Class="pa-3 footer">
                         <MudButton Href="NgTickets" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
                         <MudButton OnClick="OpenCreateTicket" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
                     </MudItem>
                 </MudPaper>
             </MudItem>
 
-            <MudItem xs="12" sm="6" md="6" lg="4" Class="d-flex">
-                <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                    <MudItem Style="display: flex; align-items: center; justify-content: space-between; background-color: #f2f9fe;" Class="pa-2">
+            <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
+                <MudPaper Class="menu-card">
+                    <MudItem Class="pa-2 header">
                         <MudChip Label Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">SR</MudChip>
                         <MudText><b>Sorting Reports</b></MudText>
                         <MudImage Src="Images/sortReport.png" Height="25" Width="25" />
                     </MudItem>
-                    <MudItem>
-                        <MudText Class="pa-4">
-                            This is an example description, it is pending to update.
-                            This description is for explain the module's fuctionality
+                    <MudItem Class="content">
+                        <MudText Class="px-4 pt-4">
+                            This module allows you to manage the sorting reports. 
+                            You will be able to create, update, delete and relate
+                            it to a PIR or NG Ticket.
                         </MudText>
                     </MudItem>
-                    <MudItem Class="pa-3">
+                    <MudItem Class="pa-3 footer">
                         <MudButton Href="Sorting-Reports-Index" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
                         <MudButton Href="Sorting-report-form" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
                     </MudItem>
                 </MudPaper>
             </MudItem>
+
+            @*SOS Review Program
+            <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
+                <MudPaper Class="menu-card">
+                    <MudItem Class="pa-2 header">
+                        <MudChip Label Color="Color.Dark" Style="background-color: #6c757d; font-weight:bold" Variant="Variant.Filled" Size="Size.Small">SRP</MudChip>
+                        <MudText>@Localizer["sosProgram"]</MudText>
+                        <MudImage Src="Images/documento.png" Height="25" Width="25" />
+                    </MudItem>
+                    <MudItem Class="content">
+                        <MudText Class="pa-4">
+                            Periodic review Whenever the conditions of a standard operation change or an improvement has been introduced.
+                        </MudText>
+                    </MudItem>
+                    <MudItem Class="pa-3 footer">
+                        <MudButton Href="sosProgram" Color="Color.Primary" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
+                        <MudButton Href="sosProgram/createSosReview" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                    </MudItem>
+                </MudPaper>
+            </MudItem>
+            *@
         }
 
     </MudGrid>
