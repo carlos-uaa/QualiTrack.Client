@@ -22,95 +22,107 @@
     </MudBreadcrumbs>
 
     <MudGrid>
-
-        @if (CheckAdministrationPermits())
+        @if (user != null && user.UserType != null)
         {
-            <MudItem xs="12" sm="6" md="6" lg="4" Class="d-flex">
-                <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                    <MudItem Style="display: flex; align-items: center; justify-content: space-between; background-color: #f2f9fe;" Class="pa-2">
-                        <MudChip Label Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">ADMON</MudChip>
-                        <MudText><b>Administration</b></MudText>
-                        <MudImage Src="Images/configurations.png" Height="25" Width="25" />
-                    </MudItem>
-                    <MudItem>
-                        <MudText Class="pa-4">
-                             This is an example description, it is pending to update.
-                             This description is for explain the module's fuctionality
-                        </MudText>
-                    </MudItem>
-                    <MudItem Class="pa-3">
-                        <MudButton Href="administration" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
-                    </MudItem>
-                </MudPaper>
-            </MudItem>
+            @if (CheckAdministrationPermits())
+            {
+                <MudItem xs="12" sm="6" md="6" lg="4" Class="d-flex">
+                    <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
+                        <MudItem Style="display: flex; align-items: center; justify-content: space-between; background-color: #f2f9fe;" Class="pa-2">
+                            <MudChip  
+                Label
+                            Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">ADMON</MudChip>
+                            <MudText><b>Administration</b></MudText>
+                            <MudImage Src="Images/configurations.png" Height="25" Width="25" />
+                        </MudItem>
+                        <MudItem>
+                            <MudText Class="pa-4">
+                                This is an example description, it is pending to update.
+                                This description is for explain the module's fuctionality
+                            </MudText>
+                        </MudItem>
+                        <MudItem Class="pa-3">
+                            <MudButton Href="administration" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
+                        </MudItem>
+                    </MudPaper>
+                </MudItem>
+            }
+
+            @if (user.UserType.PirPermits != null && user.UserType.PirPermits.View)
+            {
+                <MudItem xs="12" sm="6" md="6" lg="4" Class="d-flex">
+                    <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
+                        <MudItem Style="display: flex; align-items: center; justify-content: space-between; background-color: #f2f9fe;" Class="pa-2">
+                            <MudChip  
+                Label
+                            Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">PIR</MudChip>
+                            <MudText><b>PIRs</b></MudText>
+                            <MudImage Src="Images/PIRdoc.png" Height="25" Width="25" />
+                        </MudItem>
+                        <MudItem>
+                            <MudText Class="pa-4">
+                                This is an example description, it is pending to update.
+                                This description is for explain the module's fuctionality
+                            </MudText>
+                        </MudItem>
+                        <MudItem Class="pa-3">
+                            <MudButton Href="pir-page" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
+                            <MudButton OnClick="NavToCreate" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                        </MudItem>
+                    </MudPaper>
+                </MudItem>
+            }
+
+            @if (user.UserType.NgTicketsPermits != null && user.UserType.NgTicketsPermits.View)
+            {
+                <MudItem xs="12" sm="6" md="6" lg="4" Class="d-flex">
+                    <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
+                        <MudItem Style="display: flex; align-items: center; justify-content: space-between; background-color: #f2f9fe;" Class="pa-2">
+                            <MudChip        
+                Label
+                            Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">NG-T</MudChip>
+                            <MudText><b>NG Tickets</b></MudText>
+                            <MudImage Src="Images/ngtickets.png" Height="25" Width="25" />
+                        </MudItem>
+                        <MudItem>
+                            <MudText Class="pa-4">
+                                This is an example description, it is pending to update.
+                                This description is for explain the module's fuctionality
+                            </MudText>
+                        </MudItem>
+                        <MudItem Class="pa-3">
+                            <MudButton Href="NgTickets" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
+                            <MudButton OnClick="OpenCreateTicket" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                        </MudItem>
+                    </MudPaper>
+                </MudItem>
+
+            }
+            @if (user.UserType.ReportPermits != null && user.UserType.ReportPermits.View)
+            {
+                <MudItem xs="12" sm="6" md="6" lg="4" Class="d-flex">
+                    <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
+                        <MudItem Style="display: flex; align-items: center; justify-content: space-between; background-color: #f2f9fe;" Class="pa-2">
+                            <MudChip   
+                Label
+                            Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">SR</MudChip>
+                            <MudText><b>Sorting Reports</b></MudText>
+                            <MudImage Src="Images/sortReport.png" Height="25" Width="25" />
+                        </MudItem>
+                        <MudItem>
+                            <MudText Class="pa-4">
+                                This is an example description, it is pending to update.
+                                This description is for explain the module's fuctionality
+                            </MudText>
+                        </MudItem>
+                        <MudItem Class="pa-3">
+                            <MudButton Href="Sorting-Reports-Index" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
+                            <MudButton Href="Sorting-report-form" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                        </MudItem>
+                    </MudPaper>
+                </MudItem>
+            }
         }
-
-        @if (user.UserType.PirPermits.View)
-        {
-            <MudItem xs="12" sm="6" md="6" lg="4" Class="d-flex">
-                <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                    <MudItem Style="display: flex; align-items: center; justify-content: space-between; background-color: #f2f9fe;" Class="pa-2">
-                        <MudChip Label Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">PIR</MudChip>
-                        <MudText><b>PIRs</b></MudText>
-                        <MudImage Src="Images/PIRdoc.png" Height="25" Width="25" />
-                    </MudItem>
-                    <MudItem>
-                        <MudText Class="pa-4">
-                            This is an example description, it is pending to update.
-                            This description is for explain the module's fuctionality
-                        </MudText>
-                    </MudItem>
-                    <MudItem Class="pa-3">
-                        <MudButton Href="pir-page" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
-                        <MudButton OnClick="NavToCreate" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
-                    </MudItem>
-                </MudPaper>
-            </MudItem>
-        }
-
-        @if (user.UserType.NgTicketsPermits.View)
-        {
-            <MudItem xs="12" sm="6" md="6" lg="4" Class="d-flex">
-                <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                    <MudItem Style="display: flex; align-items: center; justify-content: space-between; background-color: #f2f9fe;" Class="pa-2">
-                        <MudChip Label Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">NG-T</MudChip>
-                        <MudText><b>NG Tickets</b></MudText>
-                        <MudImage Src="Images/ngtickets.png" Height="25" Width="25" />
-                    </MudItem>
-                    <MudItem>
-                        <MudText Class="pa-4">
-                            This is an example description, it is pending to update.
-                            This description is for explain the module's fuctionality
-                        </MudText>
-                    </MudItem>
-                    <MudItem Class="pa-3">
-                        <MudButton Href="NgTickets" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
-                        <MudButton OnClick="OpenCreateTicket" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
-                    </MudItem>
-                </MudPaper>
-            </MudItem>
-
-            <MudItem xs="12" sm="6" md="6" lg="4" Class="d-flex">
-                <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                    <MudItem Style="display: flex; align-items: center; justify-content: space-between; background-color: #f2f9fe;" Class="pa-2">
-                        <MudChip Label Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">SR</MudChip>
-                        <MudText><b>Sorting Reports</b></MudText>
-                        <MudImage Src="Images/sortReport.png" Height="25" Width="25" />
-                    </MudItem>
-                    <MudItem>
-                        <MudText Class="pa-4">
-                            This is an example description, it is pending to update.
-                            This description is for explain the module's fuctionality
-                        </MudText>
-                    </MudItem>
-                    <MudItem Class="pa-3">
-                        <MudButton Href="Sorting-Reports-Index" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
-                        <MudButton Href="Sorting-report-form" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
-                    </MudItem>
-                </MudPaper>
-            </MudItem>
-        }
-
     </MudGrid>
 }
 else
@@ -328,16 +340,17 @@ else
 
     private bool CheckAdministrationPermits()
     {
-        return (user.UserType.AlertTimePermits.View 
-            || user.UserType.AreasPermits.View 
-            || user.UserType.CompaniesPermits.View 
-            || user.UserType.DefectsPermits.View 
-            || user.UserType.LocationPermits.View 
-            || user.UserType.ModelsPermits.View 
-            || user.UserType.PartPermits.View 
-            || user.UserType.PlantsPermits.View 
-            || user.UserType.SupplierPermits.View 
-            || user.UserType.UsersPermits.View);
+        return ((user.UserType.AlertTimePermits != null && user.UserType.AlertTimePermits.View)
+            || (user.UserType.AreasPermits != null && user.UserType.AreasPermits.View)
+            || (user.UserType.CompaniesPermits != null && user.UserType.CompaniesPermits.View)
+            || (user.UserType.DefectsPermits != null && user.UserType.DefectsPermits.View)
+            || (user.UserType.LocationPermits != null && user.UserType.LocationPermits.View)
+            || (user.UserType.ModelsPermits != null && user.UserType.ModelsPermits.View)
+            || (user.UserType.PartPermits != null && user.UserType.PartPermits.View)
+            || (user.UserType.PlantsPermits != null && user.UserType.PlantsPermits.View)
+            || (user.UserType.SupplierPermits != null && user.UserType.SupplierPermits.View)
+            || (user.UserType.UsersPermits != null && user.UserType.UsersPermits.View)
+            || (user.UserType.GroupPermits != null && user.UserType.GroupPermits.View));
     }
 
     private bool visibleText = false;

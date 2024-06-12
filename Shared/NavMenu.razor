@@ -1,19 +1,25 @@
 ﻿<MudNavMenu Color="Color.Info">
     @*<MudNavLink Href="login" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Login" >Login</MudNavLink>*@
     <MudNavLink Href="" Icon="@Icons.Material.Filled.House">Home</MudNavLink>
-    @if (CheckAdministrationPermits())
+    @if (user != null && user.UserType != null)
     {
-        <MudNavLink Href="administration" Icon="@Icons.Material.Filled.Settings">Administration</MudNavLink>
+        @if (CheckAdministrationPermits())
+        {
+            <MudNavLink Href="administration" Icon="@Icons.Material.Filled.Settings">Administration</MudNavLink>
+        }
+        @if (user.UserType.PirPermits != null && user.UserType.PirPermits.View  )
+        {
+            <MudNavLink Href="pir-page" Icon="@Icons.Material.Filled.DocumentScanner">PIRs</MudNavLink>
+        }
+        @if (user.UserType.NgTicketsPermits != null && user.UserType.NgTicketsPermits.View)
+        {
+            <MudNavLink Href="NgTickets" Icon="@Icons.Material.Filled.AssignmentLate">NG Tickets</MudNavLink>
+        }
+        @if (user.UserType.ReportPermits != null && user.UserType.ReportPermits.View)
+        {
+            <MudNavLink Href="Sorting-Reports-Index" Icon="@Icons.Material.Filled.Assignment">Sorting Reports</MudNavLink>
+        }
     }
-    @if (user.UserType.PirPermits.View)
-    {
-        <MudNavLink Href="pir-page" Icon="@Icons.Material.Filled.DocumentScanner">PIRs</MudNavLink>
-    }
-    @if (user.UserType.NgTicketsPermits.View)
-    {
-        <MudNavLink Href="NgTickets" Icon="@Icons.Material.Filled.AssignmentLate">NG Tickets</MudNavLink>
-    }
-    <MudNavLink Href="Sorting-Reports-Index" Icon="@Icons.Material.Filled.Assignment">Sorting Reports</MudNavLink>
 </MudNavMenu>
 
 @code{
@@ -30,6 +36,7 @@
             || user.UserType.PartPermits.View
             || user.UserType.PlantsPermits.View
             || user.UserType.SupplierPermits.View
-            || user.UserType.UsersPermits.View);
+            || user.UserType.UsersPermits.View
+            || user.UserType.ReportPermits.View);
     }
 }

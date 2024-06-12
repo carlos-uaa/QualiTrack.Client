@@ -254,7 +254,7 @@
                 type.WhenCanPirsBeSeen = 0;
                 break;
             case 1:
-                type.PirPermits.set(1,1,1,0,0); type.PirExtras.set(1,1,1,0,0,0,0,0,0); type.NgTicketsExtras.set(1,0);
+                type.PirPermits.set(1,1,1,1,0); type.PirExtras.set(1,1,1,0,0,0,0,0,0); type.NgTicketsExtras.set(1,0);
 
                 ResetPerms(Pir: false, PE: false, NGE: false);
 
@@ -313,8 +313,9 @@
                 break;
             case 10:
                 type.PirPermits.set(1, 0, 0, 0, 0); type.NgTicketsPermits.set(1, 0, 0, 0, 0);
+                type.NgTicketsExtras.set(0,1);
 
-                ResetPerms(Pir: false, NgTkt: false);
+                ResetPerms(Pir: false, NgTkt: false, NGE: false);
 
                 type.WhenCanPirsBeSeen = 0;
                 type.Position = 8; 
