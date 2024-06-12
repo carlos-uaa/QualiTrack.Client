@@ -7,6 +7,46 @@
 @inject ISupplierService SupplierService
 @inject IJSRuntime JS
 
+<style>
+
+    .menu-card {
+        width: 100%;
+        box-shadow: 5px 5px 5px rgb(218, 214, 213 );
+        border-radius: 10px;
+        transition: all 0.3s ease-out;
+        cursor: default;
+    }
+
+    .menu-card:hover {
+        box-shadow: #7f7f7f 0px 2px 4px;
+        transform: scale(1.005);
+    }
+
+    .menu-card .header {
+        border-radius: 10px 10px 0 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background-color: #f1f5f9;
+    }
+
+
+    .menu-card .content {
+        text-align: justify;
+        height: 12vh;
+        overflow-x: scroll;
+    }
+
+    .menu-card .content::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .menu-card .footer {
+        border-radius: 0 0 10px 10px;
+    }
+
+</style>
+
 <PageTitle>Digital PIR | Administration</PageTitle>
 <MudBreadcrumbs Items="_links">
     <ItemTemplate Context="item">
@@ -19,20 +59,19 @@
     <MudGrid>
         @if (Loged.UserType.AlertTimePermits.View)
         {
-            <MudItem xs="12" sm="6" md="6" lg="4" Class="d-flex">
-                <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                    <MudItem Style="display: flex; align-items: center; justify-content: space-between; background-color: #f2f9fe;" Class="pa-2">
+            <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
+                <MudPaper Class="menu-card">
+                    <MudItem Class="pa-2 header">
                         <MudChip Label Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">ATL</MudChip>
                         <MudText><b>Alert Time Limits</b></MudText>
                         <MudImage Src="Images/alert_time.png" Height="25" Width="25" />
                     </MudItem>
-                    <MudItem>
-                        <MudText Class="pa-4">
-                            This is an example description, it is pending to update.
-                            This description is for explain the module's fuctionality
+                    <MudItem Class="content">
+                        <MudText Class="px-4 pt-4">
+                            In this module you will be able to check the alert time limits and modify the ranges for them.
                         </MudText>
                     </MudItem>
-                    <MudItem Class="pa-3">
+                    <MudItem Class="pa-3 footer">
                         <MudButton Href="alerts-time-index" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
                     </MudItem>
                 </MudPaper>
@@ -52,20 +91,21 @@
 
         @if (Loged.UserType.AreasPermits.View)
         {
-            <MudItem xs="12" sm="6" md="6" lg="4" Class="d-flex">
-                <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                    <MudItem Style="display: flex; align-items: center; justify-content: space-between; background-color: #f2f9fe;" Class="pa-2">
+            <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
+                <MudPaper Class="menu-card">
+                    <MudItem Class="pa-2 header">
                         <MudChip Label Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">Area</MudChip>
                         <MudText><b>Areas</b></MudText>
                         <MudImage Src="Images/areas.png" Height="25" Width="25" />
                     </MudItem>
-                    <MudItem>
-                        <MudText Class="pa-4">
-                            This is an example description, it is pending to update.
-                            This description is for explain the module's fuctionality
+                    <MudItem Class="content">
+                        <MudText Class="px-4 pt-4">
+                            This module allows you to manage the areas.
+                            You will be able to create, update, delete
+                            and make a massive upload of areas for the system.
                         </MudText>
                     </MudItem>
-                    <MudItem Class="pa-3">
+                    <MudItem Class="pa-3 footer">
                         <MudButton Href="areas-index" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
                         <MudButton OnClick="OpenCreateArea" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
                     </MudItem>
@@ -86,20 +126,20 @@
 
         @if (Loged.UserType.CompaniesPermits.View)
         {
-            <MudItem xs="12" sm="6" md="6" lg="4" Class="d-flex">
-                <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                    <MudItem Style="display: flex; align-items: center; justify-content: space-between; background-color: #f2f9fe;" Class="pa-2">
+            <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
+                <MudPaper Class="menu-card">
+                    <MudItem Class="pa-2 header">
                         <MudChip Label Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">CO</MudChip>
                         <MudText><b>Companies</b></MudText>
                         <MudImage Src="Images/company.png" Height="25" Width="25" />
                     </MudItem>
-                    <MudItem>
-                        <MudText Class="pa-4">
-                            This is an example description, it is pending to update.
-                            This description is for explain the module's fuctionality
+                    <MudItem Class="content">
+                        <MudText Class="px-4 pt-4">
+                            This module allows you to manage the companies.
+                            You will be able to create, update and delete companies for the system.
                         </MudText>
                     </MudItem>
-                    <MudItem Class="pa-3">
+                    <MudItem Class="pa-3 footer">
                         <MudButton Href="company-index" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
                         <MudButton OnClick="OpenCreateCompany" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
                     </MudItem>
@@ -120,20 +160,20 @@
 
         @if (Loged.UserType.DefectsPermits.View)
         {
-            <MudItem xs="12" sm="6" md="6" lg="4" Class="d-flex">
-                <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                    <MudItem Style="display: flex; align-items: center; justify-content: space-between; background-color: #f2f9fe;" Class="pa-2">
+            <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
+                <MudPaper Class="menu-card">
+                    <MudItem Class="pa-2 header">
                         <MudChip Label Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">DefCat</MudChip>
                         <MudText><b>Defect Categories</b></MudText>
                         <MudImage Src="Images/defectsCategories.png" Height="25" Width="25" />
                     </MudItem>
-                    <MudItem>
-                        <MudText Class="pa-4">
-                            This is an example description, it is pending to update.
-                            This description is for explain the module's fuctionality
+                    <MudItem Class="content">
+                        <MudText Class="px-4 pt-4">
+                            This module allows you to manage the defect categories.
+                            You will be able to create, update and delete defect categories for the system.
                         </MudText>
                     </MudItem>
-                    <MudItem Class="pa-3">
+                    <MudItem Class="pa-3 footer">
                         <MudButton Href="defect-categories-index" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
                         <MudButton OnClick="OpenCreateDefect" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
                     </MudItem>
@@ -154,20 +194,20 @@
 
         @if (Loged.UserType.LocationPermits.View)
         {
-            <MudItem xs="12" sm="6" md="6" lg="4" Class="d-flex">
-                <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                    <MudItem Style="display: flex; align-items: center; justify-content: space-between; background-color: #f2f9fe;" Class="pa-2">
+            <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
+                <MudPaper Class="menu-card">
+                    <MudItem Class="pa-2 header">
                         <MudChip Label Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">Gp</MudChip>
                         <MudText><b>Groups</b></MudText>
                         <MudImage Src="Images/groups.png" Height="25" Width="25" />
                     </MudItem>
-                    <MudItem>
-                        <MudText Class="pa-4">
-                            This is an example description, it is pending to update.
-                            This description is for explain the module's fuctionality
+                    <MudItem Class="content">
+                        <MudText Class="px-4 pt-4">
+                            This module allows you to manage the groups.
+                            You will be able to create, update and delete groups for the system.
                         </MudText>
                     </MudItem>
-                    <MudItem Class="pa-3">
+                    <MudItem Class="pa-3 footer">
                         <MudButton Href="groups-index" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
                         <MudButton OnClick="OpenCreateGroup" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
                     </MudItem>
@@ -177,20 +217,20 @@
 
         @if (Loged.UserType.LocationPermits.View)
         {
-            <MudItem xs="12" sm="6" md="6" lg="4" Class="d-flex">
-                <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                    <MudItem Style="display: flex; align-items: center; justify-content: space-between; background-color: #f2f9fe;" Class="pa-2">
+            <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
+                <MudPaper Class="menu-card">
+                    <MudItem Class="pa-2 header">
                         <MudChip Label Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">Loc</MudChip>
                         <MudText><b>Locations</b></MudText>
                         <MudImage Src="Images/location.png" Height="25" Width="25" />
                     </MudItem>
-                    <MudItem>
-                        <MudText Class="pa-4">
-                            This is an example description, it is pending to update.
-                            This description is for explain the module's fuctionality
+                    <MudItem Class="content">
+                        <MudText Class="px-4 pt-4">
+                            This module allows you to manage the locations.
+                            You will be able to create, update and delete locations for the system.
                         </MudText>
                     </MudItem>
-                    <MudItem Class="pa-3">
+                    <MudItem Class="pa-3 footer">
                         <MudButton Href="locations-index" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
                         <MudButton OnClick="OpenCreateLocation" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
                     </MudItem>
@@ -211,20 +251,20 @@
 
         @if (Loged.UserType.ModelsPermits.View)
         {
-            <MudItem xs="12" sm="6" md="6" lg="4" Class="d-flex">
-                <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                    <MudItem Style="display: flex; align-items: center; justify-content: space-between; background-color: #f2f9fe;" Class="pa-2">
+            <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
+                <MudPaper Class="menu-card">
+                    <MudItem Class="pa-2 header">
                         <MudChip Label Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">Mod</MudChip>
                         <MudText><b>Models</b></MudText>
                         <MudImage Src="Images/models.png" Height="25" Width="25" />
                     </MudItem>
-                    <MudItem>
-                        <MudText Class="pa-4">
-                            This is an example description, it is pending to update.
-                            This description is for explain the module's fuctionality
+                    <MudItem Class="content">
+                        <MudText Class="px-4 pt-4">
+                            This module allows you to manage the vehicle models.
+                            You will be able to create, update and delete vehicle models for the system.
                         </MudText>
                     </MudItem>
-                    <MudItem Class="pa-3">
+                    <MudItem Class="pa-3 footer">
                         <MudButton Href="models-index" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
                         <MudButton OnClick="OpenCreateModel" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
                     </MudItem>
@@ -245,20 +285,21 @@
 
         @if (Loged.UserType.PartPermits.View)
         {
-            <MudItem xs="12" sm="6" md="6" lg="4" Class="d-flex">
-                <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                    <MudItem Style="display: flex; align-items: center; justify-content: space-between; background-color: #f2f9fe;" Class="pa-2">
+            <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
+                <MudPaper Class="menu-card">
+                    <MudItem Class="pa-2 header">
                         <MudChip Label Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">PtMr</MudChip>
                         <MudText><b>Parts Master</b></MudText>
                         <MudImage Src="Images/parts.png" Height="25" Width="25" />
                     </MudItem>
-                    <MudItem>
-                        <MudText Class="pa-4">
-                            This is an example description, it is pending to update.
-                            This description is for explain the module's fuctionality
+                    <MudItem Class="content">
+                        <MudText Class="px-4 pt-4">
+                            This module allows you to manage the part master.
+                            You will be able to create, update, delete and make 
+                            a massive upload of parts for the part master in the system.
                         </MudText>
                     </MudItem>
-                    <MudItem Class="pa-3">
+                    <MudItem Class="pa-3 footer">
                         <MudButton Href="parts-index" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
                         <MudButton OnClick="OpenCreatePart" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
                     </MudItem>
@@ -279,20 +320,20 @@
 
         @if (Loged.UserType.PlantsPermits.View)
         {
-            <MudItem xs="12" sm="6" md="6" lg="4" Class="d-flex">
-                <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                    <MudItem Style="display: flex; align-items: center; justify-content: space-between; background-color: #f2f9fe;" Class="pa-2">
+            <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
+                <MudPaper Class="menu-card">
+                    <MudItem Class="pa-2 header">
                         <MudChip Label Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">Plant</MudChip>
                         <MudText><b>Plants</b></MudText>
                         <MudImage Src="Images/plants.png" Height="25" Width="25" />
                     </MudItem>
-                    <MudItem>
-                        <MudText Class="pa-4">
-                            This is an example description, it is pending to update.
-                            This description is for explain the module's fuctionality
+                    <MudItem Class="content">
+                        <MudText Class="px-4 pt-4">
+                            This module allows you to manage the plants.
+                            You will be able to create, update and delete plants for the system.
                         </MudText>
                     </MudItem>
-                    <MudItem Class="pa-3">
+                    <MudItem Class="pa-3 footer">
                         <MudButton Href="plants-index" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
                         <MudButton OnClick="OpenCreatePlant" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
                     </MudItem>
@@ -313,20 +354,21 @@
 
         @if (Loged.UserType.SupplierPermits.View)
         {
-            <MudItem xs="12" sm="6" md="6" lg="4" Class="d-flex">
-                <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                    <MudItem Style="display: flex; align-items: center; justify-content: space-between; background-color: #f2f9fe;" Class="pa-2">
+            <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
+                <MudPaper Class="menu-card">
+                    <MudItem Class="pa-2 header">
                         <MudChip Label Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">Supp</MudChip>
                         <MudText><b>Suppliers</b></MudText>
                         <MudImage Src="Images/suppliers.png" Height="25" Width="25" />
                     </MudItem>
-                    <MudItem>
-                        <MudText Class="pa-4">
-                            This is an example description, it is pending to update.
-                            This description is for explain the module's fuctionality
+                    <MudItem Class="content">
+                        <MudText Class="px-4 pt-4">
+                            This module allows you to manage the suppliers.
+                            You will be able to create, update, delete and 
+                            make a massive upload of suppliers for the system.
                         </MudText>
                     </MudItem>
-                    <MudItem Class="pa-3">
+                    <MudItem Class="pa-3 footer">
                         <MudButton Href="SupplierIndex" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
                         <MudButton OnClick="OpenCreateSupplier" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
                     </MudItem>
@@ -347,20 +389,22 @@
 
         @if (Loged.UserType.UsersPermits.View)
         {
-            <MudItem xs="12" sm="6" md="6" lg="4" Class="d-flex">
-                <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                    <MudItem Style="display: flex; align-items: center; justify-content: space-between; background-color: #f2f9fe;" Class="pa-2">
+            <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
+                <MudPaper Class="menu-card">
+                    <MudItem Class="pa-2 header">
                         <MudChip Label Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">Usr</MudChip>
                         <MudText><b>Users</b></MudText>
                         <MudImage Src="Images/users.png" Height="25" Width="25" />
                     </MudItem>
-                    <MudItem>
-                        <MudText Class="pa-4">
-                            This is an example description, it is pending to update.
-                            This description is for explain the module's fuctionality
+                    <MudItem Class="content">
+                        <MudText Class="px-4 pt-4">
+                            This module allows you to manage the users and user types.
+                            You will be able to create, update, delete users and user types.
+                            You can also check the organizational chart, manage the user types permissions
+                            and make a massive upload of users for the system
                         </MudText>
                     </MudItem>
-                    <MudItem Class="pa-3">
+                    <MudItem Class="pa-3 footer">
                         <MudButton Href="Users" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
                         <MudButton OnClick="OpenCreateUser" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create User</MudButton>
                         <MudButton OnClick="OpenCreateUserType" Style="background: #6c757d; color: white" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create User Type</MudButton>
