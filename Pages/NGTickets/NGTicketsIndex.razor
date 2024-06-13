@@ -52,7 +52,7 @@
                     }
         </ToolBarContent>
         <HeaderContent>
-            <MudTh><MudTableSortLabel SortLabel="pn_field" T="DataModels.NGTicket">Control Number</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortLabel="cn_field" T="DataModels.NGTicket">Control Number</MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel SortLabel="pn_field" T="DataModels.NGTicket">Part Number</MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel SortLabel="md_field" T="DataModels.NGTicket">Model</MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel SortLabel="jt_field" T="DataModels.NGTicket">Judgement</MudTableSortLabel></MudTh>
@@ -262,6 +262,12 @@
 
     async Task<TableData<DataModels.NGTicket>> LoadTickets(TableState state)
     {
+        if (state.SortDirection == SortDirection.None)
+        {
+            state.SortDirection = SortDirection.Descending;
+            state.SortLabel = "cn_field";
+        }
+
         DTOs.TicketPaginationDto response = new DTOs.TicketPaginationDto();
 
         if (!ready)

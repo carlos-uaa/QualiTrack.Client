@@ -704,6 +704,12 @@ else
 
     async Task<TableData<DataModels.PIR>> LoadPirs(TableState state)
     {
+        if(state.SortDirection == SortDirection.None)
+        {
+            state.SortDirection = SortDirection.Descending;
+            state.SortLabel = "dt_field";
+        }
+
         DTOs.PirPaginationDto response = new DTOs.PirPaginationDto();
 
         if(table == 2)
