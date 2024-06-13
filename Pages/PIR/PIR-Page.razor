@@ -1310,6 +1310,7 @@ else
         if (await PirService.Update3rdLevelEscalation(pirFor3rdEscalation.PIRID, true, LoggedUser.UserID) && await PirService.CreateActionHistory(action))
         {
             Snackbar.Add("The pir set on 3rd Level Escalation ", Severity.Success);
+            action.Pir._3rdLevelEscalationDate = DateTime.Now;
             pirFor3rdEscalation._3rdLevelEscalation = true;
         }
         else

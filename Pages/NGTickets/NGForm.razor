@@ -849,6 +849,7 @@
         {
             Snackbar.Configuration.MaxDisplayedSnackbars = 10;
             Snackbar.Add($"You need to at least select a Part", Severity.Warning);
+            DisabledButton = DisabledDraft = false;
             return;
         }
 
