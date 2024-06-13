@@ -1314,7 +1314,7 @@ else
         content.Add(content: new StringContent(pir.Category.DefectID.ToString()), name: "pir.CategoryID");
         content.Add(content: new StringContent(pir.DefectDescription.ToString()), name: "pir.DefectDescription");
         if (OldFilesId.Count > 0)
-            content.Add(content: new StringContent(JsonSerializer.Serialize(OldFilesId).ToString(), System.Text.Encoding.UTF8, "application/json"), name: "pir.OldFileIDs");
+            content.Add(content: new StringContent(string.Join(",", OldFilesId)), name: "pir.OldFileIDs");
         content.Add(content: new StringContent(pir.Area.ToString()), name: "pir.Area");
         content.Add(content: new StringContent(pir.ScrapAt.ToString()), name: "pir.ScrapAt");
         if (pir.ScrapAt == 1)
@@ -1331,8 +1331,6 @@ else
         }
         content.Add(content: new StringContent(pir.Judgement.ToString()), name: "pir.PIR_Status");
 
-        //var newPir = await PirService.UpdatePIR(content);
-
         if (await PirService.UpdatePIR(content))
         {
             Snackbar.Add("The PIR was Updated Succesfully ", Severity.Success);
@@ -1342,7 +1340,6 @@ else
             Snackbar.Add("There was an error updating the PIR ", Severity.Error);
         }
         DisabledButton = false;
-        //PirService.UpdatePIR(pir);
     }
 
     public async Task RevisionFinished()

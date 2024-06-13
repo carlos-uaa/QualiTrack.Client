@@ -591,7 +591,6 @@ else
         if (result)
         {
             Models.Notification noti = new Models.Notification();
-            noti.StaffId = Ticket.To.FirstOrDefault().UserID;
             noti.MadeBy = loged.DisplayName;
             noti.TargetRelation = Ticket.TicketID;
             noti.NotificationType = "TicketAccepted";
