@@ -666,7 +666,7 @@ else
 
     public List<int> OldFilesId { get; set; } = new List<int>();
     public List<IBrowserFile> NewFiles { get; set; } = new List<IBrowserFile>();
-    public List<MemoryStream> NewFilesStreams { get; set; } = new List<MemoryStream>();
+    //public List<MemoryStream> NewFilesStreams { get; set; } = new List<MemoryStream>();
     public List<string> MediaUris = new List<string>();
 
     public ResourceUri? TicketEvidence = null;
@@ -963,15 +963,35 @@ else
 
         for (int i=0; i<NewFiles.Count;i++)
         {
-            NewFilesStreams.ElementAt(i).Position = 0;
-            var fileContent = new StreamContent(NewFilesStreams.ElementAt(i));
-            fileContent.Headers.ContentType = new MediaTypeHeaderValue(NewFiles.ElementAt(i).ContentType);
+            string base64Data = MediaUris[i].Split(',')[1];
+            if (string.IsNullOrEmpty(base64Data))
+            {
+                FileErrorMessage(NewFiles[i].Name);
+                continue;
+            }
 
-            content.Add(
-                content: fileContent,
-                name: "Files",
-                fileName: NewFiles.ElementAt(i).Name
-            );
+            try
+            {
+                var imageBytes = Convert.FromBase64String(base64Data);
+                var imageStream = new MemoryStream(imageBytes);
+                imageStream.Position = 0;
+                var fileContent = new StreamContent(imageStream);
+                fileContent.Headers.ContentType = new MediaTypeHeaderValue(NewFiles[i].ContentType);
+
+                content.Add(
+                    content: fileContent,
+                    name: "Files",
+                    fileName: NewFiles[i].Name);
+            }
+            catch (FormatException)
+            {
+                FileErrorMessage(NewFiles[i].Name);
+                continue;
+            }
+            catch (Exception)
+            {
+                Snackbar.Add($"Error converting video to uploadable data: {NewFiles[i].Name}", Severity.Error);
+            }
         }
 
         if (fromTicket == 1)
@@ -1104,6 +1124,13 @@ else
         //NotiService.CreateNotification(notification);
     }
 
+    private void FileErrorMessage(string file)
+    {
+        Snackbar.Clear();
+        Snackbar.Configuration.PositionClass = Defaults.Classes.Position.BottomLeft;
+        Snackbar.Add($"File: {file} has invalid data", Severity.Error);
+    }
+
     private async Task confirmationDraft()
     {
         var parameters = new DialogParameters();
@@ -1146,15 +1173,35 @@ else
 
         for (int i = 0; i < NewFiles.Count; i++)
         {
-            NewFilesStreams.ElementAt(i).Position = 0;
-            var fileContent = new StreamContent(NewFilesStreams.ElementAt(i));
-            fileContent.Headers.ContentType = new MediaTypeHeaderValue(NewFiles.ElementAt(i).ContentType);
+            string base64Data = MediaUris[i].Split(',')[1];
+            if (string.IsNullOrEmpty(base64Data))
+            {
+                FileErrorMessage(NewFiles[i].Name);
+                continue;
+            }
 
-            content.Add(
-                content: fileContent,
-                name: "Files",
-                fileName: NewFiles.ElementAt(i).Name
-            );
+            try
+            {
+                var imageBytes = Convert.FromBase64String(base64Data);
+                var imageStream = new MemoryStream(imageBytes);
+                imageStream.Position = 0;
+                var fileContent = new StreamContent(imageStream);
+                fileContent.Headers.ContentType = new MediaTypeHeaderValue(NewFiles[i].ContentType);
+
+                content.Add(
+                    content: fileContent,
+                    name: "Files",
+                    fileName: NewFiles[i].Name);
+            }
+            catch (FormatException)
+            {
+                FileErrorMessage(NewFiles[i].Name);
+                continue;
+            }
+            catch (Exception)
+            {
+                Snackbar.Add($"Error converting video to uploadable data: {NewFiles[i].Name}", Severity.Error);
+            }
         }
 
         string rvdParts = "";
@@ -1393,7 +1440,6 @@ else
             MediaUris.Clear();
 
         NewFiles.Remove(file);
-        NewFilesStreams.RemoveAt(index);
     }
 
     private async void UploadFiles(InputFileChangeEventArgs e)
@@ -1425,7 +1471,6 @@ else
 
                     MediaUris.Add(MediaUri);
                     NewFiles.Add(file);
-                    NewFilesStreams.Add(ms);
                 }
             }
         }
