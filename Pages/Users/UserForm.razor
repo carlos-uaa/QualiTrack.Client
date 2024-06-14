@@ -2,28 +2,30 @@
 @inject NavigationManager NavManager
 @inject IUserService UserService
 @inject ISnackbar Snackbar
+@inject IDialogService DialogService
+@using System.Text.RegularExpressions;
 
 @if (dataloaded)
 {
     <EditForm Model="@user" OnValidSubmit="Submit">
         <MudDialog>
             <DialogContent>
-                <MudTextField T=Guid Label="GUID (Azure AD)" @bind-Value="@user.ID" Variant="Variant.Text" AdornmentColor="Color.Info" />
-                <ValidationMessage For="@(()=>user.ID)" />
-                <MudTextField Label="Principal Name" @bind-Value="@user.UserPrincipalName" Variant="Variant.Text" AdornmentColor="Color.Info" />
-                <ValidationMessage For="@(()=>user.UserPrincipalName)" />
+                <MudTextField T=Guid Label="GUID (Azure AD)" @bind-Value="@user.ID" Variant="Variant.Text" AdornmentColor="Color.Info" Error=requiredUserGuid />
+
+                <MudTextField Label="Inspect user" @bind-Value="@user.UserPrincipalName" Variant="Variant.Text" AdornmentColor="Color.Info" Error=requiredUserPrincipalName />
+                
                 <br>
-                <MudTextField Label="Display Name" @bind-Value="@user.DisplayName" Variant="Variant.Text" AdornmentColor="Color.Info" />
-                <ValidationMessage For="@(()=>user.DisplayName)" />
+                <MudTextField Label="Display Name" @bind-Value="@user.DisplayName" Variant="Variant.Text" AdornmentColor="Color.Info" Error=requiredDisplayName/>
+                
                 <br>
-                <MudTextField Label="E-mail" @bind-Value="@user.Email" Variant="Variant.Text" AdornmentColor="Color.Info" />
-                <ValidationMessage For="@(()=>user.Email)" />
+                <MudTextField Label="E-mail" @bind-Value="@user.Email" Variant="Variant.Text" AdornmentColor="Color.Info" Error=requiredEmail ErrorText="Please use a valid mail"/>
+                
                 <br>
-                <MudTextField Label="Phone Number" @bind-Value="@user.PhoneNumber" Variant="Variant.Text" AdornmentColor="Color.Info" />
-                <ValidationMessage For="@(()=>user.PhoneNumber)" />
+                <MudTextField Label="Phone Number" @bind-Value="@user.PhoneNumber" Variant="Variant.Text" AdornmentColor="Color.Info" Error=requiredPhoneNumber ErrorText="Phone Number must be 10 digits long" />
+                
                 <br>
-                <MudTextField Label="Job Title" @bind-Value="@user.JobTitle" Variant="Variant.Text" AdornmentColor="Color.Info" />
-                <ValidationMessage For="@(()=>user.JobTitle)" />
+                <MudTextField Label="Job Title" @bind-Value="@user.JobTitle" Variant="Variant.Text" AdornmentColor="Color.Info" Error=requiredJobTitle/>
+                
                 <br>
                 <BlazoredTypeahead SearchMethod="SearchUsers" TValue="DataModels.Users" TItem="DataModels.Users"
                                     @bind-Value="user.Superiror" placeholder="Search a superior" PreventDefault="true">
@@ -35,7 +37,7 @@
                 </BlazoredTypeahead>
                 <br>
                 <MudSelect T="int" Label="User Type" AdornmentColor="Color.Info" Variant="Variant.Text" Placeholder="Select an User Type"
-                @bind-Value="@id" SelectedValuesChanged="setType">
+                    @bind-Value="@id" SelectedValuesChanged="setType" Error=requiredUserType ErrorText="Select a user type">
                     @if (types != null)
                     {
                         <MudSelectItem Disabled=true Value="0">select...</MudSelectItem>
@@ -78,10 +80,24 @@ else
     [Parameter] public Models.Users user { get; set; } = new Models.Users();
     [Parameter] public List<Models.UserType> types { get; set; } = new List<Models.UserType>();
 
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
     private bool DisabledButton;
+
+    private bool requiredUserGuid = false;
+    private bool requiredUserPrincipalName = false;
+    private bool requiredDisplayName = false;
+    private bool requiredEmail = false;
+    private bool requiredPhoneNumber = false;
+    private bool requiredJobTitle = false;
+    private bool requiredUserType = false;
 
     public int id = 0;
     public bool dataloaded = false;
+
+    string emailPattern = @"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$";
+    string phonePattern = @"^\d{10}$";
+
     protected override async Task OnInitializedAsync()
     {
         if (ActionFlag)
@@ -102,18 +118,122 @@ else
 
     public async void Submit()
     {
-        var userDto = new DTOs.UserDto { UserID=user.UserID, DisplayName=user.DisplayName, Email=user.Email, ID=user.ID, JobTitle=user.JobTitle, PhoneNumber=user.PhoneNumber, UserPrincipalName=user.UserPrincipalName, UserTypeID=user.UserType.UserTypeID, Superior=user.Superiror!=null?user.Superiror.UserID:null, IsActive=true };
+        if (Validator() == 0)
+        {
+            var parameters = new DialogParameters();
+            parameters.Add("ContentText", "You want to save the changes in User?");
+            parameters.Add("ButtonText", "Yes");
+            parameters.Add("Color", Color.Info);
+
+            var dialog = await DialogService.ShowAsync<Confirmation>("Save changes in user", parameters, options);
+            var result = await dialog.Result;
+
+            if (!result.Canceled)
+            {
+                Confirm();
+            }
+        }
+    }
+
+    private async void Confirm()
+    {
+        
+        if (!ActionFlag)
+            user.UserPrincipalName = user.UserPrincipalName + "@compasdcpcs.local";
+
+        var userDto = new DTOs.UserDto { UserID = user.UserID, DisplayName = user.DisplayName, Email = user.Email, ID = user.ID, JobTitle = user.JobTitle, PhoneNumber = user.PhoneNumber, UserPrincipalName = user.UserPrincipalName, UserTypeID = user.UserType.UserTypeID, Superior = user.Superiror != null ? user.Superiror.UserID : null, IsActive = true };
         DisabledButton = true;
         if (ActionFlag)
         {
-            await UserService.UpdateUser(userDto);
+            if (await UserService.UpdateUser(userDto) != null)
+            {
+                Snackbar.Add("User updated Succesfully", Severity.Success);
+            }
+            else
+            {
+                Snackbar.Add("Something failed while updating the user, try again", Severity.Error);
+            }
         }
         else
         {
-            await UserService.CreateUser(userDto);
+            if (await UserService.CreateUser(userDto) != null)
+            {
+                Snackbar.Add("User created Succesfully", Severity.Success);
+            }
+            else
+            {
+                Snackbar.Add("Something failed while creating the user, try again", Severity.Error);
+            }
         }
         DisabledButton = false;
         MudDialog.Close();
+    }
+
+    private int Validator()
+    {
+        int incorrect = 0;
+        Regex mailRegex = new Regex(emailPattern);
+        Regex phoneRegex = new Regex(phonePattern);
+
+        if (string.IsNullOrWhiteSpace(user.UserPrincipalName) && user.ID == Guid.Empty)
+        {
+            requiredUserPrincipalName = true;
+            requiredUserGuid = true;
+            incorrect++;
+            Snackbar.Add("Inspect User and Azure AD User is empty, you need to fill at least one field", Severity.Warning);
+        }
+        else
+        {
+            requiredUserPrincipalName = false;
+            requiredUserGuid = false;
+        }
+
+        if (string.IsNullOrWhiteSpace(user.DisplayName))
+        {
+            requiredDisplayName = true;
+            incorrect++;
+            Snackbar.Add("Display Name field is required, check the information", Severity.Warning);
+        }
+        else
+            requiredDisplayName = false;
+
+        if (string.IsNullOrWhiteSpace(user.Email) || !mailRegex.IsMatch(user.Email.Trim()))
+        {
+            requiredEmail = true;
+            incorrect++;
+            Snackbar.Add("E-mail field is required, check the information", Severity.Warning);
+        }
+        else
+            requiredEmail = false;
+
+        if (string.IsNullOrWhiteSpace(user.PhoneNumber) || !phoneRegex.IsMatch(user.PhoneNumber.Trim()))
+        {
+            requiredPhoneNumber = true;
+            incorrect++;
+            Snackbar.Add("Phone Number field is required, check the information", Severity.Warning);
+        }
+        else
+            requiredPhoneNumber = false;
+
+        if (string.IsNullOrWhiteSpace(user.JobTitle))
+        {
+            requiredJobTitle = true;
+            incorrect++;
+            Snackbar.Add("Job Title field is required, check the information", Severity.Warning);
+        }
+        else
+            requiredJobTitle = false;
+
+        if (id == 0)
+        {
+            requiredUserType = true;
+            incorrect++;
+            Snackbar.Add("User Type field is required, check the information", Severity.Warning);
+        }
+        else
+            requiredUserType = false;
+
+        return incorrect;
     }
 
     private async Task<IEnumerable<Models.Users>> SearchUsers(string search)

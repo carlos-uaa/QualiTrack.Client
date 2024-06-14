@@ -1,112 +1,67 @@
 ﻿@inject IFileService FilesServices
 @inject ISnackbar Snackbar
+@inject IDialogService DialogService
 
 <!-- File upload dialog -->
 <MudDialog>
     <DialogContent>
-        <label><b>Upload File</b></label>
+        <label><b>Upload Users File</b></label>
         <MudItem xs="12">
             <MudStack Style="width: 100%">
-                <MudFileUpload T="IBrowserFile" OnFilesChanged="OnInputFileChanged" Hidden="false" Class="flex-1" InputClass="absolute mud-width-full mud-height-full overflow-hidden z-20" InputStyle="opacity:0"
+                <MudFileUpload T="IBrowserFile" OnFilesChanged="OnInputFileChanged" Hidden="false" Class="flex-1"
+                               InputClass="absolute mud-width-full mud-height-full overflow-hidden z-20"
+                               InputStyle="opacity:0" Accept=".xls,.xlsx"
                 @ondragenter="@SetDragClass" @ondragleave="@ClearDragClass" @ondragend="@ClearDragClass">
                     <ButtonTemplate Context="evidence">
                         <MudPaper Height="300px" Outlined="true" Class="@DragClass">
-                            <MudText Typo="Typo.h6">Drag and drop evidence files here or click</MudText>
-
+                            <MudText Typo="Typo.h6">Drag and drop the users file here</MudText>
                             <MudGrid Class="d-flex justify-center flex-row align-content-center align-center">
-
-                                <MudItem style="text-align:center" Class="d-flex justify-center flex-column align-content-center align-center">
-                                    <MudText Typo="Typo.h6">@fileName.message</MudText>
-
-                                    @switch (fileName.ftype)
-                                    {
-                                        case "application/pdf":
-                                            <img src="Images/pdf.png" Height="70" Width="70" />
-                                            break;
-
-                                        case "application/msword":
-                                            // Para documentos Word con extensión .doc
-                                            <img src="Images/doc.png" Height="70" Width="70" />
-
-                                            break;
-
-                                        case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
-                                            <img src="Images/docx.png" Height="70" Width="70" />
-
-                                            // Para documentos Word con extensión .docx
-                                            break;
-
-                                        case "application/vnd.ms-powerpoint":
-                                            <img src="Images/ppt.png" Height="70" Width="70" />
-                                            // Para presentaciones PowerPoint con extensión .ppt
-                                            break;
-
-                                        case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
-                                            <img src="Images/pptx.png" Height="70" Width="70" />
-
-                                            // Para presentaciones PowerPoint con extensión .pptx
-                                            break;
-
-                                        case "application/vnd.ms-excel":
-                                            // Para hojas de cálculo Excel con extensión .xls
-                                            <img src="Images/xls.png" Height="70" Width="70" />
-                                            break;
-
-                                        case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
-                                            // Para hojas de cálculo Excel con extensión .xlsx
-                                            <img src="Images/xlsx.png" Height="70" Width="70" />
-
-                                            break;
-
-                                        case "image/jpeg":
-                                            <img src="Images/jpg.png" Height="70" Width="70" />
-
-                                            // Para imágenes JPEG con extensión .jpg o .jpeg
-                                            break;
-
-                                        case "image/png":
-                                            // Para imágenes PNG con extensión .png
-                                            <img src="Images/png.png" Height="70" Width="70" />
-
-                                            break;
-
-                                        case "image/gif":
-                                            // Para imágenes GIF con extensión .gif
-                                            <img src="Images/gif.png" Height="70" Width="70" />
-                                            break;
-
-                                        default:
-                                            <img src="Images/error.png" Height="70" Width="70" />
-                                            break;
-                                    }
-                                    <MudButton Target="_blank"
-                                               Variant="Variant.Text"
-                                               Color="Color.Secondary"
-                                               Style="text-transform:none">
-                                        @fileName.name
-                                    </MudButton>
-                                </MudItem>
-
+                                @if (Files != null)
+                                {
+                                    <MudItem style="text-align:center" Class="d-flex justify-center flex-column align-content-center align-center">
+                                        <MudText Typo="Typo.h6">@fileName.message</MudText>
+                                        @if (fileName.ftype == "application/vnd.ms-excel" || fileName.ftype == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                                        {
+                                            <img src="Images/@(fileName.ftype == "application/vnd.ms-excel" ? "xls.png" : "xlsx.png")" Height="70" Width="70" />
+                                            <MudButton Target="_blank" Variant="Variant.Text" Color="Color.Secondary" Style="text-transform:none">
+                                                @fileName.name
+                                            </MudButton>
+                                        }
+                                        else
+                                        {
+                                            <MudText Typo="Typo.body1" Color="Color.Error">Invalid file type. Please upload an Excel file.</MudText>
+                                        }
+                                    </MudItem>
+                                }
                             </MudGrid>
-
                         </MudPaper>
                     </ButtonTemplate>
                 </MudFileUpload>
             </MudStack>
         </MudItem>
     </DialogContent>
+
     <DialogActions>
-        <MudButton Color="Color.Info" OnClick="@(() => UploadFiles())" ButtonType="ButtonType.Submit" Variant="Variant.Filled" Disabled=@DisabledButton>
-            @if (DisabledButton)
-            {
-                <MudText>Loading</MudText>
-                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
-            }
-            else
-            {
-                <MudText>Upload File</MudText>
-            }
-        </MudButton>
+        @if(Files != null)
+        {
+            <MudButton Color="Color.Info" OnClick="@(() => UploadFiles())" ButtonType="ButtonType.Submit" Variant="Variant.Filled" Disabled=@DisabledButton>
+                @if (DisabledButton)
+                {
+                    <MudText>Loading</MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Upload File</MudText>
+                }
+            </MudButton>
+        }
+        else
+        {
+            <MudButton Color="Color.Info" Variant="Variant.Filled" Disabled=true>
+                    <MudText>Upload File</MudText>
+            </MudButton>
+        }
         <MudButton Color="Color.Error" OnClick="Cancel" Variant="Variant.Filled"><MudText>Cancel</MudText></MudButton>
     </DialogActions>
 </MudDialog>
@@ -114,13 +69,40 @@
 @code {
     [CascadingParameter] MudDialogInstance MudDialog { get; set; }
 
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
     public IBrowserFile Files { get; set; }
 
     private bool DisabledButton;
 
-    private async void UploadFiles()
+    private async Task UploadFiles()
     {
+        if (Files == null)
+        {
+            Snackbar.Add("Please upload a file before submitting.", Severity.Warning);
+            return;
+        }
+
         DisabledButton = true;
+
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", "You want to save the changes in User?");
+        parameters.Add("ButtonText", "Yes");
+        parameters.Add("Color", Color.Info);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>("Save changes in user", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            ConfirmUpload();
+        }
+
+        DisabledButton = false;
+    }
+
+    private async Task ConfirmUpload()
+    {
         using var content = new MultipartFormDataContent();
 
 
@@ -142,10 +124,11 @@
         }
         else
         {
-            Snackbar.Add("Something went wrong", Severity.Error);
+            Snackbar.Add("Error uploading the users, make sure you use the correct format", Severity.Error);
         }
         DisabledButton = false;
     }
+
     private static string DefaultDragClass = "relative rounded-lg border-2 border-dashed pa-4 mt-4 mud-width-full mud-height-full z-10";
     private string DragClass = DefaultDragClass;
 
@@ -164,26 +147,6 @@
         public string message { get; set; }
     }
 
-    //private async void RemoveEvidence(int fileUploadId)
-    //{
-    //    var response = await PirService.RemoveEvidence(pirID, fileUploadId);
-    //    Console.WriteLine(fileUploadId);
-    //    if (response)
-    //    {
-    //        SnackbarService.Clear();
-    //        SnackbarService.Configuration.PositionClass = Defaults.Classes.Position.BottomLeft;
-    //        SnackbarService.Add($"Evidence removed", Severity.Info);
-    //        pir = await PirService.GetPIRById(pirID);
-    //        StateHasChanged();
-    //    }
-    //    else
-    //    {
-    //        SnackbarService.Clear();
-    //        SnackbarService.Configuration.PositionClass = Defaults.Classes.Position.BottomLeft;
-    //        SnackbarService.Add($"Failed to remove evidence", Severity.Error);
-    //    }
-    //}
-
 
     private void OnInputFileChanged(InputFileChangeEventArgs e)
     {
@@ -191,8 +154,16 @@
         Files = e.File;
         fileName = new FileToDisplay() { name = Files.Name, ftype = Files.ContentType };
 
-        upload = false;
+        if (fileName.ftype != "application/vnd.ms-excel" && fileName.ftype != "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        {
+            // Limpiar el archivo y mostrar el mensaje de error
+            Files = null;
+            fileName = null;
+            Snackbar.Add("Invalid file type. Please upload an Excel file.", Severity.Warning);
+        }
 
+        upload = false;
+        StateHasChanged();
     }
 
     private async Task Clear()

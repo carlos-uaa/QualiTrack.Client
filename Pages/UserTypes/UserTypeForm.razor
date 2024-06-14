@@ -8,7 +8,7 @@
     <EditForm Model="@type">
         <MudDialog>
             <DialogContent>
-                <MudTextField Label="Description" @bind-Value="@type.Description" Variant="Variant.Text" AdornmentColor="Color.Info" />
+                <MudTextField Label="Description" @bind-Value="@type.Description" Variant="Variant.Text" AdornmentColor="Color.Info" Error=requiredDescription/>
                 <ValidationMessage For="@(()=>type.Description)" />
                 <br>
                 @if (ActionFlag)
@@ -30,7 +30,7 @@
                 <br/>
                 @if (useTemplate)
                 {
-                    <MudSelect T=int? Label="Template" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@template">
+                    <MudSelect T=int? Label="Template" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@template" Error=requiredTemplate>
                         <MudSelectItem T=int? Disabled="true" Value="null">Select a Template</MudSelectItem>
                         <MudSelectItem T=int? Value = "0">Admin</MudSelectItem>
                         <MudSelectItem T=int? Value = "1">PQA Engineer/Staff</MudSelectItem>
@@ -85,7 +85,7 @@
                 }     
                 else
                 {
-                    <MudSelect T=int Label="Position" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@type.Position">
+                    <MudSelect T=int Label="Position" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@type.Position" Error=requiredPosition>
                         <MudSelectItem Disabled="true" Value="-1">Select a Position</MudSelectItem>
                         <MudSelectItem T=int Value="0">Admin</MudSelectItem>
                         <MudSelectItem T=int Value="1">PQA Engineer/Staff</MudSelectItem>
@@ -116,7 +116,7 @@
                             type.RelationID = null;
                             break;
                         case 3:
-                            <MudSelect T=int Label="Company" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@compId">
+                            <MudSelect T=int Label="Company" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@compId" Error=requiredCompany>
                                 <MudSelectItem Disabled="true" Value="0">Select a Company</MudSelectItem>
                                 @foreach (var company in companies)
                                 {
@@ -125,7 +125,7 @@
                             </MudSelect>
                             break;
                         case 4:
-                            <MudSelect T=int Label="Supplier" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@supId">
+                            <MudSelect T=int Label="Supplier" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@supId" Error=requiredSupplier>
                                 <MudSelectItem Disabled="true" Value="0">Select a Supplier</MudSelectItem>
                                 @foreach (var supplier in suppliers)
                                 {
@@ -176,15 +176,23 @@
     [Parameter] public List<Models.Company> companies { get; set; }
     [Parameter] public List<Models.Supplier> suppliers { get; set; }
 
-    public bool useTemplate = true;
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
 
+    public bool useTemplate = true;
+    public bool loaded;
     public bool DisabledButton;
+
+    private bool requiredDescription = false;
+    private bool requiredTemplate = false;
+    private bool requiredPosition = false;
+    private bool requiredCompany = false;
+    private bool requiredSupplier = false;
 
     public int? template { get; set; } = null;
 
     public int compId;
     public int supId;
-    public bool loaded;
+
 
     protected override async Task OnInitializedAsync()
     {
@@ -207,6 +215,24 @@
                 SnackbarService.Add($"Failed to retrive type info", Severity.Error);
                 Cancel();
                 return;
+            }
+            switch (type.Position)
+            {
+                case 3:
+                    if (type.RelationID != null && type.RelationID.Value != 0)
+                    {
+                        compId = type.RelationID.Value;
+                    }
+
+                    break;
+                case 4:
+                    if (type.RelationID != null && type.RelationID.Value != 0)
+                    {
+                        supId = type.RelationID.Value;
+                    }
+
+                    break;
+                default: break;
             }
         }
         else
@@ -367,15 +393,36 @@
     public async void Submit()
     {
         DisabledButton = true;
+
+        if (await Validate() == 0)
+        {
+            var parameters = new DialogParameters();
+            parameters.Add("ContentText", "You want to save the changes in the User type?");
+            parameters.Add("ButtonText", "Yes");
+            parameters.Add("Color", Color.Info);
+
+            var dialog = await DialogService.ShowAsync<Confirmation>("Save changes in user type", parameters, options);
+            var result = await dialog.Result;
+
+            if (!result.Canceled)
+                await ConfirmSubmit();
+            else
+                DisabledButton = false;
+        }        
+        DisabledButton = false;
+
+    }
+
+    private async Task ConfirmSubmit()
+    {
         if (useTemplate)
         {
-            if(template != null)
+            if (template != null)
             {
                 SelectedOption(template.Value);
             }
             else
             {
-                SnackbarService.Add("Select a Template", Severity.Warning);
                 DisabledButton = false;
                 return;
             }
@@ -383,18 +430,17 @@
         switch (type.Position)
         {
             case -1:
-                SnackbarService.Add("Select a valid Position", Severity.Warning);
                 DisabledButton = false;
                 return;
-            case 3: 
-                if(compId == 0)
+            case 3:
+                if (compId == 0)
                 {
                     SnackbarService.Add("Select a Company", Severity.Warning);
                     DisabledButton = false;
                     return;
                 }
 
-                type.RelationID = compId; 
+                type.RelationID = compId;
                 break;
             case 4:
                 if (supId == 0)
@@ -404,20 +450,97 @@
                     return;
                 }
 
-                type.RelationID = supId; 
+                type.RelationID = supId;
                 break;
         }
         if (ActionFlag)
         {
-            await UserService.UpdateUserType(type);
+            if (await UserService.UpdateUserType(type) != null)
+            {
+                SnackbarService.Add("The user type was updated uccesfully", Severity.Success);
+                MudDialog.Close();
+            }
+            else
+                SnackbarService.Add("Something failed updating the user type, if the problem persist contact an admin", Severity.Error);
         }
         else
         {
             type.isPermited = true;
-            await UserService.CreateUserType(type);
+
+            if (await UserService.CreateUserType(type) != null)
+            {
+                SnackbarService.Add("The user type was created uccesfully", Severity.Success);
+                MudDialog.Close();
+            }
+            else
+                SnackbarService.Add("Something failed creating the user type, if the problem persist contact an admin", Severity.Error);
         }
-        DisabledButton = false;
-        MudDialog.Close();
+
+    }
+
+    private async Task<int> Validate()
+    {
+        int invalid = 0;
+
+        if (type == null || string.IsNullOrEmpty(type.Description))
+        {
+            invalid++;
+            requiredDescription = true;
+            SnackbarService.Add("The field Description is required, please verify your information", Severity.Warning);
+        }
+        else
+            requiredDescription = false;
+
+        if (useTemplate)
+        {
+            if (template == null || template == 0)
+            {
+                invalid++;
+                requiredTemplate = true;
+                SnackbarService.Add("The field Template is required, please select one or use custom permits", Severity.Warning);
+            }
+            else
+                requiredTemplate = false;
+        }
+        else
+        {
+            switch (type.Position)
+            {
+                case -1:
+                    invalid++;
+                    requiredPosition = true;
+                    requiredCompany = false;
+                    requiredSupplier = false;
+                    SnackbarService.Add("The field Position is required, please select one or use a template", Severity.Warning);
+                    break;
+                case 3: 
+                    if(compId == 0)
+                    {
+                        invalid++;
+                        requiredCompany = true;
+                        SnackbarService.Add("The field Company is required, please select one or change the position", Severity.Warning);
+                    }
+                    else
+                        requiredCompany = false;
+
+                    requiredPosition = false;
+                    break;
+                case 4:
+                    if (supId == 0)
+                    {
+                        invalid++;
+                        requiredSupplier = true;
+                        SnackbarService.Add("The field Supplier is required, please select one or change the position", Severity.Warning);
+                    }
+                    else
+                        requiredSupplier = false;
+
+                    requiredPosition = false;
+                    break;
+            }
+        }
+
+        return invalid;
     }
 
     void Cancel() => MudDialog.Cancel();

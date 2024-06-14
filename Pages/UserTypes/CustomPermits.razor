@@ -1,4 +1,6 @@
-﻿@if (loadedPerms)
+﻿@inject IDialogService DialogService
+
+@if (loadedPerms)
 {
     <MudDialog>
         <DialogContent>
@@ -88,6 +90,8 @@
     [Parameter]public Action<int[,], Models.PirExtraPermits, Models.PartStatusExtraPermits, Models.NgTicketsExtraPermits> ClickSave { get; set; }
     [Parameter]public UserType? type { get; set; }
 
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
     private bool loadedPerms;
 
     int[,] perms { get; set; } = new int[17, 5];
@@ -145,6 +149,22 @@
     }
 
     private async Task InvokeOnClick(MouseEventArgs e)
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", "Confirm that you want to set this permits");
+        parameters.Add("ButtonText", "Confirm");
+        parameters.Add("Color", Color.Info);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>("Set Custom permits", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            await Confirm();
+        }
+    }
+
+    private async Task Confirm()
     {
         ClickSave.Invoke(perms, pirEx, prStEx, ngEx);
         MudDialog.Close();
