@@ -101,6 +101,8 @@ else
     private Models.Users Logged;
     private Models.Permits perms;
 
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
         new BreadcrumbItem("Home", href: "#"),
@@ -139,12 +141,30 @@ else
 
     async Task DeletePlant(Models.Plants plant)
     {
-        var selectedPlant = plants.First(x => x.PlantID == plant.PlantID);
-        string confirmMessage = $"Are you sure, you want to delete the Plant {selectedPlant.Code}?";
-        if (await JS.InvokeAsync<bool>("confirm", confirmMessage))
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure you want to delete the plant \"{plant.Description}\"?");
+        parameters.Add("ButtonText", "Delete");
+        parameters.Add("Color", Color.Error);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Delete \"{plant.Description}\"", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
         {
-            await PlantService.DeletePlant(plant);
-            await LoadPlants();
+            await ConfirmDelete(plant);
+        }
+    }
+
+    private async Task ConfirmDelete(Models.Plants plant)
+    {
+        if (await PlantService.DeletePlant(plant))
+        {
+            plants.Remove(plant);
+            Snackbar.Add("The plant was deleted succesfully", Severity.Success);
+        }
+        else
+        {
+            Snackbar.Add("An error ocurred while deleting the plant, contact an admin and try again later", Severity.Error);
         }
     }
 
