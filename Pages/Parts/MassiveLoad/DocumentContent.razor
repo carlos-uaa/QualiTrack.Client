@@ -1,50 +1,71 @@
-﻿<MudDialog >
-    <DialogContent >
-        <MudContainer Style="max-height: 65vh; overflow-y: scroll">
+﻿<style>
+    .styled-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .fixed-header {
+        position: sticky;
+        top: 0;
+        background-color: white;
+        z-index: 1;
+    }
+
+    .styled-table th, .styled-table td {
+        padding: 8px 12px;
+        border: 1px solid #ddd;
+    }
+
+    .styled-table thead th {
+        background-color: #f4f4f4;
+        text-align: left;
+    }
+
+    div[style*='max-height: 65vh'] {
+        overflow-x: auto;
+    }
+</style>
+
+
+<MudDialog MaxWidth="MaxWidth.Large" FullWidth="true">
+    <DialogContent>
+        <MudContainer>
             @if (DataTable.Count != 0)
             {
-                <MudSimpleTable Dense=true Class="styled-table table-striped">
-
-
-                    @foreach (var item in DataTable.Select((value, index) => new { index, value }))
-                    {
-                        @if (item.index == 0)
-                        {
-                            <thead>
+                <div style="max-height: 65vh; overflow: auto;">
+                    <table class="styled-table table-striped" style="width: 100%;">
+                        <thead class="fixed-header">
+                            <tr>
+                                @foreach (var it in DataTable.First())
+                                {
+                                    <th>@it</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in DataTable.Skip(1))
+                            {
                                 <tr>
-                                    @foreach (var it in item.value)
+                                    @foreach (var it in item)
                                     {
-                                        <MudTh>@it</MudTh>
-
+                                        <td>@it</td>
                                     }
                                 </tr>
-                            </thead>
-                        }
-                        else
-                        {
-                            <Row>
-                                @foreach (var it in item.value)
-                                {
-                                    <MudTd>@it</MudTd>
-                                }
-                            </Row>
-                        }
-                    }
-                </MudSimpleTable>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             }
         </MudContainer>
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Cancel">Close</MudButton>
-        @*<MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel">Cancel</MudButton>*@
     </DialogActions>
 </MudDialog>
 
 @code {
-    [CascadingParameter]MudDialogInstance MudDialog { get; set; }
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
     [Parameter] public List<List<string>> DataTable { get; set; } = new List<List<string>>();
-
-    //public async void Done() => MudDialog.Close();
 
     void Cancel() => MudDialog.Cancel();
 }

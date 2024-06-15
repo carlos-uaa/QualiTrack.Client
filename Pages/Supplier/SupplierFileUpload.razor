@@ -66,14 +66,6 @@
 
     private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
 
-    private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
-    {
-        new BreadcrumbItem("Home", href: "#"),
-        new BreadcrumbItem("Administration", href: "/administration"),
-        new BreadcrumbItem("Suppliers", href: "/SupplierIndex"),
-        new BreadcrumbItem("Suppliers Upload", href: "/UploadSuppliers", disabled: true)
-    };
-
     protected async override Task OnInitializedAsync()
     {
         if (!await LocalStorage.ContainKeyAsync("User"))

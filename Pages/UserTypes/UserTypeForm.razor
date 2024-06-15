@@ -405,7 +405,7 @@
             var dialog = await DialogService.ShowAsync<Confirmation>("Save changes in user type", parameters, options);
             var result = await dialog.Result;
 
-            if (result.Canceled)
+            if (!result.Canceled)
                 await ConfirmSubmit();
             else
             {

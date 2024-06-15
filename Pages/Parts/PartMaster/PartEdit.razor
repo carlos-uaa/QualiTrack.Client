@@ -1,42 +1,30 @@
-﻿@page "/edit-part/{Pnumber:int}"
-@inject IPartsService PartsService
+﻿@inject IPartsService PartsService
 @inject ICompanyService CompanyService
 @inject NavigationManager NavManager
 @inject IJSRuntime JS
 @inject ISnackbar Snackbar
+@inject IDialogService DialogService
+@inject ILoadingDialogService LoadingDialogService
 @inject ILocalStorageService LocalStorage
 
-<PageTitle>Digital PIR | Part Edit</PageTitle>
-<MudBreadcrumbs Class="mb-10" Items="_links">
-    <ItemTemplate Context="item">
-        <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
-    </ItemTemplate>
-</MudBreadcrumbs>
-
-<MudCardHeader>
-    <MudText Typo="Typo.h6"> Part Settings</MudText>
-</MudCardHeader>
-@if(companyCheck && dataloaded)
-{
-    <PartsForm ButtonText="Edit Part" OnValidSubmit="@ModifyPart" PartDaimler="@part" />
-}
+<MudDialog>
+    <DialogContent>
+        @if (companyCheck && dataloaded)
+        {
+            <PartsForm ButtonText="Edit Part" OnValidSubmit="@ModifyPart" PartDaimler="@part" />
+        }
+    </DialogContent>
+</MudDialog>
 
 @code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
     [Parameter] public int Pnumber { get; set; }
-    //public List<Models.PartMaster> parts { get; set; }
-    //public List<Models.Company> Companies { get; set; }
+
     Models.PartMaster part = new Models.PartMaster();
-    //Models.Company company = new Models.Company();
     private bool companyCheck = false;
     private bool dataloaded = false;
 
-    private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
-    {
-        new BreadcrumbItem("Home", href: "#"),
-        new BreadcrumbItem("Administration", href: "/administration"),
-        new BreadcrumbItem("Part Master", href: "/parts-index"),
-        new BreadcrumbItem("Part Edit", href: "/edit-part/{Pnumber:int}", disabled: true)
-    };
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
 
     protected async override Task OnParametersSetAsync()
     {
@@ -55,14 +43,43 @@
         }
 
         part = await PartsService.GetPartById(Pnumber);
-        //company = await CompanyService.GetCompanyById(part.Company.CompanyID);
         companyCheck = true;
         dataloaded = true;
     }
 
-    async Task ModifyPart()
+    public async Task ModifyPart()
     {
-        await PartsService.UpdatePart(part);
-        NavManager.NavigateTo("parts-index");
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", "You want to save the changes in the Part?");
+        parameters.Add("ButtonText", "Yes");
+        parameters.Add("Color", Color.Info);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>("Save changes in Part", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            try
+            {
+                await LoadingDialogService.Show("Updating Part Info... ");
+                await ConfirmSubmit();
+            }
+            finally
+            {
+                await LoadingDialogService.Hide();
+            }
+
+        }
+    }
+
+    private async Task ConfirmSubmit()
+    {
+        if (await PartsService.UpdatePart(part) != null)
+        {
+            MudDialog.Close();
+            Snackbar.Add("The part was updated uccesfully", Severity.Success);
+        }
+        else
+            Snackbar.Add("An error ocurred while updating, please inform an administrator", Severity.Error);
     }
 }
