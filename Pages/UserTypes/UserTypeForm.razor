@@ -2,6 +2,7 @@
 @inject IUserService UserService
 @inject IDialogService DialogService
 @inject ISnackbar SnackbarService
+@inject ILoadingDialogService LoadingDialogService
 
 @if(loaded)
 {
@@ -404,10 +405,13 @@
             var dialog = await DialogService.ShowAsync<Confirmation>("Save changes in user type", parameters, options);
             var result = await dialog.Result;
 
-            if (!result.Canceled)
+            if (result.Canceled)
                 await ConfirmSubmit();
             else
+            {
                 DisabledButton = false;
+                StateHasChanged();
+            }
         }        
         DisabledButton = false;
 
@@ -415,65 +419,74 @@
 
     private async Task ConfirmSubmit()
     {
-        if (useTemplate)
+        try
         {
-            if (template != null)
+            await LoadingDialogService.Show("Saving Changes... ");
+
+            if (useTemplate)
             {
-                SelectedOption(template.Value);
-            }
-            else
-            {
-                DisabledButton = false;
-                return;
-            }
-        }
-        switch (type.Position)
-        {
-            case -1:
-                DisabledButton = false;
-                return;
-            case 3:
-                if (compId == 0)
+                if (template != null)
                 {
-                    SnackbarService.Add("Select a Company", Severity.Warning);
+                    SelectedOption(template.Value);
+                }
+                else
+                {
                     DisabledButton = false;
                     return;
                 }
-
-                type.RelationID = compId;
-                break;
-            case 4:
-                if (supId == 0)
-                {
-                    SnackbarService.Add("Select a Supplier", Severity.Warning);
+            }
+            switch (type.Position)
+            {
+                case -1:
                     DisabledButton = false;
                     return;
+                case 3:
+                    if (compId == 0)
+                    {
+                        SnackbarService.Add("Select a Company", Severity.Warning);
+                        DisabledButton = false;
+                        return;
+                    }
+
+                    type.RelationID = compId;
+                    break;
+                case 4:
+                    if (supId == 0)
+                    {
+                        SnackbarService.Add("Select a Supplier", Severity.Warning);
+                        DisabledButton = false;
+                        return;
+                    }
+
+                    type.RelationID = supId;
+                    break;
+            }
+            if (ActionFlag)
+            {
+                if (await UserService.UpdateUserType(type) != null)
+                {
+                    SnackbarService.Add("The user type was updated uccesfully", Severity.Success);
+                    MudDialog.Close();
                 }
-
-                type.RelationID = supId;
-                break;
-        }
-        if (ActionFlag)
-        {
-            if (await UserService.UpdateUserType(type) != null)
-            {
-                SnackbarService.Add("The user type was updated uccesfully", Severity.Success);
-                MudDialog.Close();
+                else
+                    SnackbarService.Add("Something failed updating the user type, if the problem persist contact an admin", Severity.Error);
             }
             else
-                SnackbarService.Add("Something failed updating the user type, if the problem persist contact an admin", Severity.Error);
-        }
-        else
-        {
-            type.isPermited = true;
-
-            if (await UserService.CreateUserType(type) != null)
             {
-                SnackbarService.Add("The user type was created uccesfully", Severity.Success);
-                MudDialog.Close();
+                type.isPermited = true;
+
+                if (await UserService.CreateUserType(type) != null)
+                {
+                    SnackbarService.Add("The user type was created uccesfully", Severity.Success);
+                    MudDialog.Close();
+                }
+                else
+                    SnackbarService.Add("Something failed creating the user type, if the problem persist contact an admin", Severity.Error);
             }
-            else
-                SnackbarService.Add("Something failed creating the user type, if the problem persist contact an admin", Severity.Error);
+        }
+        finally
+        {
+            LoadingDialogService.Hide();
         }
 
     }
@@ -493,7 +506,7 @@
 
         if (useTemplate)
         {
-            if (template == null || template == 0)
+            if (template == null)
             {
                 invalid++;
                 requiredTemplate = true;

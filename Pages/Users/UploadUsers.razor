@@ -1,6 +1,7 @@
 ﻿@inject IFileService FilesServices
 @inject ISnackbar Snackbar
 @inject IDialogService DialogService
+@inject ILoadingDialogService LoadDialogService
 
 <!-- File upload dialog -->
 <MudDialog>
@@ -103,30 +104,38 @@
 
     private async Task ConfirmUpload()
     {
-        using var content = new MultipartFormDataContent();
-
-
-        var fileContent = new StreamContent(Files.OpenReadStream(Files.Size));
-        fileContent.Headers.ContentType = new MediaTypeHeaderValue(Files.ContentType);
-
-        content.Add(
-            content: fileContent,
-            name: "file",
-            fileName: Files.Name
-        );
-
-        var niu = await FilesServices.UploadUsersFile(content);
-
-        if (niu)
+        try
         {
-            Snackbar.Add("Uploaded Correctly", Severity.Info);
-            MudDialog.Close();
+            await LoadDialogService.Show("Uploading the Users in file");
+
+            using var content = new MultipartFormDataContent();
+
+            var fileContent = new StreamContent(Files.OpenReadStream(Files.Size));
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue(Files.ContentType);
+
+            content.Add(
+                content: fileContent,
+                name: "file",
+                fileName: Files.Name
+            );
+
+            var niu = await FilesServices.UploadUsersFile(content);
+
+            if (niu)
+            {
+                Snackbar.Add("Uploaded Correctly", Severity.Info);
+                MudDialog.Close();
+            }
+            else
+            {
+                Snackbar.Add("Error uploading the users, make sure you use the correct format", Severity.Error);
+            }
+            DisabledButton = false;
         }
-        else
+        finally
         {
-            Snackbar.Add("Error uploading the users, make sure you use the correct format", Severity.Error);
+            await LoadDialogService.Hide();
         }
-        DisabledButton = false;
     }
 
     private static string DefaultDragClass = "relative rounded-lg border-2 border-dashed pa-4 mt-4 mud-width-full mud-height-full z-10";
@@ -148,31 +157,50 @@
     }
 
 
-    private void OnInputFileChanged(InputFileChangeEventArgs e)
+    private async Task OnInputFileChanged(InputFileChangeEventArgs e)
     {
-        ClearDragClass();
-        Files = e.File;
-        fileName = new FileToDisplay() { name = Files.Name, ftype = Files.ContentType };
-
-        if (fileName.ftype != "application/vnd.ms-excel" && fileName.ftype != "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        try
         {
-            // Limpiar el archivo y mostrar el mensaje de error
-            Files = null;
-            fileName = null;
-            Snackbar.Add("Invalid file type. Please upload an Excel file.", Severity.Warning);
+            await LoadDialogService.Show("Uploading file");
+
+            ClearDragClass();
+            Files = e.File;
+            fileName = new FileToDisplay() { name = Files.Name, ftype = Files.ContentType };
+
+            if (fileName.ftype != "application/vnd.ms-excel" && fileName.ftype != "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+            {
+                // Limpiar el archivo y mostrar el mensaje de error
+                Files = null;
+                fileName = null;
+                Snackbar.Add("Invalid file type. Please upload an Excel file.", Severity.Warning);
+            }
+
+            upload = false;
+            StateHasChanged();
+        }
+        finally
+        {
+            await LoadDialogService.Hide();
         }
 
-        upload = false;
-        StateHasChanged();
     }
 
     private async Task Clear()
     {
-        upload = true;
-        fileName = new FileToDisplay();
+        try
+        {
+            await LoadDialogService.Show("Cleaning file input");
 
-        ClearDragClass();
-        await Task.Delay(100);
+            upload = true;
+            fileName = new FileToDisplay();
+
+            ClearDragClass();
+            await Task.Delay(100);
+        }
+        finally
+        {
+            await LoadDialogService.Hide();
+        }
     }
 
     private void SetDragClass()

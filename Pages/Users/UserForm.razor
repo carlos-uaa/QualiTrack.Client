@@ -3,6 +3,7 @@
 @inject IUserService UserService
 @inject ISnackbar Snackbar
 @inject IDialogService DialogService
+@inject ILoadingDialogService LoadingDialogService
 @using System.Text.RegularExpressions;
 
 @if (dataloaded)
@@ -137,33 +138,42 @@ else
 
     private async void Confirm()
     {
-        
-        if (!ActionFlag)
-            user.UserPrincipalName = user.UserPrincipalName + "@compasdcpcs.local";
 
-        var userDto = new DTOs.UserDto { UserID = user.UserID, DisplayName = user.DisplayName, Email = user.Email, ID = user.ID, JobTitle = user.JobTitle, PhoneNumber = user.PhoneNumber, UserPrincipalName = user.UserPrincipalName, UserTypeID = user.UserType.UserTypeID, Superior = user.Superiror != null ? user.Superiror.UserID : null, IsActive = true };
-        DisabledButton = true;
-        if (ActionFlag)
+        try
         {
-            if (await UserService.UpdateUser(userDto) != null)
+            LoadingDialogService.Show("Saving Changes");
+
+            if (!ActionFlag)
+                user.UserPrincipalName = user.UserPrincipalName + "@compasdcpcs.local";
+
+            var userDto = new DTOs.UserDto { UserID = user.UserID, DisplayName = user.DisplayName, Email = user.Email, ID = user.ID, JobTitle = user.JobTitle, PhoneNumber = user.PhoneNumber, UserPrincipalName = user.UserPrincipalName, UserTypeID = user.UserType.UserTypeID, Superior = user.Superiror != null ? user.Superiror.UserID : null, IsActive = true };
+            DisabledButton = true;
+            if (ActionFlag)
             {
-                Snackbar.Add("User updated Succesfully", Severity.Success);
+                if (await UserService.UpdateUser(userDto) != null)
+                {
+                    Snackbar.Add("User updated Succesfully", Severity.Success);
+                }
+                else
+                {
+                    Snackbar.Add("Something failed while updating the user, try again", Severity.Error);
+                }
             }
             else
             {
-                Snackbar.Add("Something failed while updating the user, try again", Severity.Error);
+                if (await UserService.CreateUser(userDto) != null)
+                {
+                    Snackbar.Add("User created Succesfully", Severity.Success);
+                }
+                else
+                {
+                    Snackbar.Add("Something failed while creating the user, try again", Severity.Error);
+                }
             }
         }
-        else
+        finally
         {
-            if (await UserService.CreateUser(userDto) != null)
-            {
-                Snackbar.Add("User created Succesfully", Severity.Success);
-            }
-            else
-            {
-                Snackbar.Add("Something failed while creating the user, try again", Severity.Error);
-            }
+            LoadingDialogService.Hide();
         }
         DisabledButton = false;
         MudDialog.Close();

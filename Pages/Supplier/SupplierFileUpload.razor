@@ -1,40 +1,38 @@
-﻿@page "/UploadSuppliers"
-@using ClosedXML.Excel;
+﻿@using ClosedXML.Excel;
 @using System.Text.RegularExpressions;
 @using System.Net.Http.Headers;
 @inject ISnackbar Snackbar
 @inject IFileService FileService
+@inject ILoadingDialogService LoadingDialogService
 @inject IJSRuntime JS
 @inject IDialogService DialogService
 @inject NavigationManager NavManager
 @inject ILocalStorageService LocalStorage
 
-<PageTitle>Digital PIR | Supplier Upload</PageTitle>
-<MudBreadcrumbs Class="mb-10" Items="_links">
-    <ItemTemplate Context="item">
-        <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
-    </ItemTemplate>
-</MudBreadcrumbs>
-
-<MudText Typo="Typo.h5">Supplier File Upload</MudText>
-
-<hr />
-
-<MudStack Style="width: 100%">
-    <MudFileUpload T="IBrowserFile" OnFilesChanged="OnInputFileChanged" Hidden="false" Class="flex-1" InputClass="absolute mud-width-full mud-height-full overflow-hidden z-20" InputStyle="opacity:0"
-                   @ondragenter="@SetDragClass" @ondragleave="@ClearDragClass" @ondragend="@ClearDragClass"
-                    Accept=".xlsx">
-        <ButtonTemplate>
-            <MudPaper Height="300px" Outlined="true" Class="@DragClass">
-                <MudText Typo="Typo.h6">Drag and drop files here or click</MudText>
-                @if (!string.IsNullOrEmpty(fileName))
-                {
-                    <MudChip Color="Color.Dark" Text="@fileName"/>
-                }
-            </MudPaper>
-        </ButtonTemplate>
-    </MudFileUpload>
-    <MudToolBar DisableGutters="true" Class="gap-4">
+<MudDialog>
+    <DialogContent>
+        <MudFileUpload T="IBrowserFile" OnFilesChanged="OnInputFileChanged" Hidden="false" Class="flex-1" InputClass="absolute mud-width-full mud-height-full overflow-hidden z-20" InputStyle="opacity:0"
+                       @ondragenter="@SetDragClass" @ondragleave="@ClearDragClass" @ondragend="@ClearDragClass"
+                        Accept=".xlsx">
+            <ButtonTemplate>
+                <MudPaper Height="300px" Outlined="true" Class="@DragClass">
+                    <MudText Typo="Typo.h6">Drag and drop files here or click</MudText>
+                    @if (!string.IsNullOrEmpty(fileName))
+                    {
+                        <MudItem style="text-align:center" Class="d-flex justify-center flex-column align-content-center align-center">
+                            <img src="Images/@("xlsx.png")" Height="70" Width="70" />
+                            <MudChip style="background-color: #98db7c; color: white;" Text="@fileName" />
+                        </MudItem>
+                    
+                    }
+                </MudPaper>
+            </ButtonTemplate>
+        </MudFileUpload>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel" Color="Color.Error" Variant="Variant.Outlined">Cancel</MudButton>
+        <MudSpacer />
+        <MudButton OnClick="Clear" Disabled="@(string.IsNullOrEmpty(fileName))" Color="Color.Warning" Variant="Variant.Filled"><MudText>Clear</MudText></MudButton>
         <MudButton OnClick="Upload" Disabled="@(string.IsNullOrEmpty(fileName) || DisabledButton)" Color="Color.Info" Variant="Variant.Filled">
             @if (DisabledButton)
             {
@@ -46,13 +44,13 @@
                 <MudText>Upload</MudText>
             }
         </MudButton>
-        <MudButton OnClick="Clear" Disabled="@(string.IsNullOrEmpty(fileName))" Color="Color.Error" Variant="Variant.Filled"><MudText>Clear</MudText></MudButton>
-        <MudSpacer/>
-        @*<MudButton @onclick="@(() => OpenContentDialog(DataTable))" StartIcon="@Icons.Material.Filled.FileOpen" Color="Color.Primary" Size="Size.Small" Disabled="@(!fileNames.Any())">See content</MudButton>*@
-    </MudToolBar>
-</MudStack>
+    </DialogActions>
+</MudDialog>
 
 @code{
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+    [Parameter] public EventCallback OnUploadCompleted { get; set; }
+
     private static string DefaultDragClass = "relative rounded-lg border-2 border-dashed pa-4 mt-4 mud-width-full mud-height-full z-10";
     private string DragClass = DefaultDragClass;
 
@@ -62,7 +60,11 @@
 
     private bool DisabledButton;
 
+    private bool uploading = false;
+
     private List<List<string>> DataTable = new List<List<string>>();
+
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -91,6 +93,25 @@
 
     private async void OnInputFileChanged(InputFileChangeEventArgs e)
     {
+        try
+        {
+            await LoadingDialogService.Show("Uploading File");
+
+            await Task.Run(async () =>
+            {
+                await LoadFile(e);
+            });
+        }
+        finally
+        {
+            await LoadingDialogService.Hide();
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task LoadFile(InputFileChangeEventArgs e)
+    {
         //List<string[]> content = new List<string[]>();
         string[] IgnoredFile = null;
         string message;
@@ -99,8 +120,18 @@
 
         ClearDragClass();
 
-        if(browserFile != null){
-            if (!await JS.InvokeAsync<bool>("confirm", "Replace file?")){
+        if (browserFile != null)
+        {
+            var parameters = new DialogParameters();
+            parameters.Add("ContentText", "You want to replace the file?");
+            parameters.Add("ButtonText", "Yes");
+            parameters.Add("Color", Color.Info);
+
+            var dialog = await DialogService.ShowAsync<Confirmation>("Replace file", parameters, options);
+            var result = await dialog.Result;
+
+            if (result.Canceled)
+            {
                 return;
             }
         }
@@ -108,12 +139,10 @@
         var file = e.File;
         if (!fileExtention.IsMatch(file.Name))
         {
-            IgnoredFile = new string[]{ file.Name + "Wrong Type" };
+            IgnoredFile = new string[] { file.Name + "Wrong Type" };
         }
         else
         {
-            //content.Clear();
-            //content = await GetDataTableFromExcel(file);
             if (await GetDataTableFromExcel(file))
             {
                 fileName = file.Name;
@@ -122,32 +151,37 @@
             else
             {
                 message = "File structure does not match, it should be like: ";
-                message += $"\n Supplier Code on the 1st column"+
-                            "\n Supplier Name on the 2nd column"+
-                            "\n Country Code on the 3rd column"+
-                            "\n Contacts Description on the 4th column"+
-                            "\n and up to 5 users after these reserved columns";
+                message += $"<br/> Supplier Code on the 1st column" +
+                            "<br/> Supplier Name on the 2nd column" +
+                            "<br/> Country Code on the 3rd column" +
+                            "<br/> Contacts Description on the 4th column" +
+                            "<br/> and up to 5 users after these reserved columns";
                 IgnoredFile = new string[] { file.Name, message };
             }
         }
 
-        //SetDragClass();
-        //ClearDragClass();
         if (IgnoredFile != null)
         {
-            string confirmMessage = $"The following files where ignored: ";
-            confirmMessage += $"\n Name: {IgnoredFile[0]} \n Reason: {IgnoredFile[1]}";
-            await JS.InvokeAsync<bool>("confirm", confirmMessage);
-        }
+            string confirmMessage = $"<h3>The following files where ignored: <h3/>";
+            confirmMessage += $"<br/> <h4>Name:</h4> {IgnoredFile[0]} <br/><br/> <h4>Reason:</h4> {IgnoredFile[1]}";
 
-        StateHasChanged();
-        //OpenContentDialog(DataTable);
+            var parameters = new DialogParameters();
+            parameters.Add("ContentText", confirmMessage);
+            parameters.Add("ButtonText", "Ok");
+            parameters.Add("Color", Color.Info);
+
+            await LoadingDialogService.Hide();
+
+            var dialog = await DialogService.ShowAsync<InformationDialog>("Files ignored", parameters, options);
+            var result = await dialog.Result;
+
+            if (!result.Canceled)
+                await Clear();
+        }
     }
 
     public async Task<bool> GetDataTableFromExcel(IBrowserFile file)
     {
-        //List<string[]> dtTable = new List<string[]>();
-        //List<string> Columns = new List<string>();
         DataTable = new List<List<string>>();
 
         using (Stream memStream = new MemoryStream())
@@ -217,33 +251,59 @@
     private async void Upload()
     {
         DisabledButton = true;
-        //Upload the files here
-        //Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopCenter;
-        //Snackbar.Add("TODO: Upload your files!", Severity.Normal);
 
-        using var content = new MultipartFormDataContent();
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", "You sure you want create the Suppliers in this file?");
+        parameters.Add("ButtonText", "Yes");
+        parameters.Add("Color", Color.Info);
 
+        var dialog = await DialogService.ShowAsync<Confirmation>("Upload Suppliers", parameters, options);
+        var result = await dialog.Result;
 
-        var fileContent = new StreamContent(browserFile.OpenReadStream(509600000));
-        fileContent.Headers.ContentType = new MediaTypeHeaderValue(browserFile.ContentType);
-
-        content.Add(
-            content: fileContent,
-            name: "file",
-            fileName: browserFile.Name
-        );
-
-
-        if(await FileService.UploadSupplierFiles(content))
+        if (!result.Canceled)
         {
-            await JS.InvokeAsync<bool>("confirm", "File content was uploaded correctly");
-            NavManager.NavigateTo("/SupplierIndex");
+            await LoadingDialogService.Show("Saving changes in the Supplier");
+
+            using var content = new MultipartFormDataContent();
+
+
+            var fileContent = new StreamContent(browserFile.OpenReadStream(509600000));
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue(browserFile.ContentType);
+
+            content.Add(
+                content: fileContent,
+                name: "file",
+                fileName: browserFile.Name
+            );
+
+
+            if (await FileService.UploadSupplierFiles(content))
+            {
+                Snackbar.Add("File content was uploaded correctly", Severity.Success);
+                await OnUploadCompleted.InvokeAsync(null);
+                await LoadingDialogService.Hide();
+            }
+            else
+            {
+                await LoadingDialogService.Hide();
+                DialogParameters parametersInfoDialog = new DialogParameters();
+                parameters.Add("ContentText",
+                        $"<h3>An error ocurred uploading the Suppliers File</h3>" +
+                        "<br/> Please verify the information in the document" +
+                        "<br/> If the problem persist you should contact an Admin");
+                parameters.Add("ButtonText", "Ok");
+                parameters.Add("Color", Color.Info);
+
+                await LoadingDialogService.Hide();
+
+                var infoDialog = await DialogService.ShowAsync<InformationDialog>("Files ignored", parameters, options);
+                var infoResult = await dialog.Result;
+            }
         }
-        else
-        {
-            await JS.InvokeAsync<bool>("confirm", "There was an error uploading the file");
-        }
+
         DisabledButton = false;
+        StateHasChanged();
+        MudDialog.Cancel();
     }
 
     private void SetDragClass()
@@ -256,12 +316,5 @@
         DragClass = DefaultDragClass;
     }
 
-    //async Task OpenContentDialog(List<List<string>> DataTable)
-    //{
-    //    var parameters = new DialogParameters();
-    //    parameters.Add("DataTable", DataTable);
-    //    DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Large };
-    //    var dialog = DialogService.Show<DocumentContent>("File Content", parameters, closeOnEscapeKey);
-    //    var result = await dialog.Result;
-    //}
+    void Cancel() => MudDialog.Cancel();
 }

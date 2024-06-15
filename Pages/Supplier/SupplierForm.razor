@@ -1,20 +1,19 @@
 ﻿@using DigitalPIR.Client.Pages.Contacts
 @inject NavigationManager NavManager
 @inject ISupplierService SupplierService
+@inject ILoadingDialogService LoadingDialogService
 @inject ISnackbar Snackbar
+@inject IDialogService DialogService
 
 <EditForm Model="@supplier">
     <MudDialog Style="width: 500px">
         <DialogContent>
             <MudContainer Style="max-height: 500px; overflow-y: scroll">
-                <MudTextField Label="Name" @bind-Value="@supplier.SupplierName" Variant="Variant.Text" AdornmentColor="Color.Info" />
-                <ValidationMessage For="@(()=>supplier.SupplierName)" />
+                <MudTextField Label="Name" @bind-Value="@supplier.SupplierName" Variant="Variant.Text" AdornmentColor="Color.Info" Error=requiredSuppName />
                 <br>
-                <MudTextField Label="Supplier ID" @bind-Value="@supplier.SupplierNumber" Variant="Variant.Text" AdornmentColor="Color.Info" />
-                <ValidationMessage For="@(()=>supplier.SupplierNumber)" />
+                <MudTextField Label="Supplier ID" @bind-Value="@supplier.SupplierNumber" Variant="Variant.Text" AdornmentColor="Color.Info" Error=requiredSuppNumber />
                 <br>
-                <MudTextField Label="Country Code" @bind-Value="@supplier.CountryCode" Variant="Variant.Text" AdornmentColor="Color.Info" />
-                <ValidationMessage For="@(()=>supplier.CountryCode)" />
+                <MudTextField Label="Country Code" @bind-Value="@supplier.CountryCode" Variant="Variant.Text" AdornmentColor="Color.Info" Error=requiredCountryCode />
                 <br>
                 <MudText Typo="Typo.h6">Contact group</MudText>
                 <ContactsForm @ref="contactsForm" contact="@supplier.Contacts"></ContactsForm>
@@ -24,7 +23,7 @@
             <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info" OnClick="Submit" Disabled=@DisabledButton>
                 @if (DisabledButton)
                 {
-                    <MudText>Loading</MudText>
+                    <MudText>Loading </MudText>
                     <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
                 }
                 else
@@ -46,13 +45,55 @@
     [Parameter] public bool ActionFlag { get; set; } = false;
     [Parameter] public Models.Supplier supplier { get; set; } = new Models.Supplier();
 
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
     public ContactsForm contactsForm { get; set; }
 
     private bool DisabledButton;
 
+    private bool requiredSuppNumber;
+    private bool requiredSuppName;
+    private bool requiredCountryCode;
+
     public async void Submit()
     {
         DisabledButton = true;
+
+        if(await ValidateForm() == 0)
+        {
+            var parameters = new DialogParameters();
+            parameters.Add("ContentText", "You want to save the changes in the supplier?");
+            parameters.Add("ButtonText", "Yes");
+            parameters.Add("Color", Color.Info);
+
+            var dialog = await DialogService.ShowAsync<Confirmation>("Save changes in supplier", parameters, options);
+            var result = await dialog.Result;
+
+            if (!result.Canceled)
+            {
+                try
+                {
+                    await LoadingDialogService.Show("Saving changes in the Supplier");
+                }
+                finally
+                {
+                    await LoadingDialogService.Hide();
+                }
+                MudDialog.Close();
+            }
+        }
+        else
+        {
+            DisabledButton = false;
+            return;
+        }      
+
+        DisabledButton = false;
+        StateHasChanged();
+    }
+
+    private async Task ConfirmSubmit()
+    {
         if (supplier.Contacts != null)
         {
             if (supplier.Contacts.Contacts.Count != 1 || supplier.Contacts.Contacts.FirstOrDefault().UserID != 0)
@@ -65,18 +106,56 @@
             }
         }
 
+        supplier.Contacts = contactsForm.contact;
+
         if (ActionFlag)
         {
-            supplier.Contacts = contactsForm.contact;
-            await SupplierService.UpdateSupplier(supplier);
+            if (await SupplierService.UpdateSupplier(supplier) != null)
+                Snackbar.Add("Supplier Updated Succesfully", Severity.Success);
+            else
+                Snackbar.Add("An error ocurred while updating the supplier, if the problem persist contact an admin", Severity.Error);
         }
         else
         {
-            supplier.Contacts = contactsForm.contact;
-            await SupplierService.CreateSupplier(supplier);
+            if (await SupplierService.CreateSupplier(supplier) != null)
+                Snackbar.Add("Supplier Created Succesfully", Severity.Success);
+            else
+                Snackbar.Add("An error ocurred while creating the supplier, if the problem persist contact an admin", Severity.Error);
         }
-        DisabledButton = false;
-        MudDialog.Close();
+    }
+
+    private async Task<int> ValidateForm()
+    {
+        int invalid = 0;
+
+        if (string.IsNullOrEmpty(supplier.SupplierName))
+        {
+            invalid++;
+            requiredSuppName = true;
+            Snackbar.Add("The field \"Name\" is required, please verify your information", Severity.Warning);
+        }
+        else
+            requiredSuppName = false;
+
+        if (string.IsNullOrEmpty(supplier.SupplierNumber))
+        {
+            invalid++;
+            requiredSuppNumber = true;
+            Snackbar.Add("The field \"Supplier ID\" is required, please verify your information", Severity.Warning);
+        }
+        else
+            requiredSuppNumber = false;
+
+        if (string.IsNullOrEmpty(supplier.CountryCode))
+        {
+            invalid++;
+            requiredCountryCode = true;
+            Snackbar.Add("The field \"Country Code\" is required, please verify your information", Severity.Warning);
+        }
+        else
+            requiredCountryCode = false;
+
+        return invalid;
     }
 
     void Cancel() => MudDialog.Cancel();
