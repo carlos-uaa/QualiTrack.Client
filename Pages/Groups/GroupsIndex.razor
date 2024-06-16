@@ -89,6 +89,8 @@ else
     private Models.Users Logged;
     private Models.Permits perms;
 
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
         new BreadcrumbItem("Home", href: "#"),
@@ -128,13 +130,30 @@ else
 
     async Task DeleteLocation(Groups group)
     {
-        var selectedGroup = groups.First(x => x.GroupID == group.GroupID);
-        string confirmMessage = $"Are you sure, you want to delete the Group {selectedGroup.Code}?";
-        if (await JS.InvokeAsync<bool>("confirm", confirmMessage))
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure, you want to Delete the group {group.Description}?");
+        parameters.Add("ButtonText", "Delete");
+        parameters.Add("Color", Color.Error);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Delete {group.Description}", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
         {
-            await GroupsService.DeleteGroup(group);
-            await LoadGroups();
+            await ConfirmDelete(group);
         }
+    }
+
+    private async Task ConfirmDelete(Groups group)
+    {
+        if (await GroupsService.DeleteGroup(group))
+        {
+            await LoadGroups();
+            Snackbar.Add("Group was deleted succesfully", Severity.Success);
+        }
+        else
+            Snackbar.Add("An error ocurred trying to delete the Group, please contact an administrator", Severity.Error);
+
     }
 
     async Task OpenCreateDialog()
