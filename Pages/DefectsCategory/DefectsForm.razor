@@ -1,12 +1,13 @@
 ﻿@inject IDefectsCategoryService DCService
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+@inject ILoadingDialogService LoadingDialogService
 
 <EditForm Model="@Defect" Title="@Title" TxtBtn="@TxtBtn">
     <MudDialog>
         <DialogContent>
-            <MudTextField Label="Code" @bind-Value="@Defect.Code" />
-            <ValidationMessage For="@(() => Defect.Code)"></ValidationMessage>
-            <MudTextField Label="Description" @bind-Value="@Defect.Description" />
-            <ValidationMessage For="@(() => Defect.Description)"></ValidationMessage>
+            <MudTextField Label="Code" @bind-Value="@Defect.Code" Error=requiredCode/>
+            <MudTextField Label="Description" @bind-Value="@Defect.Description" Error=requiredDescription />
         </DialogContent>
         <DialogActions>
             <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit" Disabled=@DisabledButton>
@@ -36,24 +37,91 @@
 
     private bool DisabledButton;
 
+    private bool requiredCode;
+    private bool requiredDescription;
+
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
     public async void Submit()
     {
-        DisabledButton = true;
+        if (await ValidateForm() == 0)
+        {
+            DisabledButton = true;
+
+            var parameters = new DialogParameters();
+            parameters.Add("ContentText", $"You want to save changes in the Defect?");
+            parameters.Add("ButtonText", "Yes");
+            parameters.Add("Color", Color.Info);
+
+            var dialog = await DialogService.ShowAsync<Confirmation>($"Save changes in Defect", parameters, options);
+            var result = await dialog.Result;
+
+            if (!result.Canceled)
+            {
+                try
+                {
+                    await LoadingDialogService.Show("Saving the Defect...");
+                    await ConfirmSubmit();
+                }
+                finally
+                {
+                    await LoadingDialogService.Hide();
+                }
+            }
+
+            DisabledButton = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task ConfirmSubmit()
+    {
         if (ActionFlag)
         {
-            Defect = await DCService.UpdateDefect(Defect);
+            if (await DCService.UpdateDefect(Defect) != null)
+            {
+                Snackbar.Add("Defect was updated succesfully", Severity.Success);
+                MudDialog.Close();
+            }
+            else
+                Snackbar.Add("An error ocurred trying to update the Defect, please contact an administrator", Severity.Error);
         }
         else
         {
-            Defect = await DCService.CreateDefect(Defect);
+            if (await DCService.CreateDefect(Defect) != null)
+            {
+                Snackbar.Add("Defect was created succesfully", Severity.Success);
+                DisabledButton = false;
+                MudDialog.Close();
+            }
+            else
+                Snackbar.Add("An error ocurred trying to create the Defect, please contact an administrator", Severity.Error);
         }
+    }
 
-        if(Save != null)
+    private async Task<int> ValidateForm()
+    {
+        int invalid = 0;
+
+        if (string.IsNullOrEmpty(Defect.Code))
         {
-            Save.Invoke(Defect);
+            invalid++;
+            requiredCode = true;
+            Snackbar.Add("The field Code is required, please verify your info", Severity.Warning);
         }
+        else
+            requiredCode = false;
 
-        MudDialog.Close();
+        if (string.IsNullOrEmpty(Defect.Description))
+        {
+            invalid++;
+            requiredDescription = true;
+            Snackbar.Add("The field Description is required, please verify your info", Severity.Warning);
+        }
+        else
+            requiredDescription = false;
+
+        return invalid;
     }
 
     void Cancel() => MudDialog.Cancel();

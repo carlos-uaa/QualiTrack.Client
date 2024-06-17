@@ -1,46 +1,41 @@
 ﻿@inject MudBlazor.IDialogService DialogService
 
 <style type="text/css">
-    .loading-dialog-overlay {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.5);
+    .loading-dialog-content {
         display: flex;
         justify-content: center;
         align-items: center;
-        z-index: 100;
-    }
-
-    .loading-dialog-content {
-        background: white;
-        padding: 2rem;
-        border-radius: 8px;
-        text-align: center;
-        display: grid;
-        grid-template-columns: auto 1fr; 
-        align-items: center;
-        gap: 1rem;
-    }
-
-    .spinner {
-        border: 8px solid rgba(0, 0, 0, 0.1);
-        border-top: 8px solid #045c72;
-        border-radius: 50%;
-        width: 60px;
-        height: 60px;
-        animation: spin 1s linear infinite;
+        height: 100%;
+        margin: 1rem .2rem;
     }
 
     .text {
-        margin-left: 1rem;
+        padding-left: 1rem;
     }
 
-    @@keyframes spin {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
+    .loader {
+        width: 50px;
+        aspect-ratio: 1;
+        display: grid;
+        border: 4px solid #0000;
+        border-radius: 50%;
+        border-right-color: #045c72;
+        animation: l15 1s infinite linear;
+    }
+    .loader::before, .loader::after {
+        content: "";
+        grid-area: 1/1;
+        margin: 2px;
+        border: inherit;
+        border-radius: 50%;
+        animation: l15 2s infinite;
+    }
+    .loader::after {
+        margin: 8px;
+        animation-duration: 3s;
+    }
+    @@keyframes l15{ 
+        100%{transform: rotate(1turn)}
     }
 </style>
 
@@ -48,8 +43,8 @@
 <MudDialog>
     <DialogContent>
         <div class="loading-dialog-content">
-            <div class="spinner"></div>
-            <div class="text"><MudText Typo="Typo.body1" Align="Align.Center">@((MarkupString)ContentText)</MudText></div>
+            <div class="loader"></div>
+            <div class="text"><MudText Typo="Typo.body1" Align="Align.Center"><b>@((MarkupString)ContentText)</b></MudText></div>
         </div>
     </DialogContent>
 </MudDialog>
