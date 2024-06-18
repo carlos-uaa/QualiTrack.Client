@@ -1,26 +1,26 @@
 ﻿@inject IModelsService ModelsService
 @inject ICompanyService CompanyService
 @inject IModelsService ModelService
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+@inject ILoadingDialogService LoadingDialogService
 
 @if(dataloaded)
 {
     <EditForm ButtonText="@ButtonText" Model="@VehicleModel" Title="@Title">
         <MudDialog>
             <DialogContent>
-                <MudTextField Variant="Variant.Text" Label="Code" @bind-Value="@VehicleModel.Code"></MudTextField>
-                <ValidationMessage For="@(() => VehicleModel.Code)" />
+                <MudTextField Variant="Variant.Text" Label="Code" @bind-Value="@VehicleModel.Code" Error=requiredCode/>
                 <br />
-                <MudTextField Variant="Variant.Text" Label="Description" @bind-Value="@VehicleModel.Description"></MudTextField>
-                <ValidationMessage For="@(() => VehicleModel.Description)" />
+                <MudTextField Variant="Variant.Text" Label="Description" @bind-Value="@VehicleModel.Description" Error=requiredDescription />
                 <br />
                 <MudText>Status: </MudText><br />
                 <MudRadioGroup @bind-SelectedOption="@VehicleModel.IsActive">
                     <MudRadio Option=true Color="Color.Info">Active</MudRadio>
                     <MudRadio Disabled=true Option=false Color="Color.Info">Inactive</MudRadio>
                 </MudRadioGroup>
-                <ValidationMessage For="@(() => VehicleModel.IsActive)" /> <br />
                 <MudSelect T=int Label="Company" AdornmentColor="Color.Info" @bind-Value="id" SelectedValuesChanged="setCompany"
-                           Variant="Variant.Text" Placeholder="Select an User Type">
+                           Variant="Variant.Text" Placeholder="Select an User Type" Error=requiredCompany >
                     @if (companies != null)
                     {
                         <MudSelectItem Value="0" Disabled=true>select...</MudSelectItem>
@@ -30,7 +30,6 @@
                         }
                     }
                 </MudSelect>
-                <ValidationMessage For="@(() => VehicleModel.Company)" />
             </DialogContent>
             <DialogActions>
                 <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit" Disabled=@DisabledButton>
@@ -45,7 +44,6 @@
                     }
                 </MudButton>
                 <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel"><MudText>Cancel</MudText></MudButton>
-                <DataAnnotationsValidator />
             </DialogActions>
         </MudDialog>
     </EditForm>
@@ -67,24 +65,106 @@ else
     private bool dataloaded = false;
     private bool DisabledButton;
 
+    private bool requiredCode = false;
+    private bool requiredDescription = false;
+    private bool requiredCompany = false;
+
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
     public async void Submit()
     {
-        DisabledButton = true;
+        if(await ValidateForm() == 0)
+        {
+            DisabledButton = true;
+
+            var parameters = new DialogParameters();
+            parameters.Add("ContentText", $"You want to save changes in the Model?");
+            parameters.Add("ButtonText", "Yes");
+            parameters.Add("Color", Color.Info);
+
+            var dialog = await DialogService.ShowAsync<Confirmation>($"Save changes in Model", parameters, options);
+            var result = await dialog.Result;
+
+            if (!result.Canceled)
+            {
+                try
+                {
+                    await LoadingDialogService.Show("Saving the Model...");
+                    await ConfirmSubmit();
+                }
+                finally
+                {
+                    await LoadingDialogService.Hide();
+                    StateHasChanged();
+                }
+            }
+            StateHasChanged();
+            DisabledButton = false;
+        }
+    }
+
+    private async Task ConfirmSubmit()
+    {
         if (ActionFlag)
         {
             VehicleModel.Company = companies.Where(p => p.CompanyID == id).FirstOrDefault();
-            await ModelService.UpdateModel(VehicleModel);
+            if (await ModelService.UpdateModel(VehicleModel) != null)
+            {
+                Snackbar.Add("Model was updated succesfully", Severity.Success);
+                DisabledButton = false;
+                MudDialog.Close();
+            }
+            else
+                Snackbar.Add("An error ocurred trying to update the Model, please contact an administrator", Severity.Error);
         }
         else
         {
-            await ModelService.CreateModel(VehicleModel);
+            if (await ModelService.CreateModel(VehicleModel) != null)
+            {
+                Snackbar.Add("Model was created succesfully", Severity.Success);
+                DisabledButton = false;
+                MudDialog.Close();
+            }
+            else
+                Snackbar.Add("An error ocurred trying to create the Model, please contact an administrator", Severity.Error);
         }
-        MudDialog.Close();
+    }
+
+    private async Task<int> ValidateForm()
+    {
+        int invalid = 0;
+
+        if (string.IsNullOrEmpty(VehicleModel.Code))
+        {
+            invalid++;
+            requiredCode = true;
+            Snackbar.Add("The field Code is required, please verify your info", Severity.Warning);
+        }
+        else
+            requiredCode = false;
+
+        if (string.IsNullOrEmpty(VehicleModel.Description))
+        {
+            invalid++;
+            requiredDescription = true;
+            Snackbar.Add("The field Description is required, please verify your info", Severity.Warning);
+        }
+        else
+            requiredDescription = false;
+
+        if (id == 0)
+        {
+            invalid++;
+            requiredCompany = true;
+            Snackbar.Add("The field Company is required, please verify your info", Severity.Warning);
+        }
+        else
+            requiredCompany = false;
+
+        return invalid;
     }
 
     void Cancel() => MudDialog.Cancel();
-
-
 
     protected override async Task OnInitializedAsync()
     {

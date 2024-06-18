@@ -1,4 +1,7 @@
 ﻿@inject ILocationsService LocationsService
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+@inject ILoadingDialogService LoadingDialogService
 @using DigitalPIR.Client.Data_Models
 
 @if (dataloaded)
@@ -6,12 +9,8 @@
     <EditForm Model="@Location" Title="@Title" TxtBtn="@TxtBtn">
         <MudDialog>
             <DialogContent>
-                <MudTextField Label="Code" @bind-Value="@Location.Code" />
-                <ValidationMessage For="@(() => Location.Code)"></ValidationMessage>
-                <MudTextField Label="Description" @bind-Value="@Location.Description" />
-                <ValidationMessage For="@(() => Location.Description)"></ValidationMessage>
-                @*<MudSwitch Label="Area Status" @bind-Checked="@Area.IsActive" Color="Color.Info" />
-            <ValidationMessage For="@(() => Area.IsActive)"></ValidationMessage>*@
+                <MudTextField Label="Code" @bind-Value="@Location.Code" Error=requiredCode />
+                <MudTextField Label="Description" @bind-Value="@Location.Description" Error=requiredDescription />
             </DialogContent>
             <DialogActions>
                 <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit" Disabled=@DisabledButton>
@@ -44,6 +43,11 @@
     private bool dataloaded = false;
     private bool DisabledButton;
 
+    private bool requiredCode = false;
+    private bool requiredDescription = false;
+
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
     protected override async Task OnInitializedAsync()
     {
         await LoadData();
@@ -55,9 +59,40 @@
         locations = await LocationsService.GetLocations();
     }
 
-    public async void Submit()
+    public async Task Submit()
     {
-        DisabledButton = true;
+        if(await ValidateForm() == 0)
+        {
+            DisabledButton = true;
+
+            var parameters = new DialogParameters();
+            parameters.Add("ContentText", $"You want to save changes in the Location?");
+            parameters.Add("ButtonText", "Yes");
+            parameters.Add("Color", Color.Info);
+
+            var dialog = await DialogService.ShowAsync<Confirmation>($"Save changes in Location", parameters, options);
+            var result = await dialog.Result;
+
+            if (!result.Canceled)
+            {
+                try
+                {
+                    await LoadingDialogService.Show("Saving the Location...");
+                    await ConfirmSubmit();
+                }
+                finally
+                {
+                    await LoadingDialogService.Hide();
+                    StateHasChanged();
+                }
+            }
+            DisabledButton = false;
+        }
+    }
+
+    private async Task ConfirmSubmit()
+    {
+        exist = false;
         if (ActionFlag)
         {
             foreach (var location in locations)
@@ -65,11 +100,18 @@
                 if (Location.Code == location.Code && location.LocationID != Location.LocationID)
                 {
                     exist = true;
+                    Snackbar.Add($"Location with code {Location.Code} alredy exist", Severity.Warning);
                 }
             }
             if (!exist)
             {
-                await LocationsService.UpdateLocation(Location);
+                if (await LocationsService.UpdateLocation(Location) != null)
+                {
+                    Snackbar.Add("Location was updated succesfully", Severity.Success);
+                    MudDialog.Close();
+                }
+                else
+                    Snackbar.Add("An error ocurred trying to update the Location, please contact an administrator", Severity.Error);
             }
         }
         else
@@ -78,15 +120,47 @@
             {
                 if (Location.Code == location.Code)
                 {
+                    Snackbar.Add($"Location with code {Location.Code} alredy exist", Severity.Warning);
                     exist = true;
                 }
             }
             if (!exist)
             {
-                await LocationsService.CreateLocation(Location);
+                if (await LocationsService.CreateLocation(Location) != null)
+                {
+                    Snackbar.Add("Location was created succesfully", Severity.Success);
+                    DisabledButton = false;
+                    MudDialog.Close();
+                }
+                else
+                    Snackbar.Add("An error ocurred trying to create the Location, please contact an administrator", Severity.Error);
             }
         }
-        MudDialog.Close();
+    }
+
+    private async Task<int> ValidateForm()
+    {
+        int invalid = 0;
+
+        if (string.IsNullOrEmpty(Location.Code))
+        {
+            invalid++;
+            requiredCode = true;
+            Snackbar.Add("The field Code is required, please verify your info", Severity.Warning);
+        }
+        else
+            requiredCode = false;
+
+        if (string.IsNullOrEmpty(Location.Description))
+        {
+            invalid++;
+            requiredDescription = true;
+            Snackbar.Add("The field Description is required, please verify your info", Severity.Warning);
+        }
+        else
+            requiredDescription = false;
+
+        return invalid;
     }
 
     void Cancel() => MudDialog.Cancel();

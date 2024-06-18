@@ -1,5 +1,6 @@
 ﻿@page "/parts-index"
 @using DigitalPIR.Client.Pages.Notifications
+@using DigitalPIR.Client.Pages.Parts.MassiveLoad
 @inject IPartsService PartsService
 @inject ICompanyService CompanyService
 @inject IJSRuntime JS
@@ -50,7 +51,7 @@
                     <MudSpacer />
                     @if (perms.Create)
                     {
-                        <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.FileUpload" IconColor="Color.Primary" @onclick="(()=> NavToUpload())">Upload file</MudButton>
+                        <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.FileUpload" IconColor="Color.Primary" @onclick="(()=> OpenLoadPartMasterFile())">Upload file</MudButton>
                         <MudSpacer />
                         <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" IconColor="Color.Tertiary" @onclick="(()=> NavToCreate())">New Part</MudButton>
                     }
@@ -59,45 +60,27 @@
         </ToolBarContent>
         <HeaderContent>
             <MudTh><MudTableSortLabel SortLabel="pn_field" T="DataModels.PartMaster">Part Number</MudTableSortLabel></MudTh>
-            @*<MudTh><MudTableSortLabel SortBy="new Func<Models.PartMaster, object>(x=>x?.AditionalPartNumber)">Addit Part Number</MudTableSortLabel></MudTh>*@
             <MudTh><MudTableSortLabel SortLabel="cp_field" T="DataModels.PartMaster">Company</MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel SortLabel="md_field" T="DataModels.PartMaster">Model</MudTableSortLabel></MudTh>
-            @*<MudTh><MudTableSortLabel SortBy="new Func<Models.PartMaster, object>(x=>x?.CompasStaff.DisplayName)">Staff</MudTableSortLabel></MudTh>
-        <MudTh><MudTableSortLabel SortBy="new Func<Models.PartMaster, object>(x=>x?.MotherCompanyStaff.DisplayName)">PQE</MudTableSortLabel></MudTh>*@
             <MudTh><MudTableSortLabel SortLabel="na_field" T="DataModels.PartMaster">Name</MudTableSortLabel></MudTh>
-            @*<MudTh><MudTableSortLabel SortBy="new Func<Models.PartMaster, object>(x=>x?.SupplierInfo.SupplierNumber)">Supp Number</MudTableSortLabel></MudTh>*@
             <MudTh><MudTableSortLabel SortLabel="sp_field" T="DataModels.PartMaster">Supp Name</MudTableSortLabel></MudTh>
-            @* <MudTh><MudTableSortLabel SortBy="new Func<Models.PartMaster, object>(x=>x?.SupplierInfo.CountryCode)">Supp Country</MudTableSortLabel></MudTh>
-        <MudTh><MudTableSortLabel SortBy="new Func<Models.PartMaster, object>(x=>x?.Plant.Code)">Plant</MudTableSortLabel></MudTh>
-        <MudTh><MudTableSortLabel SortBy="new Func<Models.PartMaster, object>(x=>x?.Shop)">Shop</MudTableSortLabel></MudTh>*@
             <MudTh>Actions</MudTh>
         </HeaderContent>
         <RowTemplate>
             <MudTd>@context.PartNumber</MudTd>
-            @*<MudTd>@context.AditionalPartNumber</MudTd>*@
             <MudTd>@context.Company.CompanyName</MudTd>
             <MudTd>@context.Model.Code</MudTd>
-            @*<MudTd>@context.CompasStaff.DisplayName</MudTd>
-    <MudTd>@context.MotherCompanyStaff.DisplayName</MudTd>*@
             <MudTd>@context.PartDescription</MudTd>
-            @*<MudTd>@context.SupplierInfo.SupplierNumber</MudTd>*@
             <MudTd>@context.SupplierInfo.SupplierName</MudTd>
-            @*<MudTd>@context.SupplierInfo.CountryCode</MudTd>
-    <MudTd>@context.Plant.Code</MudTd>
-    <MudTd>@context.Shop</MudTd>*@
             <MudTd Class="d-flex">
                 <MudMenu Size="Size.Small" StartIcon="@Icons.Material.Filled.Construction" Variant="Variant.Outlined" Color="Color.Primary" EndIcon="@Icons.Material.Filled.ExpandMore" Dense=true>
                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Info" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>OpenCreateDialog4(context)" @ontouchstart="()=>OpenCreateDialog4(context)"> Part Info</MudMenuItem>
                     @if (perms.Update)
                     {
-                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>OpenCreateDialog(context)" @ontouchstart="()=>OpenCreateDialog(context)"> Update MC Engineer</MudMenuItem>
+                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>OpenCreateDialog(context)" @ontouchstart="()=>OpenCreateDialog(context)"> Update MC Staff</MudMenuItem>
                         <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Warning" @onclick="()=>OpenCreateDialog2(context)" @ontouchstart="()=>OpenCreateDialog2(context)">Update PQA</MudMenuItem>
                         <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" IconColor="Color.Info" @onclick="()=>NavToUpdate(context)" @ontouchstart="()=>NavToUpdate(context)">Edit Part</MudMenuItem>
                     }
-                    @*@if (Logged.UserType.NgTicketsPermits.Create)
-                    {
-                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Report" Size="Size.Small" IconColor="Color.Secondary" @onclick="()=>OpenCreateDialog3(context)">Report Part</MudMenuItem>
-                    }*@
 
                     @if (perms.Deactivate)
                     {
@@ -131,6 +114,8 @@ else
 
     private Models.Users Logged;
     private Models.Permits perms;
+
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -170,24 +155,10 @@ else
 
         companies = await CompanyService.GetCompanies();
         await searchReset();
-        //await LoadParts();
         dataloaded = true;
     }
 
     public async Task searchReset() => searchString1 = "";
-
-    //async Task LoadParts()
-    //{
-    //    DTOs.PartPaginationDto response;
-
-    //    if(string.IsNullOrEmpty(searchString1))
-    //        response = await PartsService.GetParts(CurrentPage, 15, searchString1);
-    //    else
-    //        response = await PartsService.GetParts(CurrentPage, 15);
-
-    //    Parts = response.Parts;
-    //    pages = response.TotalCount;
-    //}
 
     async Task<TableData<DataModels.PartMaster>> LoadParts(TableState state)
     {
@@ -201,27 +172,6 @@ else
         {
             response = await PartsService.GetParts(state.Page + 1, state.PageSize, (int)state.SortDirection, state.SortLabel);
         }
-
-        //switch (state.SortLabel)
-        //{
-        //    case "pn_field": 
-        //        response.Parts = response.Parts.OrderByDirection(state.SortDirection, o=>o.PartNumber).ToList();
-        //        break;
-        //    case "cp_field": 
-        //        response.Parts = response.Parts.OrderByDirection(state.SortDirection, o=>o.Company.CompanyName).ToList();
-        //        break;
-        //    case "md_field": 
-        //        response.Parts = response.Parts.OrderByDirection(state.SortDirection, o=>o.Model.Code).ToList();
-        //        break;
-        //    case "na_field": 
-        //        response.Parts = response.Parts.OrderByDirection(state.SortDirection, o=>o.PartDescription).ToList();
-        //        break;
-        //    case "sp_field":
-        //        response.Parts = response.Parts.OrderByDirection(state.SortDirection, o=>o.SupplierInfo.SupplierName).ToList();
-        //        break;
-        //}
-
-        //Console.WriteLine(state.SortLabel);
 
         var pps = response.Parts.ToArray();
 
@@ -246,92 +196,74 @@ else
 
     async Task DeletePart(Models.PartMaster part)
     {
-        var selectedPart = await PartsService.GetPartById(part.PartID);
-        string confirmMessage = $"Are you sure, you want to delete the Part {selectedPart.PartNumber}?";
-        if (await JS.InvokeAsync<bool>("confirm", confirmMessage))
+        Models.PartMaster selectedPart = await PartsService.GetPartById(part.PartID);
+
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure you want to Delete the Part {selectedPart.PartNumber}?");
+        parameters.Add("ButtonText", "Delete");
+        parameters.Add("Color", Color.Error);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Delete the Part {selectedPart.PartNumber}", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
         {
-            await PartsService.DeletePart(part);
-            //await LoadParts();
+            await ConfirmDelete(selectedPart);
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task ConfirmDelete(Models.PartMaster part)
+    {
+        if (await PartsService.DeletePart(part))
+        {
+            Snackbar.Add($"The part {part.PartNumber} was deleted succesfully", Severity.Success);
             await table.ReloadServerData();
         }
+        else
+            Snackbar.Add("An error ocurred trying to delete the part, contact an Administrator", Severity.Error);
     }
 
     private void NavToUpload()
     {
         NavManager.NavigateTo("UploadPartMaster");
     }
-    private void NavToUpdate(Models.PartMaster part)
+    private async Task NavToUpdate(Models.PartMaster part)
     {
-        NavManager.NavigateTo($"edit-part/{part.PartID}");
+        var parameters = new DialogParameters();
+        parameters.Add("Pnumber", part.PartID);
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
+        var dialog = DialogService.Show<PartEdit>("Part Edit", parameters, options);
+        var result = await dialog.Result;
     }
-    private void NavToCreate()
+    private async Task NavToCreate()
     {
-        NavManager.NavigateTo("add-part");
+        var parameters = new DialogParameters();
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
+        var dialog = DialogService.Show<PartCreate>("Create Part", parameters, options);
+        var result = await dialog.Result;
     }
-
-    //private bool FilterFunc1(Models.PartMaster element) => FilterFunc(element, searchString1);
-
-    //private bool FilterFunc(Models.PartMaster element, string searchString)
-    //{
-    //    if (string.IsNullOrWhiteSpace(searchString))
-    //        return true;
-    //    if (element.PartNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase))
-    //        return true;
-    //    if (element.PartDescription.Contains(searchString, StringComparison.OrdinalIgnoreCase))
-    //        return true;
-    //    if (element.Plant.Code.Contains(searchString, StringComparison.OrdinalIgnoreCase))
-    //        return true;
-    //    if (element.SupplierInfo.SupplierName.Contains(searchString, StringComparison.OrdinalIgnoreCase))
-    //        return true;
-    //    if (element.Model.Description.Contains(searchString, StringComparison.OrdinalIgnoreCase))
-    //        return true;
-    //    if (element.Company.CompanyName.Contains(searchString, StringComparison.OrdinalIgnoreCase))
-    //        return true;
-    //    //if (element.AditionalPartNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase))
-    //    //    return true;
-    //    if (element.CompasStaff.DisplayName.Contains(searchString, StringComparison.OrdinalIgnoreCase))
-    //        return true;
-    //    if (element.MotherCompanyStaff.DisplayName.Contains(searchString, StringComparison.OrdinalIgnoreCase))
-    //        return true;
-    //    if (element.SupplierInfo.CountryCode.Contains(searchString, StringComparison.OrdinalIgnoreCase))
-    //        return true;
-    //    if (element.SupplierInfo.SupplierNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase))
-    //        return true;
-    //    return false;
-    //}
 
     async Task OpenCreateDialog(Models.PartMaster part)
     {
         var parameters = new DialogParameters();
         parameters.Add("Part", part);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true};
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, MaxWidth = MaxWidth.Small, FullWidth = true};
         var dialog = DialogService.Show<EditSQE>($"Update Engineer", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await table.ReloadServerData();
-        //await LoadParts();
     }
 
     async Task OpenCreateDialog2(Models.PartMaster part)
     {
         var parameters = new DialogParameters();
         parameters.Add("Part", part);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true};
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, MaxWidth = MaxWidth.Small, FullWidth = true };
         var dialog = DialogService.Show<EditCOMPASStaff>("Update COMPAS Staff", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await table.ReloadServerData();
-        //await LoadParts();
     }
-
-    //async Task OpenCreateDialog3(Models.PartMaster part)
-    //{
-    //    var parameters = new DialogParameters();
-    //    parameters.Add("partID", part.PartID);
-    //    DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
-    //    var dialog = DialogService.Show<CreateNotiication>("New Notification", parameters, closeOnEscapeKey);
-    //    var result = await dialog.Result;
-    //    await table.ReloadServerData();
-    //    //await LoadParts();
-    //}
 
     async Task OpenCreateDialog4(Models.PartMaster part)
     {
@@ -341,6 +273,22 @@ else
         var dialog = DialogService.Show<FullPartInfo>("Full Part Information", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await table.ReloadServerData();
-        //await LoadParts();
+    }
+
+    private async Task OpenLoadPartMasterFile()
+    {
+        var parameters = new DialogParameters
+        {
+            { "OnUploadCompleted", EventCallback.Factory.Create(this, OnUploadCompleted) }
+        };
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
+        var dialog = DialogService.Show<PartMasterUpload>("Part Master Massive Load", parameters, options);
+        var result = await dialog.Result;
+    }
+
+    private async Task OnUploadCompleted()
+    {
+        await table.ReloadServerData();
+        StateHasChanged();
     }
 }

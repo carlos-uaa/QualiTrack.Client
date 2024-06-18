@@ -1,13 +1,14 @@
 ﻿@inject IPlantsService PlantsService
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+@inject ILoadingDialogService LoadingDialogService
 
 <EditForm Model="@Plant" Title="@Title" TxtBtn="@TxtBtn">
     <MudDialog>
         <DialogContent>
-            <MudTextField T="string" Label="Code" @bind-Value="@Plant.Code" AdornmentColor="Color.Info"></MudTextField>
-            <ValidationMessage For="@(() => Plant.Description)" />
+            <MudTextField T="string" Label="Code" @bind-Value="@Plant.Code" AdornmentColor="Color.Info" Error=requiredCode />
 
-            <MudTextField T="string" Label="Description" @bind-Value="@Plant.Description" AdornmentColor="Color.Info"></MudTextField>
-            <ValidationMessage For="@(() => Plant.Description)" />
+            <MudTextField T="string" Label="Description" @bind-Value="@Plant.Description" AdornmentColor="Color.Info" Error=requiredDescription />
 
             <MudRadioGroup @bind-SelectedOption="@Plant.IsActive">
                 <MudRadio Option=true Color="Color.Info">Active</MudRadio>
@@ -40,21 +41,87 @@
     [Parameter] public String Title { get; set; } = "Plant Information";
     [Parameter] public bool ActionFlag { get; set; } = false;
 
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
     private bool DisabledButton;
+
+    private bool requiredDescription = false;
+    private bool requiredCode = false;
 
     public async void Submit()
     {
-        DisabledButton = true;
-        if (ActionFlag)
+        if (await ValidateForm() == 0)
         {
-            await PlantsService.UpdatePlant(Plant);
+            var parameters = new DialogParameters();
+            parameters.Add("ContentText", "You want to save the changes in the Plant?");
+            parameters.Add("ButtonText", "Yes");
+            parameters.Add("Color", Color.Info);
+
+            var dialog = await DialogService.ShowAsync<Confirmation>("Save changes in Plant", parameters, options);
+            var result = await dialog.Result;
+
+            if (!result.Canceled)
+            {
+                await ConfirmSubmit();
+                MudDialog.Close();
+            }
+
+            StateHasChanged();
+        }
+    }
+
+    private async Task ConfirmSubmit()
+    {
+        try
+        {
+            await LoadingDialogService.Show("Saving changes...");
+
+            DisabledButton = true;
+            if (ActionFlag)
+            {
+                if (await PlantsService.UpdatePlant(Plant) != null)
+                    Snackbar.Add("The plant was u[dated succesfully", Severity.Success);
+                else
+                    Snackbar.Add("An error ocurred while updating the plant, please contact an administrator", Severity.Error);
+            }
+            else
+            {
+                if (await PlantsService.CreatePlant(Plant) != null)
+                    Snackbar.Add("The plant was created succesfully", Severity.Success);
+                else
+                    Snackbar.Add("An error ocurred while creating the plant, please contact an administrator", Severity.Error);
+            }
+        }
+        finally
+        {
+            DisabledButton = false;
+            await LoadingDialogService.Hide();
+        }
+    }
+
+    private async Task<int> ValidateForm()
+    {
+        int invalid = 0;
+
+        if (string.IsNullOrEmpty(Plant.Code))
+        {
+            invalid++;
+            Snackbar.Add("The field Code is required", Severity.Warning);
+            requiredCode = true;
         }
         else
+            requiredCode = false;
+
+        if (string.IsNullOrEmpty(Plant.Description))
         {
-            await PlantsService.CreatePlant(Plant);
+            invalid++;
+            Snackbar.Add("The field Description is required", Severity.Warning);
+            requiredDescription = true;
         }
-        DisabledButton = false;
-        MudDialog.Close();
+        else
+            requiredDescription = false;
+
+        return invalid;
     }
 
     void Cancel() => MudDialog.Cancel();

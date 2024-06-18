@@ -82,6 +82,8 @@ else
     private Models.Users Logged;
     private Models.Permits perms;
 
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
         new BreadcrumbItem("Home", href: "#"),
@@ -120,13 +122,30 @@ else
 
     async Task DeleteDefect(Models.DefectsCategory defect)
     {
-        var selectedDefect = defects.First(x => x.DefectID == defect.DefectID);
-        string confirmMessage = $"Are you sure, you want to delete the Defect {selectedDefect.DefectID}?";
-        if (await JS.InvokeAsync<bool>("confirm", confirmMessage))
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure you want to delete the Defect \"{defect.Description}\"?");
+        parameters.Add("ButtonText", "Delete");
+        parameters.Add("Color", Color.Error);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Delete \"{defect.Description}\"", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
         {
-            await DCService.DeleteDefect(defect);
-            await LoadDefects();
+            await ConfirmDelete(defect);
         }
+    }
+
+    private async Task ConfirmDelete(Models.DefectsCategory defect)
+    {
+        if (await DCService.DeleteDefect(defect))
+        {
+            defects.Remove(defect);
+            StateHasChanged();
+            Snackbar.Add("Defect caregory deleted correctly", Severity.Success);
+        }
+        else
+            Snackbar.Add("Error deleting the defect caregory", Severity.Error);
     }
 
     async Task OpenCreateDialog()
@@ -135,6 +154,7 @@ else
         var dialog = DialogService.Show<DefectsForm>("Create Defect Category", closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadDefects();
+
     }
 
     async Task OpenUpdateDialog(Models.DefectsCategory defect)

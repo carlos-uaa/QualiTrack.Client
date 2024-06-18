@@ -4,6 +4,7 @@
 @inject IJSRuntime JS
 @inject IDialogService DialogService
 @inject NavigationManager NavManager
+@inject IDialogService DialogService
 @inject ISnackbar Snackbar
 @inject ILocalStorageService LocalStorage
 
@@ -89,6 +90,8 @@ else
     private Models.Users Logged;
     private Models.Permits perms;
 
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
         new BreadcrumbItem("Home", href: "#"),
@@ -133,13 +136,29 @@ else
 
     async Task DeleteLocation(Locations location)
     {
-        var selectedLocation= locations.First(x => x.LocationID == location.LocationID);
-        string confirmMessage = $"Are you sure, you want to delete the Location {selectedLocation.Code}?";
-        if (await JS.InvokeAsync<bool>("confirm", confirmMessage))
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure, you want to Delete the Location {location.Description}?");
+        parameters.Add("ButtonText", "Delete");
+        parameters.Add("Color", Color.Error);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Delete {location.Description}", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
         {
-            await LocationsService.DeleteLocation(location);
-            await LoadLocations();
+            await ConfirmDelete(location);
         }
+    }
+
+    private async Task ConfirmDelete(Locations location)
+    {
+        if (await LocationsService.DeleteLocation(location))
+        {
+            await LoadLocations();
+            Snackbar.Add("Location was deleted succesfully", Severity.Success);
+        }
+        else
+            Snackbar.Add("An error ocurred trying to delete the Location, please contact an administrator", Severity.Error);
     }
 
     async Task OpenCreateDialog()

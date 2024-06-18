@@ -88,6 +88,8 @@ else
     private Models.Users Logged;
     private Models.Permits perms;
 
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
         new BreadcrumbItem("Home", href: "#"),
@@ -135,15 +137,30 @@ else
 
     async Task DeleteType(Models.UserType toDelete)
     {
-        string confirmMessage = $"Are you sure you want to delete the user type \"{toDelete.Description}\"?";
-        if (await JS.InvokeAsync<bool>("confirm", confirmMessage))
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure you want to delete the user type \"{toDelete.Description}\"?");
+        parameters.Add("ButtonText", "Delete");
+        parameters.Add("Color", Color.Error);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Delete \"{toDelete.Description}\"", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
         {
-            var response = await UserService.DeleteUserType(toDelete);
-            if (response == true)
-            {
-                Types.Remove(toDelete);
-            }
+            await ConfirmDelete(toDelete);
         }
+    }
+
+    private async Task ConfirmDelete(Models.UserType toDelete)
+    {
+        if (await UserService.DeleteUserType(toDelete))
+        {
+            Types.Remove(toDelete);
+            StateHasChanged();
+            Snackbar.Add("User Type deleted succesfully", Severity.Success);
+        }
+        else
+            Snackbar.Add("An error ocurred trying to delete the User Type, contact an Administrator", Severity.Error);
     }
 
     async Task OpenCreateDialog()
