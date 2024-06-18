@@ -1,35 +1,33 @@
 ﻿@inject IAreaService AreaService
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+@inject ILoadingDialogService LoadingDialogService
 
-@if(dataloaded)
-{
-    <EditForm Model="@Area" Title="@Title" TxtBtn="@TxtBtn">
-        <MudDialog>
-            <DialogContent>
-                <MudTextField Label="Code" @bind-Value="@Area.Code" />
-                <ValidationMessage For="@(() => Area.Code)"></ValidationMessage>
-                <MudTextField Label="Description" @bind-Value="@Area.Description" />
-                <ValidationMessage For="@(() => Area.Description)"></ValidationMessage>
-                @*<MudSwitch Label="Area Status" @bind-Checked="@Area.IsActive" Color="Color.Info" />
-                <ValidationMessage For="@(() => Area.IsActive)"></ValidationMessage>*@
-            </DialogContent>
-            <DialogActions>
-                <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit" Disabled=@DisabledButton>
-                    @if (DisabledButton)
-                    {
-                        <MudText>Loading</MudText>
-                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
-                    }
-                    else
-                    {
-                        <MudText>@TxtBtn</MudText>
-                    }
-                </MudButton>
-                <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel"><MudText>Cancel</MudText></MudButton>
-                <DataAnnotationsValidator />
-            </DialogActions>
-        </MudDialog>
-    </EditForm>
-}
+<MudDialog>
+    <DialogContent>
+        @if(dataloaded)
+        {
+            <EditForm Model="@Area" Title="@Title" TxtBtn="@TxtBtn">
+                <MudTextField Label="Code" @bind-Value="@Area.Code" Error=requiredCode/>
+                <MudTextField Label="Description" @bind-Value="@Area.Description" Error=requiredDescription />
+            </EditForm>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit" Disabled=@DisabledButton>
+            @if (DisabledButton)
+            {
+                <MudText>Loading</MudText>
+                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+            }
+            else
+            {
+                <MudText>@TxtBtn</MudText>
+            }
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel"><MudText>Cancel</MudText></MudButton>
+    </DialogActions>
+</MudDialog>
 
 @code {
     [CascadingParameter] MudDialogInstance MudDialog { get; set; }
@@ -45,6 +43,11 @@
 
     private bool DisabledButton;
 
+    private bool requiredCode = false;
+    private bool requiredDescription = false;
+
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
     protected override async Task OnInitializedAsync()
     {
         await LoadData();
@@ -58,19 +61,57 @@
 
     public async void Submit()
     {
-        DisabledButton = true;
+        if (await ValidateForm() == 0)
+        {
+            DisabledButton = true;
+
+            var parameters = new DialogParameters();
+            parameters.Add("ContentText", $"You want to save changes in the Area?");
+            parameters.Add("ButtonText", "Yes");
+            parameters.Add("Color", Color.Info);
+
+            var dialog = await DialogService.ShowAsync<Confirmation>($"Save changes in Area", parameters, options);
+            var result = await dialog.Result;
+
+            if (!result.Canceled)
+            {
+                try
+                {
+                    await LoadingDialogService.Show("Saving the Area...");
+                    await ConfirmSubmit();
+                }
+                finally
+                {
+                    await LoadingDialogService.Hide();
+                }
+            }
+            DisabledButton = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task ConfirmSubmit()
+    {
+        exist = false;
         if (ActionFlag)
         {
-            foreach(var area in areas)
+            foreach (var area in areas)
             {
-                if(Area.Code == area.Code && area.AreaID != Area.AreaID)
+                if (Area.Code == area.Code && area.AreaID != Area.AreaID)
                 {
                     exist = true;
+                    Snackbar.Add($"Area with code {Area.Code} alredy exist", Severity.Warning);
                 }
             }
             if (!exist)
             {
-                Area = await AreaService.UpdateArea(Area);
+                if (await AreaService.UpdateArea(Area) != null)
+                {
+                    Snackbar.Add("Area was updated succesfully", Severity.Success);
+                    MudDialog.Close();
+                }
+                else
+                    Snackbar.Add("An error ocurred trying to update the Area, please contact an administrator", Severity.Error);
             }
         }
         else
@@ -79,21 +120,47 @@
             {
                 if (Area.Code == area.Code)
                 {
+                    Snackbar.Add($"Area with code {Area.Code} alredy exist", Severity.Warning);
                     exist = true;
                 }
             }
             if (!exist)
             {
-                Area = await AreaService.CreateArea(Area);
+                if (await AreaService.CreateArea(Area) != null)
+                {
+                    Snackbar.Add("Area was created succesfully", Severity.Success);
+                    DisabledButton = false;
+                    MudDialog.Close();
+                }
+                else
+                    Snackbar.Add("An error ocurred trying to create the Area, please contact an administrator", Severity.Error);
             }
         }
+    }
 
-        if (Save != null)
+    private async Task<int> ValidateForm()
+    {
+        int invalid = 0;
+
+        if (string.IsNullOrEmpty(Area.Code))
         {
-            Save.Invoke(Area);
+            invalid++;
+            requiredCode = true;
+            Snackbar.Add("The field Code is required, please verify your info", Severity.Warning);
         }
+        else
+            requiredCode = false;
 
-        MudDialog.Close();
+        if (string.IsNullOrEmpty(Area.Description))
+        {
+            invalid++;
+            requiredDescription = true;
+            Snackbar.Add("The field Description is required, please verify your info", Severity.Warning);
+        }
+        else
+            requiredDescription = false;
+
+        return invalid;
     }
 
     void Cancel() => MudDialog.Cancel();
