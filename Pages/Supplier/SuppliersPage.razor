@@ -15,7 +15,7 @@
 
 @if(dataloaded)
 {
-    <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.FileUpload" IconColor="Color.Primary" @onclick="(()=> NavToUpload())">Upload file</MudButton>
+    <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.FileUpload" IconColor="Color.Primary" @onclick="(()=> OpenLoadSuppliersFile())">Upload file</MudButton>
     <MudSpacer />
 
     @if (suppliers == null)
@@ -80,6 +80,8 @@ else
 
     private Models.Users Logged;
     private Models.Permits perms;
+
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -154,19 +156,49 @@ else
 
     async Task DeleteSupplier(Models.Supplier toDelete)
     {
-        string confirmMessage = $"Are you sure you want to delete the supplier {toDelete.SupplierName}?";
-        if (await JS.InvokeAsync<bool>("confirm", confirmMessage))
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure you want to delete the supplier \"{toDelete.SupplierName}\"?");
+        parameters.Add("ButtonText", "Delete");
+        parameters.Add("Color", Color.Error);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Delete supplier \"{toDelete.SupplierName}\"", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
         {
-            var response = await SupplierService.DeleteSupplier(toDelete);
-            if(response)
-            {
-                suppliers.Remove(toDelete);
-            } 
+            await ConfirmDelete(toDelete);
+        } 
+    }
+
+    private async Task ConfirmDelete(Models.Supplier toDelete)
+    {
+        var response = await SupplierService.DeleteSupplier(toDelete);
+        if (response)
+        {
+            suppliers.Remove(toDelete);
+            Snackbar.Add("Supplier created succesfully", Severity.Success);
+            StateHasChanged();
+        }
+        else
+        {
+            Snackbar.Add("An error ocurred trying to delete the supplier, if the problem persist contact an Admin", Severity.Error);
         }
     }
 
-    private void NavToUpload()
+    private async Task OpenLoadSuppliersFile()
     {
-        NavManager.NavigateTo("UploadSuppliers");
+        var parameters = new DialogParameters
+        {
+            { "OnUploadCompleted", EventCallback.Factory.Create(this, OnUploadCompleted) }
+        };
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
+        var dialog = DialogService.Show<SupplierFileUpload>("Suppliers Massive Load", parameters, options);
+        var result = await dialog.Result;
+    }
+
+    private async Task OnUploadCompleted()
+    {
+        await LoadSuppliers();
+        StateHasChanged();
     }
 }

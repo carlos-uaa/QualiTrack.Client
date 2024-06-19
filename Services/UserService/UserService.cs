@@ -40,6 +40,11 @@ namespace DigitalPIR.Client.Services.UserService
             return await _http.GetFromJsonAsync<Users>($"User/{id}");
         }
 
+        public async Task<Users> GetUserByBddID(int id)
+        {
+            return await _http.GetFromJsonAsync<Users>($"UserID/{id}");
+        }
+
         public async Task<Users> CreateUser(DTOs.UserDto user)
         {
             var response = await _http.PostAsJsonAsync("User", user);

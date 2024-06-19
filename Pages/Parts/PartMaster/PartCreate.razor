@@ -1,57 +1,78 @@
-﻿@page "/add-part"
-@inject IPartsService PartsService
+﻿@inject IPartsService PartsService
 @inject ICompanyService CompanyService
 @inject NavigationManager NavManager
 @inject ISnackbar Snackbar
+@inject IDialogService DialogService
+@inject ILoadingDialogService LoadingDialogService
 @inject ILocalStorageService LocalStorage
 @inject IJSRuntime JS
 
-<PageTitle>Digital PIR | Part Creation</PageTitle>
-<MudBreadcrumbs Class="mb-10" Items="_links">
-    <ItemTemplate Context="item">
-        <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
-    </ItemTemplate>
-</MudBreadcrumbs>
 
-<MudCardHeader>
-    <MudText Typo="Typo.h6"> Part Settings</MudText>
-</MudCardHeader>
-<MudCardContent>
-    <MudText Typo="Typo.subtitle1"> First, select a company</MudText>
-    <MudSelect T="int" Label="Company" AdornmentColor="Color.Info" Placeholder="Select a Company"
-               @bind-Value="@companyid" SelectedValuesChanged="@(() => setCompany())">
-        @if (companies != null)
-        {
-            <MudSelectItem Value="0" Disabled=true>select...</MudSelectItem>
-            @foreach (var company in companies)
-            {
-                <MudSelectItem Value="@company.CompanyID">@company.CompanyName</MudSelectItem>
-            }
-        }
-    </MudSelect>    
-</MudCardContent>
-@if (select)
+@if (dataloaded)
 {
-    <PartsForm ButtonText="Add New Part" OnValidSubmit="@CreateNewPart" PartDaimler="@part" />
+    <MudDialog Style="min-height: 20vh">
+        <DialogContent>
+            <MudItem xs="4" Style="mb-6">
+                <MudSelect T="int" Label="Select a Company" AdornmentColor="Color.Info" Placeholder="Select a Company"
+                @bind-Value="@companyid" SelectedValuesChanged="@(() => setCompany())">
+                    @if (companies != null)
+                    {
+                        <MudSelectItem Value="0" Disabled=true>select...</MudSelectItem>
+                        @foreach (var company in companies)
+                        {
+                            <MudSelectItem Value="@company.CompanyID">@company.CompanyName</MudSelectItem>
+                        }
+                    }
+                </MudSelect>
+            </MudItem>
+            <div style="margin: 2rem 1rem 0 1rem">
+                @if (select)
+                {
+                    <PartsForm ButtonText="Add New Part" OnValidSubmit="@CreateNewPart" PartDaimler="@part" />
+                }
+                else
+                {
+                    <MudGrid>
+                        <MudItem xs="4"><MudSkeleton Animation="Animation.Wave" /></MudItem>
+                        <MudItem xs="4"><MudSkeleton Animation="Animation.Wave" /></MudItem>
+                        <MudItem xs="4"><MudSkeleton Animation="Animation.Wave" /></MudItem>
+
+                        <MudItem xs="4"><MudSkeleton Animation="Animation.Wave" /></MudItem>
+                        <MudItem xs="4"><MudSkeleton Animation="Animation.Wave" /></MudItem>
+                        <MudItem xs="4"><MudSkeleton Animation="Animation.Wave" /></MudItem>
+
+                        <MudItem xs="4"><MudSkeleton Animation="Animation.Wave" /></MudItem>
+                        <MudItem xs="4"><MudSkeleton Animation="Animation.Wave" /></MudItem>
+                        <MudItem xs="4"><MudSkeleton Animation="Animation.Wave" /></MudItem>
+                    </MudGrid>
+                }
+            </div>
+        </DialogContent>
+    </MudDialog>
+}
+else
+{
+    <MudProgressLinear Color="Color.Info" Indeterminate="true" Class="my-7" Striped="true" Size="Size.Large" />
 }
 
 @code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+    [Parameter] public int Pnumber { get; set; }
+
     Models.PartMaster part = new Models.PartMaster();
     Models.Company company = new Models.Company();
     private bool select = false;
     List<Models.Company> companies { get; set; }
     private int companyid = 0;
 
-    private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
-    {
-        new BreadcrumbItem("Home", href: "#"),
-        new BreadcrumbItem("Administration", href: "/administration"),
-        new BreadcrumbItem("Part Master", href: "/parts-index"),
-        new BreadcrumbItem("Part Creation", href: "/add-part", disabled: true)
-    };
+    private bool dataloaded = false;
+
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
 
     protected override async Task OnInitializedAsync()
     {
+        dataloaded = false;
+
         if (!await LocalStorage.ContainKeyAsync("User"))
         {
             Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
@@ -67,22 +88,51 @@
         }
 
         companies = await CompanyService.GetCompanies();
+
+        dataloaded = true;
     }
 
-    async Task CreateNewPart()
+    public async Task CreateNewPart()
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", "Are you sure you want to save this new Part?");
+        parameters.Add("ButtonText", "Yes");
+        parameters.Add("Color", Color.Info);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>("Save changes in Part", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            try
+            {
+                await LoadingDialogService.Show("Creating Part... ");
+                await ConfirmSubmit();
+            }
+            finally
+            {
+                await LoadingDialogService.Hide();
+                StateHasChanged();
+            }
+        }
+    }
+
+    private async Task ConfirmSubmit()
     {
         if (await PartsService.CreatePart(part) != null)
         {
             Snackbar.Add("Part Created correctly", Severity.Success);
-            NavManager.NavigateTo("/parts-index");
+            MudDialog.Close();
         }
         else
         {
-            Snackbar.Add("Something went wrong: verify your fields", Severity.Error);
+            Snackbar.Add("An error ocurred creating the part, please contact an admin", Severity.Error);
         }
     }
 
     public void setCompany(){
+        select = false;
+        part = new Models.PartMaster();
         part.Company = companies.Where(p => p.CompanyID == companyid).FirstOrDefault();
         select = true;
     }

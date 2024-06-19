@@ -40,7 +40,7 @@
                         <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.VehicleModel, object>(x=>x?.ModelID)"><b style="color: white"> ID</b></MudTableSortLabel></MudTh>
                         <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.VehicleModel, object>(x=>x?.Code)"><b style="color: white"> Code</b></MudTableSortLabel></MudTh>
                         <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.VehicleModel, object>(x=>x?.Description)"><b style="color: white"> Description</b></MudTableSortLabel></MudTh>
-                        <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.VehicleModel, object>(x=>x?.Company)"><b style="color: white"> Company</b></MudTableSortLabel></MudTh>
+                        <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.VehicleModel, object>(x=>x?.Company.CompanyName)"><b style="color: white"> Company</b></MudTableSortLabel></MudTh>
                         <MudTh><b style="color: white"> Status</b></MudTh>
                         <MudTh></MudTh>
                     </HeaderContent>
@@ -104,6 +104,8 @@ else
 
     private bool dataloaded = false;
 
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
         new BreadcrumbItem("Home", href: "#"),
@@ -141,13 +143,29 @@ else
 
     async Task DeleteModel(Models.VehicleModel model)
     {
-        var selectedModel = vehicleModel.First(x => x.ModelID == model.ModelID);
-        string confirmMessage = $"Are you sure, you want to delete the Model {selectedModel.Code}?";
-        if(await JS.InvokeAsync<bool>("confirm", confirmMessage))
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure, you want to Delete the model {model.Description}?");
+        parameters.Add("ButtonText", "Delete");
+        parameters.Add("Color", Color.Error);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Delete {model.Description}", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
         {
-            await ModelsService.DeleteModel(model);
-            await LoadModels();
+            await ConfirmDelete(model);
         }
+    }
+
+    private async Task ConfirmDelete(Models.VehicleModel model)
+    {
+        if (await ModelsService.DeleteModel(model))
+        {
+            await LoadModels();
+            Snackbar.Add("Model was deleted succesfully", Severity.Success);
+        }
+        else
+            Snackbar.Add("An error ocurred trying to delete the Model, please contact an administrator", Severity.Error);
     }
 
     async Task OpenCreateDialog()
@@ -164,9 +182,12 @@ else
         var parameters = new DialogParameters();
         parameters.Add("VehicleModel", model);
         parameters.Add("ActionFlag", true);
+
         DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+
         var dialog = DialogService.Show<ModelForm>("Update Model", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
+
         await LoadModels();
     }
 

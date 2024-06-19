@@ -8,6 +8,7 @@ namespace DigitalPIR.Client.Services.UserService
         Task<List<Users>?> GetforNG(string search);
         Task<List<Users>?> GetUsersThatCanCreatePirs();
         Task<Users> GetUserById(Guid id);
+        Task<Users> GetUserByBddID(int id);
         Task<Users> CreateUser(DTOs.UserDto user);
         Task<Users?> UpdateUser(DTOs.UserDto user);
         Task<bool> DeleteUser(Users user);

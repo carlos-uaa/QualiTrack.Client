@@ -1,12 +1,15 @@
 ﻿@inject IUserService UserService
 @inject IPartsService PartService
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+@inject ILoadingDialogService LoadingDialogService
 
 @if (dataloaded)
 {
     <MudDialog>
         <DialogContent>
             <MudSelect T="int" @bind-Value="id" Label="Select COMPAS Staff" SelectedValuesChanged="setStaff"
-                       AdornmentIcon="@Icons.Material.Filled.Person" AdornmentColor="Color.Info">
+                       AdornmentIcon="@Icons.Material.Filled.Person" AdornmentColor="Color.Info" Error=userRequired>
                 <MudSelectItem Value="0" Disabled="true">select...</MudSelectItem>
                 @if (users != null)
                 {
@@ -45,6 +48,9 @@
     public List<Models.Users> users { get; set; }
     private bool dataloaded = false;
     private bool DisabledButton;
+    private bool userRequired = false;
+
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
 
     protected override async Task OnInitializedAsync()
     {
@@ -54,14 +60,70 @@
         {
             id = Part.CompasStaff.UserID;
         }
+
+        if (users != null)
+        {
+            if (users.Where(u => u.UserType != null && u.UserType.Position == 1).FirstOrDefault(u => u.UserID == id) == null)
+                id = 0;
+        }
+
         dataloaded = true;
     }
 
     public async void Submit()
     {
+        if (await ValidateUser())
+            return;
+
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", "You want to save the changes in the Part?");
+        parameters.Add("ButtonText", "Yes");
+        parameters.Add("Color", Color.Info);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>("Save changes in Part", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            await ConfirmSubmit();
+            MudDialog.Close();
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task ConfirmSubmit()
+    {
         DisabledButton = true;
-        await PartService.UpdateStaff(Part.PartID, id, true); ;
-        MudDialog.Close();
+
+        try
+        {
+            await LoadingDialogService.Show("Updating PQA Staff");
+
+            if (await PartService.UpdateStaff(Part.PartID, id, true) != null)
+                Snackbar.Add("Succesfully updated the PQA Staff", Severity.Success);
+            else
+                Snackbar.Add("An error ocurred relating the new PQA Staff, contact an Administrator", Severity.Error);
+        }
+        finally
+        {
+            await LoadingDialogService.Hide();
+        }
+
+        DisabledButton = true;
+    }
+
+    private async Task<bool> ValidateUser()
+    {
+        if (id == 0)
+        {
+            userRequired = true;
+            Snackbar.Add("You need to select a User", Severity.Warning);
+        }
+
+        userRequired = false;
+
+        return !userRequired;
     }
 
     void Cancel() => MudDialog.Cancel();

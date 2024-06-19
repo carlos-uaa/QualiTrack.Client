@@ -1,23 +1,22 @@
 ﻿@inject ICompanyService CompanyService
 @inject IUserService TypeService
 @inject IAlertTimeLimitService AlertService
+@inject IDialogService DialogService
 @inject ISnackbar Snackbar
-
+@inject ILoadingDialogService LoadingDialogService
 @if (loaded)
 {
     <EditForm Model="@Company" Title="@Title" TxtBtn="@TxtBtn">
         <MudDialog>
             <DialogContent>
                 <MudContainer Style="max-height: 75vh; overflow-y: scroll">
-                    <MudTextField Label="Name" @bind-Value="@Company.CompanyName" Variant="Variant.Text" AdornmentColor="Color.Info" />
-                    <ValidationMessage For="@(() => Company.CompanyName)"></ValidationMessage>
+                    <MudTextField Label="Name" @bind-Value="@Company.CompanyName" Variant="Variant.Text" AdornmentColor="Color.Info" Error=requiredCompanyName />
                     <br />
-                    <MudTextField @bind-Value="@Company.Description" MaxLength="200" HelperText="Max lenght: 200 characters" Immediate="true" Label="Description" Variant="Variant.Text" />
-                    <ValidationMessage For="@(() => Company.Description)"></ValidationMessage>
+                    <MudTextField @bind-Value="@Company.Description" MaxLength="200" HelperText="Max lenght: 200 characters" Immediate="true" Label="Description" Variant="Variant.Text" Error=requiredCompanyDescription />
                     <br />
                     <MudRadioGroup @bind-SelectedOption="Company.IsActive">
                         <MudRadio Option=true Color="Color.Info">Active</MudRadio>
-                        <MudRadio Option=false Color="Color.Info">Inactive</MudRadio>
+                        <MudRadio Option=false Color="Color.Info" Disabled=true>Inactive</MudRadio>
                     </MudRadioGroup>
                     <br />
                     <MudText>Flags</MudText>
@@ -26,17 +25,15 @@
                     <MudSwitch Label="Uses Company Staff" @bind-Checked="@Company.Flags.UsesMotherCompanyStaff" Color="Color.Info" /><br />
                     @if (Company.Flags.UsesMotherCompanyStaff)
                     {
-                        <MudTextField Label="Select a name for the engineers" Margin="Margin.Dense" Variant="Variant.Text" @bind-Value="@Company.Flags.PositionName" />
+                        <MudTextField Label="Select a name for the engineers" Margin="Margin.Dense" Variant="Variant.Text" @bind-Value="@Company.Flags.PositionName" Error=requiredMCStaffName />
 
                         <br />
                     }
-                    @*<MudSwitch Label="Uses PIR Extra Options" @bind-Checked="@Company.Flags.UsesPIRExtraOptions" Color="Color.Info" /><br />*@
                     <MudSwitch Label="Uses Reviewed Parts Order" @bind-Checked="@Company.Flags.UsesReviewdPartsOrder" Color="Color.Info" /><br />
                     <MudSwitch Label="Uses TRIM" @bind-Checked="@Company.Flags.UsesTRIM" Color="Color.Info" /><br />
-                    @*<MudSwitch Label="Shows Administrative Charge" @bind-Checked="@Company.Flags.ShowsAdministrativeCharge" Color="Color.Info" />*@
-                    <MudTextField Label="Part documentation process name" Margin="Margin.Dense" Variant="Variant.Text" @bind-Value="@Company.Flags.DocumentationName" /><br />
+                    <MudTextField Label="Part documentation process name" Margin="Margin.Dense" Variant="Variant.Text" @bind-Value="@Company.Flags.DocumentationName" Error=requiredDocumentationName /><br />
                     <MudSelect T="int?" Label="Alert time for the process" AdornmentColor="Color.Info" Variant="Variant.Text" Placeholder="Select an Alert time"
-                    @bind-Value="@Company.Flags.AlertID" SelectedValuesChanged="setAlert">
+                    @bind-Value="@Company.Flags.AlertID" SelectedValuesChanged="setAlert" Error=requiredTimeForProcess>
                         <MudSelectItem T="int?" Disabled=true Value="null">select...</MudSelectItem>
                         @if (alertTimes != null)
                         {
@@ -60,7 +57,6 @@
                         <MudText>@TxtBtn</MudText>
                     }
                 </MudButton>
-                <DataAnnotationsValidator />
                 <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()"><MudText>Cancel</MudText></MudButton>
             </DialogActions>
         </MudDialog>
@@ -77,9 +73,17 @@
     private bool loaded;
     private bool DisabledButton;
 
+    private bool requiredCompanyName = false;
+    private bool requiredCompanyDescription = false;
+    private bool requiredDocumentationName = false;
+    private bool requiredTimeForProcess = false;
+    private bool requiredMCStaffName = false;
+
     private List<Models.UserType> types { get; set; }
     public List<Models.AlertTimeLimits> alertTimes { get; set; }
     private Models.UserType companyType = new Models.UserType();
+
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
 
     protected override async Task OnInitializedAsync()
     {
@@ -94,45 +98,138 @@
 
     public async void Submit()
     {
-        DisabledButton = true;
-        if(Company.Flags.AlertID == null)
+        if(await ValidateForm() == 0)
         {
-            Snackbar.Add("You need to select an Alert Time");
-            return;
-        }
+            DisabledButton = true;
 
+            var parameters = new DialogParameters();
+            parameters.Add("ContentText", $"You want to save changes in the Company?");
+            parameters.Add("ButtonText", "Yes");
+            parameters.Add("Color", Color.Info);
+
+            var dialog = await DialogService.ShowAsync<Confirmation>($"Save changes in Company", parameters, options);
+            var result = await dialog.Result;
+
+            if (!result.Canceled)
+            {
+                try
+                {
+                    await LoadingDialogService.Show("Saving the Company...");
+                    await ConfirmSubmit();
+                    MudDialog.Close();
+                }
+                finally
+                {
+                    await LoadingDialogService.Hide();
+                }
+            }
+
+            DisabledButton = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task ConfirmSubmit()
+    {
         if (ActionFlag)
         {
-            await CompanyService.UpdateCompany(Company);
-
-            if (companyType != null)
+            if (await CompanyService.UpdateCompany(Company) != null)
             {
-                companyType.IsActive = Company.IsActive;
-                companyType.Description = Company.CompanyName;
-                await TypeService.UpdateUserType(companyType);
+                Snackbar.Add("The company was updated succesfully", Severity.Success);
+                if (companyType != null)
+                {
+                    companyType.IsActive = Company.IsActive;
+                    companyType.Description = Company.CompanyName;
+                    if(await TypeService.UpdateUserType(companyType) != null)
+                        Snackbar.Add("The user type of the company was updated succesfully", Severity.Success);
+                    else
+                        Snackbar.Add("An error ocurred while trying to update the company's user type, please contact an admin", Severity.Error);
+                }
             }
+            else
+                Snackbar.Add("An error ocurred while trying update the company, please contact an admin", Severity.Error);            
         }
         else
         {
-            await CompanyService.CreateCompany(Company);
-
-            companyType.IsActive = Company.IsActive;
-            companyType.isPermited = true;
-            companyType.Description = Company.CompanyName;
-            companyType.PirPermits = new Permits { View = true };
-            companyType.WhenCanPirsBeSeen = 3;
-            companyType.Position = 3;
-
-            if (companyType.UserTypeID == 0)
+            if (await CompanyService.CreateCompany(Company) != null)
             {
-                await TypeService.CreateUserType(companyType);
-            }
-            else
-            {
-                await TypeService.UpdateUserType(companyType);
+                Snackbar.Add("The company was created succesfully", Severity.Success);
+
+                companyType.IsActive = Company.IsActive;
+                companyType.isPermited = true;
+                companyType.Description = Company.CompanyName;
+                companyType.PirPermits = new Permits { View = true };
+                companyType.WhenCanPirsBeSeen = 3;
+                companyType.Position = 3;
+
+                if (companyType.UserTypeID == 0)
+                {
+                    if (await TypeService.CreateUserType(companyType) != null)
+                        Snackbar.Add("The user type of the company was created succesfully", Severity.Success);
+                    else
+                        Snackbar.Add("An error ocurred while trying to create the company's user type, please contact an admin", Severity.Error);
+                }
+                else
+                {
+                    if (await TypeService.UpdateUserType(companyType) != null)
+                        Snackbar.Add("The user type of the company was updated succesfully", Severity.Success);
+                    else
+                        Snackbar.Add("An error ocurred while trying update the company's user type, please contact an admin", Severity.Error);
+                }
             }
         }
-        MudDialog.Close();
+    }
+
+    private async Task<int> ValidateForm()
+    {
+        int invalid = 0;
+
+        if (string.IsNullOrEmpty(Company.CompanyName))
+        {
+            invalid++;
+            requiredCompanyName = true;
+            Snackbar.Add("The field Name is required, please verify the information", Severity.Warning);
+        }
+        else
+            requiredCompanyName = false;
+
+        if (string.IsNullOrEmpty(Company.Description))
+        {
+            invalid++;
+            requiredCompanyDescription = true;
+            Snackbar.Add("The field Description is required, please verify the information", Severity.Warning);
+        }
+        else
+            requiredCompanyDescription = false;
+
+        if (Company.Flags.UsesMotherCompanyStaff && string.IsNullOrEmpty(Company.Flags.PositionName))
+        {
+            invalid++;
+            requiredMCStaffName = true;
+            Snackbar.Add("The field Company Staff's Group Name is required, please verify the information", Severity.Warning);
+        }
+        else
+            requiredMCStaffName = false;
+
+        if (string.IsNullOrEmpty(Company.Flags.DocumentationName))
+        {
+            invalid++;
+            requiredDocumentationName = true;
+            Snackbar.Add("The field Documentation Process is required, please verify the information", Severity.Warning);
+        }
+        else
+            requiredDocumentationName = false;
+
+        if (Company.Flags.AlertID == null)
+        {
+            invalid++;
+            requiredTimeForProcess = true;
+            Snackbar.Add("The field Alert Time is required, please verify the information", Severity.Warning);
+        }
+        else
+            requiredTimeForProcess = false;
+
+        return invalid;
     }
 
     public void setAlert()

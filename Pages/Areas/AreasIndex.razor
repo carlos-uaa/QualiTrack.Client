@@ -92,6 +92,8 @@ else
 
     private bool dataloaded = false;
 
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
         new BreadcrumbItem("Home", href: "#"),
@@ -100,9 +102,19 @@ else
     };
 
 
-    public void NavToUpload()
+    public async Task NavToUpload()
     {
-        NavManager.NavigateTo("/areas-upload");
+        var parameters = new DialogParameters();
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
+        var dialog = DialogService.Show<AreasMassiveLoad>("Areas File Upload", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+
+        DialogOptions LoadingOptions = new DialogOptions() { CloseOnEscapeKey = false, DisableBackdropClick = true, NoHeader = true };
+        dialog = DialogService.Show<LoadingDialog>("Loading", LoadingOptions);
+
+        await LoadAreas();
+
+        dialog.Close(); ;
     }
     private string searchString1 = "";
 
@@ -135,13 +147,29 @@ else
 
     async Task DeleteArea(Models.Areas area)
     {
-        var selectedArea = areas.First(x => x.AreaID == area.AreaID);
-        string confirmMessage = $"Are you sure, you want to delete the Area {selectedArea.AreaID}?";
-        if (await JS.InvokeAsync<bool>("confirm", confirmMessage))
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure, you want to Delete the Area {area.Description}?");
+        parameters.Add("ButtonText", "Delete");
+        parameters.Add("Color", Color.Error);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Delete {area.Description}", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
         {
-            await AreaService.DeleteArea(area);
-            await LoadAreas();
+            await ConfirmDelete(area);
         }
+    }
+
+    private async Task ConfirmDelete(Models.Areas area)
+    {
+        if (await AreaService.DeleteArea(area))
+        {
+            await LoadAreas();
+            Snackbar.Add("Area was deleted succesfully", Severity.Success);
+        }
+        else
+            Snackbar.Add("An error ocurred trying to delete the Area, please contact an administrator", Severity.Error);
     }
 
     async Task OpenCreateDialog()

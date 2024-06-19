@@ -94,6 +94,8 @@ else
     private Models.Users Logged;
     private Models.Permits perms;
 
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
         new BreadcrumbItem("Home", href: "#"),
@@ -131,13 +133,29 @@ else
 
     async Task DeleteCompany(Models.Company company)
     {
-        var selectedCompany = Companies.First(x => x.CompanyID == company.CompanyID);
-        string confirmMessage = $"Are you sure, you want to delete the Company {selectedCompany.CompanyID}?";
-        if (await JS.InvokeAsync<bool>("confirm", confirmMessage))
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure you want to delete the Company \"{company.CompanyName}\"?");
+        parameters.Add("ButtonText", "Delete");
+        parameters.Add("Color", Color.Error);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Delete \"{company.CompanyName}\"", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
         {
-            await CService.DeleteCompany(company);
-            await LoadCompanies();
+            await ConfirmDelete(company);
         }
+    }
+
+    private async Task ConfirmDelete(Models.Company company)
+    {
+        if (await CService.DeleteCompany(company))
+        {
+            await LoadCompanies();
+            Snackbar.Add("Company deleted correctly", Severity.Success);
+        }
+        else
+            Snackbar.Add("Error deleting the company", Severity.Error);
     }
 
     async Task OpenCreateDialog()

@@ -54,25 +54,12 @@
                 <MudSpacer />
                 @if(Logged.UserType.UserTypesPermits.Update)
                 {
-                    <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.AccountTree" IconColor="Color.Primary" Href="/Users/Organigram">Organigram</MudButton>
+                    <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.AccountTree" IconColor="Color.Primary" Href="/Users/Organigram">Organizational Chart</MudButton>
                 }
                 @if (Logged.UserType.UsersPermits.Create)
                 {
                     <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.FileUpload" IconColor="Color.Primary" @onclick="(()=> OpenFileDialog())">Upload file</MudButton>
                 }
-                @*<MudGrid class="d-flex flex-column justify-center align-self-center">
-                    <MudItem Class="d-flex">
-                        <MudTextField @bind-Value="searchString1" Placeholder="Search" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0"></MudTextField>
-                        <MudSpacer />
-                        <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.FilterAlt" Size="Size.Small" IconColor="Color.Success" @onclick="(()=> searchReset())">All Users</MudButton>
-                        <MudSpacer />
-                        @foreach (var type in Types)
-                        {
-                            <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.FilterAlt" Size="Size.Small" IconColor="Color.Info" @onclick="(()=> searchString1=type.Description)">@type.Description</MudButton>
-                            <MudSpacer />
-                        }
-                    </MudItem>
-                </MudGrid>*@
             </ToolBarContent>
             <HeaderContent>
                 <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Users, object>(x=>x?.UserPrincipalName)"><b style="color: white">Principal Name</b></MudTableSortLabel></MudTh>
@@ -132,6 +119,8 @@ else
 
     private Models.Users Logged;
     private Models.Permits perms;
+
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
 
     private const string empty = "";
     private const string noUT = "No User Type Assigned";
@@ -202,7 +191,6 @@ else
 
     async Task OpenFileDialog()
     {
-
         var parameters = new DialogParameters();
         DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
         var dialog = DialogService.Show<UploadUsers>("User File Upload", parameters, closeOnEscapeKey);
@@ -218,15 +206,30 @@ else
 
     async Task DeleteModel(Models.Users toDelete)
     {
-        string confirmMessage = $"Are you sure you want to delete the user \"{toDelete.DisplayName}\"?";
-        if (await JS.InvokeAsync<bool>("confirm", confirmMessage))
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure you want to delete the user \"{toDelete.DisplayName}\"?");
+        parameters.Add("ButtonText", "Delete");
+        parameters.Add("Color", Color.Error);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Delete \"{toDelete.DisplayName}\"", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
         {
-            //var response = await Http.DeleteAsync($"User/{toDelete.UserTypeID}");
-            if (await UserService.DeleteUser(toDelete))
-            {
-                Users.Remove(toDelete);
-            }
+            ConfirmDelete(toDelete);
         }
+    }
+
+    private async Task ConfirmDelete(Models.Users toDelete)
+    {
+        if (await UserService.DeleteUser(toDelete))
+        {
+            Users.Remove(toDelete);
+            StateHasChanged();
+            Snackbar.Add("User deleted correctly", Severity.Success);
+        }
+        else
+            Snackbar.Add("Error deleting the user", Severity.Error);
     }
 
     private bool FilterFunc1(Models.Users element) => FilterFunc(element, searchString1);

@@ -1,4 +1,7 @@
 ﻿@inject IGroupsService GroupsService
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+@inject ILoadingDialogService LoadingDialogService
 @using DigitalPIR.Client.Data_Models
 
 @if (dataloaded)
@@ -6,12 +9,8 @@
     <EditForm Model="@Group" Title="@Title" TxtBtn="@TxtBtn">
         <MudDialog>
             <DialogContent>
-                <MudTextField Label="Code" @bind-Value="@Group.Code" />
-                <ValidationMessage For="@(() => Group.Code)"></ValidationMessage>
-                <MudTextField Label="Description" @bind-Value="@Group.Description" />
-                <ValidationMessage For="@(() => Group.Description)"></ValidationMessage>
-                @*<MudSwitch Label="Area Status" @bind-Checked="@Area.IsActive" Color="Color.Info" />
-            <ValidationMessage For="@(() => Area.IsActive)"></ValidationMessage>*@
+                <MudTextField Label="Code" @bind-Value="@Group.Code" Error=requiredCode/>
+                <MudTextField Label="Description" @bind-Value="@Group.Description" Error=requiredDescription/>
             </DialogContent>
             <DialogActions>
                 <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Submit" Disabled=@DisabledButton>
@@ -26,7 +25,6 @@
                     }
                 </MudButton>
                 <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Cancel"><MudText>Cancel</MudText></MudButton>
-                <DataAnnotationsValidator />
             </DialogActions>
         </MudDialog>
     </EditForm>
@@ -44,6 +42,11 @@
     private bool dataloaded = false;
     private bool DisabledButton;
 
+    private bool requiredDescription;
+    private bool requiredCode;
+
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
     protected override async Task OnInitializedAsync()
     {
         await LoadData();
@@ -57,7 +60,38 @@
 
     public async void Submit()
     {
-        DisabledButton = true;
+        if (await ValidateForm() == 0)
+        {
+            DisabledButton = true;
+
+            var parameters = new DialogParameters();
+            parameters.Add("ContentText", $"You want to save changes in the Group?");
+            parameters.Add("ButtonText", "Yes");
+            parameters.Add("Color", Color.Info);
+
+            var dialog = await DialogService.ShowAsync<Confirmation>($"Save changes in Group", parameters, options);
+            var result = await dialog.Result;
+
+            if (!result.Canceled)
+            {
+                try
+                {
+                    await LoadingDialogService.Show("Saving the Group...");
+                    await ConfirmSubmit();
+                }
+                finally
+                {
+                    await LoadingDialogService.Hide();
+                }
+            }
+            StateHasChanged();
+            DisabledButton = false;
+        }
+    }
+
+    private async Task ConfirmSubmit()
+    {
+        exist = false;
         if (ActionFlag)
         {
             foreach (var group in groups)
@@ -65,11 +99,18 @@
                 if (Group.Code == group.Code && group.GroupID != Group.GroupID)
                 {
                     exist = true;
+                    Snackbar.Add($"Group with code {Group.Code} alredy exist", Severity.Warning);
                 }
             }
             if (!exist)
             {
-                await GroupsService.UpdateGroup(Group);
+                if (await GroupsService.UpdateGroup(Group) != null)
+                {
+                    Snackbar.Add("Group was updated succesfully", Severity.Success);
+                    MudDialog.Close();
+                }
+                else
+                    Snackbar.Add("An error ocurred trying to update the Group, please contact an administrator", Severity.Error);
             }
         }
         else
@@ -78,15 +119,47 @@
             {
                 if (Group.Code == group.Code)
                 {
+                    Snackbar.Add($"Group with code {Group.Code} alredy exist", Severity.Warning);
                     exist = true;
                 }
             }
             if (!exist)
             {
-                await GroupsService.CreateGroup(Group);
+                if (await GroupsService.CreateGroup(Group) != null)
+                {
+                    Snackbar.Add("Group was created succesfully", Severity.Success);
+                    DisabledButton = false;
+                    MudDialog.Close();
+                }
+                else
+                    Snackbar.Add("An error ocurred trying to create the Group, please contact an administrator", Severity.Error);
             }
         }
-        MudDialog.Close();
+    }
+
+    private async Task<int> ValidateForm()
+    {
+        int invalid = 0;
+
+        if (string.IsNullOrEmpty(Group.Code))
+        {
+            invalid++;
+            requiredCode = true;
+            Snackbar.Add("The field Code is required, please verify your info", Severity.Warning);
+        }
+        else
+            requiredCode = false;
+
+        if (string.IsNullOrEmpty(Group.Description))
+        {
+            invalid++;
+            requiredDescription = true;
+            Snackbar.Add("The field Description is required, please verify your info", Severity.Warning);
+        }
+        else
+            requiredDescription = false;
+
+        return invalid;
     }
 
     void Cancel() => MudDialog.Cancel();
