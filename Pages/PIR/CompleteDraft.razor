@@ -314,7 +314,7 @@
                                     {
                                         @foreach (var file in pir.Resources)
                                         {
-                                            <MudListItem Icon="@Icons.Material.Filled.AttachFile">
+                                        <MudListItem Icon="@Icons.Material.Filled.AttachFile" @key=file.Name>
                                                 @*file.Name <code>@file.Size bytes</code>*@
                                                 @switch (file.type)
                                                 {
@@ -332,28 +332,25 @@
                                             </MudListItem>
                                         }
                                     }
-                                    @if (NewFiles != null || NewFiles.Count != 0)
+                                    @if (MediaUris != null && MediaUris.Count != 0)
                                     {
-                                        @foreach (var item in NewFiles.Select((file, index) => new { index, file }))
+                                        @foreach (var item in MediaUris)
                                         {
-                                            @if (MediaUris != null || MediaUris.Count != 0)
-                                            {
-                                                <MudListItem Icon="@Icons.Material.Filled.AttachFile">
-                                                    @*@file.Name <code>@file.Size bytes</code>*@
-                                                    @if (item.file.ContentType.StartsWith("image/") && MediaUris.Count != 0)
-                                                    {
-                                                        <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@MediaUris.ElementAt(item.index)" Elevation="25" Class="rounded-lg" />
-                                                    }
-                                                    else if (item.file.ContentType.StartsWith("video/") && MediaUris.Count != 0)
-                                                    {
-                                                        <video width="400" height="200" controls>
-                                                            <source src="@MediaUris.ElementAt(item.index)">
-                                                            Your browser does not support the video tag.
-                                                        </video>
-                                                    }
-                                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(()=>removeFiles(item.file, item.index))"></MudIconButton>
-                                                </MudListItem>
-                                            }
+                                            <MudListItem Icon="@Icons.Material.Filled.AttachFile" @key=item.Key>
+                                                @*@file.Name <code>@file.Size bytes</code>*@
+                                                @if (item.Value.Item1.StartsWith("image/") && MediaUris.Count != 0)
+                                                {
+                                                    <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@item.Value.Item2" Elevation="25" Class="rounded-lg" />
+                                                }
+                                                else if (item.Value.Item1.StartsWith("video/") && MediaUris.Count != 0)
+                                                {
+                                                    <video width="400" height="200" controls>
+                                                    <source src="@item.Value.Item2">
+                                                        Your browser does not support the video tag.
+                                                    </video>
+                                                }
+                                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(()=>MediaUris.Remove(item.Key))"></MudIconButton>
+                                            </MudListItem>
                                         }
                                     }
                                 </MudList>
@@ -875,9 +872,8 @@ else
     public Models.ReviewedParts rPart { get; set; } = new Models.ReviewedParts();
 
     public List<int> OldFilesId { get; set; } = new List<int>();
-    public List<IBrowserFile> NewFiles { get; set; } = new List<IBrowserFile>();
-    public List<MemoryStream> NewFilesStreams { get; set; } = new List<MemoryStream>();
-    public List<string> MediaUris = new List<string>();
+    //(name, contentType, b64)
+    public Dictionary<string, (string, string)> MediaUris = new Dictionary<string, (string, string)>();
 
     private int supplierID = 0;
     private int modelId = 0;
@@ -1086,17 +1082,37 @@ else
 
         using var content = new MultipartFormDataContent();
 
-        for (int i=0; i<NewFiles.Count;i++)
+        foreach (var item in MediaUris)
         {
-            NewFilesStreams.ElementAt(i).Position = 0;
-            var fileContent = new StreamContent(NewFilesStreams.ElementAt(i));
-            fileContent.Headers.ContentType = new MediaTypeHeaderValue(NewFiles.ElementAt(i).ContentType);
+            string base64Data = item.Value.Item2.Split(',')[1];
+            if (string.IsNullOrEmpty(base64Data))
+            {
+                FileErrorMessage(item.Key);
+                continue;
+            }
 
-            content.Add(
+            try
+            {
+                var imageBytes = Convert.FromBase64String(base64Data);
+                var imageStream = new MemoryStream(imageBytes);
+                imageStream.Position = 0;
+                var fileContent = new StreamContent(imageStream);
+                fileContent.Headers.ContentType = new MediaTypeHeaderValue(item.Value.Item1);
+
+                content.Add(
                 content: fileContent,
                 name: "Files",
-                fileName: NewFiles.ElementAt(i).Name
-            );
+                fileName: item.Key);
+            }
+            catch (FormatException)
+            {
+                FileErrorMessage(item.Key);
+                continue;
+            }
+            catch (Exception)
+            {
+                SnackbarService.Add($"Error converting file to uploadable data: {item.Key}", Severity.Error);
+            }
         }
 
         string rvdParts = "";
@@ -1130,7 +1146,7 @@ else
             rvdParts = JsonSerializer.Serialize(parts);
         }
 
-        if (NewFiles.Count <= 0)
+        if (MediaUris.Count <= 0)
         {
             if (pir.Resources.Count <= 0)
             {
@@ -1326,17 +1342,37 @@ else
 
         using var content = new MultipartFormDataContent();
 
-        for (int i = 0; i < NewFiles.Count; i++)
+        foreach (var item in MediaUris)
         {
-            NewFilesStreams.ElementAt(i).Position = 0;
-            var fileContent = new StreamContent(NewFilesStreams.ElementAt(i));
-            fileContent.Headers.ContentType = new MediaTypeHeaderValue(NewFiles.ElementAt(i).ContentType);
+            string base64Data = item.Value.Item2.Split(',')[1];
+            if (string.IsNullOrEmpty(base64Data))
+            {
+                FileErrorMessage(item.Key);
+                continue;
+            }
 
-            content.Add(
-                content: fileContent,
-                name: "Files",
-                fileName: NewFiles.ElementAt(i).Name
-            );
+            try
+            {
+                var imageBytes = Convert.FromBase64String(base64Data);
+                var imageStream = new MemoryStream(imageBytes);
+                imageStream.Position = 0;
+                var fileContent = new StreamContent(imageStream);
+                fileContent.Headers.ContentType = new MediaTypeHeaderValue(item.Value.Item1);
+
+                content.Add(
+            content: fileContent,
+            name: "Files",
+            fileName: item.Key);
+            }
+            catch (FormatException)
+            {
+                FileErrorMessage(item.Key);
+                continue;
+            }
+            catch (Exception)
+            {
+                SnackbarService.Add($"Error converting file to uploadable data: {item.Key}", Severity.Error);
+            }
         }
 
         string rvdParts = "";
@@ -1452,26 +1488,13 @@ else
             pir.Resources.Clear();
     }
 
-    public void removeFiles(IBrowserFile file, int index)
-    {
-        if (MediaUris.Count > 1)
-            MediaUris.RemoveAt(index);
-        else
-            MediaUris.Clear();
-
-        NewFiles.Remove(file);
-        NewFilesStreams.RemoveAt(index);
-    }
-
     private async void UploadFiles(InputFileChangeEventArgs e)
     {
         List<string[]> IgnoredFiles = new List<string[]>();
-        string message;
 
         var files = e.GetMultipleFiles();
         foreach (var file in files)
         {
-            string contentType = "";
             if (!file.ContentType.StartsWith("image/"))
             {
                 if (!file.ContentType.StartsWith("video/"))
@@ -1482,7 +1505,7 @@ else
             }
             //content.Clear();
             //content = await GetDataTableFromExcel(file);
-            if (!NewFiles.Contains(file))
+            if (!MediaUris.Keys.Contains(file.Name) && !pir.Resources.Where(p=>p.Name == file.Name).Any())
             {
                 using (Stream mediaStream = file.OpenReadStream(file.Size))
                 {
@@ -1490,22 +1513,33 @@ else
                     await mediaStream.CopyToAsync(ms);
                     string MediaUri = $"data:{file.ContentType};base64,{Convert.ToBase64String(ms.ToArray())}";
 
-                    MediaUris.Add(MediaUri);
-                    NewFiles.Add(file);
-                    NewFilesStreams.Add(ms);
+                    MediaUris.Add(file.Name, (file.ContentType, MediaUri));
                 }
+            }
+            else
+            {
+                IgnoredFiles.Add(new string[] { file.Name, "Already uploaded" });
+                continue;
             }
         }
         //SetDragClass();
         //ClearDragClass();
         if (IgnoredFiles.Count != 0)
         {
-            string confirmMessage = $"The following files where ignored: ";
+            string confirmMessage = $"<h2>The following files where ignored:</h2><br>";
+            string jump = "<br>";
             foreach (string[] item in IgnoredFiles)
             {
-                confirmMessage += $"\n Name: {item[0]} \n Reason: {item[1]}";
+                confirmMessage += $"<h4>Name: {item[0]}<br>Reason: {item[1]}</h4>{(item[0] != IgnoredFiles.Last()[0] ? jump : string.Empty)}";
             }
-            await JS.InvokeAsync<bool>("confirm", confirmMessage);
+
+            var parameters = new DialogParameters();
+            parameters.Add("ContentText", confirmMessage);
+            parameters.Add("ButtonText", "Ok");
+            parameters.Add("Color", Color.Info);
+
+            var infoDialog = await DialogService.ShowAsync<InformationDialog>("Files information", parameters, options);
+            var infoResult = await infoDialog.Result;
         }
 
         StateHasChanged();
@@ -1749,6 +1783,13 @@ else
         upload = LoadingFlag = false;
         StateHasChanged();
 
+    }
+
+    private void FileErrorMessage(string file)
+    {
+        SnackbarService.Clear();
+        SnackbarService.Configuration.PositionClass = Defaults.Classes.Position.BottomLeft;
+        SnackbarService.Add($"File: {file} has invalid data", Severity.Error);
     }
 
     private void SetDragClass()

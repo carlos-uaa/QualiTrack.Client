@@ -358,7 +358,7 @@
                                     {
                                         @if(MediaUris != null && MediaUris.Count != 0)
                                         {
-                                                <MudListItem Icon="@Icons.Material.Filled.AttachFile" @key=item.Key>
+                                            <MudListItem Icon="@Icons.Material.Filled.AttachFile" @key=item.Key>
                                                 @*@file.Name <code>@file.Size bytes</code>*@
                                                 @if (item.Value.Item1.StartsWith("image/"))
                                                 {
@@ -661,6 +661,7 @@ else
 
     public List<int> OldFilesId { get; set; } = new List<int>();
 
+    //(name, contentType, b64)
     public Dictionary<string, (string, string)> MediaUris = new Dictionary<string, (string, string)>();
 
     public ResourceUri? TicketEvidence = null;
@@ -1424,12 +1425,10 @@ else
     private async void UploadFiles(InputFileChangeEventArgs e)
     {
         List<string[]> IgnoredFiles = new List<string[]>();
-        string message;
 
         var files = e.GetMultipleFiles();
         foreach (var file in files)
         {
-            string contentType = "";
             if (!file.ContentType.StartsWith("image/"))
             {
                 if (!file.ContentType.StartsWith("video/"))
@@ -1461,12 +1460,20 @@ else
         //ClearDragClass();
         if (IgnoredFiles.Count != 0)
         {
-            string confirmMessage = $"<h3>The following files where ignored:</h3><br>";
+            string confirmMessage = $"<h2>The following files where ignored:</h2><br>";
+            string jump = "<br>";
             foreach (string[] item in IgnoredFiles)
             {
-                confirmMessage += $"<h5>\n Name: {item[0]} \n Reason: {item[1]}</h5><br>";
+                confirmMessage += $"<h4>Name: {item[0]}<br>Reason: {item[1]}</h4>{(item[0] != IgnoredFiles.Last()[0] ? jump : string.Empty)}";
             }
-            Snackbar.Add(confirmMessage, Severity.Warning);
+
+            var parameters = new DialogParameters();
+            parameters.Add("ContentText", confirmMessage);
+            parameters.Add("ButtonText", "Ok");
+            parameters.Add("Color", Color.Info);
+
+            var infoDialog = await DialogService.ShowAsync<InformationDialog>("Files information", parameters, options);
+            var infoResult = await infoDialog.Result;
         }
 
         StateHasChanged();

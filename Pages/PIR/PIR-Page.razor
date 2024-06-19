@@ -1086,6 +1086,7 @@ else
 
     private async void SendToRevisionCOMPAS(Models.PIR thePIR)
     {
+        DisabledButton = true;
         DataModels.PIR selectedPIR = await PirService.GetPIRById(thePIR.PIRID);
 
         var validation2 = await NotiService.ValidateEmail(selectedPIR.Staff.Email, selectedPIR.Staff.DisplayName);
@@ -1172,6 +1173,7 @@ else
         }
         //await Close();
         pirToSend = new Models.PIR();
+        DisabledButton = false;
         Close();
         StateHasChanged();
         await LoadData();
