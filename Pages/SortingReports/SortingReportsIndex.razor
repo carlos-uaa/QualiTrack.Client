@@ -19,7 +19,8 @@
 
 @if (dataloaded)
 {
-    <MudTable Items="@sortReports" Dense=true Striped=true SortLabel="Sort By" Filter="new Func<SortReport,bool>(FilterFunc1)" Class="styled-table">
+    <MudTable Dense=true Striped=true SortLabel="Sort By" 
+        ServerData="@(new Func<TableState, Task<TableData<SortReport>>>(LoadReports))" Class="styled-table" @ref=MainTable>
         <ToolBarContent>
             <MudGrid>
                 <MudItem xs="12">
@@ -40,83 +41,78 @@
             </MudGrid>
         </ToolBarContent>
         <HeaderContent>
-            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<SortReport, object>(x=>x?.ControlNumber)"><b style="color: white">Control Number</b></MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<SortReport, object>(x=>x?.Date)" InitialDirection="SortDirection.Descending"><b style="color: white">Date</b></MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<SortReport, object>(x=>x?.SupplierStaffName)"><b style="color: white">Supplier</b></MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<SortReport, object>(x=>x?.PQAStaff)"><b style="color: white">PQA Staff</b></MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortLabel="cn_field" T="SortReport"><b style="color: white">Control Number</b></MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortLabel="sn_field" T="SortReport"><b style="color: white">Date</b></MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortLabel="ps_field" T="SortReport"><b style="color: white">Supplier</b></MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortLabel="dt_field" T="SortReport"><b style="color: white">PQA Staff</b></MudTableSortLabel></MudTh>
             <MudTh><b style="color: white">Sorting Reason</b></MudTh>
             <MudTh><b style="color: white">PIR</b></MudTh>
             <MudTh><b style="color: white">NG Ticket</b></MudTh>
             <MudTh>Actions</MudTh>
         </HeaderContent>
+        <NoRecordsContent>
+            <MudText Typo="Typo.h6">No Sorting Reports Found</MudText>
+        </NoRecordsContent>
+        <LoadingContent>
+            <MudTd><MudSkeleton Width="70%" Animation="Animation.Wave" /></MudTd>
+            <MudTd><MudSkeleton Width="70%" Animation="Animation.Wave" /></MudTd>
+            <MudTd><MudSkeleton Width="70%" Animation="Animation.Wave" /></MudTd>
+            <MudTd><MudSkeleton Width="70%" Animation="Animation.Wave" /></MudTd>
+            <MudTd><MudSkeleton Width="70%" Animation="Animation.Wave" /></MudTd>
+            <MudTd><MudSkeleton Width="70%" Animation="Animation.Wave" /></MudTd>
+            <MudTd><MudSkeleton Width="70%" Animation="Animation.Wave" /></MudTd>
+            <MudTd><MudSkeleton Width="70%" Animation="Animation.Wave" /></MudTd>
+        </LoadingContent>
         <RowTemplate>
-            @if (sortReports == null)
-            {
-                <MudTd><MudSkeleton Width="70%" Animation="Animation.Wave" /></MudTd>
-                <MudTd><MudSkeleton Width="70%" Animation="Animation.Wave" /></MudTd>
-                <MudTd><MudSkeleton Width="70%" Animation="Animation.Wave" /></MudTd>
-                <MudTd><MudSkeleton Width="70%" Animation="Animation.Wave" /></MudTd>
-                <MudTd><MudSkeleton Width="70%" Animation="Animation.Wave" /></MudTd>
-                <MudTd><MudSkeleton Width="70%" Animation="Animation.Wave" /></MudTd>
-                <MudTd><MudSkeleton Width="70%" Animation="Animation.Wave" /></MudTd>
-                <MudTd><MudSkeleton Width="70%" Animation="Animation.Wave" /></MudTd>
-            }
-            else if (sortReports.Count == 0)
-            {
-                <MudText Typo="Typo.h6">No Sorting Reports Found</MudText>
-            }
-            else
-            {
-                <MudTd>@context.ControlNumber</MudTd>
-                <MudTd>@context.Date</MudTd>
-                <MudTd>@context.Supplier.SupplierName</MudTd>
-                <MudTd>@context.PQAStaff.DisplayName</MudTd>
-                <MudTd>
-                    @switch (context.SortingMotive)
+            <MudTd>@context.ControlNumber</MudTd>
+            <MudTd>@context.Date</MudTd>
+            <MudTd>@context.Supplier.SupplierName</MudTd>
+            <MudTd>@context.PQAStaff.DisplayName</MudTd>
+            <MudTd>
+                @switch (context.SortingMotive)
+                {
+                    case 1: <MudText>C-aves</MudText> break;
+                    case 2: <MudText>CAT</MudText> break;
+                    case 3: <MudText>Carry Back</MudText> break;
+                    case 4: <MudText>Incoming</MudText> break;
+                    default: <MudText>Error</MudText> break;
+                }
+            </MudTd>
+            <MudTd>
+                @if (context.PIR != null)
+                {
+                    <MudText>@context.PIR.ControlNumber</MudText>
+                }
+                else
+                {
+                    <MudText>No Relation</MudText>
+                }
+            </MudTd>
+            <MudTd>
+                @if (context.NGTicket != null )
+                {
+                    @if (context.NGTicket.ControlNumber != null)
                     {
-                        case 1: <MudText>C-aves</MudText> break;
-                        case 2: <MudText>CAT</MudText> break;
-                        case 3: <MudText>Carry Back</MudText> break;
-                        case 4: <MudText>Incoming</MudText> break;
-                        default: <MudText>Error</MudText> break;
-                    }
-                </MudTd>
-                <MudTd>
-                    @if (context.PIR != null)
-                    {
-                        <MudText>@context.PIR.ControlNumber</MudText>
+                        <MudText>@context.NGTicket.ControlNumber</MudText>
                     }
                     else
                     {
-                        <MudText>No Relation</MudText>
+                        <MudText>No Control Number</MudText>
                     }
-                </MudTd>
-                <MudTd>
-                    @if (context.NGTicket != null )
-                    {
-                        @if (context.NGTicket.ControlNumber != null)
-                        {
-                            <MudText>@context.NGTicket.ControlNumber</MudText>
-                        }
-                        else
-                        {
-                            <MudText>No Control Number</MudText>
-                        }
-                    }
-                    else
-                    {
-                        <MudText>No Relation</MudText>
-                    }
-                </MudTd>
-                <MudTd>
-                    <MudMenu Size="Size.Small" StartIcon="@Icons.Material.Filled.Construction" Variant="Variant.Outlined" Color="Color.Primary" EndIcon="@Icons.Material.Filled.ExpandMore" Dense=true>
-                        <MudMenuItem Class="mr-2" Icon="@Icons.Material.Filled.Info" IconColor="Color.Default" @onclick=@(() => ReportInfo(context.ReporttID)) @ontouchstart=@(() => ReportInfo(context.ReporttID))>Full Report</MudMenuItem>
-                        <MudMenuItem Class="mr-2" Icon="@Icons.Material.Filled.JoinLeft" IconColor="Color.Tertiary" @onclick=@(() => MakeRelation(context.ReporttID)) @ontouchstart=@(() => MakeRelation(context.ReporttID))>Relate PIR / NG Ticket</MudMenuItem>
-                        <MudMenuItem Class="mr-2" Icon="@Icons.Material.Filled.Edit" IconColor="Color.Info" @onclick=@(() => EditReport(context.ReporttID)) @ontouchstart=@(() => EditReport(context.ReporttID))>Edit</MudMenuItem>
-                        <MudMenuItem Class="mr-2" Icon="@Icons.Material.Filled.Delete" IconColor="Color.Error" @onclick=@(() => LogicDelete(context.ReporttID)) @ontouchstart=@(() => LogicDelete(context.ReporttID))>Delete</MudMenuItem>
-                    </MudMenu>
-                </MudTd>
-             }
+                }
+                else
+                {
+                    <MudText>No Relation</MudText>
+                }
+            </MudTd>
+            <MudTd>
+                <MudMenu Size="Size.Small" StartIcon="@Icons.Material.Filled.Construction" Variant="Variant.Outlined" Color="Color.Primary" EndIcon="@Icons.Material.Filled.ExpandMore" Dense=true>
+                    <MudMenuItem Class="mr-2" Icon="@Icons.Material.Filled.Info" IconColor="Color.Default" @onclick=@(() => ReportInfo(context.ReporttID)) @ontouchstart=@(() => ReportInfo(context.ReporttID))>Full Report</MudMenuItem>
+                    <MudMenuItem Class="mr-2" Icon="@Icons.Material.Filled.JoinLeft" IconColor="Color.Tertiary" @onclick=@(() => MakeRelation(context.ReporttID)) @ontouchstart=@(() => MakeRelation(context.ReporttID))>Relate PIR / NG Ticket</MudMenuItem>
+                    <MudMenuItem Class="mr-2" Icon="@Icons.Material.Filled.Edit" IconColor="Color.Info" @onclick=@(() => EditReport(context.ReporttID)) @ontouchstart=@(() => EditReport(context.ReporttID))>Edit</MudMenuItem>
+                    <MudMenuItem Class="mr-2" Icon="@Icons.Material.Filled.Delete" IconColor="Color.Error" @onclick=@(() => LogicDelete(context.ReporttID)) @ontouchstart=@(() => LogicDelete(context.ReporttID))>Delete</MudMenuItem>
+                </MudMenu>
+            </MudTd>
         </RowTemplate>
         <PagerContent>
             <MudTablePager />
@@ -151,14 +147,14 @@
                 <MudText><b>Select a Ticket for this sorting report</b></MudText>
                 <BlazoredTypeahead SearchMethod="SearchTickets" @bind-Value="@tkt" placeholder="Search: Part / MadeBy" PreventDefault="true">
                     <SelectedTemplate Context="selpir">
-                        @selpir.Part
+                        @selpir.ControlNumber
                         @if (selpir.MadeBy != null)
                         {
                             @($" / {selpir.MadeBy.DisplayName}")
                         }
                     </SelectedTemplate>
                     <ResultTemplate Context="result">
-                        @result.Part
+                        @result.ControlNumber
                         @if (result.MadeBy != null)
                         {
                             @($" / {result.MadeBy.DisplayName}")
@@ -200,6 +196,8 @@ else
 
     public List<SortReport>? sortReports { get; set; } = new List<SortReport>();
 
+    private MudTable<SortReport> MainTable;
+
     private DTOs.NgTktDto tkt = new DTOs.NgTktDto();
 
     private bool dataloaded = false;
@@ -216,7 +214,7 @@ else
         dataloaded = true;
     }
 
-    private async Task loadData() => sortReports = await SortReportService.GetSortReports();
+    private async Task loadData() => Console.WriteLine("Hello");
 
     private bool FilterFunc1(SortReport element) => FilterFunc(element, searchString1);
 
@@ -249,6 +247,25 @@ else
                         if ("Incoming".Contains(searchString, StringComparison.OrdinalIgnoreCase))
                             return true;
         return false;
+    }
+
+    async Task<TableData<SortReport>> LoadReports(TableState state)
+    {
+        if (state.SortDirection == SortDirection.None)
+        {
+            state.SortDirection = SortDirection.Descending;
+            state.SortLabel = null;
+        }
+
+        DTOs.SortReportsDtos.SortReportPaginationDto response = new DTOs.SortReportsDtos.SortReportPaginationDto();
+
+
+        response = await SortReportService.GetSortReports(state.Page + 1, state.PageSize, (int)state.SortDirection, state.SortLabel, searchString1/*, filterDateInit, filterDateFin*/);
+
+        sortReports = response.SortReports;
+        var pps = response.SortReports.ToArray();
+
+        return new TableData<SortReport>() { Items = pps, TotalItems = response.TotalCount };
     }
 
     private async void ReportInfo(int id)
@@ -329,7 +346,7 @@ else
     private async Task<IEnumerable<string>> SearchPIRS(string search)
     {
         Models.Company company = await CompanyService.GetCompanyByName(sortReports.FirstOrDefault(r => r.ReporttID == RelationID).SortingCompany);
-        var pirs = await PirService.GetPIRsToRelate(company.CompanyID, search);
+        var pirs = await PirService.GetPIRsToRelate(company.CompanyID, search, true);
 
         return pirs;
     }

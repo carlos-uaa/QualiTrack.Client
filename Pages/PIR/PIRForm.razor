@@ -354,28 +354,25 @@
                                             <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => {TicketEvidence = null;TicketEvUri = null;})"></MudIconButton>
                                         </MudListItem>
                                     }
-                                    @if (NewFiles != null || NewFiles.Count != 0)
+                                    @foreach (var item in MediaUris)
                                     {
-                                        @foreach (var item in NewFiles.Select((file, index) => new { index, file }))
+                                        @if(MediaUris != null && MediaUris.Count != 0)
                                         {
-                                            @if(MediaUris != null || MediaUris.Count != 0)
-                                            {
-                                                <MudListItem Icon="@Icons.Material.Filled.AttachFile">
-                                                    @*@file.Name <code>@file.Size bytes</code>*@
-                                                    @if (item.file.ContentType.StartsWith("image/") && MediaUris.Count != 0)
-                                                    {
-                                                        <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@MediaUris.ElementAt(item.index)" Elevation="25" Class="rounded-lg" />
-                                                    }
-                                                        else if (item.file.ContentType.StartsWith("video/") && MediaUris.Count != 0)
-                                                    {
-                                                        <video width="400" height="200" controls>
-                                                                <source src="@MediaUris.ElementAt(item.index)">
-                                                                Your browser does not support the video tag.
-                                                        </video>
-                                                    }
-                                                        <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(()=>removeFiles(item.file, item.index))"></MudIconButton>
-                                                </MudListItem>
-                                            }
+                                                <MudListItem Icon="@Icons.Material.Filled.AttachFile" @key=item.Key>
+                                                @*@file.Name <code>@file.Size bytes</code>*@
+                                                @if (item.Value.Item1.StartsWith("image/"))
+                                                {
+                                                    <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@item.Value.Item2" Elevation="25" Class="rounded-lg" />
+                                                }
+                                                else if (item.Value.Item1.StartsWith("video/"))
+                                                {
+                                                    <video width="400" height="200" controls>
+                                                            <source src="@item.Value.Item2">
+                                                            Your browser does not support the video tag.
+                                                    </video>
+                                                }
+                                                    <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(()=>MediaUris.Remove(item.Key))"></MudIconButton>
+                                            </MudListItem>
                                         }
                                     }
                                     </MudList>
@@ -662,12 +659,9 @@ else
     public Models.Supplier contacts { get; set; } = new Models.Supplier();
     public Models.NGTicket Ticket { get; set; } = new Models.NGTicket();
 
-    //List<string> ControlNumber = new List<string> { "x2301-0023", "x2301-0025", "x2301-0027", "x2401-0023" };
-
     public List<int> OldFilesId { get; set; } = new List<int>();
-    public List<IBrowserFile> NewFiles { get; set; } = new List<IBrowserFile>();
-    //public List<MemoryStream> NewFilesStreams { get; set; } = new List<MemoryStream>();
-    public List<string> MediaUris = new List<string>();
+
+    public Dictionary<string, (string, string)> MediaUris = new Dictionary<string, (string, string)>();
 
     public ResourceUri? TicketEvidence = null;
     public string TicketEvUri = null;
@@ -844,7 +838,7 @@ else
 
     private async Task<IEnumerable<string>> SearchPIRS(string search)
     {
-        var pirs = await PirService.GetPIRsCtrl(pir.Company.CompanyID, search);
+        var pirs = await PirService.GetPIRsToRelate(pir.Company.CompanyID, search);
         return pirs;
     }
 
@@ -879,7 +873,7 @@ else
 
         int nulls = 0;
 
-        if (NewFiles.Count <= 0 && TicketEvidence == null)
+        if (MediaUris.Count <= 0 && TicketEvidence == null)
         {
             importantFields["Evidence"] = true;
             nulls++;
@@ -961,12 +955,12 @@ else
 
         using var content = new MultipartFormDataContent();
 
-        for (int i=0; i<NewFiles.Count;i++)
+        foreach (var item in MediaUris)
         {
-            string base64Data = MediaUris[i].Split(',')[1];
+            string base64Data = item.Value.Item2.Split(',')[1];
             if (string.IsNullOrEmpty(base64Data))
             {
-                FileErrorMessage(NewFiles[i].Name);
+                FileErrorMessage(item.Key);
                 continue;
             }
 
@@ -976,21 +970,21 @@ else
                 var imageStream = new MemoryStream(imageBytes);
                 imageStream.Position = 0;
                 var fileContent = new StreamContent(imageStream);
-                fileContent.Headers.ContentType = new MediaTypeHeaderValue(NewFiles[i].ContentType);
+                fileContent.Headers.ContentType = new MediaTypeHeaderValue(item.Value.Item1);
 
                 content.Add(
                     content: fileContent,
                     name: "Files",
-                    fileName: NewFiles[i].Name);
+                    fileName: item.Key);
             }
             catch (FormatException)
             {
-                FileErrorMessage(NewFiles[i].Name);
+                FileErrorMessage(item.Key);
                 continue;
             }
             catch (Exception)
             {
-                Snackbar.Add($"Error converting video to uploadable data: {NewFiles[i].Name}", Severity.Error);
+                Snackbar.Add($"Error converting file to uploadable data: {item.Key}", Severity.Error);
             }
         }
 
@@ -1001,7 +995,7 @@ else
 
             var jsonAtt = Newtonsoft.Json.JsonConvert.SerializeObject(TicketAttachments);
             content.Add(content: new StringContent(jsonAtt), name: "pir.TicketAttachments");
-            
+
             content.Add(content: new StringContent(companyid.ToString()), name: "pir.TicketID");
         }
 
@@ -1024,13 +1018,13 @@ else
             pir.PreviousPIR = null;
         //pir.DefectDescription = "defect";
 
-        
+
 
         //var stringContent = new StringContent(SelectedCompany.CompanyID.ToString());
         content.Add(content: new StringContent(pir.PIRID.ToString()),name: "PIRID");
         content.Add(content: new StringContent(pir.Status.ToString()),name: "pir.Status");
         content.Add(content: new StringContent(pir.Company.CompanyID.ToString()),name: "pir.CompanyID");
-        
+
         if(pir.PreviousPIR != null)
             content.Add(content: new StringContent(pir.PreviousPIR),name: "pir.PreviousPIR");
         content.Add(content: new StringContent(pir.Date.Value.ToString(CultureInfo.InvariantCulture)), name: "pir.Date");
@@ -1040,7 +1034,7 @@ else
         }
         content.Add(content: new StringContent(pir.Model.ModelID.ToString()), name: "pir.ModelID");
         content.Add(content: new StringContent(pir.Staff.UserID.ToString()),name: "pir.StaffUserID");
-        
+
         content.Add(content: new StringContent(pir.CompanyStaff.UserID.ToString()),name: "pir.CompanyStaffUserID");
 
         content.Add(content: new StringContent(pir.Supplier.SupplierID.ToString()),name: "pir.SupplierID");
@@ -1094,7 +1088,7 @@ else
             }
             content.Add(content: new StringContent(pir.Judgement.ToString()), name: "pir.PIR_Status");
         }
-            //pir.ControlNumber = pir.ControlNumber + "-" + consecutive;
+        //pir.ControlNumber = pir.ControlNumber + "-" + consecutive;
 
         content.Add(content: new StringContent(pir.ControlNumber.ToString()),name: "pir.ControlNumber");
         var newPir = await PirService.CreatePIR(content);
@@ -1171,12 +1165,12 @@ else
 
         using var content = new MultipartFormDataContent();
 
-        for (int i = 0; i < NewFiles.Count; i++)
+        foreach (var item in MediaUris)
         {
-            string base64Data = MediaUris[i].Split(',')[1];
+            string base64Data = item.Value.Item2.Split(',')[1];
             if (string.IsNullOrEmpty(base64Data))
             {
-                FileErrorMessage(NewFiles[i].Name);
+                FileErrorMessage(item.Key);
                 continue;
             }
 
@@ -1186,21 +1180,21 @@ else
                 var imageStream = new MemoryStream(imageBytes);
                 imageStream.Position = 0;
                 var fileContent = new StreamContent(imageStream);
-                fileContent.Headers.ContentType = new MediaTypeHeaderValue(NewFiles[i].ContentType);
+                fileContent.Headers.ContentType = new MediaTypeHeaderValue(item.Value.Item1);
 
                 content.Add(
                     content: fileContent,
                     name: "Files",
-                    fileName: NewFiles[i].Name);
+                    fileName: item.Key);
             }
             catch (FormatException)
             {
-                FileErrorMessage(NewFiles[i].Name);
+                FileErrorMessage(item.Key);
                 continue;
             }
             catch (Exception)
             {
-                Snackbar.Add($"Error converting video to uploadable data: {NewFiles[i].Name}", Severity.Error);
+                Snackbar.Add($"Error converting file to uploadable data: {item.Key}", Severity.Error);
             }
         }
 
@@ -1426,21 +1420,6 @@ else
         defectRequired = true;
         selectDefect = true;
     }
-    //public void setCompany()
-    //{
-    //    pir.Company = companies.Where(m => m.CompanyID == companyid).FirstOrDefault();
-    //    selectedCompany = true;
-    //}
-
-    public void removeFiles(IBrowserFile file, int index)
-    {
-        if (MediaUris.Count > 1)
-            MediaUris.RemoveAt(index);
-        else
-            MediaUris.Clear();
-
-        NewFiles.Remove(file);
-    }
 
     private async void UploadFiles(InputFileChangeEventArgs e)
     {
@@ -1461,7 +1440,7 @@ else
             }
             //content.Clear();
             //content = await GetDataTableFromExcel(file);
-            if (!NewFiles.Where(n=>n.Name == file.Name).Any())
+            if (!MediaUris.Keys.Contains(file.Name))
             {
                 using (Stream mediaStream = file.OpenReadStream(file.Size))
                 {
@@ -1469,21 +1448,25 @@ else
                     await mediaStream.CopyToAsync(ms);
                     string MediaUri = $"data:{file.ContentType};base64,{Convert.ToBase64String(ms.ToArray())}";
 
-                    MediaUris.Add(MediaUri);
-                    NewFiles.Add(file);
+                    MediaUris.Add(file.Name, (file.ContentType, MediaUri));
                 }
+            }
+            else
+            {
+                IgnoredFiles.Add(new string[] { file.Name, "Already uploaded" });
+                continue;
             }
         }
         //SetDragClass();
         //ClearDragClass();
         if (IgnoredFiles.Count != 0)
         {
-            string confirmMessage = $"The following files where ignored: ";
+            string confirmMessage = $"<h3>The following files where ignored:</h3><br>";
             foreach (string[] item in IgnoredFiles)
             {
-                confirmMessage += $"\n Name: {item[0]} \n Reason: {item[1]}";
+                confirmMessage += $"<h5>\n Name: {item[0]} \n Reason: {item[1]}</h5><br>";
             }
-            await JS.InvokeAsync<bool>("confirm", confirmMessage);
+            Snackbar.Add(confirmMessage, Severity.Warning);
         }
 
         StateHasChanged();

@@ -1036,7 +1036,7 @@ else
 
     private async Task<IEnumerable<string>> SearchPIRS(string search)
     {
-        var pirs = await PirService.GetPIRsCtrl(this.pir.Company.CompanyID, search);
+        var pirs = await PirService.GetPIRsToRelate(this.pir.Company.CompanyID, search);
         return pirs;
     }
 

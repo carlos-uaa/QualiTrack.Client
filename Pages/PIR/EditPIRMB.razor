@@ -964,7 +964,7 @@ else
 
     private async Task<IEnumerable<string>> SearchPIRS(string search)
     {
-        var pirs = await PirService.GetPIRsCtrl(pir.Company.CompanyID, search);
+        var pirs = await PirService.GetPIRsToRelate(pir.Company.CompanyID, search);
         return pirs;
     }
 
