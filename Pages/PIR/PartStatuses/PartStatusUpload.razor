@@ -88,9 +88,9 @@
                                                 @item.file.name
                                             </MudButton>
                                         </MudItem>
-                                        <MudItem xs="1" Class="mt-2" Style="text-align:end !important">
+                                        @*<MudItem xs="1" Class="mt-2" Style="text-align:end !important">
                                             <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" @onclick="(() => removeFiles(item.file, item.index))"></MudIconButton>
-                                        </MudItem>
+                                        </MudItem>*@
                                     }
                                 </MudGrid>
 
@@ -138,18 +138,18 @@
     private bool upload = true;
     private bool LoadingFlag;
 
-    private void OnInputFileChanged(InputFileChangeEventArgs e)
+    private async Task OnInputFileChanged(InputFileChangeEventArgs e)
     {
         if(!(fileNames.Count + e.FileCount > maxAllowedFiles))
         {
             foreach (var file in e.GetMultipleFiles(5))
             {
-                using (Stream mediaStream = file.OpenReadStream(file.Size))
-                {
-                    MemoryStream ms = new();
-                    mediaStream.CopyTo(ms);
-                    NewFilesStreams.Add(ms);
-                }
+                //using (Stream mediaStream = file.OpenReadStream(file.Size))
+                //{
+                //    MemoryStream ms = new();
+                //    mediaStream.CopyTo(ms);
+                //    NewFilesStreams.Add(ms);
+                //}
                 fileNames2.Add(file);
                 fileNames.Add(new FileToDisplay() { name = file.Name, ftype = file.ContentType });
             }
@@ -195,18 +195,19 @@
 
         foreach (var file in fileNames2)
         {
-            for (int i = 0; i < fileNames2.Count; i++)
-            {
-                NewFilesStreams.ElementAt(i).Position = 0;
-                var fileContent = new StreamContent(NewFilesStreams.ElementAt(i));
-                fileContent.Headers.ContentType = new MediaTypeHeaderValue(fileNames2.ElementAt(i).ContentType);
+            //for (int i = 0; i < fileNames2.Count; i++)
+            //{
+                //NewFilesStreams.ElementAt(i).Position = 0;
+                //var fileContent = new StreamContent(NewFilesStreams.ElementAt(i));
+                var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
+                fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
 
                 content.Add(
                     content: fileContent,
                     name: "Files",
-                    fileName: fileNames2.ElementAt(i).Name
+                    fileName: file.Name
                 );
-            }
+            //}
         }
 
         content.Add(content: new StringContent(PrtSts.StatusID.ToString()), name: "StatusId");

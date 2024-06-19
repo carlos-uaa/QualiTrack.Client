@@ -16,86 +16,75 @@
 
 @if(dataloaded)
 {
-    @if (Users == null)
-    {
-        <MudProgressCircular Indeterminate="true"></MudProgressCircular>
-    }
-    else if (Users.Count == 0)
-    {
-        <span><b>Nothing to show</b></span>
-    }
-    else
-    {
-        <br />
-        <br />
-        <MudTable Items="@Users" Dense=true Striped=true SortLabel="Sort By" Filter="new Func<Models.Users,bool>(FilterFunc1)" Class="styled-table">
-            <ToolBarContent>
-                <MudItem xs="2">
-                    <MudSelect T="string" Label="User types" Variant="Variant.Outlined" Margin="Margin.Dense" FullWidth=false AdornmentIcon="@Icons.Material.Filled.Groups" AdornmentColor="Color.Info" Placeholder="Select a User Type" Class="mt-3 ml-6" AnchorOrigin="Origin.BottomCenter"
-                    @bind-Value="searchString1">
-                        <MudSelectItem Value="@empty">All</MudSelectItem>
-                        <MudSelectItem Value=@noUT>No UserType</MudSelectItem>
-                        @foreach (var type in Types)
+    <MudTable Items="@Users" Dense=true Striped=true SortLabel="Sort By" Filter="new Func<Models.Users,bool>(FilterFunc1)" Class="styled-table">
+        <ToolBarContent>
+            <MudItem xs="2">
+                <MudSelect T="string" Label="User types" Variant="Variant.Outlined" Margin="Margin.Dense" FullWidth=false
+                    AdornmentIcon="@Icons.Material.Filled.Groups" AdornmentColor="Color.Info" Placeholder="Select a User Type" Class="mt-3 ml-6"
+                            AnchorOrigin="Origin.BottomCenter" @bind-Value="userTypeFilter" SelectedValuesChanged="FilterByType">
+
+                    <MudSelectItem Value="@empty">All</MudSelectItem>
+                    <MudSelectItem Value=@noUT>No UserType</MudSelectItem>
+                    @foreach (var type in Types)
+                    {
+                        if (type.IsActive)
                         {
-                            if (type.IsActive)
-                            {
-                                <MudSelectItem Value="type.Description">@type.Description</MudSelectItem>
-                            }
+                            <MudSelectItem Value="type.Description">@type.Description</MudSelectItem>
                         }
-                    </MudSelect>
-                </MudItem>
-                <MudSpacer />
-                <MudToggleIconButton Class="mt-3" @bind-Toggled=@searchbar Icon="@Icons.Material.Filled.Search" Color="@Color.Default"
-                                        ToggledIcon="@Icons.Material.Filled.Search" ToggledColor="@Color.Info" />
-                @if (searchbar)
-                {
-                    <MudTextField @bind-Value="searchString1" Placeholder="Search" Adornment="Adornment.Start"></MudTextField>
-                }
-                <MudSpacer />
-                @if(Logged.UserType.UserTypesPermits.Update)
-                {
-                    <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.AccountTree" IconColor="Color.Primary" Href="/Users/Organigram">Organizational Chart</MudButton>
-                }
-                @if (Logged.UserType.UsersPermits.Create)
-                {
-                    <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.FileUpload" IconColor="Color.Primary" @onclick="(()=> OpenFileDialog())">Upload file</MudButton>
-                }
-            </ToolBarContent>
-            <HeaderContent>
-                <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Users, object>(x=>x?.UserPrincipalName)"><b style="color: white">Principal Name</b></MudTableSortLabel></MudTh>
-                <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Users, object>(x=>x?.DisplayName)"><b style="color: white">Display Name</b></MudTableSortLabel></MudTh>
-                <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Users, object>(x=>x?.Email)"><b style="color: white">E-Mail</b></MudTableSortLabel></MudTh>
-                <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Users, object>(x=>x?.PhoneNumber)"><b style="color: white">Phone</b></MudTableSortLabel></MudTh>
-                <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Users, object>(x=>x?.JobTitle)"><b style="color: white">Job Title</b></MudTableSortLabel></MudTh>
-                <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Users, object>(x=>x?.UserType is not null ? x?.UserType.Description : noUT)"><b style="color: white">User Type</b></MudTableSortLabel></MudTh>
-                <MudTh></MudTh>
-            </HeaderContent>
-            <RowTemplate>
-                <MudTd scope="row">@context.UserPrincipalName</MudTd>
-                <MudTd>@context.DisplayName</MudTd>
-                <MudTd>@context.Email</MudTd>
-                <MudTd>@context.PhoneNumber</MudTd>
-                <MudTd>@context.JobTitle</MudTd>
-                <MudTd>
-                    @(context.UserType is not null ? context.UserType.Description : noUT)
-                </MudTd>
-                <MudTd>
-                    @if (perms.Update)
-                    {
-                        <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
                     }
-                    @if (perms.Deactivate)
-                    {
-                        <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() =>
-                                DeleteModel(context))"></MudIconButton>
-                    }
-                </MudTd>
-            </RowTemplate>
-            <PagerContent>
-                <MudTablePager />
-            </PagerContent>
-        </MudTable>
-    }
+                </MudSelect>
+            </MudItem>
+            <MudSpacer />
+            <MudToggleIconButton Class="mt-3" @bind-Toggled=@searchbar Icon="@Icons.Material.Filled.Search" Color="@Color.Default"
+                                    ToggledIcon="@Icons.Material.Filled.Search" ToggledColor="@Color.Info" />
+            @if (searchbar)
+            {
+                <MudTextField @bind-Value="searchString1" Placeholder="Search" Adornment="Adornment.Start"></MudTextField>
+            }
+            <MudSpacer />
+            @if(Logged.UserType.UserTypesPermits.Update)
+            {
+                <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.AccountTree" IconColor="Color.Primary" Href="/Users/Organigram">Organizational Chart</MudButton>
+            }
+            @if (Logged.UserType.UsersPermits.Create)
+            {
+                <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.FileUpload" IconColor="Color.Primary" @onclick="(()=> OpenFileDialog())">Upload file</MudButton>
+            }
+        </ToolBarContent>
+        <HeaderContent>
+            <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Users, object>(x=>x?.UserPrincipalName)"><b style="color: white">Principal Name</b></MudTableSortLabel></MudTh>
+            <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Users, object>(x=>x?.DisplayName)"><b style="color: white">Display Name</b></MudTableSortLabel></MudTh>
+            <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Users, object>(x=>x?.Email)"><b style="color: white">E-Mail</b></MudTableSortLabel></MudTh>
+            <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Users, object>(x=>x?.PhoneNumber)"><b style="color: white">Phone</b></MudTableSortLabel></MudTh>
+            <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Users, object>(x=>x?.JobTitle)"><b style="color: white">Job Title</b></MudTableSortLabel></MudTh>
+            <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Users, object>(x=>x?.UserType is not null ? x?.UserType.Description : noUT)"><b style="color: white">User Type</b></MudTableSortLabel></MudTh>
+            <MudTh></MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd scope="row">@context.UserPrincipalName</MudTd>
+            <MudTd>@context.DisplayName</MudTd>
+            <MudTd>@context.Email</MudTd>
+            <MudTd>@context.PhoneNumber</MudTd>
+            <MudTd>@context.JobTitle</MudTd>
+            <MudTd>
+                @(context.UserType is not null ? context.UserType.Description : noUT)
+            </MudTd>
+            <MudTd>
+                @if (perms.Update)
+                {
+                    <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
+                }
+                @if (perms.Deactivate)
+                {
+                    <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() =>
+                            DeleteModel(context))"></MudIconButton>
+                }
+            </MudTd>
+        </RowTemplate>
+        <PagerContent>
+            <MudTablePager />
+        </PagerContent>
+    </MudTable>
     @if (perms.Create)
     {
         <MudButton @onclick="OpenCreateDialog" Variant="Variant.Filled" Class="mt-2 mr-2" StartIcon="@Icons.Material.Filled.Add" Color="Color.Tertiary">New User</MudButton>
@@ -114,6 +103,7 @@ else
     private UserForm CreateModal { get; set; }
     private UserForm UpdateModal { get; set; }
     public List<Models.Users> Users { get; set; }
+    public List<Models.Users> UsersAux { get; set; }
     public List<Models.UserType> Types { get; set; }
     public Models.Users ToUpdateUser { get; set; } = new Models.Users();
 
@@ -125,7 +115,8 @@ else
     private const string empty = "";
     private const string noUT = "No User Type Assigned";
     private string searchString1 = "";
-    private string usertype;
+    private string userTypeFilter = "";
+    private string usertype = "";
     private bool dataloaded = false;
     private bool searchbar = false;
 
@@ -160,7 +151,8 @@ else
     public async Task searchReset() => searchString1 = "";
     async Task LoadUserResources()
     {
-        Users = await UserService.GetUsers();
+        UsersAux = await UserService.GetUsers();
+        Users = UsersAux;
         Types = await UserService.GetUserTypes();
     }
 
@@ -216,7 +208,7 @@ else
 
         if (!result.Canceled)
         {
-            ConfirmDelete(toDelete);
+            await ConfirmDelete(toDelete);
         }
     }
 
@@ -264,5 +256,16 @@ else
     public void ChangeString(string value)
     {
         searchString1 = value;
+    }
+
+    private void FilterByType()
+    {
+        if (userTypeFilter == null || userTypeFilter == "")
+        {
+            Users = UsersAux;
+            return;
+        }
+
+        Users = UsersAux.Where(u => SolveType(u.UserType) == userTypeFilter).ToList();
     }
 }
