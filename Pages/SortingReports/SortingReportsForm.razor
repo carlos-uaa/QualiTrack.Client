@@ -14,6 +14,7 @@
 @inject INotificationService NotiService
 @inject ISnackbar SnackbarService
 @inject IDialogService DialogService
+@inject ILoadingDialogService LoadingDialogService
 
 <PageTitle>Digital PIR | SR Form</PageTitle>
 <MudBreadcrumbs Items="_links">
@@ -162,61 +163,6 @@
                         }
                     </style>
                     <thead>
-                        @*<tr>
-                            <th rowspan="2">
-                                <MudText Align=Align.Center Class="mt-4"><b>Part Number</b></MudText>
-                            </th>
-                            <th rowspan="2">
-                                <MudText Align=Align.Center Class="mt-4"><b>Part Name</b></MudText>
-                            </th>
-                            <th rowspan="2">
-                                <MudText Align=Align.Center Class="mt-4"><b>Material Receipt Schedule</b></MudText>
-                            </th>
-                            <th rowspan="2">
-                                <MudText Align=Align.Center Class="mt-4"><b>Inspection Begining</b></MudText>
-                            </th>
-                            <th rowspan="2">
-                                <MudText Align=Align.Center Class="mt-4"><b>Inspection Ending</b></MudText>
-                            </th>
-                            <th rowspan="2">
-                                <MudText Align=Align.Center Class="mt-4"><b>Material Delivery Schedule</b></MudText>
-                            </th>
-                            <th colspan="6">
-                                <MudText Align=Align.Center Class="mt-4"><b>Parts Quantity</b></MudText>
-                            </th>
-                            <th rowspan="2">
-                                <MudText Align=Align.Center Class="mt-4"><b>Defect Detected</b></MudText>
-                            </th>
-                            <th rowspan="2">
-                                <MudText Align=Align.Center Class="mt-4"><b>RAN</b></MudText>
-                            </th>
-                            <th rowspan="2">
-                                <MudText Align=Align.Center Class="mt-4"><b>Inspector</b></MudText>
-                            </th>
-                            <th rowspan="2">
-                                <MudText Align=Align.Center Class="mt-4"><b>Actions</b></MudText>
-                            </th>
-                        </tr>
-                        <tr>
-                            <th>
-                                <MudText Align=Align.Center Class="mt-4"><b>Received</b></MudText>
-                            </th>
-                            <th>
-                                <MudText Align=Align.Center Class="mt-4"><b>Sorted</b></MudText>
-                            </th>
-                            <th>
-                                <MudText Align=Align.Center Class="mt-4"><b>Ok</b></MudText>
-                            </th>
-                            <th>
-                                <MudText Align=Align.Center Class="mt-4"><b>Reworked</b></MudText>
-                            </th>
-                            <th>
-                                <MudText Align=Align.Center Class="mt-4"><b>Rejected</b></MudText>
-                            </th>
-                            <th>
-                                <MudText Align=Align.Center Class="mt-4"><b>Accepted</b></MudText>
-                            </th>
-                        </tr>*@
                         <tr>
                             <th>
                                 <MudText Align=Align.Center Class="mt-4" Color="Color.Inherit"><b>Part Number</b></MudText>
@@ -246,57 +192,6 @@
                         {
                             @foreach (var entry in sortReport.ReportEntries)
                             {
-                                @*<tr>
-                                    <td>
-                                        <MudText>@entry.PartNumber</MudText>
-                                    </td>
-                                    <td>
-                                        <MudText>@entry.PartName</MudText>
-                                    </td>
-                                    <td>
-                                        <MudText>@entry.DateRecived.Value.ToString("dd/MM/yyyy")</MudText>
-                                    </td>
-                                    <td>
-                                        <MudText>@entry.InspectionBegining.Value.ToString("dd/MM/yyyy")</MudText>
-                                    </td>
-                                    <td>
-                                        <MudText>@entry.InspectionEnding.Value.ToString("dd/MM/yyyy")</MudText>
-                                    </td>
-                                    <td>
-                                        <MudText>@entry.DateDeliverd.Value.ToString("dd/MM/yyyy")</MudText>
-                                    </td>
-                                    <td style="align-content: center;">
-                                        <MudText>@entry.PendingMat</MudText>
-                                    </td>
-                                    <td style="align-content: center;">
-                                        <MudText>@entry.InspectedMaterial</MudText>
-                                    </td>
-                                    <td style="align-content: center;">
-                                        <MudText>@entry.MaterialOk</MudText>
-                                    </td>
-                                    <td style="align-content: center;">
-                                        <MudText>@entry.MaterialRW</MudText>
-                                    </td>
-                                    <td style="align-content: center;">
-                                        <MudText>@entry.MaterialNG</MudText>
-                                    </td>
-                                    <td style="align-content: center;">
-                                        <MudText>@entry.TotalOk</MudText>
-                                    </td>
-                                    <td>
-                                        <MudText>@entry.PartDefect</MudText>
-                                    </td>
-                                    <td>
-                                        <MudText>@entry.RAN</MudText>
-                                    </td>
-                                    <td>
-                                        <MudText>@entry.Inspector</MudText>
-                                    </td>
-                                    <td>
-                                        <MudIconButton Color="Color.Info" Icon="@Icons.Material.Filled.Edit" OnClick="@(() => EditEntry(entry.Id))" />
-                                        <MudIconButton Color="Color.Error" Icon="@Icons.Material.Filled.Delete" OnClick="@(() => RemoveEntry(entry.Id))" />
-                                    </td>
-                                </tr>*@
                                 <tr @onclick="@(() => ShowEntryDetails(entry.Id))" class="rowtr">
                                     <td style="width: 15%">
                                         <MudGrid>
@@ -415,31 +310,6 @@
                                 </td>
                             </tr>
                         }
-                        @*<tr>
-                            <td colspan="4" style=" background-color: #f0f0f0;"></td>
-                            <td colspan="2" style="align-content: center; background: #045c72; color: white !important">
-                                <MudText Align=Align.Center Typo=Typo.h6 Class="mt-4"><b>Total</b></MudText>
-                            </td>
-                            <td style="align-content: center; background: #045c72; color: white !important">
-                                <MudText Align=Align.Center Class="mt-4">@totalEntries.PendingMat</MudText>
-                            </td>
-                            <td style="align-content: center; background: #045c72; color: white !important">
-                                <MudText Align=Align.Center Class="mt-4">@totalEntries.InspectedMaterial</MudText>
-                            </td>
-                            <td style="align-content: center; background: #045c72; color: white !important">
-                                <MudText Align=Align.Center Class="mt-4">@totalEntries.MaterialOk</MudText>
-                            </td>
-                            <td style="align-content: center; background: #045c72; color: white !important">
-                                <MudText Align=Align.Center Class="mt-4">@totalEntries.MaterialRW</MudText>
-                            </td>
-                            <td style="align-content: center; background: #045c72; color: white !important">
-                                <MudText Align=Align.Center Class="mt-4">@totalEntries.MaterialNG</MudText>
-                            </td>
-                            <td style="align-content: center; background: #045c72; color: white !important">
-                                <MudText Align=Align.Center Class="mt-4">@totalEntries.TotalOk</MudText>
-                            </td>
-                            <td colspan="3" style=" background-color: #f0f0f0;"></td>
-                        </tr>*@
                         <tr>
                             <td style="background: #045c72; color: white !important"></td>
                             <td style="background: #045c72; color: white !important">
@@ -494,7 +364,6 @@
             </MudItem>
             <MudItem xs="12">
                 <MudButton Class="mt-2 mr-1 ml-2" OnClick=confirmCreate Variant=Variant.Filled Color="Color.Success"><MudText>Create</MudText></MudButton>
-                @*<MudButton Class="mt-2 mr-1 ml-1" Variant=Variant.Filled Color="Color.Info"><MudText>Save Draft</MudText></MudButton>*@
                 <MudButton Class="mt-2 mr-1 ml-1" Href="Sorting-Reports-Index" Variant=Variant.Outlined Color="Color.Error"><MudText>Cancel</MudText></MudButton>
             </MudItem>
         }
@@ -607,9 +476,6 @@
                             <th rowspan="2">
                                 <MudSkeleton Width="70%" Animation="Animation.Wave" />
                             </th>
-                            @*<th rowspan="2">
-                    <MudText Align=Align.Center Class="mt-4" Color="Color.Info"><b>Inspection Area</b></MudText>
-                    </th>*@
                             <th rowspan="2">
                                 <MudSkeleton Width="70%" Animation="Animation.Wave" />
                             </th>
@@ -685,17 +551,11 @@
                             <td>
                                 <MudSkeleton Width="70%" Animation="Animation.Wave" />
                             </td>
-                            @*<td>
-                                <MudSkeleton Width="70%" Animation="Animation.Wave" />
-                            </td>*@
                             <td>
                                 <MudSkeleton Width="70%" Animation="Animation.Wave" />
                             </td>
                         </tr>
                         <tr>
-                            @*<td colspan="4" @onclick="newEntry" @onmouseover="MouseOver" @onmouseout="MouseOut" style="@(isHovered ? " background-color: #f0f0f0; cursor: pointer" : string.Empty)">
-                    <MudText Align=Align.Center Class="mt-4" Color="Color.Success"><b>Add New Entry</b></MudText>
-                    </td>*@
                             <td colspan="5" style=" background-color: #f0f0f0;"></td>
                             <td colspan="2">
                                 <MudSkeleton Width="70%" Animation="Animation.Wave" />
@@ -779,19 +639,12 @@
                             <td colspan ="3"><MudText Color="Color.Info"><b>Inspection Begining:</b></MudText></td>
                             <td colspan="3"><MudText Color="Color.Info"><b>Inspection Ending:</b></MudText></td>
                             <td colspan="3"><MudText Color="Color.Info"><b>Material Delivery:</b></MudText></td>
-                            @*<td colspan="2"><MudText Align=Align.Center Color="Color.Info"><b>New / Rep:</b></MudText></td>*@
                         </tr>
                         <tr>
                             <td colspan="3"><MudDatePicker Color="Color.Info" @bind-Date="reportEntry.DateRecived" /></td>
                             <td colspan="3"><MudDatePicker Color="Color.Tertiary" @bind-Date="reportEntry.InspectionBegining" /></td>
                             <td colspan="3"><MudDatePicker Color="Color.Warning" @bind-Date="reportEntry.InspectionEnding" /></td>
                             <td colspan="3"><MudDatePicker Color="Color.Secondary" @bind-Date="reportEntry.DateDeliverd" /></td>
-                            @*<td colspan="2" style="justify-content: center; align-items: center;">
-                                <MudRadioGroup Style="justify-content: center; align-items: center;" T="bool" @bind-SelectedOption="@reportEntry.Repetition">
-                                    <MudRadio Option="false" Color="Color.Info" UnCheckedColor="Color.Default" Dense="true">New</MudRadio>
-                                    <MudRadio Option="true" Color="Color.Info" UnCheckedColor="Color.Default" Dense="true">Repetition</MudRadio>
-                                </MudRadioGroup>
-                            </td>*@
                         </tr>
                         <tr>
                             <td colspan="12"><MudText Align=Align.Center Color="Color.Info"><b>Material Quantity</b></MudText></td>
@@ -806,7 +659,7 @@
 
                         </tr>
                         <tr>
-                            <td colspan="2"><MudNumericField Value="reportEntry.PendingMat" Variant="Variant.Text" Min="0" ValueChanged="EventCallback.Factory.Create<decimal>(this, PendingMaterialChanged)" /></td>
+                            <td colspan="2"><MudNumericField Value="reportEntry.PendingMat" Error=ReceivedError Variant="Variant.Text" Min="0" ValueChanged="EventCallback.Factory.Create<decimal>(this, PendingMaterialChanged)" /></td>
                             <td colspan="2"><MudNumericField Value="reportEntry.InspectedMaterial" Error=InspectedMaterialError Variant="Variant.Text" ValueChanged="EventCallback.Factory.Create<decimal>(this, TotalInspectedChanged)"/></td>
                             <td colspan="2"><MudNumericField Value="reportEntry.MaterialOk" Variant="Variant.Text" Min="0" ValueChanged="EventCallback.Factory.Create<decimal>(this, MaterialOkChanged)" /></td>
                             <td colspan="2"><MudNumericField Value="reportEntry.MaterialRW" Variant="Variant.Text" Min="0" ValueChanged="EventCallback.Factory.Create<decimal>(this, MaterialRWChanged)" /></td>
@@ -822,7 +675,6 @@
                                 </MudGrid>
                             </td>
                             <td colspan="4"><MudText Color="Color.Info"><b>RAN</b></MudText></td>
-                            @*<td colspan="2"><MudText Color="Color.Info"><b>Inspection Area</b></MudText></td>*@
                             <td colspan="4"><MudText Color="Color.Info"><b>Inspector</b></MudText></td>
                         </tr>
                         <tr>
@@ -837,16 +689,6 @@
                                 </MudSelect>
                             </td>
                             <td colspan="4"><MudTextField @bind-Value="reportEntry.RAN" Error=RanError For="@(() => reportEntry.RAN)" Immediate="true" Validation="ValidateNotEmpty" /></td>
-                            @*<td colspan="2">
-                                <MudSelect T="int" @bind-Value=areaId Dense=true AdornmentIcon="@Icons.Material.Filled.ArrowDropDown" AdornmentColor="Color.Info" SelectedValuesChanged="setArea"
-                                        Error=AreaError Immediate="true" Label="Supplier Name" Validation="ValidateSelection">
-                                    <MudSelectItem Disabled=true Value="0">Select...</MudSelectItem>
-                                    @foreach (var area in areas)
-                                    {
-                                        <MudSelectItem Value=area.AreaID>@area.Description</MudSelectItem>
-                                    }
-                                </MudSelect>
-                            </td>*@
                             <td colspan="4"><MudTextField @bind-Value="reportEntry.Inspector" Error=InspectorError For="@(() => reportEntry.Inspector)" Immediate="true" Validation="ValidateNotEmpty" /></td>
                         </tr>
                     </tbody>
@@ -925,7 +767,7 @@ else
         users = await UserService.GetUsers();
         companies = await CompanyService.GetCompanies();
         areas = await AreaService.GetAreas();
-        defects = await DefectsService.GetDefects();
+        await getDefects();
         groups = await GroupsService.GetGroups();
 
         sortReport.ControlNumber = "";
@@ -936,6 +778,11 @@ else
             @<h3><b>First: Select a company to Start the Form</b></h3>,
             Severity.Info
         );
+    }
+
+    private async Task getDefects()
+    {
+        defects = await DefectsService.GetDefects();
     }
 
     private bool isHovered = false;
@@ -1038,6 +885,15 @@ else
 
     void Close()
     {
+        PartError = false;
+        DefectError = false;
+        RanError = false;
+        AreaError = false;
+        InspectorError = false;
+        InspectedMaterialError = false;
+        NGMaterialError = false;
+        ReceivedError = false;
+
         visibleForAdd = false;
         reportEntry = new ReportEntry();
         part = new Models.PartMaster();
@@ -1083,7 +939,7 @@ else
 
         if (!result.Canceled)
         {
-            addEntry(reportEntry);
+            await addEntry(reportEntry);
         }
     }
 
@@ -1094,51 +950,52 @@ else
     private bool InspectorError = false;
     private bool InspectedMaterialError = false;
     private bool NGMaterialError = false;
+    private bool ReceivedError = false;
 
     private bool FullValidation(ReportEntry reportEntry)
     {
         int errors = 0;
-        if (part == null)
+        if (part.PartNumber == null)
         {
             PartError = true;
             errors++;
-            SnackbarService.Add("The part selection is empty, verify the information and try again", Severity.Error);
+            SnackbarService.Add("The part selection is empty, verify the information and try again", Severity.Warning);
         }
         if (reportEntry.PartDefect == null || reportEntry.PartDefect == string.Empty)
         {
             DefectError = true;
             errors++;
-            SnackbarService.Add("The part defect field is empty, verify the information and try again", Severity.Error);
+            SnackbarService.Add("The part defect field is empty, verify the information and try again", Severity.Warning);
         }
         if (reportEntry.RAN == null || reportEntry.RAN == string.Empty)
         {
             RanError = true;
             errors++;
-            SnackbarService.Add("The RAN field is empty, verify the information and try again", Severity.Error);
+            SnackbarService.Add("The RAN field is empty, verify the information and try again", Severity.Warning);
         }
-        //if (reportEntry.AreaDetected == null)
-        //{
-        //    AreaError = true;
-        //    errors++;
-        //    SnackbarService.Add("The Area field has a wrong selection, verify the information and try again", Severity.Error);
-        //}
         if (reportEntry.Inspector == null || reportEntry.Inspector == string.Empty)
         {
             InspectorError = true;
             errors++;
-            SnackbarService.Add("The Inspector field is empty, verify the information and try again", Severity.Error);
+            SnackbarService.Add("The Inspector field is empty, verify the information and try again", Severity.Warning);
         }
         if (reportEntry.InspectedMaterial != (reportEntry.MaterialOk + reportEntry.MaterialNG + reportEntry.MaterialRW))
         {
             InspectedMaterialError = true;
             errors++;
-            SnackbarService.Add("The Total inspected material doesn't match with the quantities added, verify the information and try again", Severity.Error);
+            SnackbarService.Add("The Total inspected material doesn't match with the quantities added, verify the information and try again", Severity.Warning);
         }
         if (reportEntry.MaterialNG < 0)
         {
             NGMaterialError = true;
             errors++;
-            SnackbarService.Add("The Rejected quantity can't be negative, verify the information and try again", Severity.Error);
+            SnackbarService.Add("The Rejected quantity can't be negative, verify the information and try again", Severity.Warning);
+        }
+        if(reportEntry.PendingMat < reportEntry.InspectedMaterial)
+        {
+            ReceivedError = true;
+            errors++;
+            SnackbarService.Add("The Received quantity can't be less than the Sorted quantity, verify the information and try again", Severity.Warning);
         }
         if(errors == 0)
         {
@@ -1148,6 +1005,7 @@ else
             AreaError = false;
             InspectorError = false;
             InspectedMaterialError = false;
+            ReceivedError = false;
             return true;
         }
         else
@@ -1189,7 +1047,6 @@ else
                 TotalOk = reportEntry.TotalOk,
                 PartDefect = reportEntry.PartDefect,
                 RAN = reportEntry.RAN,
-                //AreaDetected = reportEntry.AreaDetected,
                 Inspector = reportEntry.Inspector
             };
             if (sortReport.ReportEntries.Count == 0)
@@ -1283,13 +1140,16 @@ else
         DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
         var dialog = DialogService.Show<DefectsCategory.DefectsForm>("Create a Defect Category", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
+
+        if (!result.Cancelled)
+        {
+            await getDefects();
+            RelateDefect(defects.LastOrDefault());
+        }
     }
 
     private void RelateDefect(Models.DefectsCategory defect)
     {
-        defects.Add(defect);
-        StateHasChanged();
-
         reportEntry.PartDefect = defect.Description;
         DefectError = false;
         defectId = defect.DefectID;
@@ -1310,7 +1170,7 @@ else
 
         if (!result.Canceled)
         {
-            CreateSortReport();
+            await CreateSortReport();
         }
     }
 
@@ -1365,64 +1225,76 @@ else
     {
         if (await validateReport())
         {
-            var validation2 = await NotiService.ValidateEmail(sortReport.PQAStaff.Email, sortReport.PQAStaff.DisplayName);
-
-            if (!validation2.Item1)
+            try
             {
-                string usermessage = string.Empty;
-                usermessage += $"<b style=\"color:rgba(255,152,0,1);\">The PQA Staff {sortReport.PQAStaff.DisplayName} does not have a valid email</b><br/>";
-                usermessage += "Do you wish to continue...<br/><h5>Or contact the user directly or an admin</h5>";
-                var parameters = new DialogParameters();
-                parameters.Add("message", usermessage);
-                DialogOptions closeOnEscapeKey = new DialogOptions()
-                    { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, DisableBackdropClick = true, CloseButton = true };
+                await LoadingDialogService.Show("Creating report...");
 
-                var dialog = DialogService.Show<ConfirmationDialog>($"Warning", parameters, closeOnEscapeKey);
-                var dialogresult = await dialog.Result;
+                var validation2 = await NotiService.ValidateEmail(sortReport.PQAStaff.Email, sortReport.PQAStaff.DisplayName);
 
-                if (dialogresult.Canceled || !dialogresult.Data.Equals(true))
+                if (!validation2.Item1)
                 {
-                    return;
+                    string usermessage = string.Empty;
+                    usermessage += $"<b style=\"color:rgba(255,152,0,1);\">The PQA Staff {sortReport.PQAStaff.DisplayName} does not have a valid email</b><br/>";
+                    usermessage += "Do you wish to continue...<br/><h5>Or contact the user directly or an admin</h5>";
+                    var parameters = new DialogParameters();
+                    parameters.Add("message", usermessage);
+                    DialogOptions closeOnEscapeKey = new DialogOptions()
+                        { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, DisableBackdropClick = true, CloseButton = true };
+
+                    var dialog = DialogService.Show<ConfirmationDialog>($"Warning", parameters, closeOnEscapeKey);
+                    var dialogresult = await dialog.Result;
+
+                    if (dialogresult.Canceled || !dialogresult.Data.Equals(true))
+                    {
+                        return;
+                    }
+                }
+
+                int resultID = await SortReportService.CreateSortReport(sortReport);
+                if (resultID == 404 || resultID == -1)
+                {
+                    SnackbarService.Add("The creation failed, please try again later and contact your supervisor", Severity.Error);
+                }
+                else
+                {
+                    SortReport report = new SortReport();
+                    report = await SortReportService.GetSortReportByID(resultID);
+                    SnackbarService.Add($"The Report was created with Control Number {report.ControlNumber}", Severity.Success);
+                    await LoadingDialogService.Hide();
+
+
+                    Notification noti = new Notification();
+
+                    noti.MadeBy = loged.DisplayName;
+                    noti.IsAccepted = false;
+                    noti.EntryDate = report.Date;
+                    noti.StaffId = report.PQAStaff.UserID;
+                    noti.TargetRelation = report.ReporttID;
+                    noti.NotificationType = "SortReportCreated";
+
+                    await LoadingDialogService.Show("Notifying...");
+                    switch (await NotiService.CreateNotification(noti))
+                    {
+                        case 1:
+                            SnackbarService.Add("The PQA Staff was notified", Severity.Info);
+                            break;
+                        case 503:
+                            SnackbarService.Add("Could not notify trough email", Severity.Error);
+                            break;
+                        case 418:
+                            SnackbarService.Add("PQA does not have a valid email contact", Severity.Warning);
+                            break;
+                        default:
+                            SnackbarService.Add("Some went wrong creating the Notification ", Severity.Error);
+                            break;
+                    }
                 }
             }
-
-            int resultID = await SortReportService.CreateSortReport(sortReport);
-            if(resultID == 404 || resultID == -1)
+            finally
             {
-                SnackbarService.Add("The creation failed, please try again later and contact your supervisor", Severity.Error);
+                await LoadingDialogService.Hide();
             }
-            else
-            {
-                SortReport report = new SortReport();
-                report = await SortReportService.GetSortReportByID(resultID);
-                SnackbarService.Add($"The Report was created with Control Number {report.ControlNumber}", Severity.Success);
-
-                Notification noti = new Notification();
-
-                noti.MadeBy = loged.DisplayName;
-                noti.IsAccepted = false;
-                noti.EntryDate = report.Date;
-                noti.StaffId = report.PQAStaff.UserID;
-                noti.TargetRelation = report.ReporttID;
-                noti.NotificationType = "SortReportCreated";
-
-                switch (await NotiService.CreateNotification(noti))
-                {
-                    case 1:
-                        SnackbarService.Add("The PQA Staff was notified", Severity.Info);
-                        break;
-                    case 503:
-                        SnackbarService.Add("Could not notify trough email", Severity.Error);
-                        break;
-                    case 418:
-                        SnackbarService.Add("PQA does not have a valid email contact", Severity.Warning);
-                        break;
-                    default:
-                        SnackbarService.Add("Some went wrong creating the Notification ", Severity.Error);
-                        break;
-                }
-                NavManager.NavigateTo("Sorting-Reports-Index");
-            }
+            NavManager.NavigateTo("Sorting-Reports-Index");
         }
     }
 
