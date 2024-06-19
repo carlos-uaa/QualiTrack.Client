@@ -7,6 +7,7 @@
 @inject IPartsService PartService
 @inject IModelsService ModelService
 @inject IDialogService DialogService
+@inject ILoadingDialogService LoadingDialogService
 @inject ISnackbar Snackbar
 @inject NavigationManager NavManager
 
@@ -41,10 +42,10 @@
         </ToolBarContent>
         <HeaderContent>
             <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<SortReport, object>(x=>x?.ControlNumber)"><b style="color: white">Control Number</b></MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<SortReport, object>(x=>x?.Date)" InitialDirection="SortDirection.Descending"><b style="color: white">Date</b></MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<SortReport, object>(x=>x?.SupplierStaffName)"><b style="color: white">Supplier</b></MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<SortReport, object>(x=>x?.PQAStaff)"><b style="color: white">PQA Staff</b></MudTableSortLabel></MudTh>
-            <MudTh><b style="color: white">Sorting Reason</b></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<SortReport, object>(x=>x?.Date)"><b style="color: white">Date</b></MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<SortReport, object>(x=>x?.Supplier.SupplierName)"><b style="color: white">Supplier</b></MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<SortReport, object>(x=>x?.PQAStaff.DisplayName)"><b style="color: white">PQA Staff</b></MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<SortReport, object>(x=>x?.SortingMotive)"><b style="color: white">Sorting Reason</b></MudTableSortLabel></MudTh>
             <MudTh><b style="color: white">PIR</b></MudTh>
             <MudTh><b style="color: white">NG Ticket</b></MudTh>
             <MudTh>Actions</MudTh>
@@ -358,8 +359,32 @@ else
 
     private async Task Relate()
     {
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure you want to relate with the target??");
+        parameters.Add("ButtonText", "Yes");
+        parameters.Add("Color", Color.Info);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Relate Sorting Report", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            try
+            {
+                await LoadingDialogService.Show("Relating report...");
+                await FinishRelation();
+            }
+            finally
+            {
+                await LoadingDialogService.Hide();
+            }
+        }
+    }
+
+    private async Task FinishRelation()
+    {
         relateDisabled = true;
-        if(typo == 2)
+        if (typo == 2)
         {
             if (tkt.Part == null)
             {
@@ -393,7 +418,7 @@ else
                 StateHasChanged();
             }
         }
-        else if(typo == 1)
+        else if (typo == 1)
         {
             if (ctrlNumber == "" || ctrlNumber == null)
             {
