@@ -87,7 +87,7 @@
     {
         try
         {
-            await LoadingDialogService.Show("Uploading File");
+            await LoadingDialogService.Show("Uploading File...");
 
             await Task.Run(async () =>
             {
@@ -143,11 +143,11 @@
             else
             {
                 message = "File structure does not match, it should be like: ";
-                message += $"<br/> Supplier Code on the 1st column" +
-                            "<br/> Supplier Name on the 2nd column" +
-                            "<br/> Country Code on the 3rd column" +
-                            "<br/> Contacts Description on the 4th column" +
-                            "<br/> and up to 5 users after these reserved columns";
+                message += $"<br/> &nbsp;&nbsp;&nbsp;&nbsp;-<b>Supplier Code</b> on the 1st column" +
+                            "<br/> &nbsp;&nbsp;&nbsp;&nbsp;-<b>Supplier Name</b> on the 2nd column" +
+                            "<br/> &nbsp;&nbsp;&nbsp;&nbsp;-<b>Country Code</b> on the 3rd column" +
+                            "<br/> &nbsp;&nbsp;&nbsp;&nbsp;-<b>Contacts Description</b> on the 4th column" +
+                            "<br/> &nbsp;&nbsp;&nbsp;&nbsp;-And up to 5 users after these reserved columns";
                 IgnoredFile = new string[] { file.Name, message };
             }
         }

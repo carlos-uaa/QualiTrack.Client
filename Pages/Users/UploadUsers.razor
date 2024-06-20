@@ -91,19 +91,29 @@
         List<string[]> IgnoredFiles = new List<string[]>();
         DialogParameters parameters;
 
-        if (!await GetDataTableFromExcel(Files))
+        try
         {
-            message = "File structure does not match: ";
-            foreach (string flag in flags)
+            await LoadingDialogService.Show("Verifying file...");
+
+
+            if (!await GetDataTableFromExcel(Files))
             {
-                message += $"<br/>&nbsp;&nbsp;&nbsp;&nbsp;- <b>{flag}</b> column missing";
+                message = "File structure does not match: ";
+                foreach (string flag in flags)
+                {
+                    message += $"<br/>&nbsp;&nbsp;&nbsp;&nbsp;- <b>{flag}</b> column missing";
+                }
+                IgnoredFiles.Add(new string[] { Files.Name, message });
             }
-            IgnoredFiles.Add(new string[] { Files.Name, message });
+        }
+        finally
+        {
+            await LoadingDialogService.Hide();
         }
 
         if (IgnoredFiles.Count != 0)
         {
-            string confirmMessage = $"<b>The following files where ignored:</b> ";
+            string confirmMessage = $"<b>The following files were ignored:</b> ";
             foreach (string[] item in IgnoredFiles)
             {
                 confirmMessage += $"<br/> <b>Name:</b> {item[0]} <br/> <b>Reason:</b> {item[1]}";
@@ -127,11 +137,11 @@
 
 
         parameters = new DialogParameters();
-        parameters.Add("ContentText", "You want to save the changes in User?");
+        parameters.Add("ContentText", "You want to save the users in the file?");
         parameters.Add("ButtonText", "Yes");
         parameters.Add("Color", Color.Info);
 
-        var dialog = await DialogService.ShowAsync<Confirmation>("Save changes in user", parameters, options);
+        var dialog = await DialogService.ShowAsync<Confirmation>("Save Users in file", parameters, options);
         var result = await dialog.Result;
 
         if (!result.Canceled)
@@ -146,7 +156,7 @@
     {
         try
         {
-            await LoadDialogService.Show("Uploading the Users in file");
+            await LoadDialogService.Show("Uploading the Users in file...");
 
             using var content = new MultipartFormDataContent();
 
@@ -236,6 +246,7 @@
 
             ClearDragClass();
             await Task.Delay(100);
+            DisabledButton = false;
         }
         finally
         {

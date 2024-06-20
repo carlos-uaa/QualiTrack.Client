@@ -31,7 +31,7 @@ h1:focus {
     content: "An error has occurred."
 }
 
-.loader {
+.loader-init {
     width: 40px;
     aspect-ratio: 1;
     position: relative;
@@ -39,15 +39,15 @@ h1:focus {
     top: 46vh;
 }
 
-.text {
+.text-init {
     position: relative;
     margin: auto;
     top: 50vh;
     left: 48vw;
 }
 
-.loader:before,
-.loader:after {
+.loader-init:before,
+.loader-init:after {
     content: "";
     position: absolute;
     top: 0;
@@ -59,7 +59,7 @@ h1:focus {
     animation: l1-1 2s infinite, l1-2 .5s infinite;
 }
 
-.loader:after {
+.loader-init:after {
     background: #00a344;
     animation-delay: -1s,0s;
 }
