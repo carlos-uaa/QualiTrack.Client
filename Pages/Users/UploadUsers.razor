@@ -1,4 +1,6 @@
-﻿@inject IFileService FilesServices
+﻿@using ClosedXML.Excel;
+@inject ILoadingDialogService LoadingDialogService
+@inject IFileService FilesServices
 @inject ISnackbar Snackbar
 @inject IDialogService DialogService
 @inject ILoadingDialogService LoadDialogService
@@ -85,8 +87,46 @@
         }
 
         DisabledButton = true;
+        string message;
+        List<string[]> IgnoredFiles = new List<string[]>();
+        DialogParameters parameters;
 
-        var parameters = new DialogParameters();
+        if (!await GetDataTableFromExcel(Files))
+        {
+            message = "File structure does not match: ";
+            foreach (string flag in flags)
+            {
+                message += $"<br/>&nbsp;&nbsp;&nbsp;&nbsp;- <b>{flag}</b> column missing";
+            }
+            IgnoredFiles.Add(new string[] { Files.Name, message });
+        }
+
+        if (IgnoredFiles.Count != 0)
+        {
+            string confirmMessage = $"<b>The following files where ignored:</b> ";
+            foreach (string[] item in IgnoredFiles)
+            {
+                confirmMessage += $"<br/> <b>Name:</b> {item[0]} <br/> <b>Reason:</b> {item[1]}";
+            }
+
+            parameters = new DialogParameters();
+            parameters.Add("ContentText", confirmMessage);
+            parameters.Add("ButtonText", "Ok");
+            parameters.Add("Color", Color.Info);
+
+            await LoadingDialogService.Hide();
+
+            var dialogFile = await DialogService.ShowAsync<InformationDialog>("Files ignored", parameters, options);
+            var resultFile = await dialogFile.Result;
+
+            if (!resultFile.Canceled)
+                await Clear();
+
+            return;
+        }
+
+
+        parameters = new DialogParameters();
         parameters.Add("ContentText", "You want to save the changes in User?");
         parameters.Add("ButtonText", "Yes");
         parameters.Add("Color", Color.Info);
@@ -214,5 +254,57 @@
     }
 
     void Cancel() => MudDialog.Cancel();
+
+    private List<string> flags = new List<string>();
+
+    public async Task<bool> GetDataTableFromExcel(IBrowserFile file)
+    {
+        using (Stream memStream = new MemoryStream())
+        {
+            await file.OpenReadStream(file.Size).CopyToAsync(memStream);
+            using (XLWorkbook workBook = new XLWorkbook(memStream))
+            {
+                //Read the first Sheet from Excel file.
+                IXLWorksheet workSheet = workBook.Worksheet(1);
+
+                GenerateFlags();
+
+                var firstRow = workSheet.FirstRow();
+                
+                foreach (IXLCell cell in firstRow.Cells())
+                {
+
+                    string lower = cell.Value.ToString().ToLower().Replace('\"'.ToString(), string.Empty);
+
+                    if (flags.Contains(lower))
+                    {
+                        flags.Remove(lower);
+                    }
+
+                }
+
+                if (flags.Count == 0)
+                {
+                    return true;
+                }
+
+                return false;
+
+            }
+        }
+
+    }
+
+    private void GenerateFlags()
+    {
+        flags.Clear();
+
+        flags.Add("user principal name");
+        flags.Add("display name");
+        flags.Add("job title");
+        flags.Add("email");
+        flags.Add("phone number");
+        flags.Add("role");
+    }
 }
 
