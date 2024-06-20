@@ -1,7 +1,10 @@
 ﻿using DigitalPIR.Client.DataModels;
+using DigitalPIR.Client.DTOs.NotificationsDtos;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using DocumentFormat.OpenXml.Spreadsheet;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Routing;
+using MudBlazor;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
@@ -10,13 +13,15 @@ namespace DigitalPIR.Client.Services.NotificationsService
 {
     public class NotificationService : INotificationService
     {
-
         private readonly HttpClient _http;
         private readonly JsonSerializerOptions _options;
+        private readonly ISnackbar snackbar;
 
-        public NotificationService(HttpClient http)
+        public NotificationService(HttpClient http, ISnackbar snackbar)
         {
             _http = http;
+            this.snackbar = snackbar;
+            snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
             _options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
         }
         public async Task<int> CreateNotification(Notification notification)
@@ -137,10 +142,27 @@ namespace DigitalPIR.Client.Services.NotificationsService
             return notification;
         }
 
-        public async Task<int> CheckLimitDates()
+        public async Task CheckLimitDates()
         {
-            return await _http.GetFromJsonAsync<int>($"Notifications/LimitsPIR");
+            var response = await _http.GetAsync($"Notifications/LimitsPIR");
+            var content = await response.Content.ReadAsStringAsync();
+            var responseObject = JsonSerializer.Deserialize<NotifOverdueDto>(content);
 
+            switch ((int)response.StatusCode)
+            {
+                case 204:
+                    return;
+                case 200:
+                    snackbar.Add("Overdue PIR's notified", Severity.Success);
+                    break;
+                case 206:
+                    snackbar.Add("<h3>Overdue PIR's email errors</h3><br><h5>Some emails have not been sent</h5>", Severity.Warning);
+                    break;
+                default:
+                    snackbar.Add("<h3>Overdue PIR's where not notified</h3><br><h5>check console for errors</h5>", Severity.Error);
+                    Console.WriteLine(responseObject?.message);
+                    break;
+            }
         }
 
         public async Task<int> ValidateMany(int? position = null, int? type = null)

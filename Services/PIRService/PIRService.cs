@@ -119,14 +119,9 @@ namespace DigitalPIR.Client.Services.PIRService
             return await _http.GetFromJsonAsync<PirPaginationDto>($"PIRs?page={page}&&entries={size}&&StsFilter={StsFilter}&&sortO={sortOrder}&&sortL={sortLabel}&&FollowSts={FollowSts}&&filter={filter}&&start={start}&&end={end}");
         }
 
-        public async Task<List<string>> GetPIRsCtrl(int cpId, string? filter = null)
+        public async Task<List<string>> GetPIRsToRelate(int cpId, string? filter = null, bool includeTicket = false)
         {
-            return await _http.GetFromJsonAsync<List<string>>($"PIRs/CTRLNMBRs/{cpId}?filter={filter}");
-        }
-
-        public async Task<List<string>> GetPIRsToRelate(int cpId, string? filter = null)
-        {
-            return await _http.GetFromJsonAsync<List<string>>($"PIRs/ControlNumbers/{cpId}?filter={filter}");
+            return await _http.GetFromJsonAsync<List<string>>($"PIRs/ControlNumbers/{cpId}?filter={filter}&&includeTicket={includeTicket}");
         }
 
         public async Task<PirPaginationDto> GetPIRsByUser(int id, int page, int size, int StsFilter, int? sortOrder, string? sortLabel, int? FollowSts = null, string? filter = null, DateTime? start = null, DateTime? end = null)

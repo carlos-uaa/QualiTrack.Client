@@ -137,7 +137,7 @@
                                                 }
                                                 else if (NewEvidence.ContentType.StartsWith("video/"))
                                                 {
-                                                    <video width="400" height="200" controls>
+                                                    <video width="400" height="200" controls @key="NewEvidence.Name">
                                                         <source src="@EvidenceUri">
                                                         Your browser does not support the video tag.
                                                     </video>
@@ -629,21 +629,26 @@
 
         var file = e.File;
 
-        string contentType = "";
+        if(NewEvidence != null && (NewEvidence.Name == file.Name))
+        {
+            IgnoredFiles = new string[] { file.Name, "File already uploaded" };
+            await ShowDialog(IgnoredFiles);
+        }
+
         if (!file.ContentType.StartsWith("image/"))
         {
             if (!file.ContentType.StartsWith("video/"))
             {
                 IgnoredFiles = new string[] { file.Name, "Wrong Type" };
-                string confirmMessage = $"The file was ignored: ";
-                confirmMessage += $"\n Name: {IgnoredFiles[0]} \n Reason: {IgnoredFiles[1]}";
-
-                await JS.InvokeAsync<bool>("confirm", confirmMessage);
+                await ShowDialog(IgnoredFiles);
 
                 return;
             }
         }
 
+        EvidenceUri = null;
+        NewEvidence = null;
+        await InvokeAsync(StateHasChanged);
 
         NewEvidence = file;
         //content.Clear();
@@ -664,7 +669,21 @@
         //SetDragClass();
         //ClearDragClass();
 
-        StateHasChanged();
+        InvokeAsync(StateHasChanged);
+    }
+
+    async Task ShowDialog(string[] IgnoredFiles)
+    {
+        string confirmMessage = $"<h2>The following files where ignored:</h2><br>";
+        confirmMessage += $"<h4>Name: {IgnoredFiles[0]}<br>Reason: {IgnoredFiles[1]}</h4>";
+
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", confirmMessage);
+        parameters.Add("ButtonText", "Ok");
+        parameters.Add("Color", Color.Info);
+
+        var infoDialog = await DialogService.ShowAsync<InformationDialog>("Files information", parameters, options);
+        var infoResult = await infoDialog.Result;
     }
 
     private static string DefaultDragClass = "relative rounded-lg border-2 border-dashed pa-4 mt-4 mud-width-full mud-height-full z-10";
