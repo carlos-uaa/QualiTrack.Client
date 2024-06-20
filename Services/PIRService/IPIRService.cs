@@ -5,8 +5,7 @@ namespace DigitalPIR.Client.Services.PIRService
     public interface IPIRService
     {
         Task<PirPaginationDto> GetPIRs(int page, int size, int StsFilter, int? sortOrder, string? sortLabel, int? FollowSts = null, string? filter = null, DateTime? start = null, DateTime? end = null);
-        Task<List<string>> GetPIRsCtrl(int cpId, string? filter = null);
-        Task<List<string>> GetPIRsToRelate(int cpId, string? filter = null);
+        Task<List<string>> GetPIRsToRelate(int cpId, string? filter = null, bool includeTicket = false);
         Task<int> GetTimeStatus(int pirId);
         Task<PirPaginationDto> GetPIRsByUser(int id, int page, int size, int StsFilter, int? sortOrder, string? sortLabel, int? FollowSts = null, string? filter = null, DateTime? start = null, DateTime? end = null);
         Task<PirPaginationDto> GetInactivePIRs(int page, int size, int StsFilter, int? sortOrder, string? sortLabel, string? filter = null, DateTime? start = null, DateTime? end = null);

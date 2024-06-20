@@ -1,5 +1,7 @@
 ﻿using DigitalPIR.Client.Data_Models;
 using DigitalPIR.Client.DataModels;
+using DigitalPIR.Client.DTOs;
+using DigitalPIR.Client.DTOs.SortReportsDtos;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using DocumentFormat.OpenXml.Office2016.Excel;
 using Microsoft.JSInterop;
@@ -72,9 +74,9 @@ namespace DigitalPIR.Client.Services.SortReportsService
             return await _http.GetFromJsonAsync<SortReport>($"SortingReports/{id}");
         }
 
-        public async Task<List<SortReport>> GetSortReports()
+        public async Task<SortReportPaginationDto> GetSortReports(int page, int size, int? sortOrder, string? sortLabel, string? filter = null, DateTime? start = null, DateTime? end = null)
         {
-            return await _http.GetFromJsonAsync<List<SortReport>>("SortingReports");
+            return await _http.GetFromJsonAsync<SortReportPaginationDto>($"SortingReports?page={page}&&size={size}&&sortO={sortOrder}&&sortL={sortLabel}&&filter={filter}&&start={start}&&end={end}");
         }
 
         public async Task<bool> DeleteSortReport(int id)
