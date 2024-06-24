@@ -5,6 +5,7 @@
 @inject IFileService FilesServices
 @inject ISnackbar Snackbar
 @inject IDialogService DialogService
+@inject ILoadingDialogService LoadingDialogService
 @inject INotificationService NotiService
 @inject IJSRuntime JS
 
@@ -583,7 +584,7 @@
 
         if (!result.Canceled)
         {
-            Draft();
+            await Draft();
         }
     }
 
@@ -598,7 +599,7 @@
 
         if (!result.Canceled)
         {
-            Save();
+            await Save();
         }
     }
 
@@ -726,20 +727,29 @@
 
     private async void RemoveFile(int fileUploadId)
     {
-        var response = await TicketService.DeleteFile(Ticket.TicketID, fileUploadId);
-        if (response)
+        try
         {
-            Snackbar.Clear();
-            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-            Snackbar.Add($"File removed", Severity.Info);
-            Ticket.Attachments.RemoveAll(p => p.FileUploadId == fileUploadId);
-            StateHasChanged();
+            await LoadingDialogService.Show("Removing file...");
+
+            var response = await TicketService.DeleteFile(Ticket.TicketID, fileUploadId);
+            if (response)
+            {
+                Snackbar.Clear();
+                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+                Snackbar.Add($"File removed", Severity.Success);
+                Ticket.Attachments.RemoveAll(p => p.FileUploadId == fileUploadId);
+                StateHasChanged();
+            }
+            else
+            {
+                Snackbar.Clear();
+                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+                Snackbar.Add($"Failed to remove the file", Severity.Error);
+            }
         }
-        else
+        finally
         {
-            Snackbar.Clear();
-            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-            Snackbar.Add($"Failed to remove the file", Severity.Error);
+            await LoadingDialogService.Hide();
         }
     }
 
@@ -857,351 +867,372 @@
 
     private async Task Draft()
     {
-        DisabledButton = DisabledDraft = true;
-        //Upload the files here
-        Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-        //call function upload files
-
-        using var content = new MultipartFormDataContent();
-
-        if (string.IsNullOrEmpty(Ticket.Part))
+        try
         {
-            Snackbar.Configuration.MaxDisplayedSnackbars = 10;
-            Snackbar.Add($"You need to at least select a Part", Severity.Warning);
-            DisabledButton = DisabledDraft = false;
-            return;
-        }
+            await LoadingDialogService.Show("Saving Draft...");
+            DisabledButton = DisabledDraft = true;
+            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
 
-        if(NewEvidence != null)
-        {
-            var st = NewEvidence.OpenReadStream(NewEvidence.Size);
-            var EvidContent = new StreamContent(st);
-            EvidContent.Headers.ContentType = new MediaTypeHeaderValue(NewEvidence.ContentType);
+            using var content = new MultipartFormDataContent();
 
-            content.Add(
-                content: EvidContent,
-                name: "Evidence",
-                fileName: NewEvidence.Name
-            );
-        }
-
-        if(oldEvidence){
-            content.Add(content: new StringContent(oldEvidence.ToString()), name: "RemEvid");
-        }
-
-        if(fileName2 != null)
-        {
-            var _4MContent = new StreamContent(fileName2.OpenReadStream(fileName2.Size));
-            _4MContent.Headers.ContentType = new MediaTypeHeaderValue(fileName2.ContentType);
-
-            content.Add(
-                content: _4MContent,
-                name: "File4M",
-                fileName: fileName2.Name
-            );
-        }
-
-        if(old4M){
-            content.Add(content: new StringContent(old4M.ToString()), name: "RemF4M");
-        }
-
-        if(fileNames2.Count > 0){
-            for (int i = 0; i < fileNames2.Count; i++)
+            if (string.IsNullOrEmpty(Ticket.Part))
             {
-                NewFilesStreams.ElementAt(i).Position = 0;
-                var fileContent = new StreamContent(NewFilesStreams.ElementAt(i));
-                fileContent.Headers.ContentType = new MediaTypeHeaderValue(fileNames2.ElementAt(i).ContentType);
+                Snackbar.Configuration.MaxDisplayedSnackbars = 10;
+                Snackbar.Add($"You need to at least select a Part", Severity.Warning);
+                DisabledButton = DisabledDraft = false;
+                await LoadingDialogService.Hide();
+                return;
+            }
+
+            if (NewEvidence != null)
+            {
+                var st = NewEvidence.OpenReadStream(NewEvidence.Size);
+                var EvidContent = new StreamContent(st);
+                EvidContent.Headers.ContentType = new MediaTypeHeaderValue(NewEvidence.ContentType);
 
                 content.Add(
-                    content: fileContent,
-                    name: "Attachments",
-                    fileName: fileNames2.ElementAt(i).Name
+                    content: EvidContent,
+                    name: "Evidence",
+                    fileName: NewEvidence.Name
                 );
             }
-        }
 
-        content.Add(content: new StringContent(UserID.ToString()), name: "MadeBy");
-        content.Add(content: new StringContent(Ticket.Part), name: "Part");
-        content.Add(content: new StringContent(Ticket.ControlNumber), name: "ControlNumber");
-        content.Add(content: new StringContent(Ticket.Model), name: "Model");
-
-        if (Ticket.Staff != null)
-            content.Add(content: new StringContent(Ticket.Staff.UserID.ToString()), name: "Staff");
-        if (Ticket.Lider != null)
-            content.Add(content: new StringContent(Ticket.Lider.UserID.ToString()), name: "Lider");
-
-        if(Ticket.To != null)
-            foreach (var item in Ticket.To)
+            if (oldEvidence)
             {
-                content.Add(content: new StringContent(item.UserID.ToString()), name: "To");
+                content.Add(content: new StringContent(oldEvidence.ToString()), name: "RemEvid");
             }
 
+            if (fileName2 != null)
+            {
+                var _4MContent = new StreamContent(fileName2.OpenReadStream(fileName2.Size));
+                _4MContent.Headers.ContentType = new MediaTypeHeaderValue(fileName2.ContentType);
 
-        content.Add(content: new StringContent(0.ToString()), name: "Status");
-        content.Add(content: new StringContent(0.ToString()), name: "Judgement");
+                content.Add(
+                    content: _4MContent,
+                    name: "File4M",
+                    fileName: fileName2.Name
+                );
+            }
 
-        content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "JudgeDate");
+            if (old4M)
+            {
+                content.Add(content: new StringContent(old4M.ToString()), name: "RemF4M");
+            }
 
-        bool result;
+            if (fileNames2.Count > 0)
+            {
+                for (int i = 0; i < fileNames2.Count; i++)
+                {
+                    NewFilesStreams.ElementAt(i).Position = 0;
+                    var fileContent = new StreamContent(NewFilesStreams.ElementAt(i));
+                    fileContent.Headers.ContentType = new MediaTypeHeaderValue(fileNames2.ElementAt(i).ContentType);
 
-        if (!UpdateFlag)
-        {
-            result = await TicketService.CreateTicket(content);
+                    content.Add(
+                        content: fileContent,
+                        name: "Attachments",
+                        fileName: fileNames2.ElementAt(i).Name
+                    );
+                }
+            }
+
+            content.Add(content: new StringContent(UserID.ToString()), name: "MadeBy");
+            content.Add(content: new StringContent(Ticket.Part), name: "Part");
+            content.Add(content: new StringContent(Ticket.ControlNumber), name: "ControlNumber");
+            content.Add(content: new StringContent(Ticket.Model), name: "Model");
+
+            if (Ticket.Staff != null)
+                content.Add(content: new StringContent(Ticket.Staff.UserID.ToString()), name: "Staff");
+            if (Ticket.Lider != null)
+                content.Add(content: new StringContent(Ticket.Lider.UserID.ToString()), name: "Lider");
+
+            if (Ticket.To != null)
+                foreach (var item in Ticket.To)
+                {
+                    content.Add(content: new StringContent(item.UserID.ToString()), name: "To");
+                }
+
+
+            content.Add(content: new StringContent(0.ToString()), name: "Status");
+            content.Add(content: new StringContent(0.ToString()), name: "Judgement");
+
+            content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "JudgeDate");
+
+            bool result;
+
+            if (!UpdateFlag)
+            {
+                result = await TicketService.CreateTicket(content);
+            }
+            else
+            {
+                content.Add(content: new StringContent(TickID.ToString()), name: "TicketID");
+                result = await TicketService.UpdateTicket(content);
+            }
+
+            if (result)
+            {
+                Snackbar.Configuration.MaxDisplayedSnackbars = 10;
+                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+                Snackbar.Add($"NG Ticket Saved Successfully", Severity.Success);
+            }
+            else
+            {
+                Snackbar.Clear();
+                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+                Snackbar.Add($"Failed to save NGTicket", Severity.Error);
+            }
+
+            fileNames.Clear();
+            fileNames2.Clear();
+            NewFilesStreams.Clear();
+            StateHasChanged();
+
+            DisabledButton = DisabledDraft = false;
+
+            MudDialog.Close();
+
+            upload = true;
         }
-        else
+        finally
         {
-            content.Add(content: new StringContent(TickID.ToString()), name: "TicketID");
-            result = await TicketService.UpdateTicket(content);
+            await LoadingDialogService.Hide();
         }
-
-        if (result)
-        {
-            Snackbar.Configuration.MaxDisplayedSnackbars = 10;
-            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-            Snackbar.Add($"NG Ticket Saved Successfully", Severity.Info);
-        }
-        else
-        {
-            Snackbar.Clear();
-            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-            Snackbar.Add($"Failed to save NGTicket", Severity.Error);
-        }
-
-        fileNames.Clear();
-        fileNames2.Clear();
-        NewFilesStreams.Clear();
-        StateHasChanged();
-
-        DisabledButton = DisabledDraft = false;
-
-        MudDialog.Close();
-
-        upload = true;
-
     }
 
     private async Task Save()
     {
-        DisabledButton = DisabledFinish = true;
-        //Upload the files here
-        Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-        //call function upload files
-
-        using var content = new MultipartFormDataContent();
-
-        if(NewEvidence == null && Ticket.Evidence == null)
+        try
         {
-            Snackbar.Configuration.MaxDisplayedSnackbars = 10;
-            Snackbar.Add($"You need to upload a photographic evidence", Severity.Warning);
-            DisabledButton = DisabledFinish = false;
-            return;
-        }
+            await LoadingDialogService.Show("Creating NG Ticket...");
 
-        if (NewEvidence != null)
-        {
-            var EvidContent = new StreamContent(NewEvidence.OpenReadStream(NewEvidence.Size));
-            EvidContent.Headers.ContentType = new MediaTypeHeaderValue(NewEvidence.ContentType);
+            DisabledButton = DisabledFinish = true;
+            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
 
-            content.Add(
-                content: EvidContent,
-                name: "Evidence",
-                fileName: NewEvidence.Name
-            );
-        }
+            using var content = new MultipartFormDataContent();
 
-        if (oldEvidence)
-        {
-            content.Add(content: new StringContent(oldEvidence.ToString()), name: "RemEvid");
-        }
-
-        if(fileName2 == null && Ticket.File4M == null)
-        {
-            Snackbar.Configuration.MaxDisplayedSnackbars = 10;
-            Snackbar.Add($"You need to upload a 4M file", Severity.Warning);
-            DisabledButton = DisabledFinish = false;
-            return;
-        }
-
-        if (old4M)
-        {
-            content.Add(content: new StringContent(old4M.ToString()), name: "RemF4M");
-        }
-
-        if (fileName2 != null)
-        {
-            var _4MContent = new StreamContent(fileName2.OpenReadStream(fileName2.Size));
-            _4MContent.Headers.ContentType = new MediaTypeHeaderValue(fileName2.ContentType);
-
-            content.Add(
-                content: _4MContent,
-                name: "File4M",
-                fileName: fileName2.Name
-            );
-        }
-
-        if (fileNames2.Count > 0)
-        {
-            for (int i = 0; i < fileNames2.Count; i++)
+            if (NewEvidence == null && Ticket.Evidence == null)
             {
-                NewFilesStreams.ElementAt(i).Position = 0;
-                var fileContent = new StreamContent(NewFilesStreams.ElementAt(i));
-                fileContent.Headers.ContentType = new MediaTypeHeaderValue(fileNames2.ElementAt(i).ContentType);
-
-                content.Add(
-                    content: fileContent,
-                    name: "Attachments",
-                    fileName: fileNames2.ElementAt(i).Name
-                );
-            }
-        }
-
-        content.Add(content: new StringContent(UserID.ToString()), name: "MadeBy");
-
-        if(string.IsNullOrEmpty(Ticket.Part))
-        {
-            Snackbar.Configuration.MaxDisplayedSnackbars = 10;
-            Snackbar.Add($"You need to select a Part", Severity.Warning);
-            DisabledButton = DisabledFinish = false;
-            return;
-        }
-
-        content.Add(content: new StringContent(Ticket.Part), name: "Part");
-        content.Add(content: new StringContent(Ticket.ControlNumber), name: "ControlNumber");
-        content.Add(content: new StringContent(Ticket.Model), name: "Model");
-
-        if (Ticket.Staff == null)
-        {
-            Snackbar.Configuration.MaxDisplayedSnackbars = 10;
-            Snackbar.Add($"You need to select the ticket staff", Severity.Warning);
-            DisabledButton = DisabledFinish = false;
-            return;
-        }
-
-        content.Add(content: new StringContent(Ticket.Staff.UserID.ToString()), name: "Staff");
-
-        if (Ticket.Lider == null)
-        {
-            Snackbar.Configuration.MaxDisplayedSnackbars = 10;
-            Snackbar.Add($"You need to select the ticket leader", Severity.Warning);
-            DisabledButton = DisabledFinish = false;
-            return;
-        }
-
-        content.Add(content: new StringContent(Ticket.Lider.UserID.ToString()), name: "Lider");
-
-        if (Ticket.To != null)
-        {
-            foreach (var item in Ticket.To)
-            {
-                content.Add(content: new StringContent(item.UserID.ToString()), name: "To");
-            }
-        }
-
-        content.Add(content: new StringContent(1.ToString()), name: "Status");
-        content.Add(content: new StringContent(0.ToString()), name: "Judgement");
-
-        var validation = await NotiService.ValidateMany(position: 8);
-        int errorValidation2 = 0;
-
-        var validationS = await NotiService.ValidateEmail(Ticket.Staff.Email, Ticket.Staff.DisplayName);
-
-        foreach(var user in Ticket.To)
-        {
-            var validation2 = await NotiService.ValidateEmail(user.Email, user.DisplayName);
-            if (!validation2.Item1)
-                errorValidation2++;
-        }
-
-        string usermessage = string.Empty;
-
-        if(!validationS.Item1)
-            usermessage += "<b style=\"color:red;\">The staff selected does not have a valid email</b><br/>";
-
-        if (validation != 1)
-        {
-            switch (validation)
-            {
-                case 404:
-                    usermessage += "<b style=\"color:red;\">No material handling users found</b><br/>";
-                    break;
-                case 409:
-                    usermessage += "<b style=\"color:red;\">Not one single material handling user has a valid email</b><br/>";
-                    break;
-                case 418:
-                    usermessage += "<b style=\"color:rgba(255,152,0,1);\">Some material handling users do not have a valid email</b><br/>";
-                    break;
-            }
-
-        }
-
-        if (errorValidation2 != 0 && errorValidation2 < Ticket.To.Count)
-        {
-            usermessage += $"<b style=\"color:rgba(255,152,0,1);\">Some of the users choosen do not have a valid email</b><br/>";
-        }
-        else if (errorValidation2 == Ticket.To.Count)
-        {
-            usermessage += "<b style=\"color:red;\">Not a single one of the users choosen have a valid email</b><br/>";
-        }
-
-        if (!string.IsNullOrEmpty(usermessage))
-        {
-            usermessage += "Do you wish to continue...<br/><h5>Or contact the users directly or an admin</h5>";
-            var parameters = new DialogParameters();
-            parameters.Add("message", usermessage);
-            DialogOptions closeOnEscapeKey = new DialogOptions()
-                { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true, CloseButton = true };
-
-            var dialog = DialogService.Show<ConfirmationDialog>($"Warning", parameters, closeOnEscapeKey);
-            var dialogresult = await dialog.Result;
-
-            if (dialogresult.Canceled || !dialogresult.Data.Equals(true))
-            {
-                DisabledButton = false;
+                Snackbar.Configuration.MaxDisplayedSnackbars = 10;
+                Snackbar.Add($"You need to upload a photographic evidence", Severity.Warning);
+                DisabledButton = DisabledFinish = false;
+                await LoadingDialogService.Hide();
                 return;
             }
-        }
 
-        bool result;
+            if (NewEvidence != null)
+            {
+                var EvidContent = new StreamContent(NewEvidence.OpenReadStream(NewEvidence.Size));
+                EvidContent.Headers.ContentType = new MediaTypeHeaderValue(NewEvidence.ContentType);
 
-        if (!UpdateFlag)
-        {
-            content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "JudgeDate");
-            result = await TicketService.CreateTicket(content);
-        }
-        else
-        {
-            if (Ticket.Status == 0)
+                content.Add(
+                    content: EvidContent,
+                    name: "Evidence",
+                    fileName: NewEvidence.Name
+                );
+            }
+
+            if (oldEvidence)
+            {
+                content.Add(content: new StringContent(oldEvidence.ToString()), name: "RemEvid");
+            }
+
+            if (fileName2 == null && Ticket.File4M == null)
+            {
+                Snackbar.Configuration.MaxDisplayedSnackbars = 10;
+                Snackbar.Add($"You need to upload a 4M file", Severity.Warning);
+                DisabledButton = DisabledFinish = false;
+                await LoadingDialogService.Hide();
+                return;
+            }
+
+            if (old4M)
+            {
+                content.Add(content: new StringContent(old4M.ToString()), name: "RemF4M");
+            }
+
+            if (fileName2 != null)
+            {
+                var _4MContent = new StreamContent(fileName2.OpenReadStream(fileName2.Size));
+                _4MContent.Headers.ContentType = new MediaTypeHeaderValue(fileName2.ContentType);
+
+                content.Add(
+                    content: _4MContent,
+                    name: "File4M",
+                    fileName: fileName2.Name
+                );
+            }
+
+            if (fileNames2.Count > 0)
+            {
+                for (int i = 0; i < fileNames2.Count; i++)
+                {
+                    NewFilesStreams.ElementAt(i).Position = 0;
+                    var fileContent = new StreamContent(NewFilesStreams.ElementAt(i));
+                    fileContent.Headers.ContentType = new MediaTypeHeaderValue(fileNames2.ElementAt(i).ContentType);
+
+                    content.Add(
+                        content: fileContent,
+                        name: "Attachments",
+                        fileName: fileNames2.ElementAt(i).Name
+                    );
+                }
+            }
+
+            content.Add(content: new StringContent(UserID.ToString()), name: "MadeBy");
+
+            if (string.IsNullOrEmpty(Ticket.Part))
+            {
+                Snackbar.Configuration.MaxDisplayedSnackbars = 10;
+                Snackbar.Add($"You need to select a Part", Severity.Warning);
+                DisabledButton = DisabledFinish = false;
+                await LoadingDialogService.Hide();
+                return;
+            }
+
+            content.Add(content: new StringContent(Ticket.Part), name: "Part");
+            content.Add(content: new StringContent(Ticket.ControlNumber), name: "ControlNumber");
+            content.Add(content: new StringContent(Ticket.Model), name: "Model");
+
+            if (Ticket.Staff == null)
+            {
+                Snackbar.Configuration.MaxDisplayedSnackbars = 10;
+                Snackbar.Add($"You need to select the ticket staff", Severity.Warning);
+                DisabledButton = DisabledFinish = false;
+                await LoadingDialogService.Hide();
+                return;
+            }
+
+            content.Add(content: new StringContent(Ticket.Staff.UserID.ToString()), name: "Staff");
+
+            if (Ticket.Lider == null)
+            {
+                Snackbar.Configuration.MaxDisplayedSnackbars = 10;
+                Snackbar.Add($"You need to select the ticket leader", Severity.Warning);
+                DisabledButton = DisabledFinish = false;
+                await LoadingDialogService.Hide();
+                return;
+            }
+
+            content.Add(content: new StringContent(Ticket.Lider.UserID.ToString()), name: "Lider");
+
+            if (Ticket.To != null)
+            {
+                foreach (var item in Ticket.To)
+                {
+                    content.Add(content: new StringContent(item.UserID.ToString()), name: "To");
+                }
+            }
+
+            content.Add(content: new StringContent(1.ToString()), name: "Status");
+            content.Add(content: new StringContent(0.ToString()), name: "Judgement");
+
+            var validation = await NotiService.ValidateMany(position: 8);
+            int errorValidation2 = 0;
+
+            var validationS = await NotiService.ValidateEmail(Ticket.Staff.Email, Ticket.Staff.DisplayName);
+
+            foreach (var user in Ticket.To)
+            {
+                var validation2 = await NotiService.ValidateEmail(user.Email, user.DisplayName);
+                if (!validation2.Item1)
+                    errorValidation2++;
+            }
+
+            string usermessage = string.Empty;
+
+            if (!validationS.Item1)
+                usermessage += "<b style=\"color:red;\">The staff selected does not have a valid email</b><br/>";
+
+            if (validation != 1)
+            {
+                switch (validation)
+                {
+                    case 404:
+                        usermessage += "<b style=\"color:red;\">No material handling users found</b><br/>";
+                        break;
+                    case 409:
+                        usermessage += "<b style=\"color:red;\">Not one single material handling user has a valid email</b><br/>";
+                        break;
+                    case 418:
+                        usermessage += "<b style=\"color:rgba(255,152,0,1);\">Some material handling users do not have a valid email</b><br/>";
+                        break;
+                }
+
+            }
+
+            if (errorValidation2 != 0 && errorValidation2 < Ticket.To.Count)
+            {
+                usermessage += $"<b style=\"color:rgba(255,152,0,1);\">Some of the users choosen do not have a valid email</b><br/>";
+            }
+            else if (errorValidation2 == Ticket.To.Count)
+            {
+                usermessage += "<b style=\"color:red;\">Not a single one of the users choosen have a valid email</b><br/>";
+            }
+
+            if (!string.IsNullOrEmpty(usermessage))
+            {
+                usermessage += "Do you wish to continue...<br/><h5>Or contact the users directly or an admin</h5>";
+                var parameters = new DialogParameters();
+                parameters.Add("message", usermessage);
+                DialogOptions closeOnEscapeKey = new DialogOptions()
+                    { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true, CloseButton = true };
+
+                var dialog = DialogService.Show<ConfirmationDialog>($"Warning", parameters, closeOnEscapeKey);
+                var dialogresult = await dialog.Result;
+
+                if (dialogresult.Canceled || !dialogresult.Data.Equals(true))
+                {
+                    DisabledButton = DisabledFinish = false;
+                    await LoadingDialogService.Hide();
+                    return;
+                }
+            }
+
+            bool result;
+
+            if (!UpdateFlag)
+            {
                 content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "JudgeDate");
+                result = await TicketService.CreateTicket(content);
+            }
             else
-                content.Add(content: new StringContent(Ticket.JudgeDate.Value.ToString(CultureInfo.InvariantCulture)), name: "JudgeDate");
+            {
+                if (Ticket.Status == 0)
+                    content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "JudgeDate");
+                else
+                    content.Add(content: new StringContent(Ticket.JudgeDate.Value.ToString(CultureInfo.InvariantCulture)), name: "JudgeDate");
 
-            content.Add(content: new StringContent(TickID.ToString()), name: "TicketID");
-            result = await TicketService.UpdateTicket(content);
+                content.Add(content: new StringContent(TickID.ToString()), name: "TicketID");
+                result = await TicketService.UpdateTicket(content);
+            }
+
+            if (result)
+            {
+                Snackbar.Configuration.MaxDisplayedSnackbars = 10;
+                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+                Snackbar.Add($"NG Ticket Saved Successfully", Severity.Success);
+            }
+            else
+            {
+                Snackbar.Clear();
+                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+                Snackbar.Add($"Failed to save NGTicket", Severity.Error);
+            }
+
+
+            upload = true;
+            DisabledButton = DisabledFinish = false;
+            fileNames.Clear();
+            fileNames2.Clear();
+            NewFilesStreams.Clear();
+            StateHasChanged();
+
+            MudDialog.Close();
         }
-
-        if (result)
+        finally
         {
-            Snackbar.Configuration.MaxDisplayedSnackbars = 10;
-            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-            Snackbar.Add($"NG Ticket Saved Successfully", Severity.Info);
+            await LoadingDialogService.Hide();
         }
-        else
-        {
-            Snackbar.Clear();
-            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-            Snackbar.Add($"Failed to save NGTicket", Severity.Error);
-        }
-
-
-        upload = true;
-        DisabledButton = DisabledFinish = false;
-        fileNames.Clear();
-        fileNames2.Clear();
-        NewFilesStreams.Clear();
-        StateHasChanged();
-
-        MudDialog.Close();
-
     }
 
     void Cancel() => MudDialog.Cancel();

@@ -1,10 +1,10 @@
-﻿using DigitalPIR.Client.DataModels;
-using Microsoft.AspNetCore.Components.Forms;
+﻿using DigitalPIR.Client.Shared;
+using Microsoft.Extensions.Options;
 using Microsoft.JSInterop;
-using System.Net.Http;
+using MudBlazor;
 using System.Net.Http.Json;
 using System.Text.Json;
-using static System.Net.WebRequestMethods;
+
 
 namespace DigitalPIR.Client.Services.FileService
 {
@@ -13,23 +13,31 @@ namespace DigitalPIR.Client.Services.FileService
         private readonly HttpClient _http;
         private readonly JsonSerializerOptions _options;
         private readonly IJSRuntime _js;
+        private readonly IDialogService _dialogService;
 
-        public FileService(HttpClient http, IJSRuntime jSRuntime)
+        public FileService(HttpClient http, IJSRuntime jSRuntime, IDialogService dialogService)
         {
             _http = http;
             _options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             _js = jSRuntime;
+            _dialogService = dialogService;
         }
 
         public async Task DownloadFileEvidence(int idfile, string filename, int? search = null, string? rel = null) //rel can be a ctrl number or another related element
         {
             HttpResponseMessage? response;
+            DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
 
             response = await _http.GetAsync($"Files/Evidence/{idfile}?type={search}&&relation={rel}");
 
             if (!response.IsSuccessStatusCode)
             {
-                await _js.InvokeVoidAsync("alert", "Error File Download");
+                var parameters = new DialogParameters();
+                parameters.Add("ContentText", "An error ocurred trying to download the file <br/> Please contact and admin");
+                parameters.Add("ButtonText", "Ok");
+                parameters.Add("Color", Color.Info);
+
+                var infoDialog = await _dialogService.ShowAsync<InformationDialog>("Error in download", parameters, options);
             }
             else
             {
@@ -56,6 +64,8 @@ namespace DigitalPIR.Client.Services.FileService
 
         public async Task<FileUpload> UploadEvidences(MultipartFormDataContent? contentfiles, int pirId)
         {
+            DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
             try
             {
                 var response = await _http.PostAsync($"Files/UploadEvidences?pirId={pirId}", contentfiles);
@@ -69,7 +79,12 @@ namespace DigitalPIR.Client.Services.FileService
                 }
                 else
                 {
-                    await _js.InvokeVoidAsync("alert", $"Error Upload Data error: {response.Content.ReadAsStringAsync().Result}");
+                    var parameters = new DialogParameters();
+                    parameters.Add("ContentText", $"Error Upload Data error: {response.Content.ReadAsStringAsync().Result}");
+                    parameters.Add("ButtonText", "Ok");
+                    parameters.Add("Color", Color.Info);
+
+                    var infoDialog = await _dialogService.ShowAsync<InformationDialog>("Error in upload", parameters, options);
                 }
             }
             catch (HttpRequestException ex)
@@ -86,6 +101,8 @@ namespace DigitalPIR.Client.Services.FileService
 
         public async Task<FileUpload> UploadDocumentation(MultipartFormDataContent? contentfiles, int pirId)
         {
+            DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
             try
             {
                 var response = await _http.PostAsync($"Files/UploadPartsDocumentation?pirId={pirId}", contentfiles);
@@ -99,7 +116,12 @@ namespace DigitalPIR.Client.Services.FileService
                 }
                 else
                 {
-                    await _js.InvokeVoidAsync("alert", $"Error Upload Data error: {response.Content.ReadAsStringAsync().Result}");
+                    var parameters = new DialogParameters();
+                    parameters.Add("ContentText", $"Error Upload Data error: {response.Content.ReadAsStringAsync().Result}");
+                    parameters.Add("ButtonText", "Ok");
+                    parameters.Add("Color", Color.Info);
+
+                    var infoDialog = await _dialogService.ShowAsync<InformationDialog>("Error in upload", parameters, options);
                 }
             }
             catch (HttpRequestException ex)

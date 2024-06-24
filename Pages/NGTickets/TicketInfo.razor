@@ -1,11 +1,11 @@
-﻿@*@using System.Net;*@
-@inject INGTicketService TicketService
+﻿@inject INGTicketService TicketService
 @inject IFileService FilesServices
 @inject ISnackbar Snackbar
 @inject IDialogService DialogService
 @inject IJSRuntime JS
 @inject ILocalStorageService LocalStorage
 @inject INotificationService NotiService
+@inject ILoadingDialogService LoadingDialogService
 
 
 @if(loaded){
@@ -68,7 +68,7 @@
                         <MudField Label="Leader" DisableUnderLine="true" Variant="Variant.Text">@if(Ticket.Lider != null){ @($"{Ticket.Lider.DisplayName} | {Ticket.Lider.JobTitle}") }else{ @("No Leader related yet") }</MudField>
                     </MudItem>
                     <MudItem xs="6" Style="text-align: center">
-                        @if(Ticket.To != null)
+                        @if(Ticket.To != null && Ticket.To.Count > 0)
                         {
                             <MudField Label="@To" DisableUnderLine="true" Variant="Variant.Text">
                                 <MudCarousel Class="mud-width-full" Style="height:45px;" ShowArrows="true" ShowBullets="false" EnableSwipeGesture=true AutoCycle="true" TData="object">
@@ -91,7 +91,7 @@
                         }
                         else
                         {
-                            <MudField Label="To" DisableUnderLine="true" Variant="Variant.Text"><MudText Color="Color.Warning">No user(s) selected yet!</MudText></MudField>
+                            <MudField Label="To" DisableUnderLine="true" Variant="Variant.Text"><MudText Color="Color.Warning">No Extra Users Added</MudText></MudField>
                         }
                     </MudItem>
                     <MudItem xs="6" Style="text-align: center">
@@ -417,7 +417,7 @@
                         <MudText>Accept</MudText>
                     }
                 </MudButton>
-                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="OpenDialog" Disabled=@DisabledButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Warning" OnClick="OpenDialog" Disabled=@DisabledButton>
                     @if (DisabledButton && switching)
                     {
                         <MudText>Loading</MudText>
@@ -460,10 +460,7 @@ else
         DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth=true };
         var dialog = DialogService.Show<NGTickets.RejectDialog>($"Reject NG Ticket", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
-        if(!result.Canceled)
-        {
-            MudDialog.Close();
-        }
+
         DisabledButton = false;
     }
 
@@ -491,18 +488,6 @@ else
         if(Ticket.File4M != null)
             fileName = new FileToDisplay { name = Ticket.File4M.FileName, ftype = Ticket.File4M.ContentType };
 
-        //try
-        //{
-        //    var request = WebRequest.Create(Ticket.Evidence.Uri);
-        //    request.Method = "HEAD";
-        //    using (var response = await request.GetResponseAsync())
-        //    {
-        //        var nothing = response.ContentType.ToLower().StartsWith("image/");
-        //    }
-        //}
-        //catch (Exception e)
-        //{
-        //    Console.WriteLine(e);
         if(Ticket.Evidence != null){
             var b64Uri = await FilesServices.RecoverImage(Ticket.TicketID, 1, Ticket.Evidence.Name);
             if (!string.IsNullOrEmpty(b64Uri))
@@ -512,7 +497,6 @@ else
         }
 
         To = To + Ticket.To.Count + " Users)";
-        //}
     }
 
     private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
@@ -528,7 +512,15 @@ else
 
         if (!result.Canceled)
         {
-            Accept();
+            try
+            {
+                await LoadingDialogService.Show("Accepting...");
+                await Accept();
+            }
+            finally
+            {
+                await LoadingDialogService.Hide();
+            }
         }
     }
 
@@ -601,10 +593,13 @@ else
             Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
             Snackbar.Add($"Action Successfull", Severity.Success);
 
+            await LoadingDialogService.Hide();
+            await LoadingDialogService.Show("Notifying...");
+
             switch(await NotiService.CreateMany(noti,position:8))
             {
                 case 1:
-                    Snackbar.Add($"Material Handling notified", Severity.Info);
+                    Snackbar.Add($"Material Handling notified", Severity.Success);
                     break;
                 case 503:
                     Snackbar.Add($"Could not notify users through email", Severity.Error);

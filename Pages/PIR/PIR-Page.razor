@@ -888,7 +888,7 @@ else
                     await NotiService.DeleteNotification(noti);
                 }
             }
-            MainTable.ReloadServerData();
+            await MainTable.ReloadServerData();
         }
     }
 
