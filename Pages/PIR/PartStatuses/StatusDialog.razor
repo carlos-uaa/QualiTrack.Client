@@ -3,6 +3,7 @@
 @inject IDialogService DialogService
 @inject IPartStatusService PartStatusService
 @inject ILocalStorageService LocalStorage
+@inject ILoadingDialogService LoadingDialogService
 
 @if (dataLoaded)
 {
@@ -77,35 +78,15 @@
                         <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.PartInfo.PartNumber)"><b style="color: white">Part Number</b></MudTableSortLabel></MudTh>
                         <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.PartInfo.PartDescription)"><b style="color: white">Part Name</b></MudTableSortLabel></MudTh>
                         <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.PDSN_RAN_VIN)"><b style="color: white">PDSN/RAN/VIN</b></MudTableSortLabel></MudTh>
-                        @*@if (company.Flags.UsesTRIM)
-                        {
-                            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.VIN_TRIM)"><b style="color: white">VIN/TRIM</b></MudTableSortLabel></MudTh>
-                        }*@
-                        @*@if (company.Flags.UsesReviewdPartsOrder)
-                        {
-                            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.Order)"><b style="color: white">Order</b></MudTableSortLabel></MudTh>
-                        }*@
                         <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.Tally.Inspected)"><b style="color: white">Inspected</b></MudTableSortLabel></MudTh>
                         <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.Tally.Reworked_Scraped)"><b style="color: white">Repair</b></MudTableSortLabel></MudTh>
                         <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.Tally.Rejected)"><b style="color: white">Scrap</b></MudTableSortLabel></MudTh>
                         <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.Tally.Accepted)"><b style="color: white">Accepted</b></MudTableSortLabel></MudTh>
                     </HeaderContent>
                     <RowTemplate>
-                       @* @if (company.Flags.UsesAditionalPartNumber)
-                        {
-                            <MudTd>@context.PartInfo.AditionalPartNumber</MudTd>
-                        }*@
                         <MudTd>@context.PartInfo.PartNumber </MudTd>
                         <MudTd Style="overflow-x: scroll;">@context.PartInfo.PartDescription</MudTd>
                         <MudTd>@context.PDSN_RAN_VIN</MudTd>
-                        @*@if (company.Flags.UsesTRIM)
-                        {
-                            <MudTd>@context.VIN_TRIM</MudTd>
-                        }
-                        @if (company.Flags.UsesReviewdPartsOrder)
-                        {
-                            <MudTd>@context.Order</MudTd>
-                        }*@
                         <MudTd>@context.Tally.Inspected</MudTd>
                         <MudTd>@context.Tally.Reworked_Scraped</MudTd>
                         <MudTd>@context.Tally.Rejected</MudTd>
@@ -245,6 +226,10 @@
     </MudDialog>
     <!-- End Area -->
 }
+else
+{
+    <MudProgressLinear Color="Color.Info" Indeterminate="true" Class="my-7" Striped="true" Size="Size.Large" />
+}
 
 @code {
     [CascadingParameter] MudDialogInstance MudDialog { get; set; }
@@ -257,6 +242,8 @@
     private bool flag;
 
     private Models.PartStatusExtraPermits perms;
+
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
 
     protected override async Task OnInitializedAsync()
     {
@@ -303,6 +290,9 @@
         DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
         var dialog = DialogService.Show<StatusHistoryDialog>("History", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
+
+        await LoadData();
+        StateHasChanged();
     }
 
     async Task OpenUploadDialog()
@@ -323,7 +313,6 @@
         using var content = new MultipartFormDataContent();
         content.Add(content: new StringContent(pirId.ToString()), name: "Pir");
         content.Add(content: new StringContent(CtrlNmbr), name: "CtrlNmbr");
-        //content.Add(content: new StringContent(action.EditedBy.UserID.ToString()), name: "Responsible");
         content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "Date");
         content.Add(content: new StringContent((PrtSts.StatusStep+1).ToString()), name: "StatusStep");
 
@@ -333,6 +322,8 @@
             Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
             Snackbar.Add($"Status Updated Successfully", Severity.Success);
         }
+        else
+            Snackbar.Add($"An error ocurred updating the part status", Severity.Error);
 
         await LoadData();
         StateHasChanged();
@@ -345,12 +336,38 @@
 
     private async void RemoveFile(int fileUploadId)
     {
-        var response = await PartStatusService.DeleteFile(PrtSts.StatusID, fileUploadId, CtrlNmbr);
-        if (response)
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure you want to remove the file?");
+        parameters.Add("ButtonText", "Remove");
+        parameters.Add("Color", Color.Error);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Remove File", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            try
+            {
+                await LoadingDialogService.Show("Removing File...");
+
+                await ConfirmRemove(fileUploadId);
+            }
+            finally
+            {
+                await LoadingDialogService.Hide();
+            }
+        }
+
+        
+    }
+
+    private async Task ConfirmRemove(int fileUploadId)
+    {
+        if (await PartStatusService.DeleteFile(PrtSts.StatusID, fileUploadId, CtrlNmbr))
         {
             Snackbar.Clear();
             Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-            Snackbar.Add($"File removed", Severity.Info);
+            Snackbar.Add($"File removed", Severity.Success);
             PrtSts.Files.RemoveAll(p => p.FileUploadId == fileUploadId);
             StateHasChanged();
         }
@@ -369,7 +386,7 @@
         {
             Snackbar.Clear();
             Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-            Snackbar.Add($"Location updated", Severity.Info);
+            Snackbar.Add($"Location updated", Severity.Success);
             StateHasChanged();
         }
         else
@@ -390,11 +407,6 @@
     {
         if (string.IsNullOrWhiteSpace(searchString))
             return true;
-        //if (pir.Model.Company.Flags.UsesAditionalPartNumber)
-        //{
-        //    if (element.PartInfo.AditionalPartNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase))
-        //        return true;
-        //}
         if (element.PartInfo.PartNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase))
             return true;
         if (element.PDSN_RAN_VIN.Contains(searchString, StringComparison.OrdinalIgnoreCase))

@@ -3,6 +3,7 @@ using DigitalPIR.Client.DataModels;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using Microsoft.JSInterop;
 using MudBlazor.Charts;
+using Newtonsoft.Json;
 using System.Net.Http.Json;
 using System.Text;
 
@@ -77,15 +78,9 @@ namespace DigitalPIR.Client.Services.PartStatusService
             return response.IsSuccessStatusCode;
         }
 
-        public async Task<bool> DeleteFile(int sid, int fid, string clnm)
+        public async Task<bool> DeleteFile(int sid, int sfid, string clnm)
         {
-            using var content = new MultipartFormDataContent();
-
-            content.Add(content: new StringContent(sid.ToString()), name: "sid");
-            content.Add(content: new StringContent(fid.ToString()), name: "sfid");
-            content.Add(content: new StringContent(clnm), name: "clnm");
-
-            var response = await _http.PatchAsync($"PartStatus", content);
+            var response = await _http.PatchAsync($"PartStatus?sid={sid}&sfid={sfid}&clnm={clnm}", null);
             return response.IsSuccessStatusCode;
         }
     }

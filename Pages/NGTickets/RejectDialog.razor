@@ -3,6 +3,7 @@
 @inject ILocalStorageService LocalStorage
 @inject INotificationService NotiService
 @inject IDialogService DialogService
+@inject ILoadingDialogService LoadingDialogService
 
 <MudDialog>
     <DialogContent>
@@ -162,6 +163,8 @@
     private bool DisabledButton;
     private bool required = false;
 
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
     protected override async Task OnInitializedAsync()
     {
         await LoadData();
@@ -180,140 +183,167 @@
         //Upload the files here
         if (ValidateNotEmpty(message))
         {
-            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-            //call function upload files
 
-            var validation = await NotiService.ValidateMany(position: 8);
-            var validation2 = await NotiService.ValidateEmail(Ticket.MadeBy.Email, Ticket.MadeBy.DisplayName);
-            string usermessage = string.Empty;
+            var parameters = new DialogParameters();
+            parameters.Add("ContentText", "Are you sure you want to reject the Ticket?");
+            parameters.Add("ButtonText", "Reject");
+            parameters.Add("Color", Color.Error);
 
-            if (!validation2.Item1)
+            var dialog = await DialogService.ShowAsync<Confirmation>("Save Draft", parameters, options);
+            var result = await dialog.Result;
+
+            if (!result.Canceled)
             {
-                usermessage += $"<b style=\"color:rgba(255,152,0,1);\">The ticket creator {Ticket.MadeBy.DisplayName} does not have a valid email</b><br/>";
-            }
-            if (validation != 1)
-            {
-                switch (validation)
+                try
                 {
-                    case 404:
-                        usermessage += "<b style=\"color:red;\">No material handling users found</b><br/>";
-                        break;
-                    case 409:
-                        usermessage += "<b style=\"color:red;\">Not one single material handling user has a valid email</b><br/>";
-                        break;
-                    case 418:
-                        usermessage += "<b style=\"color:rgba(255,152,0,1);\">Some material handling users do not have a valid email</b><br/>";
-                        break;
+                    await LoadingDialogService.Show("Rejecting & Notifying...");
+
+                    await ConfirmReject();
                 }
-
-            }
-
-            if (!string.IsNullOrEmpty(usermessage))
-            {
-                usermessage += "Do you wish to continue...<br/><h5>Or contact the users directly or an admin</h5>";
-                var parameters = new DialogParameters();
-                parameters.Add("message", usermessage);
-                DialogOptions closeOnEscapeKey = new DialogOptions()
-                    { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true, CloseButton = true };
-
-                var dialog = DialogService.Show<ConfirmationDialog>($"Warning", parameters, closeOnEscapeKey);
-                var dialogresult = await dialog.Result;
-
-                if (dialogresult.Canceled || !dialogresult.Data.Equals(true))
+                finally
                 {
-                    DisabledButton = false;
-                    return;
+                    await LoadingDialogService.Hide();
                 }
             }
-
-            using var content = new MultipartFormDataContent();
-
-            content.Add(content: new StringContent(1.ToString()), name: "Status");
-            content.Add(content: new StringContent(2.ToString()), name: "Judgement"); //1 accepted 2 rejected
-
-            if (fileNames2.Count > 0)
-            {
-                for (int i = 0; i < fileNames2.Count; i++)
-                {
-                    NewFilesStreams.ElementAt(i).Position = 0;
-                    var fileContent = new StreamContent(NewFilesStreams.ElementAt(i));
-                    fileContent.Headers.ContentType = new MediaTypeHeaderValue(fileNames2.ElementAt(i).ContentType);
-
-                    content.Add(
-                        content: fileContent,
-                        name: "RejectEv",
-                        fileName: fileNames2.ElementAt(i).Name
-                    );
-                }
-            }
-
-            content.Add(content: new StringContent(message), name: "Message");
-
-            bool result;
-
-
-            content.Add(content: new StringContent(TickID.ToString()), name: "TicketID");
-            result = await TicketService.ChangeStatus(content);
-
-            if (result)
-            {
-                Models.Notification noti = new Models.Notification();
-                noti.Message = message;
-                noti.StaffId = Ticket.MadeBy.UserID;
-                noti.MadeBy = userLogged.DisplayName;
-                noti.TargetRelation = Ticket.TicketID;
-                noti.NotificationType = "TicketRejection";
-                noti.EntryDate = DateTime.Now;
-
-                Snackbar.Clear();
-                Snackbar.Configuration.MaxDisplayedSnackbars = 10;
-                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-                Snackbar.Add($"Action Successfull", Severity.Success);
-
-                switch (await NotiService.CreateMany(noti, position: 8))
-                {
-                    case 1:
-                        Snackbar.Add($"Material Handling notified", Severity.Info);
-                        break;
-                    case 503:
-                        Snackbar.Add($"Could not notify Material Handling through email", Severity.Error);
-                        break;
-                    case 404:
-                        Snackbar.Add($"No one was notified, No material handling users found", Severity.Warning);
-                        break;
-                    case 418:
-                        Snackbar.Add($"Some users where not notified through email", Severity.Warning);
-                        break;
-                    default:
-                        Snackbar.Add($"Something went wrong", Severity.Error);
-                        break;
-                }
-
-                if (await NotiService.CreateNotificationWMessage(noti) != null)
-                {
-                    Snackbar.Add($"Ticket creator notified", Severity.Info);
-                }
-                else
-                {
-                    Snackbar.Add($"Ticket creator could not be notified", Severity.Warning);
-                }
-            }
-            else
-            {
-                Snackbar.Clear();
-                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-                Snackbar.Add($"Action Failed", Severity.Error);
-            }
-
-
-            MudDialog.Close();
         }
         else
         {
             required = true;
-            Snackbar.Add($"ALERT: The Reason field is Required!", Severity.Error);
+            Snackbar.Add($"ALERT: The Reason field is Required!", Severity.Warning);
             DisabledButton = false;
         }
+    }
+
+    private async Task ConfirmReject()
+    {
+        Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+        //call function upload files
+
+        var validation = await NotiService.ValidateMany(position: 8);
+        var validation2 = await NotiService.ValidateEmail(Ticket.MadeBy.Email, Ticket.MadeBy.DisplayName);
+        string usermessage = string.Empty;
+
+        if (!validation2.Item1)
+        {
+            usermessage += $"<b style=\"color:rgba(255,152,0,1);\">The ticket creator {Ticket.MadeBy.DisplayName} does not have a valid email</b><br/>";
+        }
+        if (validation != 1)
+        {
+            switch (validation)
+            {
+                case 404:
+                    usermessage += "<b style=\"color:red;\">No material handling users found</b><br/>";
+                    break;
+                case 409:
+                    usermessage += "<b style=\"color:red;\">Not one single material handling user has a valid email</b><br/>";
+                    break;
+                case 418:
+                    usermessage += "<b style=\"color:rgba(255,152,0,1);\">Some material handling users do not have a valid email</b><br/>";
+                    break;
+            }
+
+        }
+
+        if (!string.IsNullOrEmpty(usermessage))
+        {
+            usermessage += "Do you wish to continue...<br/><h5>Or contact the users directly or an admin</h5>";
+            var parameters = new DialogParameters();
+            parameters.Add("message", usermessage);
+            DialogOptions closeOnEscapeKey = new DialogOptions()
+                { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true, CloseButton = true };
+
+            var dialog = DialogService.Show<ConfirmationDialog>($"Warning", parameters, closeOnEscapeKey);
+            var dialogresult = await dialog.Result;
+
+            if (dialogresult.Canceled || !dialogresult.Data.Equals(true))
+            {
+                DisabledButton = false;
+                await LoadingDialogService.Hide();
+                return;
+            }
+        }
+
+        using var content = new MultipartFormDataContent();
+
+        content.Add(content: new StringContent(1.ToString()), name: "Status");
+        content.Add(content: new StringContent(2.ToString()), name: "Judgement"); //1 accepted 2 rejected
+
+        if (fileNames2.Count > 0)
+        {
+            foreach (var file in fileNames2)
+            {
+                var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
+                fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+
+                content.Add(
+                    content: fileContent,
+                    name: "RejectEv",
+                    fileName: file.Name);
+            }
+        }
+
+        content.Add(content: new StringContent(message), name: "Message");
+
+        bool result;
+
+
+        content.Add(content: new StringContent(TickID.ToString()), name: "TicketID");
+        result = await TicketService.ChangeStatus(content);
+
+        if (result)
+        {
+            Models.Notification noti = new Models.Notification();
+            noti.Message = message;
+            noti.StaffId = Ticket.MadeBy.UserID;
+            noti.MadeBy = userLogged.DisplayName;
+            noti.TargetRelation = Ticket.TicketID;
+            noti.NotificationType = "TicketRejection";
+            noti.EntryDate = DateTime.Now;
+
+            Snackbar.Clear();
+            Snackbar.Configuration.MaxDisplayedSnackbars = 10;
+            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+            Snackbar.Add($"Action Successfull", Severity.Success);
+
+            switch (await NotiService.CreateMany(noti, position: 8))
+            {
+                case 1:
+                    Snackbar.Add($"Material Handling notified", Severity.Info);
+                    break;
+                case 503:
+                    Snackbar.Add($"Could not notify Material Handling through email", Severity.Error);
+                    break;
+                case 404:
+                    Snackbar.Add($"No one was notified, No material handling users found", Severity.Warning);
+                    break;
+                case 418:
+                    Snackbar.Add($"Some users where not notified through email", Severity.Warning);
+                    break;
+                default:
+                    Snackbar.Add($"Something went wrong", Severity.Error);
+                    break;
+            }
+
+            await LoadingDialogService.Hide();
+            await LoadingDialogService.Show("Notifying creator");
+            if (await NotiService.CreateNotificationWMessage(noti) != null)
+            {
+                Snackbar.Add($"Ticket creator notified", Severity.Info);
+            }
+            else
+            {
+                Snackbar.Add($"Ticket creator could not be notified", Severity.Warning);
+            }
+        }
+        else
+        {
+            Snackbar.Clear();
+            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+            Snackbar.Add($"Action Failed", Severity.Error);
+        }
+
+
+        MudDialog.Close();
     }
 
     private void Close()
@@ -334,12 +364,6 @@
         {
             foreach (var file in e.GetMultipleFiles(5))
             {
-                using (Stream mediaStream = file.OpenReadStream(file.Size))
-                {
-                    MemoryStream ms = new();
-                    mediaStream.CopyTo(ms);
-                    NewFilesStreams.Add(ms);
-                }
                 fileNames2.Add(file);
                 fileNames.Add(new FileToDisplay() { name = file.Name, ftype = file.ContentType });
             }
@@ -351,16 +375,6 @@
             Snackbar.Add($"Max file count (5) exceded", Severity.Warning);
         }
     }
-
-    //private void SetDragClass()
-    //{
-    //    DragClass = $"{DefaultDragClass} mud-border-primary";
-    //}
-
-    //private void ClearDragClass()
-    //{
-    //    DragClass = DefaultDragClass;
-    //}
 
     private async Task Clear3()
     {

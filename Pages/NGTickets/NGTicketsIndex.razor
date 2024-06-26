@@ -4,6 +4,7 @@
 @inject IDialogService DialogService
 @inject NavigationManager NavManager
 @inject ILocalStorageService LocalStorage
+@inject ILoadingDialogService LoadingDialogService
 @inject IModelsService ModelService
 @inject IPIRService PirService
 @inject ISnackbar Snackbar
@@ -52,11 +53,11 @@
                     }
         </ToolBarContent>
         <HeaderContent>
-            <MudTh><MudTableSortLabel SortLabel="cn_field" T="DataModels.NGTicket">Control Number</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortLabel="pn_field" T="DataModels.NGTicket">Part Number</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortLabel="md_field" T="DataModels.NGTicket">Model</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortLabel="jt_field" T="DataModels.NGTicket">Judgement</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortLabel="st_field" T="DataModels.NGTicket">Status</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortLabel="cn_field" T="DataModels.NGTicket">Control Number</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortLabel="pn_field" T="DataModels.NGTicket">Part Number</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortLabel="md_field" T="DataModels.NGTicket">Model</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortLabel="jt_field" T="DataModels.NGTicket">Judgement</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortLabel="st_field" T="DataModels.NGTicket">Status</MudTableSortLabel></MudTh>
             <MudTh>Actions</MudTh>
         </HeaderContent>
         <RowTemplate>
@@ -149,10 +150,6 @@
                     {
                         <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" IconColor="Color.Info" @onclick="()=>OpenUpdateDialog(context)" @ontouchstart="()=>OpenUpdateDialog(context)">Edit Ticket</MudMenuItem>
                     }
-                    @*@if(context.PIR == null)
-                    {
-                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.JoinLeft" Size="Size.Small" IconColor="Color.Success" @onclick="()=>RelateToPIR(context)" @ontouchstart="()=>RelateToPIR(context)">Relate To PIR</MudMenuItem>
-                    }*@
                     @if(context.PIR == null)
                     {
                         <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.JoinLeft" Size="Size.Small" IconColor="Color.Success" @onclick="()=>CreatePIR(context)" @ontouchstart="()=>CreatePIR(context)">Create a PIR</MudMenuItem>
@@ -321,20 +318,20 @@
         }
     }
 
-    public void ChangeString(string value)
+    public async Task ChangeString(string value)
     {
         searchString1 = value;
-        table.ReloadServerData();
+        await table.ReloadServerData();
     }
 
     async Task EmptyString(){
         searchString1 = string.Empty;
-        table.ReloadServerData();
+        await table.ReloadServerData();
     }
 
     async Task ShowReady(){
         ready = !ready;
-        table.ReloadServerData();
+        await table.ReloadServerData();
     }
 
     async Task OpenCreateDialog()
@@ -359,23 +356,32 @@
 
     async Task DeleteTicket(Models.NGTicket ticket)
     {
-        string confirmMessage = $"Are you sure, you want to delete the Ticket?";
-        if (await JS.InvokeAsync<bool>("confirm", confirmMessage))
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure you want to delete the NG Ticket \"{ticket.ControlNumber}\"?");
+        parameters.Add("ButtonText", "Delete");
+        parameters.Add("Color", Color.Error);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Delete \"{ticket.ControlNumber}\"", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
         {
-            if(await TicketService.DeleteTicket(ticket.TicketID))
-            {
-                Snackbar.Add("The ticket has been deleted ", Severity.Success);
-
-                await table.ReloadServerData();
-
-                return;
-            }
-
-            Snackbar.Add("There was an error deleting the ticket ", Severity.Error);
-            //await LoadParts();
-
+            await ConfirmDelete(ticket);
         }
     }
+
+    private async Task ConfirmDelete(Models.NGTicket ticket)
+    {
+        if (await TicketService.DeleteTicket(ticket.TicketID))
+        {
+            Snackbar.Add("The ticket has been deleted ", Severity.Success);
+            await table.ReloadServerData();
+            return;
+        }
+
+        Snackbar.Add("There was an error deleting the ticket ", Severity.Error);
+    }
+
     private async Task NavToInfo(Models.NGTicket ticket, bool action = false)
     {
         var parameters = new DialogParameters();
@@ -399,7 +405,15 @@
 
         if (!result.Canceled)
         {
-            await MoveParts(ticket);
+            try
+            {
+                await LoadingDialogService.Show("Setting as move...");
+                await MoveParts(ticket);
+            }
+            finally
+            {
+                await LoadingDialogService.Hide();
+            }
         }
     }
 
@@ -465,9 +479,20 @@
         visibleForRelate = true;
     }
 
-    private void CreatePIR(Models.NGTicket ticket)
+    private async Task CreatePIR(Models.NGTicket ticket)
     {
-        NavManager.NavigateTo($"pir-form/{ticket.TicketID}/{1}");
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure you want to create a PIR from this Ticket?");
+        parameters.Add("ButtonText", "Let's Go");
+        parameters.Add("Color", Color.Info);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Go to create a PIR", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            NavManager.NavigateTo($"pir-form/{ticket.TicketID}/{1}");
+        }
     }
 
     private async Task SaveRelation()

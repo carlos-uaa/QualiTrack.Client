@@ -1,10 +1,14 @@
 ﻿using DigitalPIR.Client.DataModels;
+using DigitalPIR.Client.Shared;
+using DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.Extensions.Options;
 using Microsoft.JSInterop;
+using MudBlazor;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
-using static System.Net.WebRequestMethods;
+
 
 namespace DigitalPIR.Client.Services.FileService
 {
@@ -13,23 +17,28 @@ namespace DigitalPIR.Client.Services.FileService
         private readonly HttpClient _http;
         private readonly JsonSerializerOptions _options;
         private readonly IJSRuntime _js;
+        private readonly ISnackbar _snackbar;
+        private readonly IDialogService _dialog;
 
-        public FileService(HttpClient http, IJSRuntime jSRuntime)
+        public FileService(HttpClient http, IJSRuntime jSRuntime, ISnackbar snackbar, IDialogService dialog)
         {
             _http = http;
             _options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             _js = jSRuntime;
+            _snackbar = snackbar;
+            _dialog = dialog;
         }
 
         public async Task DownloadFileEvidence(int idfile, string filename, int? search = null, string? rel = null) //rel can be a ctrl number or another related element
         {
             HttpResponseMessage? response;
+            DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
 
             response = await _http.GetAsync($"Files/Evidence/{idfile}?type={search}&&relation={rel}");
 
             if (!response.IsSuccessStatusCode)
             {
-                await _js.InvokeVoidAsync("alert", "Error File Download");
+                _snackbar.Add("An error ocurred trying to download the File", Severity.Error);
             }
             else
             {
@@ -56,6 +65,8 @@ namespace DigitalPIR.Client.Services.FileService
 
         public async Task<FileUpload> UploadEvidences(MultipartFormDataContent? contentfiles, int pirId)
         {
+            DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
             try
             {
                 var response = await _http.PostAsync($"Files/UploadEvidences?pirId={pirId}", contentfiles);
@@ -69,7 +80,18 @@ namespace DigitalPIR.Client.Services.FileService
                 }
                 else
                 {
-                    await _js.InvokeVoidAsync("alert", $"Error Upload Data error: {response.Content.ReadAsStringAsync().Result}");
+                    _snackbar.Add("An error ocurred in the File Upload", Severity.Error);
+
+                    DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
+                    DialogParameters parameters;
+
+                    parameters = new DialogParameters();
+                    parameters.Add("ContentText", $"Error Upload Data error: {response.Content.ReadAsStringAsync().Result}");
+                    parameters.Add("ButtonText", "Ok");
+
+                    var dialogFile = await _dialog.ShowAsync<InformationDialog>("Files upload fail", parameters, options);
+                    var resultFile = await dialogFile.Result;
                 }
             }
             catch (HttpRequestException ex)
@@ -86,6 +108,8 @@ namespace DigitalPIR.Client.Services.FileService
 
         public async Task<FileUpload> UploadDocumentation(MultipartFormDataContent? contentfiles, int pirId)
         {
+            DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
             try
             {
                 var response = await _http.PostAsync($"Files/UploadPartsDocumentation?pirId={pirId}", contentfiles);
@@ -99,7 +123,18 @@ namespace DigitalPIR.Client.Services.FileService
                 }
                 else
                 {
-                    await _js.InvokeVoidAsync("alert", $"Error Upload Data error: {response.Content.ReadAsStringAsync().Result}");
+                    _snackbar.Add("An error ocurred in the File Upload", Severity.Error);
+
+                    DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
+                    DialogParameters parameters;
+
+                    parameters = new DialogParameters();
+                    parameters.Add("ContentText", $"Error Upload Data error: {response.Content.ReadAsStringAsync().Result}");
+                    parameters.Add("ButtonText", "Ok");
+
+                    var dialogFile = await _dialog.ShowAsync<InformationDialog>("Files upload fail", parameters, options);
+                    var resultFile = await dialogFile.Result;
                 }
             }
             catch (HttpRequestException ex)
@@ -116,9 +151,7 @@ namespace DigitalPIR.Client.Services.FileService
 
         public async Task<bool> UploadPartFiles(MultipartFormDataContent request)
         {
-            //_http.Timeout = System.Threading.Timeout.InfiniteTimeSpan;
             var response = await _http.PostAsync("Files", request);
-            //_http.Timeout = TimeSpan.FromSeconds(100);
             return response.IsSuccessStatusCode;
         }
 

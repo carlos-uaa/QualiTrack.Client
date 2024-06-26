@@ -9,11 +9,18 @@
 @inject IModelsService ModelService
 @inject IAreaService AreaService
 @inject ILocalStorageService LocalStorage
+@inject ILoadingDialogService LoadingDialogService
 @inject IPartsService PartService
 @inject NavigationManager NavManager
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
 @inject IJSRuntime JS
+
+<style>
+    .required-field {
+        border: 2px solid red !important;
+    }
+</style>
 
 <PageTitle>Digital PIR | Revision</PageTitle>
 <MudBreadcrumbs Class="mb-10" Items="_links">
@@ -77,18 +84,10 @@
                                                     <MudSelectItem Value="0">New</MudSelectItem>
                                                     <MudSelectItem Value="1">Continuation</MudSelectItem>
                                                     <MudSelectItem Value="2">Recurrent</MudSelectItem>
-                                                    <MudSelectItem Value="3">Draft</MudSelectItem>
                                                 </MudSelect>
                                                 <b>
                                                 @if (pir.Status == 1 || pir.Status == 2)
                                                 {
-                                                    @*<MudSelect T="int" Label="Previous PIR" Variant="Variant.Text" @bind-Value="@previousPirID" AnchorOrigin="Origin.TopCenter" SelectedValuesChanged="setPIR">
-                                                        <MudSelectItem Disabled="true" Value="0">Select a PIR</MudSelectItem>
-                                                        @foreach (var type in pirs)
-                                                        {
-                                                            <MudSelectItem Value="type.PIRID">@($"{type.ControlNumber} - {type.Company.CompanyName}")</MudSelectItem>
-                                                        }
-                                                    </MudSelect>*@
                                                     <BlazoredTypeahead SearchMethod="SearchPIRS" @bind-Value="@pir.PreviousPIR" placeholder="Search by Control Number" PreventDefault="true">
                                                         <SelectedTemplate Context="selpir">@selpir</SelectedTemplate>
                                                         <ResultTemplate Context="result">@result</ResultTemplate>
@@ -202,7 +201,7 @@
                                                 <tbody>
                                                     <tr>
                                                         <MudTd Style="text-align: center"><b>Total:</b></MudTd>
-                                                        <MudTd><MudTextField @bind-Value="@Inspected" Variant="Variant.Text" Margin="Margin.Dense" /></MudTd>
+                                                        <MudTd><MudTextField @bind-Value="@Inspected" Variant="Variant.Text" Margin="Margin.Dense" Error=requiredInspected/></MudTd>
                                                         <MudTd><MudTextField @bind-Value="@Reworked" Variant="Variant.Text" Margin="Margin.Dense" /></MudTd>
                                                         <MudTd><MudTextField @bind-Value="@Rejected" Variant="Variant.Text" Margin="Margin.Dense" /></MudTd>
                                                         <MudTd><MudTextField @bind-Value="@Accepted" Variant="Variant.Text" Margin="Margin.Dense" /></MudTd>
@@ -260,28 +259,28 @@
                                 </MudItem>
                                 <MudItem xs="9">
                                     <MudList>
-                                    @if (pir.Resources != null)
-                                    {
-                                        @foreach (var file in pir.Resources)
+                                        @if (pir.Resources != null)
                                         {
-                                                        <MudListItem Icon="@Icons.Material.Filled.AttachFile">
-                                                @*file.Name <code>@file.Size bytes</code>*@
-                                                @switch (file.type)
-                                                {
-                                                    case "img":
-                                                                            <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@($"{file.Uri}")" Elevation="25" Class="rounded-lg" />
-                                                        break;
-                                                    case "vdo":
-                                                                            <video width="400" height="200" controls>
-                                                                                <source src="@($"{file.Uri}")">
-                                                                                Your browser does not support the video tag.
-                                                                            </video>
-                                                        break;
-                                                }
-                                                            <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => removeOldFiles(file))"></MudIconButton>
-                                                        </MudListItem>
+                                            @foreach (var file in pir.Resources)
+                                            {
+                                                            <MudListItem Icon="@Icons.Material.Filled.AttachFile">
+                                                    @*file.Name <code>@file.Size bytes</code>*@
+                                                    @switch (file.type)
+                                                    {
+                                                        case "img":
+                                                                                <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@($"{file.Uri}")" Elevation="25" Class="rounded-lg" />
+                                                            break;
+                                                        case "vdo":
+                                                                                <video width="400" height="200" controls>
+                                                                                    <source src="@($"{file.Uri}")">
+                                                                                    Your browser does not support the video tag.
+                                                                                </video>
+                                                            break;
+                                                    }
+                                                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => removeOldFiles(file))"></MudIconButton>
+                                                            </MudListItem>
+                                            }
                                         }
-                                    }
                                         @if (MediaUris != null && MediaUris.Count != 0)
                                         {
                                             @foreach (var item in MediaUris)
@@ -361,7 +360,7 @@
                                                 <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="@(() => edit(context))"></MudIconButton>
                                             </MudItem>
                                             <MudItem xs="6">
-                                        <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => pir.Parts.Remove(context))"></MudIconButton>
+                                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => partRemove(context))"></MudIconButton>
                                             </MudItem>
                                         </MudGrid>
                                     </MudTd>
@@ -392,9 +391,6 @@
                                             <MudItem xs="3"><b><MudNumericField T=int Margin="Margin.Dense" Variant="Variant.Text" @bind-Value="@pir.ProductionShutdown" /></b></MudItem>
                                             <MudItem xs="3" Class="mt-6"><b>Minutes</b></MudItem>
 
-                                            @*<MudItem xs="6"><b>Administrative Charge</b></MudItem>
-                                        <MudItem xs="3"><b><MudNumericField T=int Margin="Margin.Dense" Variant="Variant.Text" @bind-Value="@pir.AdministrativeCharge" /></b></MudItem>
-                                        <MudItem xs="3"><b>Minutes</b></MudItem>*@
                                         </MudGrid>
                                     </MudCard>
                                 </MudItem>
@@ -524,9 +520,9 @@
                                                             break;
                                                     }
                                                     <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
-                                                        <MudButton @onclick="@(() => DownloadFile(evidence.FileUploadId, evidence?.FileName) )">
+                                                        <MudButton @onclick="@(() => DownloadFile(evidence.FileUploadId, evidence?.FileName) )" Style="text-transform:none; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; max-width:100%;">
                                                             <MudItem>
-                                                                <MudChip Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@evidence?.FileName" Color="Color.Info" />
+                                                            <MudChip Variant="Variant.Text" Icon="@Icons.Material.Filled.Download" Text="@evidence?.FileName" Color="Color.Info" />
                                                             </MudItem>
                                                         </MudButton>
                                                     </MudTooltip>
@@ -619,7 +615,7 @@
                                                         <MudButton Target="_blank"
                                                            Variant="Variant.Text"
                                                            Color="Color.Secondary"
-                                                           Style="text-transform:none">
+                                                           Style="text-transform:none; text-transform:none; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; max-width:100%;">
                                                             @file.name
                                                         </MudButton>
                                                     </MudItem>
@@ -630,7 +626,7 @@
                                     </ButtonTemplate>
                                 </MudFileUpload>
                                 <MudToolBar DisableGutters="true" Class="gap-4">
-                                    <MudButton StartIcon="@Icons.Material.Filled.CloudUpload" OnClick="Upload" Disabled="@(upload)" Color="Color.Info" Variant="Variant.Filled">
+                                    @*<MudButton StartIcon="@Icons.Material.Filled.CloudUpload" OnClick="Upload" Disabled="@(upload)" Color="Color.Info" Variant="Variant.Filled">
                                         @if (LoadingFlag)
                                         {
                                             <MudText>Loading</MudText>
@@ -640,7 +636,7 @@
                                         {
                                             <MudText>Upload</MudText>
                                         }
-                                    </MudButton>
+                                    </MudButton>*@
                             <MudButton OnClick="Clear" Disabled="@(!fileNames.Any() )" Color="Color.Error" Variant="Variant.Filled"><MudText>Clear</MudText></MudButton>
                                 </MudToolBar>
                             </MudStack>
@@ -651,17 +647,9 @@
                 <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Error" Class="ml-auto"><MudText>Cancel</MudText></MudButton>
                 <MudSpacer />
                 <MudButton OnClick=@(() => NotificateError()) Variant="Variant.Filled" Color="Color.Warning" Class="ml-3" Disabled=@DisabledButton>
-                    @*@if (DisabledFirstReject)
-                {
-                <MudText>Loading</MudText>
-                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
-                }
-                else
-                {*@
                     <MudText>Reject</MudText>
-                    @*}*@
                 </MudButton>
-                <MudButton OnClick=@(() => confirmationChanges()) Class="ml-2" ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Info" Disabled=@DisabledButton>
+                <MudButton OnClick=@(() => confirmationChanges()) Class="ml-2" ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Success" Disabled=@DisabledButton>
                     @if (DisabledButton)
                     {
                         <MudText>Loading</MudText>
@@ -669,7 +657,7 @@
                     }
                     else
                     {
-                        <MudText>Save chagnes</MudText>
+                        <MudText>Save changes</MudText>
                     }
                 </MudButton>
                 <MudButton OnClick=@(() => confirmation()) Variant="Variant.Filled" Color="Color.Info" Class="ml-3" Disabled=@DisabledButton>
@@ -691,12 +679,12 @@
         <DialogContent>
             <MudGrid>
                 <MudItem xs="12">
-                    <MudTextField Label="MadeBy" Value="@userLoged" Disabled=true />
+                    <MudTextField Label="MadeBy" Value="@userLoged.DisplayName" Disabled=true />
                     <MudTextField Label="Entry Date" Value="@notification.EntryDate.ToString("dd/MM/yyyy")" Disabled=true />
                     <MudTextField Label="PIR" Value="@pir.ControlNumber" Disabled=true />
                     <MudTextField Label="For" Value="@pir.MadeBy.DisplayName" Disabled=true />
 
-                    <MudTextField Variant="Variant.Text" Label="Message" Required=true RequiredError="@error" @bind-Value=@notification.Message/>
+                    <MudTextField Variant="Variant.Text" Label="Message" Error=requiredMessage ErrorText="@error" @bind-Value=@notification.Message/>
                 </MudItem>
             </MudGrid>
         </DialogContent>
@@ -722,7 +710,7 @@
         </TitleContent>
         <DialogContent>
             <MudText>Are you sure you want to finish the revision and send the PIR to the supplier? </MudText>
-            <MudAlert Severity="Severity.Warning">WARNING: If you made changes and didn't save them will be discarded</MudAlert>
+            <MudAlert Severity="Severity.Warning">WARNING: If you made changes and didn't save them, it will be discarded</MudAlert>
         </DialogContent>
         <DialogActions>
             <MudButton OnClick="Close"><MudText>Cancel</MudText></MudButton>
@@ -744,20 +732,7 @@
         <DialogContent>
             <MudContainer>
                 <MudGrid>
-                    <MudItem xs="6">
-                        @*<MudSelect T=int Placeholder="Select a Part" Label="Parts" SelectedValuesChanged=@(() => setPart()) @bind-Value="@partid"
-                    AdornmentColor="Color.Info">
-                    @if (parts != null)
-                    {
-                    <MudSelectItem Disabled=true Value="0">select...</MudSelectItem>
-                    @foreach (var single in parts)
-                    {
-                    @if (single.Company.CompanyID == pir.Company.CompanyID){
-                    <MudSelectItem Value="single.PartID">@single.PartNumber | @single.SupplierInfo.SupplierName</MudSelectItem>
-                    }
-                    }
-                    }
-                    </MudSelect>*@
+                    <MudItem xs="6" Class="mt-4">
                         <BlazoredTypeahead SearchMethod="SearchParts" @bind-Value="@rPart.PartInfo" placeholder="Search by Part Number" PreventDefault="true">
                             <SelectedTemplate>@context.PartNumber</SelectedTemplate>
                             <ResultTemplate>@context.PartNumber / @context.PartDescription</ResultTemplate>
@@ -785,7 +760,7 @@
                         }
                     </MudItem>
 
-                    <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Inspected" @bind-Value="@tally.Inspected" Variant="Variant.Text" /></MudItem>
+                    <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Inspected" @bind-Value="@tally.Inspected" Variant="Variant.Text" Error=requiredInspected/></MudItem>
                     <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Repair" @bind-Value="@tally.Reworked_Scraped" Variant="Variant.Text" /></MudItem>
                     <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Scrap" @bind-Value="@tally.Rejected" Variant="Variant.Text" /></MudItem>
                     <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Accepted" @bind-Value="@tally.Accepted" Variant="Variant.Text" /></MudItem>
@@ -802,31 +777,7 @@
         <DialogContent>
             <MudContainer>
                 <MudGrid>
-                    <MudItem xs="6">
-                        @*<MudSelect T=int Placeholder="Select a Part" Label="Parts" SelectedValuesChanged=@(() => setPart()) @bind-Value="@partid"
-                    AdornmentColor="Color.Info">
-                    @if (parts != null)
-                    {
-                    <MudSelectItem Disabled=true Value="0">select...</MudSelectItem>
-                    @foreach (var single in parts)
-                    {
-                    @if (single.Company.CompanyID == pir.Company.CompanyID)
-                    {
-                    @if (pir.Parts.Count != 0)
-                    {
-                    @if (single.SupplierInfo.SupplierID == firstPart.SupplierInfo.SupplierID)
-                    {
-                    <MudSelectItem Value="single.PartID">@single.PartNumber | @single.SupplierInfo.SupplierName</MudSelectItem>
-                    }
-                    }
-                    else
-                    {
-                    <MudSelectItem Value="single.PartID">@single.PartNumber | @single.SupplierInfo.SupplierName</MudSelectItem>
-                    }
-                    }
-                    }
-                    }
-                    </MudSelect>*@
+                    <MudItem xs="6" Class="mt-4">
                         <BlazoredTypeahead SearchMethod="SearchParts" @bind-Value="@rPart.PartInfo" placeholder="Search by Part Number" PreventDefault="true">
                             <SelectedTemplate>@context.PartNumber</SelectedTemplate>
                             <ResultTemplate>@context.PartNumber / @context.PartDescription</ResultTemplate>
@@ -854,7 +805,7 @@
                         }
                     </MudItem>
 
-                    <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Inspected" @bind-Value="@tally.Inspected" Variant="Variant.Text" /></MudItem>
+                    <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Inspected" @bind-Value="@tally.Inspected" Variant="Variant.Text" Error=requiredInspected/></MudItem>
                     <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Repair" @bind-Value="@tally.Reworked_Scraped" Variant="Variant.Text" /></MudItem>
                     <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Scrap" @bind-Value="@tally.Rejected" Variant="Variant.Text" /></MudItem>
                     <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Accepted" @bind-Value="@tally.Accepted" Variant="Variant.Text" /></MudItem>
@@ -874,9 +825,6 @@ else
 
 @code {
     [Parameter] public int pirId { get; set; }
-    //private List<Models.PIR> pirs { get; set; }
-    //private List<Models.PartMaster> parts { get; set; }
-    //private List<Models.Company> companies { get; set; }
     private Models.ReviewedParts rParts = new Models.ReviewedParts();
     private Models.Company company = new Models.Company();
     private Models.Notification notification = new Models.Notification();
@@ -890,6 +838,7 @@ else
 
     public string searchString1 = "";
     public string status = "";
+    public string? previousPIR = null;
     private Models.Users userLoged;
     public string error = "You need to insert a description of the error";
     public bool dataLoaded = false;
@@ -906,6 +855,12 @@ else
     private bool DisabledFirstReject;
     private bool DisabledFinish;
     private bool LoadingFlag;
+    private bool isUpdating;
+
+    private bool requiredMessage = false;
+
+    private bool requiredPart = false;
+    private bool requiredInspected = false;
 
     private int modelId = 0;
     private int supplierID;    
@@ -923,6 +878,8 @@ else
 
     private List<Models.VehicleModel> models { get; set; }
     private List<Models.Areas> areas { get; set; }
+
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -955,9 +912,6 @@ else
             await JS.InvokeVoidAsync("history.back");
         }
 
-        //parts = await PartService.GetParts(1,10);
-        //companies = await CompanyService.GetCompanies();
-        //suppliers = await SupplierService.GetSuppliers();
         models = await ModelService.GetModel();
         areas = await AreaService.GetAreas();
 
@@ -1014,18 +968,6 @@ else
 
         for (int i = 0; i < pir.Resources.Count; i++)
         {
-            //try
-            //{
-            //    var request = WebRequest.Create(pir.Resources.ElementAt(i).Uri);
-            //    request.Method = "HEAD";
-            //    using (var response = await request.GetResponseAsync())
-            //    {
-            //        var nothing = response.ContentType.ToLower().StartsWith("image/");
-            //    }
-            //}
-            //catch (Exception e)
-            //{
-            //    Console.WriteLine(e);
             string name = pir.Resources.ElementAt(i).Name;
             string b64Uri = string.Empty;
             if (pir.Ticket != null && pir.Resources.ElementAt(i) == pir.Ticket.Evidence)
@@ -1040,8 +982,6 @@ else
             {
                 pir.Resources.ElementAt(i).Uri = b64Uri;
             }
-            //    continue;
-            //}
         }
     }
 
@@ -1083,7 +1023,7 @@ else
         tally.Rejected = revPart.Tally.Rejected;
         tally.Reworked_Scraped = revPart.Tally.Reworked_Scraped;
 
-        pir.Parts.Remove(revPart);
+        isUpdating = true;
         visibleForPartsEdit = true;
     }
 
@@ -1100,59 +1040,121 @@ else
 
     public void Close()
     {
+        isUpdating = false;
         DisabledButton = DisabledFirstReject = false;
         visibleForNoti = false;
         visibleForConfirmation = false;
         visibleForParts = false;
         visibleForPartsEdit = false;
+        notification.Message = string.Empty;
     }
 
-    public void addEntry(Models.ReviewedParts reviewedPart)
+    public async void addEntry(Models.ReviewedParts reviewedPart)
     {
         exist = false;
         Models.ReviewedParts entry = new Models.ReviewedParts
-                {
-                    PartInfo = reviewedPart.PartInfo,
-                    VIN_TRIM = reviewedPart.VIN_TRIM,
-                    PDSN_RAN_VIN = reviewedPart.PDSN_RAN_VIN,
-                    Tally = tally,
-                    Order = reviewedPart.Order,
-                };
+        {
+            PartInfo = reviewedPart.PartInfo,
+            VIN_TRIM = reviewedPart.VIN_TRIM,
+            PDSN_RAN_VIN = reviewedPart.PDSN_RAN_VIN,
+            Tally = tally,
+            Order = reviewedPart.Order,
+        };
 
-        if (pir.Parts.Count == 0)
+        if (await ValidateEntry(entry) == 0)
         {
-            pir.Parts.Add(entry);
-            firstPart = entry.PartInfo;
-        }
-        else
-        {
-            foreach (var part in pir.Parts)
-            {
-                if (part.PartInfo.PartID == entry.PartInfo.PartID)
-                {
-                    Snackbar.Add
-                (
-                    @<h3><b>The Part -@entry.PartInfo.PartNumber- was already added</b></h3>,
-                    Severity.Warning
-                );
-                    exist = true;
-                    break;
-                }
-            }
-            if (!exist)
+            if (pir.Parts.Count == 0)
             {
                 pir.Parts.Add(entry);
+                firstPart = entry.PartInfo;
             }
+            else
+            {
+                foreach (var part in pir.Parts)
+                {
+                    if (part.PartInfo.PartID == entry.PartInfo.PartID)
+                    {
+                        if(isUpdating){
+                            var existingPart = pir.Parts.FirstOrDefault(p => p.PartInfo.PartID == entry.PartInfo.PartID);
+                            if (existingPart != null)
+                            {
+                                existingPart.PartInfo = entry.PartInfo;
+                                existingPart.VIN_TRIM = entry.VIN_TRIM;
+                                existingPart.PDSN_RAN_VIN = entry.PDSN_RAN_VIN;
+                                existingPart.Tally = entry.Tally;
+                                existingPart.Order = entry.Order;
+                            }
+                        }
+                        else
+                            Snackbar.Add(@<h3><b>The Part -@entry.PartInfo.PartNumber- was already added</b></h3>, Severity.Warning);
+                        exist = true;
+                        break;
+                    }
+                }
+                if (!exist)
+                {
+                    pir.Parts.Add(entry);
+                }
+            }
+            partid = 0;
+            rPart = new Models.ReviewedParts();
+            tally = new Models.PartsTally();
+            Close();
         }
-        partid = 0;
-        rPart = new Models.ReviewedParts();
-        tally = new Models.PartsTally();
-        Close();
+    }
+    private async Task<int> ValidateEntry(Models.ReviewedParts reviewedPart)
+    {
+        int invalid = 0;
+        if (reviewedPart.PartInfo == null)
+        {
+            invalid++;
+            requiredPart = true;
+            Snackbar.Add("You need to select a Part", Severity.Warning);
+        }
+        else
+            requiredPart = false;
+        if (reviewedPart.Tally.Inspected < (reviewedPart.Tally.Accepted + reviewedPart.Tally.Rejected + reviewedPart.Tally.Reworked_Scraped))
+        {
+            invalid++;
+            requiredInspected = true;
+            Snackbar.Add("Quantity of inspected don't match with all parts, verify yor quantities", Severity.Warning);
+        }
+        else
+            requiredInspected = false;
+        return invalid;
     }
 
     private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
 
     public async Task Save()
+    {
+        if (await ValidateNotiMessage())
+        {
+            var parameters = new DialogParameters();
+            parameters.Add("ContentText", $"Are you sure you want to reject the PIR {pir.ControlNumber}?");
+            parameters.Add("ButtonText", "Reject");
+            parameters.Add("Color", Color.Warning);
+
+            var dialog = await DialogService.ShowAsync<Confirmation>($"Reject PIR", parameters, options);
+            var result = await dialog.Result;
+
+            if (!result.Canceled)
+            {
+                try
+                {
+                    await LoadingDialogService.Show("Rejecting...");
+                    await ConfirmReject();
+                    NavManager.NavigateTo("pir-page");
+                }
+                finally
+                {
+                    await LoadingDialogService.Hide();
+                }
+            }
+        }
+    }
+
+    private async Task ConfirmReject()
     {
         DisabledReject = DisabledButton = true;
 
@@ -1182,7 +1184,16 @@ else
             }
         }
 
-        //await NotiService.CreateNotificationWMessage(notification);
+        if(await PirService.UpdateFollowStatus(pir.PIRID, 8, userLoged.UserID))
+            Snackbar.Add("Rejection finished succesfully", Severity.Success);
+        else
+        {
+            Snackbar.Add("An error ocurred rejecting the PIR", Severity.Success);
+            return;
+        }
+
+        await LoadingDialogService.Hide();
+        await LoadingDialogService.Show("Notifying...");
 
         if (await NotiService.CreateNotificationWMessage(notification) != null)
         {
@@ -1196,17 +1207,28 @@ else
         visibleForNoti = false;
 
         Models.PIR_ActionHistory action = new PIR_ActionHistory
+            {
+                Pir = pir,
+                EditedBy = new Models.Users { UserID = userLoged.UserID },
+                Type = 0,
+                ActionType = 2,
+                Message = "Rejected in COMPAS Revision",
+                Date = DateTime.Now
+            };
+        if (!await PirService.CreateActionHistory(action))
+            Snackbar.Add("Can't Update History action, please contact an admin", Severity.Warning);
+    }
+
+    private async Task<bool> ValidateNotiMessage()
+    {
+        if (string.IsNullOrEmpty(notification.Message) || string.IsNullOrWhiteSpace(notification.Message) || notification.Message == "")
         {
-            Pir = pir,
-            EditedBy = new Models.Users { UserID = userLoged.UserID },
-            Type = 0,
-            ActionType = 2,
-            Message = "Rejected in COMPAS Revision",
-            Date = DateTime.Now
-        };
-        await PirService.CreateActionHistory(action);
-        await PirService.UpdateFollowStatus(pir.PIRID, 8, userLoged.UserID);
-        NavManager.NavigateTo("pir-page");
+            requiredMessage = true;
+            Snackbar.Add("No reject message added, please enter a reason", Severity.Warning);
+            return false;
+        }
+        requiredMessage = false;
+        return true;
     }
 
     private bool visibleForConfirmation = false;
@@ -1222,17 +1244,91 @@ else
 
     private async Task confirmationChanges()
     {
-        var parameters = new DialogParameters();
-        parameters.Add("ContentText", "Do you really want to save permanently the changes in this PIR?");
-        parameters.Add("ButtonText", "Confirm");
-
-        var dialog = await DialogService.ShowAsync<Confirmation>("PIR Modification", parameters, closeOnEscapeKey);
-        var result = await dialog.Result;
-
-        if (!result.Canceled)
+        if(await ValidateForm() == 0)
         {
-            await Done();
+            var parameters = new DialogParameters();
+            parameters.Add("ContentText", "Do you really want to save permanently the changes in this PIR?");
+            parameters.Add("ButtonText", "Confirm");
+
+            var dialog = await DialogService.ShowAsync<Confirmation>("PIR Modification", parameters, closeOnEscapeKey);
+            var result = await dialog.Result;
+
+            if (!result.Canceled)
+            {
+                try
+                {
+                    await LoadingDialogService.Show("Saving Changes...");
+
+                    await Done();
+                }
+                finally
+                {
+                    await LoadingDialogService.Hide();
+                }
+            }
         }
+    }
+
+    private bool requiredPreviousPIR = false;
+    private bool requiredTotalInspected = false;
+    private bool requiredConcern = false;
+    private bool requiredEvidence = false;
+    private bool requiredParts = false;
+
+    private async Task<int> ValidateForm()
+    {
+        int invalid = 0;
+
+        if ((pir.Status == 1 || pir.Status == 2) && (string.IsNullOrEmpty(pir.PreviousPIR) || string.IsNullOrWhiteSpace(pir.PreviousPIR)))
+        {
+            requiredPreviousPIR = true;
+            invalid++;
+            Snackbar.Add("You need to relate a Previous PIR", Severity.Warning);
+        }
+        else
+        {
+            requiredPreviousPIR = false;
+            if(pir.Status == 0)
+                pir.PreviousPIR = null;
+        }
+
+        if (Inspected < (Rejected + Accepted + Reworked))
+        {
+            requiredTotalInspected = true;
+            invalid++;
+            Snackbar.Add("Total inspected cannot be less than the sum of Repair, Scrap, and Accepted.", Severity.Warning);
+        }
+        else
+            requiredTotalInspected = false;
+
+        if (string.IsNullOrEmpty(pir.DefectDescription) || string.IsNullOrWhiteSpace(pir.DefectDescription))
+        {
+            requiredConcern = true;
+            invalid++;
+            Snackbar.Add("Defect description Concern can't be empty.", Severity.Warning);
+        }
+        else
+            requiredConcern = false;
+
+        if ((pir.Resources == null || pir.Resources.Count == 0) && (MediaUris == null || MediaUris.Count == 0))
+        {
+            requiredEvidence = true;
+            invalid++;
+            Snackbar.Add("You need at least a media file for evidence", Severity.Warning);
+        }
+        else
+            requiredEvidence = false;
+
+        if (pir.Parts == null || pir.Parts.Count == 0)
+        {
+            requiredParts = true;
+            invalid++;
+            Snackbar.Add("You need at least one part related to the PIR", Severity.Warning);
+        }
+        else
+            requiredParts = false;
+
+        return invalid;
     }
 
     public async Task Done()
@@ -1301,12 +1397,6 @@ else
 
         if (pir.Status == 0)
             pir.PreviousPIR = null;
-        //else
-        //    pir.PreviousPIR = this.previousPir.ControlNumber;
-        //pir.PreviousPIR = "old";
-        //pir.DefectDescription = "defect";
-
-        //var stringContent = new StringContent(SelectedCompany.CompanyID.ToString());
         content.Add(content: new StringContent(pir.Company.CompanyID.ToString()), name: "pir.CompanyID");
         content.Add(content: new StringContent(pirId.ToString()), name: "PIRID");
         content.Add(content: new StringContent(pir.ControlNumber.ToString()), name: "pir.ControlNumber");
@@ -1351,6 +1441,8 @@ else
         if (await PirService.UpdatePIR(content))
         {
             Snackbar.Add("The PIR was Updated Succesfully ", Severity.Success);
+            await Upload();
+            MediaUris = new Dictionary<string, (string, string)>();
         }
         else
         {
@@ -1361,115 +1453,121 @@ else
 
     public async Task RevisionFinished()
     {
-        DisabledButton = DisabledFinish = true;
-        Models.PIR_ActionHistory action = new PIR_ActionHistory
+        try
         {
-            Pir = pir,
-            EditedBy = new Models.Users { UserID = userLoged.UserID },
-            Type = 0,
-            ActionType = 2,
-            Message = "Success COMPAS Revision",
-            Date = DateTime.Now
-        };
-        notification.EntryDate = DateTime.Now;
-        notification.MadeBy = userLoged.DisplayName;
-        notification.NotificationType = "ForRevisionMC";
-        notification.TargetRelation = pir.PIRID;
-        notification.StaffId = pir.CompanyStaff.UserID;
-        notification.Message = "Here is the PIR, you can check the information";
-        //await NotiService.CreateNotificationWMessage(notification);
+            await LoadingDialogService.Show("Sending to Supplier and Notifying...");
 
-        var validation = await NotiService.ValidateMany(position: 9);
-        var validation2 = await NotiService.ValidateEmail(pir.CompanyStaff.Email, pir.CompanyStaff.DisplayName);
-        string usermessage = string.Empty;
+            DisabledButton = DisabledFinish = true;
+            Models.PIR_ActionHistory action = new PIR_ActionHistory
+                {
+                    Pir = pir,
+                    EditedBy = new Models.Users { UserID = userLoged.UserID },
+                    Type = 0,
+                    ActionType = 2,
+                    Message = "Success COMPAS Revision",
+                    Date = DateTime.Now
+                };
+            notification.EntryDate = DateTime.Now;
+            notification.MadeBy = userLoged.DisplayName;
+            notification.NotificationType = "ForRevisionMC";
+            notification.TargetRelation = pir.PIRID;
+            notification.StaffId = pir.CompanyStaff.UserID;
+            notification.Message = "Here is the PIR, you can check the information";
 
-        if (!validation2.Item1)
-        {
-            usermessage += $"<b style=\"color:rgba(255,152,0,1);\">The ticket creator {pir.CompanyStaff.DisplayName} does not have a valid email</b><br/>";
-        }
-        if (validation != 1)
-        {
-            switch (validation)
+            var validation = await NotiService.ValidateMany(position: 9);
+            var validation2 = await NotiService.ValidateEmail(pir.CompanyStaff.Email, pir.CompanyStaff.DisplayName);
+            string usermessage = string.Empty;
+
+            if (!validation2.Item1)
             {
+                usermessage += $"<b style=\"color:rgba(255,152,0,1);\">The ticket creator {pir.CompanyStaff.DisplayName} does not have a valid email</b><br/>";
+            }
+            if (validation != 1)
+            {
+                switch (validation)
+                {
+                    case 404:
+                        usermessage += "<b style=\"color:red;\">No production controller users found</b><br/>";
+                        break;
+                    case 409:
+                        usermessage += "<b style=\"color:red;\">Not one single production controller user has a valid email</b><br/>";
+                        break;
+                    case 418:
+                        usermessage += "<b style=\"color:rgba(255,152,0,1);\">Some material handling users do not have a valid email</b><br/>";
+                        break;
+                }
+
+            }
+
+            if (!string.IsNullOrEmpty(usermessage))
+            {
+                usermessage += "Do you wish to continue...<br/><h5>Or contact the users directly or an admin</h5>";
+                var parameters = new DialogParameters();
+                parameters.Add("message", usermessage);
+                DialogOptions closeOnEscapeKey = new DialogOptions()
+                    { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true, CloseButton = true };
+
+                var dialog = DialogService.Show<ConfirmationDialog>($"Warning", parameters, closeOnEscapeKey);
+                var dialogresult = await dialog.Result;
+
+                if (dialogresult.Canceled || !dialogresult.Data.Equals(true))
+                {
+                    DisabledFinish = DisabledButton = false;
+                    return;
+                }
+            }
+
+            if (await NotiService.CreateNotificationWMessage(notification) != null)
+            {
+                Snackbar.Add($"Ticket creator notified", Severity.Info);
+            }
+            else
+            {
+                Snackbar.Add($"Ticket creator could not be notified", Severity.Warning);
+            }
+
+            switch (await NotiService.CreateMany(notification, position: 9))
+            {
+                case 1:
+                    Snackbar.Add($"Material Handling notified", Severity.Info);
+                    break;
+                case 503:
+                    Snackbar.Add($"Could not notify users through email", Severity.Error);
+                    break;
                 case 404:
-                    usermessage += "<b style=\"color:red;\">No production controller users found</b><br/>";
+                    Snackbar.Add($"No one was notified, No production controller users found", Severity.Warning);
                     break;
                 case 409:
-                    usermessage += "<b style=\"color:red;\">Not one single production controller user has a valid email</b><br/>";
+                    Snackbar.Add($"Failed to notified any one through email", Severity.Warning);
                     break;
                 case 418:
-                    usermessage += "<b style=\"color:rgba(255,152,0,1);\">Some material handling users do not have a valid email</b><br/>";
+                    Snackbar.Add($"Some users where not notified through email", Severity.Warning);
+                    break;
+                default:
+                    Snackbar.Add($"Something went wrong", Severity.Error);
                     break;
             }
 
-        }
-
-        if (!string.IsNullOrEmpty(usermessage))
-        {
-            usermessage += "Do you wish to continue...<br/><h5>Or contact the users directly or an admin</h5>";
-            var parameters = new DialogParameters();
-            parameters.Add("message", usermessage);
-            DialogOptions closeOnEscapeKey = new DialogOptions()
-                { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true, CloseButton = true };
-
-            var dialog = DialogService.Show<ConfirmationDialog>($"Warning", parameters, closeOnEscapeKey);
-            var dialogresult = await dialog.Result;
-
-            if (dialogresult.Canceled || !dialogresult.Data.Equals(true))
+            if (await PirService.UpdateFollowStatus(pir.PIRID, 3, userLoged.UserID))
             {
-                DisabledFinish = DisabledButton = false;
-                return;
+                await PirService.CreateActionHistory(action);
+
+                Snackbar.Add("The Revision was correctly finished ", Severity.Success);
+
+
+
+                NavManager.NavigateTo("pir-page");
             }
+            else
+            {
+                Snackbar.Add("There was an error finishing the revision ", Severity.Error);
+            }
+            DisabledButton = DisabledFinish = false;
         }
-
-        if (await NotiService.CreateNotificationWMessage(notification) != null)
+        finally
         {
-            Snackbar.Add($"Ticket creator notified", Severity.Info);
+            await LoadingDialogService.Hide();
         }
-        else
-        {
-            Snackbar.Add($"Ticket creator could not be notified", Severity.Warning);
-        }
-
-        //await NotiService.CreateMany(notification, position: 9);
-
-        switch(await NotiService.CreateMany(notification,position:9))
-        {
-            case 1:
-                Snackbar.Add($"Material Handling notified", Severity.Info);
-                break;
-            case 503:
-                Snackbar.Add($"Could not notify users through email", Severity.Error);
-                break;
-            case 404:
-                Snackbar.Add($"No one was notified, No production controller users found", Severity.Warning);
-                break;
-            case 409:
-                Snackbar.Add($"Failed to notified any one through email", Severity.Warning);
-                break;
-            case 418:
-                Snackbar.Add($"Some users where not notified through email", Severity.Warning);
-                break;
-            default:
-                Snackbar.Add($"Something went wrong", Severity.Error);
-                break;
-        }
-
-        if (await PirService.UpdateFollowStatus(pir.PIRID, 3, userLoged.UserID))
-        {
-            await PirService.CreateActionHistory(action);
-
-            Snackbar.Add("The Revision was correctly finished ", Severity.Success);
-
-
-
-            NavManager.NavigateTo("pir-page");
-        }
-        else
-        {
-            Snackbar.Add("There was an error finishing the revision ", Severity.Error);
-        }
-        DisabledButton = DisabledFinish = false;
     }
 
     private static string DefaultDragClass = "relative rounded-lg border-2 border-dashed pa-4 mt-4 mud-width-full mud-height-full z-10";
@@ -1491,16 +1589,64 @@ else
         public string message { get; set; }
     }
 
+    private async Task partRemove(Models.ReviewedParts part)
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure you want to remove the part?");
+        parameters.Add("ButtonText", "Remove");
+        parameters.Add("Color", Color.Error);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Remove part", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            try
+            {
+                await LoadingDialogService.Show("Removing part...");
+                pir.Parts.Remove(part);            }
+            finally
+            {
+                await LoadingDialogService.Hide();
+            }
+        }
+    }
+
     private async void RemoveEvidence(int fileUploadId)
     {
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure you want to remove this attached file?");
+        parameters.Add("ButtonText", "Remove");
+        parameters.Add("Color", Color.Error);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Remove Attached File", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            try
+            {
+                await LoadingDialogService.Show("Removing attached file...");
+                await ConfirmRemoveEvidence(fileUploadId);         
+            }
+            finally
+            {
+                await LoadingDialogService.Hide();
+            }
+        }
+    }
+
+    private async Task ConfirmRemoveEvidence(int fileUploadId)
+    {
+        FileUpload toRemove = pir.Attachments.FirstOrDefault(a => a.FileUploadId == fileUploadId);
         var response = await PirService.RemoveEvidence(pirId, fileUploadId);
         Console.WriteLine(fileUploadId);
         if (response)
         {
             Snackbar.Clear();
             Snackbar.Configuration.PositionClass = Defaults.Classes.Position.BottomLeft;
-            Snackbar.Add($"Evidence removed", Severity.Info);
-            pir = await PirService.GetPIRById(pirId);
+            Snackbar.Add($"Evidence removed", Severity.Success);
+            pir.Attachments.Remove(toRemove);
             StateHasChanged();
         }
         else
@@ -1511,17 +1657,36 @@ else
         }
     }
 
-    public void removeOldFiles(ResourceUri rsce)
+    public async Task removeOldFiles(ResourceUri rsce)
     {
-        if (OldFilesId.Count > 0)
-            OldFilesId.Remove(rsce.Id);
-        else
-            OldFilesId.Clear();
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure you want to remove this Media file?");
+        parameters.Add("ButtonText", "Remove");
+        parameters.Add("Color", Color.Error);
 
-        if (pir.Resources.Count > 0)
-            pir.Resources.Remove(rsce);
-        else
-            pir.Resources.Clear();
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Remove Media File", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            try
+            {
+                await LoadingDialogService.Show("Removing Media File...");
+                if (OldFilesId.Count > 0)
+                    OldFilesId.Remove(rsce.Id);
+                else
+                    OldFilesId.Clear();
+
+                if (pir.Resources.Count > 0)
+                    pir.Resources.Remove(rsce);
+                else
+                    pir.Resources.Clear();
+            }
+            finally
+            {
+                await LoadingDialogService.Hide();
+            }
+        }
     }
 
     private async void UploadFiles(InputFileChangeEventArgs e)
@@ -1539,8 +1704,6 @@ else
                     continue;
                 }
             }
-            //content.Clear();
-            //content = await GetDataTableFromExcel(file);
             if (!MediaUris.Keys.Contains(file.Name) && !pir.Resources.Where(p => p.Name == file.Name).Any())
             {
                 using (Stream mediaStream = file.OpenReadStream(file.Size))
@@ -1558,8 +1721,6 @@ else
                 continue;
             }
         }
-        //SetDragClass();
-        //ClearDragClass();
         if (IgnoredFiles.Count != 0)
         {
             string confirmMessage = $"<h2>The following files where ignored:</h2><br>";
@@ -1639,9 +1800,7 @@ else
     private async Task Upload()
     {
         upload = LoadingFlag = true;
-        //Upload the files here
         Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopCenter;
-        //call function upload files
         Console.WriteLine($" en carga {fileNames2.Count}");
 
 
@@ -1693,7 +1852,7 @@ else
 
     private async Task DownloadFile(int fileId, string filename)
     {
-        if (pir.Ticket.File4M.FileUploadId == fileId || pir.Ticket.Attachments.FirstOrDefault(p => p.FileUploadId == fileId) != null)
+        if (pir.Ticket != null && (pir.Ticket.File4M != null || pir.Ticket.Attachments != null) && (pir.Ticket.File4M.FileUploadId == fileId || pir.Ticket.Attachments.FirstOrDefault(p => p.FileUploadId == fileId) != null))
         {
             await FilesServices.DownloadFileEvidence(fileId, filename, 3, pir.Ticket.ControlNumber);
         }
@@ -1736,6 +1895,11 @@ else
         Snackbar.Clear();
         Snackbar.Configuration.PositionClass = Defaults.Classes.Position.BottomLeft;
         Snackbar.Add($"File: {file} has invalid data", Severity.Error);
+    }
+
+    private string GetValidationClass()
+    {
+        return requiredPreviousPIR ? "required-field" : string.Empty;
     }
 }
 

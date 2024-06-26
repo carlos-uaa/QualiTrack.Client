@@ -1,6 +1,7 @@
 ﻿@inject IFileService FilesServices
 @inject ISnackbar Snackbar
 @inject IDialogService DialogService
+@inject ILoadingDialogService LoadingDialogService
 @inject IPartStatusService PartStatusService
 
 @if (dataLoaded)
@@ -187,6 +188,8 @@
 
     private bool dataLoaded = false;
 
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
     protected override async Task OnInitializedAsync()
     {
         await LoadData();
@@ -223,12 +226,35 @@
 
     private async void RemoveFile(int fileUploadId, PartStatus sts)
     {
-        var response = await PartStatusService.DeleteFile(sts.StatusID, fileUploadId, CtrlNmbr);
-        if (response)
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure you want to remove the File?");
+        parameters.Add("ButtonText", "Remove");
+        parameters.Add("Color", Color.Error);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Remove File", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            try
+            {
+                await LoadingDialogService.Show("Updating Stauts...");
+                await ConfirmRemove(fileUploadId, sts);
+            }
+            finally
+            {
+                await LoadingDialogService.Hide();
+            }
+        }
+    }
+
+    private async Task ConfirmRemove(int fileUploadId, PartStatus sts)
+    {
+        if (await PartStatusService.DeleteFile(sts.StatusID, fileUploadId, CtrlNmbr))
         {
             Snackbar.Clear();
             Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-            Snackbar.Add($"File removed", Severity.Info);
+            Snackbar.Add($"File removed", Severity.Success);
             sts.Files.RemoveAll(p => p.FileUploadId == fileUploadId);
             StateHasChanged();
         }
@@ -239,5 +265,4 @@
             Snackbar.Add($"Failed to remove the file", Severity.Error);
         }
     }
-
 }

@@ -37,7 +37,7 @@ namespace DigitalPIR.Client.Services.NotificationsService
                 NotificationType = notification.NotificationType
             });
             //notification = await response.Content.ReadFromJsonAsync<Notification>();
-            return response.IsSuccessStatusCode?1:(int)response.StatusCode;
+            return response.IsSuccessStatusCode ? 1 : (int)response.StatusCode;
         }
 
         public async Task<Notification?> CreateNotificationWMessage(Notification notification)
@@ -67,7 +67,7 @@ namespace DigitalPIR.Client.Services.NotificationsService
                 return null;
             }
         }
-        
+
         public async Task<int> CreateMany(Notification notification, int? position = null, int? type = null)
         {
 
@@ -91,7 +91,7 @@ namespace DigitalPIR.Client.Services.NotificationsService
             var content = new StringContent(json, Encoding.UTF8, "application/json");
             var response = await _http.PostAsync("Notifications/Many", content);
 
-            return response.IsSuccessStatusCode?1:((int)response.StatusCode);
+            return response.IsSuccessStatusCode ? 1 : ((int)response.StatusCode);
         }
 
         public async Task<bool> DeleteNotification(Notification notification)
@@ -102,10 +102,10 @@ namespace DigitalPIR.Client.Services.NotificationsService
 
         public async Task<bool> UpdateRead(int id, int state)
         {
-            var parameters = new 
+            var parameters = new
             {
-                 NotificationID = id,
-                 state = state
+                NotificationID = id,
+                state = state
             };
 
             var json = JsonSerializer.Serialize(parameters);
@@ -144,24 +144,35 @@ namespace DigitalPIR.Client.Services.NotificationsService
 
         public async Task CheckLimitDates()
         {
-            var response = await _http.GetAsync($"Notifications/LimitsPIR");
-            var content = await response.Content.ReadAsStringAsync();
-            var responseObject = JsonSerializer.Deserialize<NotifOverdueDto>(content);
-
-            switch ((int)response.StatusCode)
+            try
             {
-                case 204:
-                    return;
-                case 200:
-                    snackbar.Add("Overdue PIR's notified", Severity.Success);
-                    break;
-                case 206:
-                    snackbar.Add("<h3>Overdue PIR's email errors</h3><br><h5>Some emails have not been sent</h5>", Severity.Warning);
-                    break;
-                default:
-                    snackbar.Add("<h3>Overdue PIR's where not notified</h3><br><h5>check console for errors</h5>", Severity.Error);
-                    Console.WriteLine(responseObject?.message);
-                    break;
+                var response = await _http.GetAsync($"Notifications/LimitsPIR");
+                if (response == null || (int)response.StatusCode == 500)
+                    snackbar.Add("Error checking Limit Dates", Severity.Error);
+                var content = await response.Content.ReadAsStringAsync();
+                var responseObject = JsonSerializer.Deserialize<NotifOverdueDto>(content);
+
+                switch ((int)response.StatusCode)
+                {
+                    case 204:
+                        break;
+                    case 200:
+                        snackbar.Add("Overdue PIR's notified", Severity.Success);
+                        break;
+                    case 206:
+                        snackbar.Add("<h3>Overdue PIR's email errors</h3><br><h5>Some emails have not been sent</h5>", Severity.Warning);
+                        break;
+                    default:
+                        snackbar.Add("<h3>Overdue PIR's where not notified</h3><br><h5>check console for errors</h5>", Severity.Error);
+                        Console.WriteLine(responseObject?.message);
+                        break;
+                }
+                return;
+            }
+            catch(Exception ex)
+            {
+                Console.WriteLine(ex.ToString());
+                snackbar.Add("Error checking Limit Dates", Severity.Error);
             }
         }
 
