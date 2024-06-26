@@ -82,8 +82,6 @@ namespace DigitalPIR.Client.Services.FileService
                 {
                     _snackbar.Add("An error ocurred in the File Upload", Severity.Error);
 
-                    DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
-
                     DialogParameters parameters;
 
                     parameters = new DialogParameters();
@@ -124,8 +122,6 @@ namespace DigitalPIR.Client.Services.FileService
                 else
                 {
                     _snackbar.Add("An error ocurred in the File Upload", Severity.Error);
-
-                    DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
 
                     DialogParameters parameters;
 
