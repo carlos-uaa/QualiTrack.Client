@@ -8,6 +8,7 @@
 @inject IJSRuntime JS
 @inject ISnackbar Snackbar
 @inject ILocalStorageService LocalStorage
+@inject ILoadingDialogService LoadingDialogService
 @inject IDialogService DialogService
 
 <PageTitle>Digital PIR | Full PIR</PageTitle>
@@ -570,8 +571,6 @@ else
 
 @code {
     [Parameter]public int pirId { get; set; }
-    //private List<Models.PIR> pirs { get; set; }
-    //private List<Models.PartMaster> parts { get; set; }
     private List<Models.Company> companies { get; set; }
     private Models.ReviewedParts rParts = new Models.ReviewedParts();
     private Models.Company company = new Models.Company();
@@ -634,18 +633,6 @@ else
 
         for(int i = 0; i<pir.Resources.Count;i++)
         {
-            //try
-            //{
-            //    var request = WebRequest.Create(pir.Resources.ElementAt(i).Uri);
-            //    request.Method = "HEAD";
-            //    using (var response = await request.GetResponseAsync())
-            //    {
-            //        var nothing = response.ContentType.ToLower().StartsWith("image/");
-            //    }
-            //}
-            //catch(Exception e)
-            //{
-            //Console.WriteLine(e);
             string name = pir.Resources.ElementAt(i).Name;
             string b64Uri=string.Empty;
             if(pir.Ticket != null && pir.Resources.ElementAt(i) == pir.Ticket.Evidence)
@@ -660,8 +647,6 @@ else
             {
                 pir.Resources.ElementAt(i).Uri = b64Uri;
             }
-            //    continue;
-            //}
         }
 
     }
@@ -681,9 +666,21 @@ else
 
     private async Task GenerarCodigoQR()
     {
-        codigoQR = await PirService.GetQR(pir.PIRID);
-        DialogTitle = "QR Code";
-        showQr = true;
+        try
+        {
+            await LoadingDialogService.Show("Getting QR...");
+
+            codigoQR = await PirService.GetQR(pir.PIRID);
+            if (codigoQR == null || codigoQR == "")
+                Snackbar.Add("An error ocurred getting the QR, please contact an admin", Severity.Error);
+            DialogTitle = "QR Code";
+            showQr = true;
+        }
+        finally
+        {
+            await LoadingDialogService.Hide();
+        }
+
     }
 
     private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };

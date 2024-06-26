@@ -12,6 +12,7 @@
 @inject ILocalStorageService LocalStorage
 @inject IDialogService DialogService
 @inject IPartStatusService PartStatus
+@inject ILoadingDialogService LoadingDialogService
 
 <PageTitle>Digital PIR | PIR Acceptation</PageTitle>
 <MudBreadcrumbs Class="mb-10" Items="_links">
@@ -547,23 +548,24 @@
             </MudItem>
             <MudItem xs="6">
                 <MudCard Class="mt-4" Elevation="1" Style="padding: 1rem;  box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                    <MudItem xs="6" Style="text-align: center"><b style="color: #045c72;">Select the Scrap type</b></MudItem><br/>
-                    <MudRadioGroup T="int?" @bind-SelectedOption=@pir.ScrapAt>
-
-                        <MudRadio T="int?" Option="3" Color="Color.Info" UnCheckedColor="Color.Error">Return by truck</MudRadio>
-                        <br />
-                        <MudRadio T="int?" Option="4" Color="Color.Info" UnCheckedColor="Color.Error">Pick up by supplier</MudRadio>
-                        <br />
-                        <MudRadio T="int?" Option="5" Color="Color.Info" UnCheckedColor="Color.Error">Return by shipping account (expense of supplier)</MudRadio>
-                        <br />
-                        <MudRadio T="int?" Option="6" Color="Color.Info" UnCheckedColor="Color.Error">Return by container (Overseas Only)</MudRadio>
-                        <br />
-                        <MudRadio T="int?" Option="7" Color="Color.Info" UnCheckedColor="Color.Error">Scrap at COMPAS (Overseas/sub assy Only)</MudRadio>
-                        <br />
-                        <MudRadio T="int?" Option="8" Color="Color.Info" UnCheckedColor="Color.Error">Return by dollies (Vesta Park Only)</MudRadio>
-                        <br />
-                        <MudRadio T="int?" Option="9" Color="Color.Info" UnCheckedColor="Color.Error">By Airfreight (Expense of supplier)</MudRadio>
-                    </MudRadioGroup>
+                    <MudCardHeader xs="6" Style="text-align: center"><b style="color: #045c72;">Select the Scrap type</b></MudCardHeader><br/>
+                    <MudCardContent>
+                        <MudRadioGroup T="int?" @bind-SelectedOption=@pir.ScrapAt>
+                            <MudRadio T="int?" Option="3" Color="Color.Info" UnCheckedColor="Color.Error">Return by truck</MudRadio>
+                            <br />
+                            <MudRadio T="int?" Option="4" Color="Color.Info" UnCheckedColor="Color.Error">Pick up by supplier</MudRadio>
+                            <br />
+                            <MudRadio T="int?" Option="5" Color="Color.Info" UnCheckedColor="Color.Error">Return by shipping account (expense of supplier)</MudRadio>
+                            <br />
+                            <MudRadio T="int?" Option="6" Color="Color.Info" UnCheckedColor="Color.Error">Return by container (Overseas Only)</MudRadio>
+                            <br />
+                            <MudRadio T="int?" Option="7" Color="Color.Info" UnCheckedColor="Color.Error">Scrap at COMPAS (Overseas/sub assy Only)</MudRadio>
+                            <br />
+                            <MudRadio T="int?" Option="8" Color="Color.Info" UnCheckedColor="Color.Error">Return by dollies (Vesta Park Only)</MudRadio>
+                            <br />
+                            <MudRadio T="int?" Option="9" Color="Color.Info" UnCheckedColor="Color.Error">By Airfreight (Expense of supplier)</MudRadio>
+                        </MudRadioGroup>
+                    </MudCardContent>
                 </MudCard>
             </MudItem>
             @if(pir.ScrapAt == 5)
@@ -571,7 +573,7 @@
                 RequiredShippingInformation = true;
                 <MudItem xs="6">
                     <MudCard Class="mt-4" Elevation="1" Style="padding: 1rem;  box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                        <MudItem xs="6" Style="text-align: center"><b style="color: #045c72;">Shipping Information</b></MudItem>
+                        <MudCardHeader xs="6" Style="text-align: center"><b style="color: #045c72;">Shipping Information</b></MudCardHeader>
                         <MudCardContent>
                             <MudTextField @bind-Value="shippingInfo.SupplierName" For="@(() => shippingInfo.SupplierName)" Immediate="true" Label="Supplier Name" Validation="ValidateNotEmpty"/>
                             <MudTextField @bind-Value="shippingInfo.TaxID" For="@(() => shippingInfo.TaxID)" Immediate="true" Label="Tax ID" Validation="ValidateNotEmpty"/>
@@ -603,16 +605,16 @@
     </MudContainer>
         
 
-        <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForNoti" Options="closeOnEscapeKey">
+        <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForNoti" Options="closeOnEscapeKey2">
             <DialogContent>
                 <MudGrid>
                     <MudItem xs="12">
-                        <MudTextField Label="MadeBy" Value="@userLoged" Disabled=true />
+                        <MudTextField Label="MadeBy" Value="@userLoged.DisplayName" Disabled=true />
                         <MudTextField Label="Entry Date" Value="@notification.EntryDate.ToString("dd/MM/yyyy")" Disabled=true />
                         <MudTextField Label="PIR" Value="@pir.ControlNumber" Disabled=true />
                         <MudTextField Label="For" Value="@pir.MadeBy.DisplayName" Disabled=true />
 
-                        <MudTextField Variant="Variant.Text" Label="Rejection Reason" Required=true RequiredError="@error" @bind-Value=@notification.Message />
+                        <MudTextField Variant="Variant.Text" Label="Rejection Reason" Error=requiredRejectReason ErrorText="@error" @bind-Value=@notification.Message />
                     </MudItem>
                 </MudGrid>
             </DialogContent>
@@ -681,9 +683,6 @@ else
 
 @code {
     [Parameter] public int pirId { get; set; }
-    //private List<Models.PIR> pirs { get; set; }
-    //private List<Models.PartMaster> parts { get; set; }
-    //private List<Models.Company> companies { get; set; }
     private Models.ReviewedParts rParts = new Models.ReviewedParts();
     private Models.Company company = new Models.Company();
     private Models.Notification notification = new Models.Notification();
@@ -696,6 +695,8 @@ else
     public bool scrap = false;
     public bool visibleForNoti = false;
 
+    public bool requiredRejectReason = false;
+
     private EditForm form;
     private ShippingInfo shippingInfo = new ShippingInfo();
 
@@ -704,6 +705,8 @@ else
 
     private bool RequiredShippingInformation = false;
     private bool RequiredSupplierName = false;
+
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -765,18 +768,6 @@ else
 
         for(int i = 0; i<pir.Resources.Count;i++)
         {
-            //try
-            //{
-            //    var request = WebRequest.Create(pir.Resources.ElementAt(i).Uri);
-            //    request.Method = "HEAD";
-            //    using (var response = await request.GetResponseAsync())
-            //    {
-            //        var nothing = response.ContentType.ToLower().StartsWith("image/");
-            //    }
-            //}
-            //catch(Exception e)
-            //{
-            //    Console.WriteLine(e);
             string name = pir.Resources.ElementAt(i).Name;
             string b64Uri = string.Empty;
             if (pir.Ticket != null && pir.Resources.ElementAt(i) == pir.Ticket.Evidence)
@@ -791,8 +782,6 @@ else
             {
                 pir.Resources.ElementAt(i).Uri = b64Uri;
             }
-            //    continue;
-            //}
         }
     }
 
@@ -825,8 +814,43 @@ else
     }
 
     private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+    private DialogOptions closeOnEscapeKey2 = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true };
 
     public async Task Save()
+    {
+        if (!(string.IsNullOrWhiteSpace(notification.Message) || string.IsNullOrEmpty(notification.Message)))
+        {
+            requiredRejectReason = false;
+            var parameters = new DialogParameters();
+            parameters.Add("ContentText", $"Are you sure you want to reject the PIR {pir.ControlNumber}?");
+            parameters.Add("ButtonText", "Reject");
+            parameters.Add("Color", Color.Warning);
+
+            var dialog = await DialogService.ShowAsync<Confirmation>($"Reject PIR", parameters, options);
+            var result = await dialog.Result;
+
+            if (!result.Canceled)
+            {
+                try
+                {
+                    await LoadingDialogService.Show("Rejecting...");
+                    await ConfirmReject();
+                    NavManager.NavigateTo("pir-page");
+                }
+                finally
+                {
+                    await LoadingDialogService.Hide();
+                }
+            }
+        }
+        else
+        {
+            requiredRejectReason = true;
+            Snackbar.Add("You need to add some reason to reject", Severity.Warning);
+        }
+    }
+
+    private async Task ConfirmReject()
     {
         DisableReject = true;
 
@@ -852,7 +876,16 @@ else
             }
         }
 
-        //await NotiService.CreateNotificationWMessage(notification);
+        if (await PirService.UpdateFollowStatus(pir.PIRID, 8, userLoged.UserID))
+            Snackbar.Add("Rejection finished succesfully", Severity.Success);
+        else
+        {
+            Snackbar.Add("An error ocurred rejecting the PIR", Severity.Success);
+            return;
+        }
+
+        await LoadingDialogService.Hide();
+        await LoadingDialogService.Show("Notifying...");
 
         if (await NotiService.CreateNotificationWMessage(notification) != null)
         {
@@ -874,51 +907,60 @@ else
                 Message = notification.Message,
                 Date = DateTime.Now
             };
-        await PirService.CreateActionHistory(action);
-        NavManager.NavigateTo("pir-page");
+        if (!await PirService.CreateActionHistory(action))
+            Snackbar.Add("Can't Update History action, please contact an admin", Severity.Warning);
     }
 
     public async Task RevisionFinished()
     {
-        DisableAccept = true;
-        Models.PIR_ActionHistory action = new PIR_ActionHistory
+        try
         {
-            Pir = pir,
-            EditedBy = new Models.Users { UserID = userLoged.UserID },
-            Type = 0,
-            ActionType = 4,
-            Message = "",
-            Date = DateTime.Now
-        };
-        if (await PirService.UpdateFollowStatus(pir.PIRID, 2, userLoged.UserID))
-        {
-            await PirService.CreateActionHistory(action);
+            await LoadingDialogService.Show("Accepting & Notifying...");
 
-                
-            if (await PirService.UpdatePartsReturn(pir.PIRID, pir.ScrapAt.Value))
+            DisableAccept = true;
+            Models.PIR_ActionHistory action = new PIR_ActionHistory
+                {
+                    Pir = pir,
+                    EditedBy = new Models.Users { UserID = userLoged.UserID },
+                    Type = 0,
+                    ActionType = 4,
+                    Message = "",
+                    Date = DateTime.Now
+                };
+            if (await PirService.UpdateFollowStatus(pir.PIRID, 2, userLoged.UserID))
             {
-                using var content = new MultipartFormDataContent();
-                content.Add(content: new StringContent(pir.PIRID.ToString()), name: "Pir");
-                content.Add(content: new StringContent(pir.ControlNumber), name: "CtrlNmbr");
-                //content.Add(content: new StringContent(action.EditedBy.UserID.ToString()), name: "Responsible");
-                content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "Date");
-                content.Add(content: new StringContent(1.ToString()), name: "StatusStep");
+                if (!await PirService.CreateActionHistory(action))
+                    Snackbar.Add("Can't Update History action, please contact an admin", Severity.Warning);
 
-                await PartStatus.Create(content);
 
-                Snackbar.Add("The PIR was Accepted ", Severity.Success);
+                if (await PirService.UpdatePartsReturn(pir.PIRID, pir.ScrapAt.Value))
+                {
+                    using var content = new MultipartFormDataContent();
+                    content.Add(content: new StringContent(pir.PIRID.ToString()), name: "Pir");
+                    content.Add(content: new StringContent(pir.ControlNumber), name: "CtrlNmbr");
+                    content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "Date");
+                    content.Add(content: new StringContent(1.ToString()), name: "StatusStep");
+
+                    await PartStatus.Create(content);
+
+                    Snackbar.Add("The PIR was Accepted ", Severity.Success);
+                }
+                else
+                {
+                    Snackbar.Add("The Acceptation had an error saving the parts return ", Severity.Warning);
+                }
+                NavManager.NavigateTo("pir-page");
             }
             else
             {
-                Snackbar.Add("The Acceptation had an error saving the parts return ", Severity.Warning);
+                Snackbar.Add("Error saving the Acceptation ", Severity.Error);
             }
-            NavManager.NavigateTo("pir-page");
+            DisableAccept = false;
         }
-        else
+        finally
         {
-            Snackbar.Add("Error saving the Acceptation ", Severity.Error);
+            await LoadingDialogService.Hide();
         }
-        DisableAccept = false;   
     }
 
     public async Task RevisionFinishedShipping()
@@ -927,62 +969,71 @@ else
 
         if (ValidateEmail(shippingInfo.Email) && ValidateFedexAccount(shippingInfo.FedexAccount))
         {
-            pir.ShippingInformation = new OverseasSupplierInformation();
-
-            pir.ShippingInformation.SupplierName = shippingInfo.SupplierName;
-            pir.ShippingInformation.TaxID = shippingInfo.TaxID;
-            pir.ShippingInformation.Adress = shippingInfo.Adress;
-            pir.ShippingInformation.FedexAccount = shippingInfo.FedexAccount;
-            pir.ShippingInformation.NameOfResponsible = shippingInfo.NameOfResponsible;
-            pir.ShippingInformation.Email = shippingInfo.Email;
-            pir.ShippingInformation.Phone = shippingInfo.Phone;
-            pir.ShippingInformation.PackInstructions = shippingInfo.PackInstructions;
-            if (await PirService.AddShippingInfo(pir.ShippingInformation, pir.PIRID))
+            try
             {
+                await LoadingDialogService.Show("Accepting & Notifying...");
 
-                Models.PIR_ActionHistory action = new PIR_ActionHistory
-                    {
-                        Pir = pir,
-                        EditedBy = new Models.Users { UserID = userLoged.UserID },
-                        Type = 0,
-                        ActionType = 4,
-                        Message = "",
-                        Date = DateTime.Now
-                    };
-                if (await PirService.UpdateFollowStatus(pir.PIRID, 2, userLoged.UserID))
+                pir.ShippingInformation = new OverseasSupplierInformation();
+
+                pir.ShippingInformation.SupplierName = shippingInfo.SupplierName;
+                pir.ShippingInformation.TaxID = shippingInfo.TaxID;
+                pir.ShippingInformation.Adress = shippingInfo.Adress;
+                pir.ShippingInformation.FedexAccount = shippingInfo.FedexAccount;
+                pir.ShippingInformation.NameOfResponsible = shippingInfo.NameOfResponsible;
+                pir.ShippingInformation.Email = shippingInfo.Email;
+                pir.ShippingInformation.Phone = shippingInfo.Phone;
+                pir.ShippingInformation.PackInstructions = shippingInfo.PackInstructions;
+                if (await PirService.AddShippingInfo(pir.ShippingInformation, pir.PIRID))
                 {
-                    await PirService.CreateActionHistory(action);
 
-
-                    if (await PirService.UpdatePartsReturn(pir.PIRID, pir.ScrapAt.Value))
+                    Models.PIR_ActionHistory action = new PIR_ActionHistory
+                        {
+                            Pir = pir,
+                            EditedBy = new Models.Users { UserID = userLoged.UserID },
+                            Type = 0,
+                            ActionType = 4,
+                            Message = "",
+                            Date = DateTime.Now
+                        };
+                    if (await PirService.UpdateFollowStatus(pir.PIRID, 2, userLoged.UserID))
                     {
-                        using var content = new MultipartFormDataContent();
-                        content.Add(content: new StringContent(pir.PIRID.ToString()), name: "Pir");
-                        content.Add(content: new StringContent(pir.ControlNumber), name: "CtrlNmbr");
-                        //content.Add(content: new StringContent(action.EditedBy.UserID.ToString()), name: "Responsible");
-                        content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "Date");
-                        content.Add(content: new StringContent(1.ToString()), name: "StatusStep");
+                        if (!await PirService.CreateActionHistory(action))
+                            Snackbar.Add("Can't Update History action, please contact an admin", Severity.Warning);
 
-                        await PartStatus.Create(content);
 
-                        Snackbar.Add("The PIR was Accepted ", Severity.Success);
+                        if (await PirService.UpdatePartsReturn(pir.PIRID, pir.ScrapAt.Value))
+                        {
+                            using var content = new MultipartFormDataContent();
+                            content.Add(content: new StringContent(pir.PIRID.ToString()), name: "Pir");
+                            content.Add(content: new StringContent(pir.ControlNumber), name: "CtrlNmbr");
+                            content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "Date");
+                            content.Add(content: new StringContent(1.ToString()), name: "StatusStep");
+
+                            await PartStatus.Create(content);
+
+                            Snackbar.Add("The PIR was Accepted ", Severity.Success);
+                        }
+                        else
+                        {
+                            Snackbar.Add("The Acceptation had an error saving the parts return ", Severity.Warning);
+                        }
+                        NavManager.NavigateTo("pir-page");
                     }
                     else
                     {
-                        Snackbar.Add("The Acceptation had an error saving the parts return ", Severity.Warning);
+                        Snackbar.Add("Error saving the Acceptation ", Severity.Error);
                     }
-                    NavManager.NavigateTo("pir-page");
+                    DisableAccept = false;
                 }
                 else
                 {
-                    Snackbar.Add("Error saving the Acceptation ", Severity.Error);
+                    Snackbar.Add("The Shipping information had an error while saving", Severity.Warning);
+                    DisableAccept = false;
                 }
-                DisableAccept = false;
             }
-            else
+            finally
             {
-                Snackbar.Add("The Shipping information had an error while saving", Severity.Warning);
-                DisableAccept = false;
+                await LoadingDialogService.Hide();
             }
         }
         else
@@ -992,12 +1043,7 @@ else
         }
     }
 
-    private void HandleInvalidSubmit()
-    {
-        Snackbar.Add("A required field is empty or incorrect, please verify your Shipping Information", Severity.Error);
-        Close();
-    }
-
+    private void HandleInvalidSubmit() => Snackbar.Add("A required field is empty or incorrect, please verify your Shipping Information", Severity.Warning);
 
     private bool FilterFunc1(Models.ReviewedParts element) => FilterFunc(element, searchString1);
 
@@ -1029,7 +1075,7 @@ else
 
     private async Task DownloadFile(int fileId, string filename)
     {
-        if (pir.Ticket.File4M.FileUploadId == fileId || pir.Ticket.Attachments.FirstOrDefault(p => p.FileUploadId == fileId) != null)
+        if (pir.Ticket != null && (pir.Ticket.File4M != null || pir.Ticket.Attachments != null) && (pir.Ticket.File4M.FileUploadId == fileId || pir.Ticket.Attachments.FirstOrDefault(p => p.FileUploadId == fileId) != null))
         {
             await FilesServices.DownloadFileEvidence(fileId, filename, 3, pir.Ticket.ControlNumber);
         }
@@ -1050,7 +1096,6 @@ else
 
     private bool ValidateEmail(string value)
     {
-        // Expresión regular para validar un correo electrónico
         var emailRegex = new System.Text.RegularExpressions.Regex(@"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$");
 
         return !string.IsNullOrWhiteSpace(value) && emailRegex.IsMatch(value);

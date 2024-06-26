@@ -547,31 +547,11 @@
             </MudItem>
         </MudGrid>
         <MudCardActions>
-            <MudSpacer />
             <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Error" Class="ml-auto"><MudText>Cancel</MudText></MudButton>
+                <MudSpacer />
             <MudButton OnClick=@(() => RevisionFinished()) Variant="Variant.Filled" Color="Color.Info" Class="ml-auto"><MudText>Upload Documentation</MudText></MudButton>
         </MudCardActions>
     </MudContainer>
-        
-
-    @*<MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForNoti" Options="closeOnEscapeKey">
-        <DialogContent>
-            <MudGrid>
-                <MudItem xs="12">
-                    <MudTextField Label="MadeBy" Value="@userLoged" Disabled=true />
-                    <MudTextField Label="Entry Date" Value="@notification.EntryDate.ToString("dd/MM/yyyy")" Disabled=true />
-                    <MudTextField Label="PIR" Value="@pir.ControlNumber" Disabled=true />
-                    <MudTextField Label="For" Value="@pir.MadeBy.DisplayName" Disabled=true />
-
-                    <MudTextField Variant="Variant.Text" Label="Message" Required=true RequiredError="@error" @bind-Value=@notification.Message />
-                </MudItem>
-            </MudGrid>
-        </DialogContent>
-        <DialogActions>
-            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Save">Save</MudButton>
-            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Close">Cancel</MudButton>
-        </DialogActions>
-    </MudDialog>*@
 
     <MudDialog Style="max-height: 75vh; overflow-y: scroll" DisableSidePadding="false" @bind-IsVisible="visibleForDocumentation" Options="closeOnEscapeKey">
         <DialogContent>
@@ -1151,7 +1131,7 @@ else
             {
                 Snackbar.Configuration.MaxDisplayedSnackbars = 10;
                 Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-                Snackbar.Add($"{file.Name} Documentation file attached to PIR {pir.PIRID}", Severity.Info);
+                Snackbar.Add($"{file.Name} Documentation file attached to PIR {pir.PIRID}", Severity.Success);
             }
             else
             {

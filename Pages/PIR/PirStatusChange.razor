@@ -1,6 +1,8 @@
 ﻿@inject IPIRService PirService
 @inject NavigationManager NavManager
 @inject ISnackbar Snackbar
+@inject IDialogService DialogService
+@inject ILoadingDialogService LoadingDialogService
 
 @if (Loaded)
 {
@@ -50,6 +52,8 @@
     [CascadingParameter] MudDialogInstance MudDialog { get; set; }
     [Parameter] public Models.PIR pir { get; set; } = new Models.PIR();
 
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
     int status;
     bool Loaded;
 
@@ -63,6 +67,30 @@
 
     public async void Submit()
     {
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure you want to update the Status?");
+        parameters.Add("ButtonText", "Yes");
+        parameters.Add("Color", Color.Info);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Change status", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            try
+            {
+                await LoadingDialogService.Show("Updating Stauts...");
+                await ConfirmUpdate();
+            }
+            finally
+            {
+                await LoadingDialogService.Hide();
+            }
+        }
+    }
+
+    private async Task ConfirmUpdate()
+    {
         DisabledButton = true;
         pir.Status = status;
 
@@ -73,13 +101,13 @@
         {
             Snackbar.Add("The PIR was Updated Succesfully ", Severity.Success);
             NavManager.NavigateTo("pir-page");
+            MudDialog.Close();
         }
         else
         {
             Snackbar.Add("There was an error updating the PIR ", Severity.Error);
         }
-        DisabledButton = false;
-        MudDialog.Close();
+        DisabledButton = false;        
     }
 
     private async Task<IEnumerable<string>> SearchPIRS(string search)

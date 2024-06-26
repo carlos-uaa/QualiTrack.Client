@@ -1,6 +1,8 @@
 ﻿@inject IFileService FilesServices
 @inject ISnackbar Snackbar
+@inject IDialogService DialogService
 @inject IPartStatusService PartStatusService
+@inject ILoadingDialogService LoadingDialogService
 
 <!-- All Statuses content dialog -->
 <MudDialog>
@@ -138,31 +140,35 @@
     private bool upload = true;
     private bool LoadingFlag;
 
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
     private async Task OnInputFileChanged(InputFileChangeEventArgs e)
     {
-        if(!(fileNames.Count + e.FileCount > maxAllowedFiles))
+        try
         {
-            foreach (var file in e.GetMultipleFiles(5))
+            await LoadingDialogService.Show("Updating files...");
+
+            if (!(fileNames.Count + e.FileCount > maxAllowedFiles))
             {
-                //using (Stream mediaStream = file.OpenReadStream(file.Size))
-                //{
-                //    MemoryStream ms = new();
-                //    mediaStream.CopyTo(ms);
-                //    NewFilesStreams.Add(ms);
-                //}
-                fileNames2.Add(file);
-                fileNames.Add(new FileToDisplay() { name = file.Name, ftype = file.ContentType });
+                foreach (var file in e.GetMultipleFiles(5))
+                {
+                    fileNames2.Add(file);
+                    fileNames.Add(new FileToDisplay() { name = file.Name, ftype = file.ContentType });
+                }
             }
+            else
+            {
+                Snackbar.Configuration.MaxDisplayedSnackbars = 10;
+                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+                Snackbar.Add($"Max file count (5) exceded", Severity.Warning);
+            }
+
+            upload = false;
         }
-        else
+        finally
         {
-            Snackbar.Configuration.MaxDisplayedSnackbars = 10;
-            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-            Snackbar.Add($"Max file count (5) exceded", Severity.Warning);
+            await LoadingDialogService.Hide();
         }
-
-        upload = false;
-
     }
 
     private async Task Clear()
@@ -185,35 +191,53 @@
 
     private async Task Upload()
     {
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure you want to upload the File(s)?");
+        parameters.Add("ButtonText", "Yes");
+        parameters.Add("Color", Color.Info);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Upload File(s)", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            try
+            {
+                await LoadingDialogService.Show("Uploading Files...");
+                await ConfirmUpload();
+            }
+            finally
+            {
+                await LoadingDialogService.Hide();
+            }
+        }
+        upload = LoadingFlag = false;
+    }
+
+    private async Task ConfirmUpload()
+    {
         upload = LoadingFlag = true;
-        //Upload the files here
         Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-        //call function upload files
         Console.WriteLine($" en carga {fileNames2.Count}");
 
         using var content = new MultipartFormDataContent();
 
         foreach (var file in fileNames2)
         {
-            //for (int i = 0; i < fileNames2.Count; i++)
-            //{
-                //NewFilesStreams.ElementAt(i).Position = 0;
-                //var fileContent = new StreamContent(NewFilesStreams.ElementAt(i));
-                var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
-                fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+            var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
 
-                content.Add(
-                    content: fileContent,
-                    name: "Files",
-                    fileName: file.Name
-                );
-            //}
+            content.Add(
+                content: fileContent,
+                name: "Files",
+                fileName: file.Name
+            );
         }
 
         content.Add(content: new StringContent(PrtSts.StatusID.ToString()), name: "StatusId");
         content.Add(content: new StringContent(PrtSts.Pir.PIRID.ToString()), name: "Pir");
         content.Add(content: new StringContent(PrtSts.Pir.ControlNumber), name: "CtrlNmbr");
-        if(PrtSts.Responsible != null)
+        if (PrtSts.Responsible != null)
             content.Add(content: new StringContent(PrtSts.Responsible.UserID.ToString()), name: "Responsible");
         content.Add(content: new StringContent(PrtSts.Date.ToString(CultureInfo.InvariantCulture)), name: "Date");
         content.Add(content: new StringContent(PrtSts.StatusStep.ToString()), name: "StatusStep");
@@ -223,7 +247,7 @@
         {
             Snackbar.Configuration.MaxDisplayedSnackbars = 10;
             Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-            Snackbar.Add($"Documents succesfully uploaded", Severity.Info);
+            Snackbar.Add($"Documents succesfully uploaded", Severity.Success);
         }
         else
         {
@@ -236,9 +260,7 @@
         fileNames2.Clear();
         NewFilesStreams.Clear();
         StateHasChanged();
-        upload = LoadingFlag = false;
         Cancel();
-
     }
 
     private void SetDragClass()
