@@ -4,7 +4,7 @@
 @inject IDialogService DialogService
 
 @if(Loaded){
-    <!-- Specific D content dialog -->
+    <!-- Specific 8D content dialog -->
     <MudDialog>
         <DialogContent>
             <label><b>@message</b></label>
@@ -112,6 +112,10 @@
         </DialogActions>
     </MudDialog>
     <!-- End Area -->
+}
+else
+{
+    <MudProgressLinear Color="Color.Info" Indeterminate="true" Class="my-7" Striped="true" Size="Size.Large" />
 }
 
 @code {

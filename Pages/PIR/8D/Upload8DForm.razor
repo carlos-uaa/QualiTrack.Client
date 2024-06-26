@@ -1,6 +1,8 @@
 ﻿@inject IPIRService PirService
 @inject IFileService FilesServices
 @inject ISnackbar Snackbar
+@inject ILoadingDialogService LoadingDialogService
+@inject IDialogService DialogService
 
 <!-- File upload dialog -->
 <MudDialog>
@@ -121,7 +123,33 @@
     public IBrowserFile Files { get; set; }
     private bool DisabledButton;
 
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
     private async void UploadFiles()
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure you want to update the Status?");
+        parameters.Add("ButtonText", "Yes");
+        parameters.Add("Color", Color.Info);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Change status", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            try
+            {
+                await LoadingDialogService.Show("Uploading file...");
+                await ConfirmUpload();
+            }
+            finally
+            {
+                await LoadingDialogService.Hide();
+            }
+        }
+    }
+
+    private async Task ConfirmUpload()
     {
         DisabledButton = true;
         using var content = new MultipartFormDataContent();
@@ -136,17 +164,13 @@
             fileName: Files.Name
         );
 
-        //content.Add(content: new StringContent(false.ToString()), name: "ChangeState");
 
         content.Add(content: new StringContent(pirId.ToString()), name: "pirId");
-        //content.Add(content: new StringContent(1.ToString()), name: "D");
         content.Add(content: new StringContent(ChangeState.ToString()), name: "ChangeState");
 
-        var niu = await PirService.Upload8Ds(content);
-
-        if (niu)
+        if (await PirService.Upload8Ds(content))
         {
-            Snackbar.Add("Uploaded Correctly", Severity.Info);
+            Snackbar.Add("Uploaded Correctly", Severity.Success);
             MudDialog.Close();
         }
         else
@@ -154,6 +178,7 @@
             Snackbar.Add("Something went wrong", Severity.Error);
         }
     }
+
     private static string DefaultDragClass = "relative rounded-lg border-2 border-dashed pa-4 mt-4 mud-width-full mud-height-full z-10";
     private string DragClass = DefaultDragClass;
 
@@ -171,27 +196,6 @@
         public string ftype { get; set; }
         public string message { get; set; }
     }
-
-    //private async void RemoveEvidence(int fileUploadId)
-    //{
-    //    var response = await PirService.RemoveEvidence(pirID, fileUploadId);
-    //    Console.WriteLine(fileUploadId);
-    //    if (response)
-    //    {
-    //        SnackbarService.Clear();
-    //        SnackbarService.Configuration.PositionClass = Defaults.Classes.Position.BottomLeft;
-    //        SnackbarService.Add($"Evidence removed", Severity.Info);
-    //        pir = await PirService.GetPIRById(pirID);
-    //        StateHasChanged();
-    //    }
-    //    else
-    //    {
-    //        SnackbarService.Clear();
-    //        SnackbarService.Configuration.PositionClass = Defaults.Classes.Position.BottomLeft;
-    //        SnackbarService.Add($"Failed to remove evidence", Severity.Error);
-    //    }
-    //}
-
 
     private void OnInputFileChanged(InputFileChangeEventArgs e)
     {

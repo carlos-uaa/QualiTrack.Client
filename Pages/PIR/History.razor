@@ -2,6 +2,7 @@
 @inject NavigationManager NavManager
 @inject ISnackbar Snackbar
 @inject ILocalStorageService LocalStorage
+@inject ILoadingDialogService LoadingDialogService
 
 
 <MudDialog>
@@ -55,8 +56,17 @@
 
     protected override async Task OnInitializedAsync()
     {
-        LoggedUser = await LocalStorage.GetItemAsync<Models.Users>("User");
-        await loadHistory();
+        try
+        {
+            await LoadingDialogService.Show("Loading History...");
+
+            LoggedUser = await LocalStorage.GetItemAsync<Models.Users>("User");
+            await loadHistory();
+        }
+        finally
+        {
+            await LoadingDialogService.Hide();
+        }
     }
 
     private async Task loadHistory()

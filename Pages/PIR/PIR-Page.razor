@@ -11,6 +11,7 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager NavManager
 @inject IPartStatusService PartStatus
+@inject ILoadingDialogService LoadingDialogService
 
 
 <PageTitle>Digital PIR | PIR</PageTitle>
@@ -597,35 +598,8 @@ else
     <MudProgressLinear Color="Color.Info" Indeterminate="true" Class="my-7" Striped="true" Size="Size.Large" />
 }
 
-
-@*<MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForStaffSelection" Options="closeOnEscapeKey">
-    <DialogContent>
-        <label><b>Select COMPAS Staff</b></label>
-        <MudSelect T="int" Required=true RequiredError="@requiredError" @bind-Value="staffID"
-                   AdornmentIcon="@Icons.Material.Filled.Person" AdornmentColor="Color.Info">
-            <MudSelectItem Value="0" Disabled="true">select...</MudSelectItem>
-            @if (Users != null)
-            {
-                @foreach (var usr in Users)
-                {
-                    if (usr.UserType.Position == 1)
-                    {
-                        <MudSelectItem Value="@usr.UserID">@($"{usr.DisplayName} / {usr.UserType.Description}")</MudSelectItem>
-                    }
-                }
-            }
-        </MudSelect>
-    </DialogContent>
-    <DialogActions>
-        <MudButton Color="Color.Info" OnClick="@(() => StaffSelected())" ButtonType="ButtonType.Submit" Variant="Variant.Filled">Send To Revision</MudButton>
-        <MudButton Color="Color.Error" OnClick="Close" Variant="Variant.Filled">Cancel</MudButton>
-    </DialogActions>
-</MudDialog>*@
-
 @code{
-    //public List<Models.PIR> Pirs { get; set; }
     public List<Models.PIR> InactivePirs { get; set; }
-    //public List<Models.PIR> AllPirs { get; set; }
     public List<Models.Users> Users { get; set; }
     public List<Models.Notification> notifications { get; set; }
     public List<Models.AlertTimeLimits> timeLimits { get; set; }
@@ -638,9 +612,6 @@ else
     private DataModels.Permits permition;
     private DataModels.PirExtraPermits Extras;
     private DataModels.Notification noti = new DataModels.Notification();
-
-    //private int Position;
-    //private int UID;
 
     private Models.Users LoggedUser;
 
@@ -656,6 +627,8 @@ else
 
     private bool DisabledButton;
 
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
         new BreadcrumbItem("Home", href: "#"),
@@ -665,16 +638,13 @@ else
     protected override async Task OnInitializedAsync()
     {
         await LoadData();
-        //await LateDates();
-        NotiService.CheckLimitDates();
+        await NotiService.CheckLimitDates();
 
         dataloaded = true;
     }
 
     private async Task LoadData()
     {
-        //int? temp = await LocalStorage.GetItemAsync<int?>("Permition");
-
         if (!await LocalStorage.ContainKeyAsync("User"))
         {
             Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
@@ -693,7 +663,6 @@ else
             await JS.InvokeVoidAsync("history.back");
         }
 
-        //InactivePirs = await PirService.GetInactivePIRs();
         timeLimits = await AlertService.GetAlertLimitTimes();
         notifications = await NotiService.GetNotification(LoggedUser.UserID);
 
@@ -816,105 +785,94 @@ else
         MainTable.ReloadServerData();
     }
 
-    //public async Task LateDates()
-    //{
-    //    foreach (var pir in Pirs)
-    //    {
-    //        if (Convert.ToDateTime(pir.LimitDate.ToShortDateString()).Date < DateTime.Today && pir.OutOfLimitNotified == false)
-    //        {
-    //            string FollowStatus = "";
-    //            switch (pir.FollowUpStatus)
-    //            {
-    //                case 0: FollowStatus = "Created"; break;
-    //                    case 1: FollowStatus = "Revision (COMPAS)"; break;
-    //                    case 2: FollowStatus = $"Creation of PS Documentation"; break;
-    //                    case 3: FollowStatus = $"Sent to {pir.Supplier.SupplierName}"; break;
-    //                    case 4: FollowStatus = "Ready to send Parts"; break;
-    //                    case 5: FollowStatus = "Sent parts"; break;
-    //                    case 6: FollowStatus = "Completed"; break;
-    //                    case 7: FollowStatus = "Sent to Revision(COMPAS)"; break;
-    //                    case 8: FollowStatus = "Returned"; break;
-    //                    case 9: FollowStatus = "Rejected"; break;
-    //                    case 10: FollowStatus = "Creation of CDCP Documentation"; break;
-    //            }
-    //            foreach(var user in pir.HistoryGroup)
-    //            {
-    //                Models.Notification notification = new Models.Notification();
-    //                if(pir.FollowUpStatus == 4)
-    //                {
-    //                    notification.EntryDate = DateTime.Now;
-    //                    notification.MadeBy = pir.MadeBy.DisplayName;
-    //                    notification.NotificationType = "LimitDate";
-    //                    notification.TargetRelation = pir.PIRID;
-    //                    notification.StaffId = user.UserID;
-    //                    notification.Message = $"The PIR exceeded the deadline to return the material";
-    //                }
-    //                else
-    //                {
-    //                    notification.EntryDate = DateTime.Now;
-    //                    notification.MadeBy = pir.MadeBy.DisplayName;
-    //                    notification.NotificationType = "LimitDate";
-    //                    notification.TargetRelation = pir.PIRID;
-    //                    notification.StaffId = user.UserID;
-    //                    notification.Message = $"The PIR exceeded the deadline in the status {FollowStatus}";
-    //                }
-
-    //                await NotiService.CreateNotificationWMessage(notification);
-    //            }
-
-    //            await PirService.UpdateIfNotified(pir.PIRID, true);
-    //        }
-    //    }
-    //}
-
     async Task DeletePIR(Models.PIR pir)
     {
-        string confirmMessage = $"Are you sure, you want to delete the PIR {pir.ControlNumber}?";
-        if (await JS.InvokeAsync<bool>("confirm", confirmMessage))
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure you want to delete the PIR {pir.ControlNumber}?");
+        parameters.Add("ButtonText", "Delete");
+        parameters.Add("Color", Color.Error);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Delete PIR", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
         {
-            if(await PirService.LogicDeletePIR(pir))
+            try
             {
-                Snackbar.Add("The PIR was removed from the Active PIRs", Severity.Info);
-                pir.IsActive = false;
+                await LoadingDialogService.Show("Deleting...");
+                await ConfirmDelete(pir);
             }
-            else
+            finally
             {
-                Snackbar.Add("The PIR can't be removed, there was an error trying to remove the PIR", Severity.Error);
+                await LoadingDialogService.Hide();
             }
-            foreach(var noti in notifications)
-            {
-                if (noti.NotificationType == "PIR" && noti.TargetRelation == pir.PIRID)
-                {
-                    await NotiService.DeleteNotification(noti);
-                }
-            }
-            await MainTable.ReloadServerData();
         }
+    }
+
+    private async Task ConfirmDelete(Models.PIR pir)
+    {
+        if (await PirService.LogicDeletePIR(pir))
+        {
+            Snackbar.Add("The PIR was removed", Severity.Success);
+            pir.IsActive = false;
+        }
+        else
+        {
+            Snackbar.Add("The PIR can't be removed, there was an error trying to remove the PIR", Severity.Error);
+        }
+        foreach (var noti in notifications)
+        {
+            if (noti.NotificationType == "PIR" && noti.TargetRelation == pir.PIRID)
+            {
+                await NotiService.DeleteNotification(noti);
+            }
+        }
+        await MainTable.ReloadServerData();
     }
 
     async Task DeletePIRPermanently(Models.PIR pir)
     {
-        string confirmMessage = $"Are you sure, you want to delete permanently the PIR {pir.ControlNumber}?";
-        if (await JS.InvokeAsync<bool>("confirm", confirmMessage))
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure you want to delete permanently the PIR {pir.ControlNumber}?");
+        parameters.Add("ButtonText", "Delete");
+        parameters.Add("Color", Color.Error);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Delete PIR permanently", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
         {
-            if (await PirService.DeletePIR(pir))
+            try
             {
-                Snackbar.Add("The PIR was Permanently removed from the Database", Severity.Info);
+                await LoadingDialogService.Show("Deleting...");
+                await ConfirmPermanentDelete(pir);
             }
-            else
+            finally
             {
-                Snackbar.Add("The PIR can't be removed, there was an error trying to remove the PIR", Severity.Error);
+                await LoadingDialogService.Hide();
             }
-            foreach (var noti in notifications)
-            {
-                if (noti.NotificationType == "PIR" && noti.TargetRelation == pir.PIRID)
-                {
-                    await NotiService.DeleteNotification(noti);
-                }
-            }
-            StateHasChanged();
-            await LoadData();
         }
+    }
+
+    private async Task ConfirmPermanentDelete(Models.PIR pir)
+    {
+        if (await PirService.DeletePIR(pir))
+        {
+            Snackbar.Add("The PIR was Permanently removed from the Database", Severity.Success);
+        }
+        else
+        {
+            Snackbar.Add("The PIR can't be removed, there was an error trying to remove the PIR", Severity.Error);
+        }
+        foreach (var noti in notifications)
+        {
+            if (noti.NotificationType == "PIR" && noti.TargetRelation == pir.PIRID)
+            {
+                await NotiService.DeleteNotification(noti);
+            }
+        }
+        StateHasChanged();
+        await LoadData();
     }
 
     private string followUp(Models.PIR context)
@@ -932,20 +890,9 @@ else
             case 7: text="Sent to Revision(COMPAS)"; break;
             case 8: text="Returned"; break;
             case 9: text="Rejected"; break;
-                //case 11: text = $"Third Level Escalation {(DateTime.Now - context.LastMoveDate).TotalDays}"; break;
         }
         return text;
     }
-
-    //private async Task<int> TimeStatusCall(int id) {
-    //    return await PirService.GetTimeStatus(id);
-    //}
-
-    //private int TimeStatus(int id)
-    //{
-    //    var result = TimeStatusCall(id);
-    //    return result.Result;
-    //}
 
     private int TimeStatus(Models.PIR pir)
     {
@@ -1057,22 +1004,6 @@ else
         var result = await dialog.Result;
     }
 
-    //private bool visibleForStaffSelection = false;
-    //private int staffID = 0;
-    //private int selectedPIR = 0;
-
-    //private void SendToRevisionCOMPAS(Models.PIR pir)
-    //{
-    //    //visibleForStaffSelection = true;
-    //    //selectedPIR = pir.PIRID;
-    //}
-
-    //private async Task Close()
-    //{
-    //    visibleForStaffSelection = false;
-    //    staffID = 0;
-    //    selectedPIR = 0;
-    //} 
     private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true};
 
     private bool visibleForConfirmation = false;
@@ -1086,97 +1017,108 @@ else
 
     private async void SendToRevisionCOMPAS(Models.PIR thePIR)
     {
-        DisabledButton = true;
-        DataModels.PIR selectedPIR = await PirService.GetPIRById(thePIR.PIRID);
-
-        var validation2 = await NotiService.ValidateEmail(selectedPIR.Staff.Email, selectedPIR.Staff.DisplayName);
-
-        if (!validation2.Item1)
+        try
         {
-            string usermessage = string.Empty;
-            usermessage += $"<b style=\"color:rgba(255,152,0,1);\">The pir staff {selectedPIR.Staff.DisplayName} does not have a valid email</b><br/>";
-            usermessage += "Do you wish to continue...<br/><h5>Or contact the user directly or an admin</h5>";
-            var parameters = new DialogParameters();
-            parameters.Add("message", usermessage);
-            DialogOptions closeOnEscapeKey = new DialogOptions()
-                { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, DisableBackdropClick = true, CloseButton = true };
+            await LoadingDialogService.Show("Sending to revision...");
 
-            var dialog = DialogService.Show<ConfirmationDialog>($"Warning", parameters, closeOnEscapeKey);
-            var dialogresult = await dialog.Result;
 
-            if (dialogresult.Canceled || !dialogresult.Data.Equals(true))
+            DisabledButton = true;
+            DataModels.PIR selectedPIR = await PirService.GetPIRById(thePIR.PIRID);
+
+            var validation2 = await NotiService.ValidateEmail(selectedPIR.Staff.Email, selectedPIR.Staff.DisplayName);
+
+            if (!validation2.Item1)
             {
-                Close();
-                return;
+                string usermessage = string.Empty;
+                usermessage += $"<b style=\"color:rgba(255,152,0,1);\">The pir staff {selectedPIR.Staff.DisplayName} does not have a valid email</b><br/>";
+                usermessage += "Do you wish to continue...<br/><h5>Or contact the user directly or an admin</h5>";
+                var parameters = new DialogParameters();
+                parameters.Add("message", usermessage);
+                DialogOptions closeOnEscapeKey = new DialogOptions()
+                    { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, DisableBackdropClick = true, CloseButton = true };
+
+                var dialog = DialogService.Show<ConfirmationDialog>($"Warning", parameters, closeOnEscapeKey);
+                var dialogresult = await dialog.Result;
+
+                if (dialogresult.Canceled || !dialogresult.Data.Equals(true))
+                {
+                    Close();
+                    return;
+                }
             }
-        }
 
 
-        noti.MadeBy = selectedPIR.MadeBy.DisplayName;
-        noti.IsAccepted = false;
-        noti.EntryDate = selectedPIR.Date.Value;
-        noti.StaffId = selectedPIR.Staff.UserID;
-        noti.TargetRelation = selectedPIR.PIRID;
-        noti.NotificationType = "PIR";
+            noti.MadeBy = selectedPIR.MadeBy.DisplayName;
+            noti.IsAccepted = false;
+            noti.EntryDate = selectedPIR.Date.Value;
+            noti.StaffId = selectedPIR.Staff.UserID;
+            noti.TargetRelation = selectedPIR.PIRID;
+            noti.NotificationType = "PIR";
 
-        switch (await NotiService.CreateNotification(noti))
-        {
-            case 1:
-                Snackbar.Add("The PQA Staff was notified", Severity.Info);
-                break;
-            case 503:
-                Snackbar.Add("Could not notify trough email", Severity.Error);
-                break;
-            case 418:
-                Snackbar.Add("PQA does not have a valid email contact", Severity.Warning);
-                break;
-            default:
-                Snackbar.Add("Some went wrong creating the Notification ", Severity.Error);
-                break;
-        }
+            switch (await NotiService.CreateNotification(noti))
+            {
+                case 1:
+                    Snackbar.Add("The PQA Staff was notified", Severity.Info);
+                    break;
+                case 503:
+                    Snackbar.Add("Could not notify trough email", Severity.Error);
+                    break;
+                case 418:
+                    Snackbar.Add("PQA does not have a valid email contact", Severity.Warning);
+                    break;
+                default:
+                    Snackbar.Add("Some went wrong creating the Notification ", Severity.Error);
+                    break;
+            }
 
-        Models.PIR_ActionHistory action = new Models.PIR_ActionHistory();
-        action.Pir = selectedPIR;
-        action.EditedBy = new Models.Users{ UserID = LoggedUser.UserID };
-        action.Type = 0;
-        action.ActionType = 9;
-        action.Message = "";
-        action.Date = DateTime.Now;
+            Models.PIR_ActionHistory action = new Models.PIR_ActionHistory();
+            action.Pir = selectedPIR;
+            action.EditedBy = new Models.Users { UserID = LoggedUser.UserID };
+            action.Type = 0;
+            action.ActionType = 9;
+            action.Message = "";
+            action.Date = DateTime.Now;
 
 
-        Models.PIR pir = selectedPIR;
+            Models.PIR pir = selectedPIR;
 
-        //if (await PirService.UpdateFollowStatus(selectedPIR.PIRID, 7, loggedUsr) && await PirService.CreateActionHistory(action) && (await NotiService.CreateNotificationWMessage(noti) != null))
-        if (await PirService.UpdateFollowStatus(selectedPIR.PIRID, 7, LoggedUser.UserID) && await PirService.CreateActionHistory(action))
-        {
+            if (await PirService.UpdateFollowStatus(selectedPIR.PIRID, 7, LoggedUser.UserID))
+            {
 
-            Snackbar.Add("The task finished Succesfully ", Severity.Success);
-            pir.FollowUpStatus = 7;
+                Snackbar.Add("PIR sent to revision", Severity.Success);
+                pir.FollowUpStatus = 7;
+                StateHasChanged();
+
+                if (!await PirService.CreateActionHistory(action))
+                    Snackbar.Add("Error updating the history, please contact an administrator", Severity.Success);
+
+                using var content = new MultipartFormDataContent();
+                content.Add(content: new StringContent(pir.PIRID.ToString()), name: "Pir");
+                content.Add(content: new StringContent(pir.ControlNumber), name: "CtrlNmbr");
+                content.Add(content: new StringContent(pir.Staff.UserID.ToString()), name: "Responsible");
+                content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "Date");
+                content.Add(content: new StringContent(0.ToString()), name: "StatusStep");
+
+                if (await PartStatus.Create(content))
+                {
+                    MainTable.ReloadServerData();
+                }
+
+            }
+            else
+            {
+                Snackbar.Add("Something went wrong ", Severity.Error);
+            }
+            pirToSend = new Models.PIR();
+            DisabledButton = false;
+            Close();
             StateHasChanged();
-
-            using var content = new MultipartFormDataContent();
-            content.Add(content: new StringContent(pir.PIRID.ToString()), name: "Pir");
-            content.Add(content: new StringContent(pir.ControlNumber), name: "CtrlNmbr");
-            content.Add(content: new StringContent(pir.Staff.UserID.ToString()), name: "Responsible");
-            content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "Date");
-            content.Add(content: new StringContent(0.ToString()), name: "StatusStep");
-
-            if(await PartStatus.Create(content))
-            {
-                MainTable.ReloadServerData();
-            }
-
+            await LoadData();
         }
-        else
+        finally
         {
-            Snackbar.Add("Something went wrong ", Severity.Error);
+            await LoadingDialogService.Hide();
         }
-        //await Close();
-        pirToSend = new Models.PIR();
-        DisabledButton = false;
-        Close();
-        StateHasChanged();
-        await LoadData();
     }
 
     async Task NavToCreate()
@@ -1196,15 +1138,6 @@ else
 
     private bool FilterFunc(Models.PIR element, string searchString)
     {
-        //string forStatus = "";
-        //switch(element.Status){
-        //    case 0: forStatus = "New"; break;
-        //    case 1: forStatus = "Continuation"; break;
-        //    case 2: forStatus = "Recurrent"; break;
-        //    case 3: forStatus = "Draft"; break;
-        //}
-
-
         if (string.IsNullOrWhiteSpace(searchString))
             return true;
         if (element.ControlNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase))
@@ -1259,7 +1192,6 @@ else
         {
             Snackbar.Add("Error updating the Limit Date ", Severity.Error);
         }
-        //Pirs.Where(p => p.PIRID == pirForDaysRemaining.PIRID).FirstOrDefault().LimitDate = DateTime.Today.AddDays(days);
         MainTable.ReloadServerData();
         StateHasChanged();
         DisabledButton = false;
@@ -1278,29 +1210,38 @@ else
 
     private async void Submit()
     {
-        DisabledButton = true;
-
-        Models.PIR_ActionHistory action = new Models.PIR_ActionHistory();
-        action.Pir = pirFor3rdEscalation;
-        action.EditedBy = new Models.Users{ UserID = LoggedUser.UserID };
-        action.Type = 0;
-        action.ActionType = 12;
-        action.Message = "";
-        action.Date = DateTime.Now;
-
-        if (await PirService.Update3rdLevelEscalation(pirFor3rdEscalation.PIRID, true, LoggedUser.UserID) && await PirService.CreateActionHistory(action))
+        try
         {
-            Snackbar.Add("The pir set on 3rd Level Escalation ", Severity.Success);
-            action.Pir._3rdLevelEscalationDate = DateTime.Now;
-            pirFor3rdEscalation._3rdLevelEscalation = true;
+            await LoadingDialogService.Show("Setting Escalation...");
+
+            DisabledButton = true;
+
+            Models.PIR_ActionHistory action = new Models.PIR_ActionHistory();
+            action.Pir = pirFor3rdEscalation;
+            action.EditedBy = new Models.Users { UserID = LoggedUser.UserID };
+            action.Type = 0;
+            action.ActionType = 12;
+            action.Message = "";
+            action.Date = DateTime.Now;
+
+            if (await PirService.Update3rdLevelEscalation(pirFor3rdEscalation.PIRID, true, LoggedUser.UserID) && await PirService.CreateActionHistory(action))
+            {
+                Snackbar.Add("The pir set on 3rd Level Escalation", Severity.Success);
+                action.Pir._3rdLevelEscalationDate = DateTime.Now;
+                pirFor3rdEscalation._3rdLevelEscalation = true;
+                Close();
+            }
+            else
+            {
+                Snackbar.Add("Something went wrong", Severity.Error);
+            }
         }
-        else
+        finally
         {
-            Snackbar.Add("Something went wrong ", Severity.Error);
+            DisabledButton = false;
+            await LoadingDialogService.Hide();
+            StateHasChanged();
         }
-        DisabledButton = false;
-        Close();
-        StateHasChanged();
     }
 
     private bool _3rdEscalation = false;

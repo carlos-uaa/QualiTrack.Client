@@ -14,30 +14,6 @@
             <MudCardContent>
                 <MudGrid>
                     <MudItem xs="6" Class="mt-4" >
-                        @*<MudSelect T=int Placeholder="Select a Part" Label="Parts" SelectedValuesChanged=@(() => setPart()) @bind-Value="@partid"
-                                   AdornmentColor="Color.Info">
-                            @if (parts != null)
-                            {
-                                <MudSelectItem Disabled=true Value="0">select...</MudSelectItem>
-                                @foreach (var single in parts)
-                                {
-                                    @if (single.Company.CompanyID == ReviewedParts.Company.CompanyID)
-                                    {
-                                        @if (ReviewedParts.Parts.Count != 0)
-                                        {
-                                            @if (single.SupplierInfo.SupplierID == firstPart.SupplierInfo.SupplierID)
-                                            {
-                                                <MudSelectItem Value="single.PartID">@single.PartNumber | @single.SupplierInfo.SupplierName</MudSelectItem>
-                                            }
-                                        }
-                                        else
-                                        {
-                                            <MudSelectItem Value="single.PartID">@single.PartNumber | @single.SupplierInfo.SupplierName</MudSelectItem>
-                                        }
-                                    }
-                                }
-                            }
-                        </MudSelect>*@
                             <BlazoredTypeahead SearchMethod="SearchParts" @bind-Value="@rPart.PartInfo" placeholder="Search by Part Number" PreventDefault="true" EnableDropDown="true" MaximumSuggestions="20">
                             <SelectedTemplate>@context.PartNumber</SelectedTemplate>
                             <ResultTemplate>@context.PartNumber / @context.PartDescription</ResultTemplate>
