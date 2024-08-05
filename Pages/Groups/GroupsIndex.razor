@@ -157,7 +157,7 @@ else
 
     async Task OpenCreateDialog()
     {
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<GroupsForm>("Create Group", closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadGroups();
@@ -169,7 +169,7 @@ else
         var parameters = new DialogParameters();
         parameters.Add("Group", group);
         parameters.Add("ActionFlag", true);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<GroupsForm>("Update Group", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadGroups();
