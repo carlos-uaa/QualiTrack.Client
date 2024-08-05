@@ -28,8 +28,8 @@ namespace DigitalPIR.Client.Services.LoginService
 
             var data = new
             {
-                username = username,
-                password = password
+                LoginName = username,
+                Password = password
             };
 
             var json = JsonConvert.SerializeObject(data);
@@ -38,14 +38,14 @@ namespace DigitalPIR.Client.Services.LoginService
 
             try
             {
-                var response = await _http.PostAsync($"login?username={username}&password={password}", content);
+                var response = await _http.PostAsync($"login", content);
 
                 if (response.StatusCode != HttpStatusCode.OK)
                 {
                     return null;
                 }
 
-                var result = await response.Content.ReadFromJsonAsync<AD_User>(); // Leemos la respuesta
+                var result = await response.Content.ReadFromJsonAsync<AD_User>();
 
                 return result;
             }

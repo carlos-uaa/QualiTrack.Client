@@ -121,7 +121,7 @@ else
 
     async Task OpenCreateDialog()
     {
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<SupplierForm>("Create Supplier", closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadSuppliers();
@@ -133,7 +133,7 @@ else
         var parameters = new DialogParameters();
         parameters.Add("supplier", supplier);
         parameters.Add("ActionFlag", true);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<SupplierForm>("Update Supplier", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadSuppliers();
@@ -191,7 +191,7 @@ else
         {
             { "OnUploadCompleted", EventCallback.Factory.Create(this, OnUploadCompleted) }
         };
-        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<SupplierFileUpload>("Suppliers Massive Load", parameters, options);
         var result = await dialog.Result;
     }

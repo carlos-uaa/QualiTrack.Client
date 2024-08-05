@@ -5,6 +5,7 @@ using DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Routing;
 using MudBlazor;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
@@ -144,17 +145,43 @@ namespace DigitalPIR.Client.Services.NotificationsService
 
         public async Task CheckLimitDates()
         {
+            HttpResponseMessage response = new HttpResponseMessage();
             try
             {
-                var response = await _http.GetAsync($"Notifications/LimitsPIR");
-                if (response == null || (int)response.StatusCode == 500)
-                    snackbar.Add("Error checking Limit Dates", Severity.Error);
+                response = await _http.GetAsync($"Notifications/LimitsPIR");
+                if (response == null)
+                {
+                    snackbar.Add("Error checking Limit Dates, no response received", Severity.Error);
+                    return;
+                }
+
+                // Verifica si la respuesta es un error 500
+                if (response.StatusCode == HttpStatusCode.InternalServerError)
+                {
+                    snackbar.Add("Error checking Limit Dates, no server connection", Severity.Error);
+                    return;
+                }
+
+                // Manejo específico para el estado 204
+                if (response.StatusCode == HttpStatusCode.NoContent)
+                {
+                    // No hay nada que hacer en caso de 204
+                    snackbar.Add("No content available", Severity.Info);
+                    return;
+                }
+
                 var content = await response.Content.ReadAsStringAsync();
-                var responseObject = JsonSerializer.Deserialize<NotifOverdueDto>(content);
+                NotifOverdueDto responseObject = null;
+
+                // Deserializar solo si hay contenido
+                if (!string.IsNullOrEmpty(content))
+                {
+                    responseObject = JsonSerializer.Deserialize<NotifOverdueDto>(content);
+                }
 
                 switch ((int)response.StatusCode)
                 {
-                    case 204:
+                    case 210:
                         break;
                     case 200:
                         snackbar.Add("Overdue PIR's notified", Severity.Success);
@@ -169,11 +196,18 @@ namespace DigitalPIR.Client.Services.NotificationsService
                 }
                 return;
             }
-            catch(Exception ex)
+            catch (HttpRequestException httpRequestEx)
             {
-                Console.WriteLine(ex.ToString());
-                snackbar.Add("Error checking Limit Dates", Severity.Error);
+                Console.WriteLine(httpRequestEx.ToString());
+                snackbar.Add("HTTP request error when checking Limit Dates", Severity.Error);
             }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Response: " + response);
+                Console.WriteLine(ex.ToString());
+                snackbar.Add("Unexpected error when checking Limit Dates", Severity.Error);
+            }
+
         }
 
         public async Task<int> ValidateMany(int? position = null, int? type = null)
