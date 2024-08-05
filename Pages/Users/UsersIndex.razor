@@ -163,7 +163,7 @@ else
 
     async Task OpenCreateDialog()
     {
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<UserForm>("Create User", closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadUserResources();
@@ -175,7 +175,7 @@ else
         var parameters = new DialogParameters();
         parameters.Add("User", user);
         parameters.Add("ActionFlag", true);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<UserForm>("Update User", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadUserResources();
@@ -184,7 +184,7 @@ else
     async Task OpenFileDialog()
     {
         var parameters = new DialogParameters();
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<UploadUsers>("User File Upload", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
 

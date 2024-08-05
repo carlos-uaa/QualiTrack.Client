@@ -174,7 +174,7 @@ else
 
     async Task OpenCreateDialog()
     {
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<AreasForm>("Create Area", closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadAreas();
@@ -186,7 +186,7 @@ else
         var parameters = new DialogParameters();
         parameters.Add("Area", area);
         parameters.Add("ActionFlag", true);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<AreasForm>("Update Area", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadAreas();

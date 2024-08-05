@@ -150,7 +150,7 @@ else
 
     async Task OpenCreateDialog()
     {
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<DefectsForm>("Create Defect Category", closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadDefects();
@@ -163,7 +163,7 @@ else
         var parameters = new DialogParameters();
         parameters.Add("Defect", defect);
         parameters.Add("ActionFlag", true);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<DefectsForm>("Update Defect Category", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadDefects();
