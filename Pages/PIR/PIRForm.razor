@@ -713,7 +713,7 @@ else
             pir.Date = DateTime.Now.Date;
             date = pir.Date.Value.ToString("yyyy-MM-dd");
             suppliers = await SupplierService.GetSuppliers();
-            defects = await DFService.GetDefects();
+            await loadDefects();
             areas = await AreaService.GetAreas();
             user = await UserService.GetUsers();
 
@@ -836,6 +836,8 @@ else
             selectedCompany = true;
         }
     }
+
+    private async Task loadDefects() => defects = await DFService.GetDefects();
 
     private async Task<IEnumerable<string>> SearchPIRS(string search)
     {
@@ -1519,13 +1521,15 @@ else
         visibleForRelate = true;
     }
 
-    async void OpenMakeADefect()
+    private async void OpenMakeADefect()
     {
         var parameters = new DialogParameters();
         parameters.Add("Save", RelateDefect);
         DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
         var dialog = DialogService.Show<DefectsCategory.DefectsForm>("Create a Defect Category", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
+
+        await loadDefects();
     }
 
     public void RelateDefect(Models.DefectsCategory defect)
