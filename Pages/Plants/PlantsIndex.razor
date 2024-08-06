@@ -170,7 +170,7 @@ else
 
     async Task OpenCreateDialog()
     {
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<PlantsForm>("Create Plant", closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadPlants();
@@ -182,7 +182,7 @@ else
         var parameters = new DialogParameters();
         parameters.Add("Plant", plant);
         parameters.Add("ActionFlag", true);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<PlantsForm>("Update Plant", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadPlants();

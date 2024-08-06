@@ -168,7 +168,7 @@ else
         var parameters = new DialogParameters();
         parameters.Add("companies", companies);
         parameters.Add("suppliers", suppliers);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true};
         var dialog = DialogService.Show<UserTypeForm>("Create User Type", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadUserTypes();
@@ -181,7 +181,7 @@ else
         parameters.Add("ActionFlag", true);
         parameters.Add("companies", companies);
         parameters.Add("suppliers", suppliers);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<UserTypeForm>("Update User Type", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadUserTypes();

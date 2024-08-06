@@ -233,14 +233,14 @@ else
     {
         var parameters = new DialogParameters();
         parameters.Add("Pnumber", part.PartID);
-        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<PartEdit>("Part Edit", parameters, options);
         var result = await dialog.Result;
     }
     private async Task NavToCreate()
     {
         var parameters = new DialogParameters();
-        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<PartCreate>("Create Part", parameters, options);
         var result = await dialog.Result;
     }
@@ -281,7 +281,7 @@ else
         {
             { "OnUploadCompleted", EventCallback.Factory.Create(this, OnUploadCompleted) }
         };
-        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<PartMasterUpload>("Part Master Massive Load", parameters, options);
         var result = await dialog.Result;
     }

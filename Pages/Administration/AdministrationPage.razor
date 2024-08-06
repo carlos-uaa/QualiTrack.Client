@@ -342,37 +342,37 @@
 
     async Task OpenCreateArea()
     {
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<Areas.AreasForm>("Create Area", closeOnEscapeKey);
     }
 
     async Task OpenCreateCompany()
     {
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<Companies.CompanyForm>("Create Company", closeOnEscapeKey);
     }
 
     async Task OpenCreateDefect()
     {
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<DefectsCategory.DefectsForm>("Create Defect Category", closeOnEscapeKey);
     }
 
     async Task OpenCreateLocation()
     {
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<Locations. LocationsForm>("Create Location", closeOnEscapeKey);
     }
 
     async Task OpenCreateGroup()
     {
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<Groups.GroupsForm>("Create Group", closeOnEscapeKey);
     }
 
     async Task OpenCreateModel()
     {
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<DigitalPIR.Client.Pages.Models.ModelForm > ("Create Model", closeOnEscapeKey);
     }
 
@@ -386,19 +386,19 @@
 
     async Task OpenCreatePlant()
     {
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<Plants.PlantsForm>("Create Plant", closeOnEscapeKey);
     }
 
     async Task OpenCreateSupplier()
     {
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<Supplier.SupplierForm>("Create Supplier", closeOnEscapeKey);
     }
 
     async Task OpenCreateUser()
     {
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<Users.UserForm>("Create User", closeOnEscapeKey);
     }
 
@@ -413,7 +413,7 @@
         var parameters = new DialogParameters();
         parameters.Add("companies", companies);
         parameters.Add("suppliers", suppliers);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<UserTypes.UserTypeForm>("Create User Type", parameters, closeOnEscapeKey);
     }
 }

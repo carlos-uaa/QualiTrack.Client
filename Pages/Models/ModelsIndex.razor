@@ -170,7 +170,7 @@ else
 
     async Task OpenCreateDialog()
     {
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
         var dialog = DialogService.Show<ModelForm>("Create Model", closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadModels();
@@ -183,7 +183,7 @@ else
         parameters.Add("VehicleModel", model);
         parameters.Add("ActionFlag", true);
 
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
 
         var dialog = DialogService.Show<ModelForm>("Update Model", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
