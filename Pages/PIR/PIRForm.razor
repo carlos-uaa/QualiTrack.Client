@@ -1530,6 +1530,7 @@ else
         var result = await dialog.Result;
 
         await loadDefects();
+        RelateDefect(defects.Last());
     }
 
     public void RelateDefect(Models.DefectsCategory defect)
