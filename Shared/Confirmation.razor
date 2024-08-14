@@ -3,11 +3,11 @@
         <MudText>@((MarkupString)ContentText)</MudText>
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="Cancel"><MudText>Cancel</MudText></MudButton>
+        <MudButton @ref="cancelInput" OnClick="Cancel"><MudText>Cancel</MudText></MudButton>
         <MudButton Color="@Color" Variant="Variant.Filled" OnClick="Submit"><MudText>@ButtonText</MudText></MudButton>
     </DialogActions>
 </MudDialog>
-@code {
+    @code {
     [CascadingParameter] MudDialogInstance MudDialog { get; set; }
 
     [Parameter] public string ContentText { get; set; }
@@ -16,6 +16,18 @@
 
     [Parameter] public Color Color { get; set; } = Color.Info;
 
+    private MudButton cancelInput;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await ChangeFocus();
+    }
+
     void Submit() => MudDialog.Close(DialogResult.Ok(true));
     void Cancel() => MudDialog.Cancel();
+
+    private async Task ChangeFocus()
+    {
+        await cancelInput.FocusAsync();
+    }
 }

@@ -1,6 +1,6 @@
 ﻿@page "/edit-PIR/{pirID:int}"
 @using System.Text.Json;
-@*@using System.Net;*@
+@using DigitalPIR.Client.Data_Models
 @inject IPIRService PirService
 @inject ICompanyService CompanyService
 @inject IPartsService PartService
@@ -545,82 +545,87 @@
                                 <MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="OnInputFileChanged" Hidden="false" Class="flex-1" InputClass="absolute mud-width-full mud-height-full overflow-hidden z-20" InputStyle="opacity:0"
                                            @ondragenter="@SetDragClass" @ondragleave="@ClearDragClass" @ondragend="@ClearDragClass">
                                     <ButtonTemplate Context="evidence">
-                                <MudPaper Height="300px" Outlined="true" Class="@DragClass" Style=" box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
+                                        <MudPaper Height="300px" Outlined="true" Class="@DragClass" Style=" box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                             <MudText Typo="Typo.h6">Drag and drop evidence files here or click</MudText>
 
-                                            <MudGrid Class="d-flex justify-center flex-row align-content-center align-center">
+                                            <MudGrid Class="d-flex justify-center flex-row align-content-center align-center z-30" Style="max-width: 100%; max-height: 90%; overflow-y: auto">
                                                 @foreach (var file in fileNames)
                                                 {
-                                                    <MudItem style="text-align:center" Class="d-flex justify-center flex-column align-content-center align-center">
-                                                        <MudText Typo="Typo.h6">@file.message</MudText>
-
+                                                    <MudItem xs="1" Style="text-align:center margin-top: -5px" Class="d-flex justify-center flex-column align-content-center align-center">
                                                         @switch (file.ftype)
                                                         {
                                                             case "application/pdf":
-                                                                <img src="Images/pdf.png" Height="70" Width="70" />
+                                                                <img src="Images/pdf.png" Height="25" Width="25" />
                                                                 break;
 
                                                             case "application/msword":
                                                                 // Para documentos Word con extensión .doc
-                                                                <img src="Images/doc.png" Height="70" Width="70" />
+                                                                <img src="Images/doc.png" Height="25" Width="25" />
 
                                                                 break;
 
                                                             case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
-                                                                <img src="Images/docx.png" Height="70" Width="70" />
+                                                                <img src="Images/docx.png" Height="25" Width="25" />
 
                                                                 // Para documentos Word con extensión .docx
                                                                 break;
 
                                                             case "application/vnd.ms-powerpoint":
-                                                                <img src="Images/ppt.png" Height="70" Width="70" />
+                                                                <img src="Images/ppt.png" Height="25" Width="25" />
                                                                 // Para presentaciones PowerPoint con extensión .ppt
                                                                 break;
 
                                                             case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
-                                                                <img src="Images/pptx.png" Height="70" Width="70" />
+                                                                <img src="Images/pptx.png" Height="25" Width="25" />
 
                                                                 // Para presentaciones PowerPoint con extensión .pptx
                                                                 break;
 
                                                             case "application/vnd.ms-excel":
                                                                 // Para hojas de cálculo Excel con extensión .xls
-                                                                <img src="Images/xls.png" Height="70" Width="70" />
+                                                                <img src="Images/xls.png" Height="25" Width="25" />
                                                                 break;
 
                                                             case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
                                                                 // Para hojas de cálculo Excel con extensión .xlsx
-                                                                <img src="Images/xlsx.png" Height="70" Width="70" />
+                                                                <img src="Images/xlsx.png" Height="25" Width="25" />
 
                                                                 break;
 
                                                             case "image/jpeg":
-                                                                <img src="Images/jpg.png" Height="70" Width="70" />
+                                                                <img src="Images/jpg.png" Height="25" Width="25" />
 
                                                                 // Para imágenes JPEG con extensión .jpg o .jpeg
                                                                 break;
 
                                                             case "image/png":
                                                                 // Para imágenes PNG con extensión .png
-                                                                <img src="Images/png.png" Height="70" Width="70" />
+                                                                <img src="Images/png.png" Height="25" Width="25" />
 
                                                                 break;
 
                                                             case "image/gif":
                                                                 // Para imágenes GIF con extensión .gif
-                                                                <img src="Images/gif.png" Height="70" Width="70" />
+                                                                <img src="Images/gif.png" Height="25" Width="25" />
                                                                 break;
 
                                                             default:
-                                                                <img src="Images/error.png" Height="70" Width="70" />
+                                                                <img src="Images/error.png" Height="25" Width="25" />
                                                                 break;
                                                         }
+                                                    </MudItem>
+                                                    <MudItem xs="10" Class="z-30">
                                                         <MudButton Target="_blank"
-                                                           Variant="Variant.Text"
-                                                           Color="Color.Secondary"
-                                                           Style="text-transform:none">
-                                                            @file.name
+                                                                    StartIcon="@Icons.Material.Filled.Download"
+                                                                    Variant="Variant.Text"
+                                                                    Color="Color.Secondary"
+                                                                    Style="text-transform:none; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; max-width:100%; cursor: pointer;"
+                                                                    OnClick="() => DownloadFile(file)">
+                                                            <MudTooltip Color="Color.Secondary" Arrow="true" Text="Download">@file.name</MudTooltip>
                                                         </MudButton>
+                                                    </MudItem>
+                                                    <MudItem xs="1" Style="text-align:center !important;" Class="z-30">
+                                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" @onclick="(() => RemoveLoadFile(file))"></MudIconButton>
                                                     </MudItem>
                                                 }
                                             </MudGrid>
@@ -1328,7 +1333,7 @@ else
         visibleForPartsEdit = true;
     }
 
-    private static string DefaultDragClass = "relative rounded-lg border-2 border-dashed pa-4 mt-4 mud-width-full mud-height-full z-10";
+    private static string DefaultDragClass = "relative rounded-lg border-2 border-dashed pa-4 mt-4 mud-width-full mud-height-full";
     private string DragClass = DefaultDragClass;
 
     private List<FileToDisplay> fileNames = new List<FileToDisplay>();
@@ -1339,13 +1344,6 @@ else
 
     private int maxAllowedFiles = 5;
     private long maxFileSize = long.MaxValue;
-
-    private class FileToDisplay
-    {
-        public string name { get; set; }
-        public string ftype { get; set; }
-        public string message { get; set; }
-    }
 
     private async void RemoveEvidence(int fileUploadId)
     {
@@ -1367,16 +1365,70 @@ else
         }
     }
 
+    private async Task DownloadFile(FileToDisplay fileToDisplay)
+    {
+        if (fileToDisplay?.File == null)
+        {
+            Console.WriteLine("File is null");
+            return;
+        }
 
-    private void OnInputFileChanged(InputFileChangeEventArgs e)
+        try
+        {
+            using var stream = fileToDisplay.File.OpenReadStream();
+            var buffer = new byte[fileToDisplay.File.Size];
+            await stream.ReadAsync(buffer);
+
+            var base64 = Convert.ToBase64String(buffer);
+            var mimeType = fileToDisplay.ftype;
+            var fileName = fileToDisplay.name;
+
+            await JS.InvokeVoidAsync("downloadFile", base64, mimeType, fileName);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error downloading file: {ex.Message}");
+        }
+    }
+
+    private void RemoveLoadFile(FileToDisplay file)
+    {
+        fileNames.Remove(file);
+        fileNames2.RemoveAll(f => f.Name == file.name);
+
+        StateHasChanged();
+    }
+
+    private async void OnInputFileChanged(InputFileChangeEventArgs e)
     {
         ClearDragClass();
         fileNames.Clear();
         fileNames2.Clear();
         foreach (var file in e.GetMultipleFiles(maxAllowedFiles))
         {
-            fileNames2.Add(file);
-            fileNames.Add(new FileToDisplay() { name = file.Name, ftype = file.ContentType });
+            try
+            {
+                var buffer = new byte[file.Size];
+                await file.OpenReadStream().ReadAsync(buffer);
+
+                var fileToDisplay = new FileToDisplay
+                    {
+                        name = file.Name,
+                        ftype = file.ContentType,
+                        message = file.Name,
+                        File = file,
+                        FileContent = buffer
+                    };
+
+                fileNames.Add(fileToDisplay);
+                fileNames2.Add(file);
+
+                StateHasChanged();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error reading file: {ex.Message}");
+            }
         }
         Console.WriteLine($"{fileNames2.Count}");
 
