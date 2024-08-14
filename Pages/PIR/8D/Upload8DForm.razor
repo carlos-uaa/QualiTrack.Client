@@ -1,8 +1,10 @@
-﻿@inject IPIRService PirService
+﻿@using DigitalPIR.Client.Data_Models
+@inject IPIRService PirService
 @inject IFileService FilesServices
 @inject ISnackbar Snackbar
 @inject ILoadingDialogService LoadingDialogService
 @inject IDialogService DialogService
+@inject IJSRuntime JS
 
 <!-- File upload dialog -->
 <MudDialog>
@@ -19,8 +21,7 @@
 
                             <MudGrid Class="d-flex justify-center flex-row align-content-center align-center">
 
-                                <MudItem style="text-align:center" Class="d-flex justify-center flex-column align-content-center align-center">
-                                    <MudText Typo="Typo.h6">@fileName.message</MudText>
+                                <MudItem Style="text-align:center" Class="d-flex justify-center flex-column align-content-center align-center z-40">
 
                                     @switch (fileName.ftype)
                                     {
@@ -86,7 +87,8 @@
                                     <MudButton Target="_blank"
                                                Variant="Variant.Text"
                                                Color="Color.Secondary"
-                                               Style="text-transform:none">
+                                               Style="text-transform:none"
+                                               OnClick="() => DownloadFile(fileName)">
                                         @fileName.name
                                     </MudButton>
                                 </MudItem>
@@ -179,7 +181,7 @@
         }
     }
 
-    private static string DefaultDragClass = "relative rounded-lg border-2 border-dashed pa-4 mt-4 mud-width-full mud-height-full z-10";
+    private static string DefaultDragClass = "relative rounded-lg border-2 border-dashed pa-4 mt-4 mud-width-full mud-height-full";
     private string DragClass = DefaultDragClass;
 
     private FileToDisplay fileName = new FileToDisplay();
@@ -190,21 +192,61 @@
     private int maxAllowedFiles = 5;
     private long maxFileSize = long.MaxValue;
 
-    private class FileToDisplay
+    private async Task DownloadFile(FileToDisplay fileToDisplay)
     {
-        public string name { get; set; }
-        public string ftype { get; set; }
-        public string message { get; set; }
+        if (fileToDisplay?.File == null)
+        {
+            Console.WriteLine("File is null");
+            return;
+        }
+
+        try
+        {
+            using var stream = fileToDisplay.File.OpenReadStream();
+            var buffer = new byte[fileToDisplay.File.Size];
+            await stream.ReadAsync(buffer);
+
+            var base64 = Convert.ToBase64String(buffer);
+            var mimeType = fileToDisplay.ftype;
+            var fileName = fileToDisplay.name;
+
+            await JS.InvokeVoidAsync("downloadFile", base64, mimeType, fileName);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error downloading file: {ex.Message}");
+        }
     }
 
-    private void OnInputFileChanged(InputFileChangeEventArgs e)
+    private async void OnInputFileChanged(InputFileChangeEventArgs e)
     {
         ClearDragClass();
         Files = e.File;
-        fileName = new FileToDisplay() { name = Files.Name, ftype = Files.ContentType };
 
         upload = false;
 
+        try
+        {
+            var buffer = new byte[Files.Size];
+            await Files.OpenReadStream().ReadAsync(buffer);
+
+            var fileToDisplay = new FileToDisplay
+            {
+                name = Files.Name,
+                ftype = Files.ContentType,
+                message = Files.Name,
+                File = Files,
+                FileContent = buffer
+            };
+
+            fileName = fileToDisplay;
+
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error reading file: {ex.Message}");
+        }
     }
 
     private async Task Clear()
