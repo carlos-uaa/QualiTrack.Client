@@ -1,0 +1,118 @@
+﻿@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
+@using System.Text.Json
+@using System.Diagnostics
+
+@inject NavigationManager Navigation
+@inject ILocalStorageService LocalStorage
+@inject IUserService UserService
+@inject SignOutSessionStateManager SignOutManager
+@attribute [AllowAnonymous]
+
+<PageTitle>Digital PIR | Login</PageTitle>
+<MudBreadcrumbs Class="mb-5" Items="_login">
+<ItemTemplate Context="item">
+    <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
+</ItemTemplate>
+</MudBreadcrumbs>
+<MudGrid Justify="Justify.Center" Style="margin-bottom: 70px">
+    <MudSimpleTable Style="overflow-x: auto;" Bordered=true Outlined=false Elevation="0">
+        <tbody>
+            <tr>
+                <td style="text-align:center">
+
+
+                    <MudItem Style="text-align:center">
+                        <MudImage Src="Images/Logo.png" Alt="Logo image" Style="max-height: 110px" Fluid=true Class="align-center justify-center"> </MudImage>
+                    </MudItem>
+                    <MudPaper Elevation="3">
+                        <MudText Typo="Typo.h6" Class="pt-5 mt-5">
+                            Login
+                        </MudText>
+
+                        <MudButton Disabled="@_processing" Class="mt-10 mb-10" Variant="Variant.Filled" Color="Color.Info" ButtonType="ButtonType.Submit" OnClick="BeginLogin">
+                            @if (_processing)
+                            {
+                                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                                <MudText Class="ms-2">Authenticating</MudText>
+                            }
+                            else
+                            {
+                                <MudText>Sign In</MudText>
+                            }
+                        </MudButton>
+                        @if (_processing)
+                        {
+                            <MudText Class="ms-2"><RemoteAuthenticatorView Action="@Action" /></MudText><br/>
+                        }
+                    </MudPaper>
+                </td>
+            </tr>
+        </tbody>
+    </MudSimpleTable>
+</MudGrid>
+
+@code {
+    private List<BreadcrumbItem> _login = new List<BreadcrumbItem>
+        {
+            new BreadcrumbItem("Login", href: "#", disabled: true)
+        };
+    private bool _processing = false;
+
+    private string Action { get; set; }
+
+    [Inject] public AuthenticationStateProvider AuthenticationStateProvider { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Subscribe to the AuthenticationStateChanged event
+        AuthenticationStateProvider.AuthenticationStateChanged += AuthenticationStateChangedHandler;
+    }
+
+    private async void AuthenticationStateChangedHandler(Task<AuthenticationState> task)
+    {
+        // Get the current authentication state
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+
+        await LocalStorage.ClearAsync();
+
+        await RegisterOnMemory(authState);
+    }
+
+    private async Task RegisterOnMemory(AuthenticationState? authState)
+    {
+        if (authState.User.Identity.IsAuthenticated)
+        {
+            // Get the user from the authentication state
+
+            //Transform all of this into a JWT, this means code here and decode wherever you may need the user loged info
+            var user = authState.User;
+
+            var userId = user.FindFirst("oid")?.Value;
+            Console.WriteLine(userId);
+
+            var userInfo = await UserService.GetUserById(Guid.Parse(userId));
+
+            await LocalStorage.SetItemAsync<Models.Users>("User", userInfo);
+            Navigation.NavigateTo("/", true);
+        }
+        else
+        {
+            await LocalStorage.ClearAsync();
+            _processing = false;
+        }
+    }
+
+    private async Task BeginLogout(MouseEventArgs args)
+    {
+        await SignOutManager.SetSignOutState();
+        Navigation.NavigateTo("authentication/logout");
+    }
+
+    private async Task BeginLogin()
+    {
+        Action = "login";
+        _processing = true;
+    }
+}
