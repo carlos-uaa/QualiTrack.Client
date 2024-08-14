@@ -41,6 +41,14 @@ builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https:/
 
 builder.Services.AddBlazoredLocalStorage();
 
+builder.Services.AddMsalAuthentication(options =>
+{
+    builder.Configuration.Bind("AzureAd", options.ProviderOptions.Authentication);
+    options.ProviderOptions.DefaultAccessTokenScopes
+        .Add("https://graph.microsoft.com/User.Read");
+    //options.ProviderOptions.LoginMode = "redirect";
+});
+
 builder.Services.AddMudServices();
 builder.Services.AddScoped<IDefectsCategoryService, DefectsCategoryService>();
 builder.Services.AddScoped<IFaultyPartsService, FaultyPartsService>();

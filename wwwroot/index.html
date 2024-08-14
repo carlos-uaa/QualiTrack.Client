@@ -30,14 +30,6 @@
 
         <!--Script para auth en app de proveedores-->
         <script src="_content/Microsoft.Authentication.WebAssembly.Msal/AuthenticationService.js"></script>
-
-        "AzureAd": {
-        "Authority": "https://login.microsoftonline.com/84539953-c856-42b8-a26c-a60e5362d3e4",
-        "ClientId": "7a184926-2f58-4f9c-872c-97d54d825912",
-        "ValidateAuthority": true
-        }
-        <!--Fin del script-->
-
         <script>
             window.downloadFileFromStream = async (fileName, contentStreamReference) => {
             const arrayBuffer = await contentStreamReference.arrayBuffer();
