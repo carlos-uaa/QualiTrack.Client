@@ -17,18 +17,29 @@
     <div id="app">
         <div class="loader-init"></div>
         <h3 class="text-init">Loading... </h3>
-    <div>
+        <div>
 
-    <div id="blazor-error-ui">
-        An unhandled error has occurred.
-        <a href="" class="reload">Reload</a>
-        <a class="dismiss">🗙</a>
-    </div>
-    <script src="_framework/blazor.webassembly.js"></script>
-    <script src="_content/MudBlazor/MudBlazor.min.js"></script>
-    <script src="_content/Blazored.Typeahead/blazored-typeahead.js"></script>
-    <script>
-        window.downloadFileFromStream = async (fileName, contentStreamReference) => {
+        <div id="blazor-error-ui">
+            An unhandled error has occurred.
+            <a href="" class="reload">Reload</a>
+            <a class="dismiss">🗙</a>
+        </div>
+        <script src="_framework/blazor.webassembly.js"></script>
+        <script src="_content/MudBlazor/MudBlazor.min.js"></script>
+        <script src="_content/Blazored.Typeahead/blazored-typeahead.js"></script>
+
+        <!--Script para auth en app de proveedores-->
+        <script src="_content/Microsoft.Authentication.WebAssembly.Msal/AuthenticationService.js"></script>
+
+        "AzureAd": {
+        "Authority": "https://login.microsoftonline.com/84539953-c856-42b8-a26c-a60e5362d3e4",
+        "ClientId": "7a184926-2f58-4f9c-872c-97d54d825912",
+        "ValidateAuthority": true
+        }
+        <!--Fin del script-->
+
+        <script>
+            window.downloadFileFromStream = async (fileName, contentStreamReference) => {
             const arrayBuffer = await contentStreamReference.arrayBuffer();
             const blob = new Blob([arrayBuffer]);
             const url = URL.createObjectURL(blob);
@@ -38,18 +49,18 @@
             anchorElement.click();
             anchorElement.remove();
             URL.revokeObjectURL(url);
-        }
-    </script>
-    <script>
-        function downloadFile(base64, mimeType, fileName) {
+            }
+        </script>
+        <script>
+            function downloadFile(base64, mimeType, fileName) {
             const link = document.createElement('a');
             link.href = `data:${mimeType};base64,${base64}`;
             link.download = fileName;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-        }
-    </script>
+            }
+        </script>
 </body>
 
 </html>
