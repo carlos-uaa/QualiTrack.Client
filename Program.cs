@@ -40,7 +40,7 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 //builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://10.91.117.12:10203/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
 
 //Proveedores
-builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("http://172.31.1.225:10017/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
+builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://ec2amaz-s74pd8m.compas-mexico.com:10016/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
 
 builder.Services.AddBlazoredLocalStorage();
 
