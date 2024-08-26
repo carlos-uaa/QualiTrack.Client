@@ -1,4 +1,4 @@
-﻿@page "/pir-MotherCompany-Revision/{pirID:int}"
+﻿@page "/pir-Complete-PIR/{pirID:int}"
 @*@using System.Net;*@
 @inject IPIRService PirService
 @inject IPartsService PartsService
@@ -8,9 +8,10 @@
 @inject NavigationManager NavManager
 @inject ISnackbar Snackbar
 @inject IDialogService DialogService
+@inject IJSRuntime JS
 @inject ILocalStorageService LocalStorage
 
-<PageTitle>Digital PIR | Revision</PageTitle>
+<PageTitle>Digital PIR | Complete PIR</PageTitle>
 <MudBreadcrumbs Class="mb-10" Items="_links">
     <ItemTemplate Context="item">
         <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
@@ -19,7 +20,7 @@
 
 @if (dataLoaded)
 {
-    <MudContainer>
+        <MudContainer>
         <MudGrid Justify="Justify.Center" Style="margin-bottom: 70px">
             <MudItem lg="11" md="12" sm="12" xs="12">
                 <MudItem xs="12" sm="12" lg="12" md="12" Style="text-align: center">
@@ -313,7 +314,7 @@
                         <MudItem xs="6">
                             <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                 <MudText Class="ml-3 mt-2"><b style="color: #045c72;">Scrap</b></MudText>
-                                <MudSpacer />
+                                <MudSpacer/>
                                 @if (pir.ScrapAt > 2 && pir.ScrapAt < 10)
                                 {
                                     @if (pir.ScrapAt == 3)
@@ -434,7 +435,7 @@
                                     </MudItem>
                                     <MudItem xs="11">
                                         <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Right" Arrow="true" ShowOnFocus="true">
-                                            <MudButton @onclick="@(() => DownloadDocumentationFile(evidence.FileUploadId, evidence?.FileName) )">
+                                            <MudButton @onclick="@(() => DownloadFile(evidence.FileUploadId, evidence?.FileName) )">
                                                 <MudItem>
                                                     <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@evidence?.FileName" Color="Color.Info" />
                                                 </MudItem>
@@ -544,31 +545,35 @@
             </MudItem>
         </MudGrid>
         <MudCardActions>
-            <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Info" Class="ml-auto"><MudText>Done</MudText></MudButton>
-            <MudButton OnClick=@(() => NotificateError()) Variant="Variant.Filled" Color="Color.Warning" Class="ml-2"><MudText>Report an Error</MudText></MudButton>
-            @*<MudButton OnClick=@(() => RevisionFinished()) Variant="Variant.Filled" Color="Color.Info" Class="ml-auto">Finish Revision</MudButton>*@
+            <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Error" Class="ml-auto"><MudText>Cancel</MudText></MudButton>
+            <MudSpacer />
+            <MudButton OnClick=@(() => confirmation()) Variant="Variant.Filled" Color="Color.Info" Class="ml-auto" Disabled=@DisabledButton><MudText>Complete</MudText></MudButton>
         </MudCardActions>
-
     </MudContainer>
-    
-    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForNoti" Options="closeOnEscapeKey">
-        <DialogContent>
-            <MudGrid>
-                <MudItem xs="12">
-                    <MudTextField Label="MadeBy" Value="@userLoged" Disabled=true />
-                    <MudTextField Label="Entry Date" Value="@notification.EntryDate.ToString("dd/MM/yyyy")" Disabled=true />
-                    <MudTextField Label="PIR" Value="@pir.ControlNumber" Disabled=true />
-                    <MudTextField Label="For" Value="@pir.MadeBy.DisplayName" Disabled=true />
 
-                    <MudTextField Variant="Variant.Text" Label="Message" Required=true RequiredError="@error" @bind-Value=@notification.Message />
-                </MudItem>
-            </MudGrid>
+    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForConfirmation" Options="closeOnEscapeKey">
+        <TitleContent>
+            <MudText Typo="Typo.h6">Complete PIR</MudText>
+        </TitleContent>
+        <DialogContent>
+            <MudText>Are you sure you want to Complete the process of the PIR?</MudText>
         </DialogContent>
         <DialogActions>
-            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Save"><MudText>Save</MudText></MudButton>
-            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Close"><MudText>Cancel</MudText></MudButton>
+            <MudButton OnClick="Close"><MudText>Cancel</MudText></MudButton>
+            <MudButton Color="Color.Info" Variant="Variant.Filled" OnClick="RevisionFinished" Disabled=@DisabledButton>
+                @if (DisabledButton)
+                {
+                    <MudText>Loading</MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Complete</MudText>
+                }
+            </MudButton>
         </DialogActions>
     </MudDialog>
+            
 }
 
 @code {
@@ -588,12 +593,14 @@
     public bool scrap = false;
     public bool visibleForNoti = false;
 
+    private bool DisabledButton;
+
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
         new BreadcrumbItem("Home", href: "#"),
         new BreadcrumbItem("PIRs", href: "pir-page"),
-        new BreadcrumbItem("Revision Of PIR", href: "pir-info/{pirID:int}", disabled: true)
+        new BreadcrumbItem("Complete", href: "pir-Complete-PIR/{pirID:int}", disabled: true)
     };
 
 
@@ -606,10 +613,19 @@
     private async Task LoadData()
     {
         if (!await LocalStorage.ContainKeyAsync("User"))
-            return;
+        {
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
 
         userLoged = await LocalStorage.GetItemAsync<Models.Users>("User");
-        
+
+        if (!userLoged.UserType.PirPermits.View || !userLoged.UserType.PirExtras.CanMarkAsPirComplete)
+        {
+            Snackbar.Add("You do not have permition to see this page", Severity.Error);
+            await JS.InvokeVoidAsync("history.back");
+        }
+
         pir = await PirService.GetPIRById(pirId);
         if (pir.Status == 0)
         {
@@ -627,7 +643,7 @@
         {
             scrap = true;
         }
-        company = pir.Company;
+        company = await CompanyService.GetCompanyById(pir.Company.CompanyID);
         for (int i = 0; i < pir.Resources.Count; i++)
         {
             //try
@@ -641,13 +657,21 @@
             //}
             //catch (Exception e)
             //{
-            //    Console.WriteLine(e);
-                var name = pir.Resources.ElementAt(i).Uri.Split(new char[] { '/', '\\' }).Last();
-                var b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
-                if (!string.IsNullOrEmpty(b64Uri))
-                {
-                    pir.Resources.ElementAt(i).Uri = b64Uri;
-                }
+            //Console.WriteLine(e);
+            string name = pir.Resources.ElementAt(i).Name;
+            string b64Uri = string.Empty;
+            if (pir.Ticket != null && pir.Resources.ElementAt(i) == pir.Ticket.Evidence)
+            {
+                b64Uri = await FilesServices.RecoverImage(pir.Ticket.TicketID, 1, name);
+            }
+            else
+            {
+                b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
+            }
+            if (!string.IsNullOrEmpty(b64Uri))
+            {
+                pir.Resources.ElementAt(i).Uri = b64Uri;
+            }
             //    continue;
             //}
         }
@@ -658,63 +682,44 @@
         NavManager.NavigateTo("pir-page");
     }
 
-    public async Task NotificateError()
-    {
-        notification.EntryDate = DateTime.Now;
-        notification.MadeBy = userLoged.DisplayName;
-        notification.NotificationType = "RevisionError";
-        notification.TargetRelation = pir.PIRID;
-        notification.StaffId = pir.MadeBy.UserID;
-        visibleForNoti = true;
-    }
-
-    public void Close()
-    {
-        visibleForNoti = false;
-    }
-
     private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
 
-    public async Task Save()
+    private void Close()
     {
-        await NotiService.CreateNotificationWMessage(notification);
-        visibleForNoti = false;
+        visibleForConfirmation = false;
+    }
 
-        Models.PIR_ActionHistory action = new PIR_ActionHistory
-            {
-                Pir = pir,
-                EditedBy = new Models.Users { UserID = userLoged.UserID },
-                Type = 0,
-                ActionType = 2,
-                Message = $"Reject in {pir.Company.CompanyName} Revision",
-                Date = DateTime.Now
-            };
-        await PirService.CreateActionHistory(action);
-        NavManager.NavigateTo("pir-page");
+    private bool visibleForConfirmation = false;
+
+    private void confirmation()
+    {
+        visibleForConfirmation = true;
     }
 
     public async Task RevisionFinished()
     {
+        DisabledButton = true;
         Models.PIR_ActionHistory action = new PIR_ActionHistory
             {
                 Pir = pir,
                 EditedBy = new Models.Users { UserID = userLoged.UserID },
                 Type = 0,
-                ActionType = 2,
-                Message = $"Success {pir.Company.CompanyName} Revision",
+                ActionType = 8,
+                Message = $"PIR Correctly Completed",
                 Date = DateTime.Now
             };
-        if (await PirService.UpdateFollowStatus(pir.PIRID, 2, userLoged.UserID ))
+        if (await PirService.UpdateFollowStatus(pir.PIRID, 6, userLoged.UserID, pir.FollowUpStatus))
         {
             await PirService.CreateActionHistory(action);
-            Snackbar.Add("The Revision was correctly finished ", Severity.Success);
+            Snackbar.Add("The PIR was correctly Completed ", Severity.Success);
 
             NavManager.NavigateTo("pir-page");
         }
         else
         {
-            Snackbar.Add("There was an error finishing the revision ", Severity.Error);
+            Snackbar.Add("Error in the Complete process ", Severity.Error);
         }
+        DisabledButton = false;
     }
 
     private bool FilterFunc1(Models.ReviewedParts element) => FilterFunc(element, searchString1);
@@ -747,11 +752,19 @@
 
     private async Task DownloadFile(int fileId, string filename)
     {
-        await FilesServices.DownloadFileEvidence(fileId, filename);
+        if (pir.Ticket.File4M.FileUploadId == fileId || pir.Ticket.Attachments.FirstOrDefault(p => p.FileUploadId == fileId) != null)
+        {
+            await FilesServices.DownloadFileEvidence(fileId, filename, 3, pir.Ticket.ControlNumber);
+        }
+        else
+        {
+            await FilesServices.DownloadFileEvidence(fileId, filename);
+        }
     }
+
     private async Task DownloadDocumentationFile(int fileId, string filename)
     {
-        await FilesServices.DownloadFileEvidence(fileId, filename, 4, pir.Company.Flags.DocumentationName);
+        await FilesServices.DownloadFileEvidence(fileId, filename, 4, $"{pir.Company.Flags.DocumentationName}\\{pir.ControlNumber}");
     }
 
     private void OpenShippingInfoDialog()
@@ -761,7 +774,7 @@
         parameters.Add("type", 1);
         parameters.Add("title", "Shipping Information");
 
-        DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, MaxWidth = MaxWidth.Small, FullWidth = true };
+        DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, MaxWidth = MaxWidth.Small, FullWidth=true};
 
         DialogService.ShowAsync<ShippingInformation>("Shipping Information", parameters, options);
     }
@@ -778,5 +791,3 @@
         DialogService.ShowAsync<ShippingInformation>("Transport Information", parameters, options);
     }
 }
-
-

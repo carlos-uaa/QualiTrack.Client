@@ -185,10 +185,17 @@
                                 {
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.ContentPasteSearch" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>AnalysisCOMPAS(context)" @ontouchstart="()=>AnalysisCOMPAS(context)">Analysis (COMPAS)</MudMenuItem>
                                 }
+                                @if (context.FollowUpStatus == 10 && Extras.CanReviewDocumentation)
+                                {
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Preview" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>ReviewDocumentation(context)" @ontouchstart="()=>ReviewDocumentation(context)">Review Documentation</MudMenuItem>
+                                }
                                 @if (permition.Update && (context.FollowUpStatus == 8 || context.FollowUpStatus == 0))
                                 {
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Flag" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>OpenCreateDialog(context)" @ontouchstart="()=>OpenCreateDialog(context)">Change Status</MudMenuItem>
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" IconColor="Color.Info" @onclick="()=>NavToUpdate(context)" @ontouchstart="()=>NavToUpdate(context)">Edit PIR</MudMenuItem>
+                                }
+                                @if (Extras.CanChangeStaff || (context.MadeBy != null && context.MadeBy.UserID == LoggedUser.UserID) || (context.Staff != null && context.Staff.UserID == LoggedUser.UserID)){
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Info" @onclick="()=>ToggleChangeStaff(context.PIRID)" @ontouchstart="()=>ToggleChangeStaff(context.PIRID)">Change Staff</MudMenuItem>
                                 }
                                 @if (Extras.CanMarkAsEscalation && context._3rdLevelEscalation == false)
                                 {
@@ -890,6 +897,7 @@ else
             case 7: text="Sent to Revision(COMPAS)"; break;
             case 8: text="Returned"; break;
             case 9: text="Rejected"; break;
+            case 10: text="Documentation Review"; break;
         }
         return text;
     }
@@ -979,6 +987,11 @@ else
         NavManager.NavigateTo($"pir-Send-Parts/{pir.PIRID}");
     }
 
+    private void ReviewDocumentation(Models.PIR pir)
+    {
+        NavManager.NavigateTo($"pir-Documentation-Review/{pir.PIRID}");
+    }
+
     private void Complete(Models.PIR pir)
     {
         NavManager.NavigateTo($"pir-Complete-PIR/{pir.PIRID}");
@@ -1001,6 +1014,15 @@ else
         parameters.Add("CtrlNmbr",pir.ControlNumber);
         DialogOptions closeOnEscapeKey = new DialogOptions() { MaxWidth = MaxWidth.ExtraLarge, CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
         var dialog = DialogService.Show<PartStatuses.StatusDialog>("Part Status", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+    }
+
+    async Task ToggleChangeStaff(int pirID)
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("pirId", pirID);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { MaxWidth = MaxWidth.ExtraLarge, CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+        var dialog = DialogService.Show<ChangePIRStaff>("Change Staff of PIR", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
     }
 
@@ -1082,7 +1104,7 @@ else
 
             Models.PIR pir = selectedPIR;
 
-            if (await PirService.UpdateFollowStatus(selectedPIR.PIRID, 7, LoggedUser.UserID))
+            if (await PirService.UpdateFollowStatus(selectedPIR.PIRID, 7, LoggedUser.UserID, selectedPIR.FollowUpStatus))
             {
 
                 Snackbar.Add("PIR sent to revision", Severity.Success);

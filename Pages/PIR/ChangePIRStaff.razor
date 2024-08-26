@@ -1,0 +1,161 @@
+﻿@inject IPIRService PIRService
+@inject IUserService UsersService
+@inject INotificationService NotificationService
+@inject ILoadingDialogService LoadingDialogService
+@inject IDialogService DialogService
+@inject ILocalStorageService LocalStorage
+@inject ISnackbar Snackbar
+
+@if(Loaded){
+    <!-- Dialog for select new staff -->
+    <MudDialog>
+        <DialogContent>
+            <MudSelect T="int" @bind-Value="userid" Label="Select COMPAS Staff"
+                       AdornmentIcon="@Icons.Material.Filled.Person" AdornmentColor="Color.Info">
+                <MudSelectItem Value="0" Disabled="true">select...</MudSelectItem>
+                @if (Staffs != null)
+                {
+                    @foreach (var user in Staffs.Where(u => u.UserType != null))
+                    {
+                        if (user.UserType.Position == 1)
+                        {
+                            <MudSelectItem Value="@user.UserID">@($"{user.DisplayName} / {user.UserType.Description}")</MudSelectItem>
+                        }
+                    }
+                }
+            </MudSelect>
+        </DialogContent>
+        <DialogActions>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()"><MudText>Cancel</MudText></MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="ConfirmSaveStaff" Disabled=@DisabledButton>
+                @if (DisabledButton)
+                {
+                    <MudText>Loading</MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Save</MudText>
+                }
+            </MudButton>
+        </DialogActions>
+    </MudDialog>
+    <!-- End dialog -->
+}
+else
+{
+    <MudProgressLinear Color="Color.Info" Indeterminate="true" Class="my-7" Striped="true" Size="Size.Large" />
+}
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+    [Parameter] public int pirId { get; set; }
+
+    //Component variables
+    private Models.PIR Pir { get; set; }
+    private Models.Users CurrentStaff { get; set; }
+    private List<Models.Users> Staffs { get; set; }
+    private Models.Users LoggedUser { get; set; }
+    private DataModels.Notification noti = new DataModels.Notification();
+
+
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
+    private int userid = 0;
+
+    private bool Loaded = false;
+    private bool DisabledButton = false;
+
+    //Functions for load component
+    protected override async Task OnInitializedAsync()
+    {
+        Loaded = false;
+        await LoadComponent();
+        Loaded = true;
+    }
+
+    private async Task LoadComponent()
+    {
+        Pir = await PIRService.GetPIRById(pirId);
+        CurrentStaff = await UsersService.GetUserByBddID(Pir.Staff.UserID);
+        Staffs = await UsersService.GetUsers();
+
+        userid = CurrentStaff.UserID;
+
+        LoggedUser = await LocalStorage.GetItemAsync<Models.Users>("User");
+    }
+
+    //Dialog Actions
+    private void Cancel() => MudDialog.Cancel();
+
+    private async Task ConfirmSaveStaff()
+    {
+        DisabledButton = true;
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure you want to save the new staff?");
+        parameters.Add("ButtonText", "Save");
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Change Staff", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            try
+            {
+                await LoadingDialogService.Show("Saving...");
+                await SaveStaff();
+            }
+            finally
+            {
+                await LoadingDialogService.Hide();
+            }
+        }
+        DisabledButton = false;
+    }
+
+    private async Task SaveStaff()
+    {
+        if(await PIRService.ChangeStaff(Pir.PIRID, userid, LoggedUser.UserID))
+        {
+            Snackbar.Add("Staff changed succesfully", Severity.Success);
+
+            //Notification
+            noti.MadeBy = LoggedUser.DisplayName;
+            noti.IsAccepted = false;
+            noti.EntryDate = DateTime.Now;
+            noti.StaffId = userid;
+            noti.TargetRelation = Pir.PIRID;
+            noti.NotificationType = "StaffChanged";
+
+            await LoadingDialogService.Hide();
+
+            try
+            {
+                await LoadingDialogService.Show("Notifying...");
+                switch (await NotificationService.CreateNotification(noti))
+                {
+                    case 1:
+                        Snackbar.Add("The Staff was notified", Severity.Info);
+                        break;
+                    case 503:
+                        Snackbar.Add("Could not notify trough email", Severity.Error);
+                        break;
+                    case 418:
+                        Snackbar.Add("PQA does not have a valid email contact", Severity.Warning);
+                        break;
+                    default:
+                        Snackbar.Add("Some went wrong creating the Notification ", Severity.Error);
+                        break;
+                }
+            }
+            finally
+            {
+                await LoadingDialogService.Hide();
+                Cancel();
+            }
+        }
+        else
+            Snackbar.Add("An error ocurred trying to change the staff", Severity.Error);
+    }
+
+}

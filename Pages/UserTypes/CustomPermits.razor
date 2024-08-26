@@ -44,7 +44,11 @@
                         <br />
                         <MudCheckBox Label="Can upload documentation files for parts being sent?" @bind-Checked="pirEx.CanUploadPartDocumentation" Color="Color.Secondary" />
                         <br />
+                        <MudCheckBox Label="Can Review the documentation?" @bind-Checked="pirEx.CanReviewDocumentation" Color="Color.Secondary" />
+                        <br />
                         <MudCheckBox Label="Can mark when parts are sent?" @bind-Checked="pirEx.CanMarkAsSendParts" Color="Color.Secondary" />
+                        <br />
+                        <MudCheckBox Label="Can change PIR Staff?" @bind-Checked="pirEx.CanChangeStaff" Color="Color.Secondary" />
                         <br />
                         @*
                             <MudCheckBox Label="Can analyze 8D Files?" LabelPosition="LabelPosition.Start" @bind-Checked="pirEx.CanAnalyze8DFiles" Color="Color.Secondary" />

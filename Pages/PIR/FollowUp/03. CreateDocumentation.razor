@@ -1,11 +1,10 @@
-﻿@page "/pir-Send-Parts/{pirID:int}"
-@*@using System.Net;*@
+﻿@page "/pir-Create-Documentation/{pirID:int}"
+@using DigitalPIR.Client.Data_Models
 @inject IPIRService PirService
 @inject IPartsService PartsService
 @inject ICompanyService CompanyService
 @inject IFileService FilesServices
 @inject INotificationService NotiService
-@inject IUserService UserService
 @inject NavigationManager NavManager
 @inject ISnackbar Snackbar
 @inject IDialogService DialogService
@@ -13,8 +12,8 @@
 @inject IPartStatusService PartStatus
 @inject IJSRuntime JS
 
-<PageTitle>Digital PIR | Send Parts</PageTitle>
-<MudBreadcrumbs Items="_links">
+<PageTitle>Digital PIR | Creation of CDCP Documentation</PageTitle>
+<MudBreadcrumbs Class="mb-10" Items="_links">
     <ItemTemplate Context="item">
         <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
     </ItemTemplate>
@@ -313,47 +312,48 @@
                             </MudCard>
                         </MudItem>
 
-                        <MudItem xs="6">
+                        <MudItem xs="4">
                             <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                                <MudText Class="ml-3 mt-2"><b style="color: #045c72;">Scrap</b></MudText>
-                                <MudSpacer />
-                                @if (pir.ScrapAt > 2 && pir.ScrapAt < 10)
-                                {
-                                    @if (pir.ScrapAt == 3)
+                                <MudGrid>
+                                    <MudItem Class="mt-2" xs="6"><b style="color: #045c72;">Scrap</b></MudItem>
+                                    @if (pir.ScrapAt > 2 && pir.ScrapAt < 10)
                                     {
-                                        <MudChip Class="ml-3" Text="Return by truck" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                        @if (pir.ScrapAt == 3)
+                                        {
+                                            <MudChip Class="ml-3" Text="Return by truck" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                        }
+                                        else if (pir.ScrapAt == 4)
+                                        {
+                                            <MudChip Class="ml-3" Text="Pick up by supplier" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                        }
+                                        else if (pir.ScrapAt == 5)
+                                        {
+                                            <MudChip Class="ml-3" OnClick="OpenShippingInfoDialog" Text="Return by shipping account (expense of supplier)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                        }
+                                        else if (pir.ScrapAt == 6)
+                                        {
+                                            <MudChip Class="ml-3" Text="Return by container (Overseas Only)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                        }
+                                        else if (pir.ScrapAt == 7)
+                                        {
+                                            <MudChip Class="ml-3" Text="Scrap at COMPAS (Overseas/sub assy Only)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                        }
+                                        else if (pir.ScrapAt == 8)
+                                        {
+                                            <MudChip Class="ml-3" Text="Return by dollies (Vesta Park Only)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                        }
+                                        else if (pir.ScrapAt == 9)
+                                        {
+                                            <MudChip Class="ml-3" Text="By Airfreight (Expense of supplier)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                        }
                                     }
-                                    else if (pir.ScrapAt == 4)
+                                    <MudDivider Orientation="Orientation.Horizontal" Class="my-1 mt-2" />
+                                    <MudText Class="ml-3 mt-2"><b style="color: #045c72;">Transport Info</b></MudText>
+                                    @if (pir.Transport != null)
                                     {
-                                        <MudChip Class="ml-3" Text="Pick up by supplier" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                        <MudChip Class="ml-3" OnClick="OpenTransportInfoDialog" Color="Color.Tertiary">See Info</MudChip>
                                     }
-                                    else if (pir.ScrapAt == 5)
-                                    {
-                                        <MudChip Class="ml-3" OnClick="OpenShippingInfoDialog" Text="Return by shipping account (expense of supplier)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
-                                    }
-                                    else if (pir.ScrapAt == 6)
-                                    {
-                                        <MudChip Class="ml-3" Text="Return by container (Overseas Only)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
-                                    }
-                                    else if (pir.ScrapAt == 7)
-                                    {
-                                        <MudChip Class="ml-3" Text="Scrap at COMPAS (Overseas/sub assy Only)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
-                                    }
-                                    else if (pir.ScrapAt == 8)
-                                    {
-                                        <MudChip Class="ml-3" Text="Return by dollies (Vesta Park Only)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
-                                    }
-                                    else if (pir.ScrapAt == 9)
-                                    {
-                                        <MudChip Class="ml-3" Text="By Airfreight (Expense of supplier)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
-                                    }
-                                }
-                                <MudDivider Orientation="Orientation.Horizontal" Class="my-1 mt-2" />
-                                <MudText Class="ml-3 mt-2"><b style="color: #045c72;">Transport Info</b></MudText>
-                                @if (pir.Transport.TransportistName != null && pir.Transport.TransportistName != null && pir.Transport.ContainerNumber != null)
-                                {
-                                    <MudChip Class="ml-3" OnClick="OpenTransportInfoDialog" Color="Color.Tertiary">See Info</MudChip>
-                                }
+                                </MudGrid>
                             </MudCard>
                         </MudItem>
                     </MudGrid>
@@ -547,22 +547,225 @@
             </MudItem>
         </MudGrid>
         <MudCardActions>
-            <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Error" Class="ml-3"><MudText>Cancel</MudText></MudButton>
-            <MudSpacer />
-            <MudButton OnClick=@(() => transportInfo()) Variant="Variant.Filled" Color="Color.Info" Class="ml-3" Disabled=@DisabledButton><MudText>Parts Sent</MudText></MudButton>
+            <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Error" Class="ml-auto"><MudText>Cancel</MudText></MudButton>
+                <MudSpacer />
+            <MudButton OnClick=@(() => RevisionFinished()) Variant="Variant.Filled" Color="Color.Info" Class="ml-auto"><MudText>Upload Documentation</MudText></MudButton>
         </MudCardActions>
     </MudContainer>
 
-    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForConfirmation" Options="closeOnEscapeKey">
-        <TitleContent>
-            <MudText Typo="Typo.h6">Set parts as sent</MudText>
-        </TitleContent>
+    <MudDialog Style="max-height: 75vh; overflow-y: scroll" DisableSidePadding="false" @bind-IsVisible="visibleForDocumentation" Options="closeOnEscapeKey">
         <DialogContent>
-            <MudText>Are you sure you want to set the parts as "Sent"?</MudText>
+            <MudGrid>
+                <MudItem xs="12" Style="text-align: center"><b>Documentation</b></MudItem>
+                <MudItem xs="12" Style="max-height: 250px; overflow-y: scroll;">
+                    <tbody>
+                        <tr>
+                            <td class="d-flex" style="flex-direction: row; flex-wrap: wrap; justify-content: flex-start;">
+                                @if (pir.Documentation.Count > 0)
+                                {
+                                    @foreach (var file in pir.Documentation)
+                                    {
+                                        <MudItem xs="1" Style="text-align:center" Class="d-flex mt-2">
+                                            @switch (file?.ContentType)
+                                            {
+                                                case "application/pdf":
+                                                    <MudImage Src="Images/pdf.png" Height="25" Width="25" />
+                                                    break;
+
+                                                case "application/msword":
+                                                    // Para documentos Word con extensión .doc
+                                                    <MudImage Src="Images/doc.png" Height="25" Width="25" />
+
+                                                    break;
+
+                                                case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+                                                    <MudImage Src="Images/docx.png" Height="25" Width="25" />
+
+                                                    // Para documentos Word con extensión .docx
+                                                    break;
+
+                                                case "application/vnd.ms-powerpoint":
+                                                    <MudImage Src="Images/ppt.png" Height="25" Width="25" />
+                                                    // Para presentaciones PowerPoint con extensión .ppt
+                                                    break;
+
+                                                case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+                                                    <MudImage Src="Images/pptx.png" Height="25" Width="25" />
+
+                                                    // Para presentaciones PowerPoint con extensión .pptx
+                                                    break;
+
+                                                case "application/vnd.ms-excel":
+                                                    // Para hojas de cálculo Excel con extensión .xls
+                                                    <MudImage Src="Images/xls.png" Height="25" Width="25" />
+                                                    break;
+
+                                                case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+                                                    // Para hojas de cálculo Excel con extensión .xlsx
+                                                    <MudImage Src="Images/xlsx.png" Height="25" Width="25" />
+
+                                                    break;
+
+                                                case "image/jpeg":
+                                                    <MudImage Src="Images/jpg.png" Height="25" Width="25" />
+
+                                                    // Para imágenes JPEG con extensión .jpg o .jpeg
+                                                    break;
+
+                                                case "image/png":
+                                                    // Para imágenes PNG con extensión .png
+                                                    <MudImage Src="Images/png.png" Height="25" Width="25" />
+
+                                                    break;
+
+                                                case "image/gif":
+                                                    // Para imágenes GIF con extensión .gif
+                                                    <MudImage Src="Images/gif.png" Height="25" Width="25" />
+                                                    break;
+
+                                                default:
+                                                    <MudImage src="Images/error.png" Height="25" Width="25" />
+                                                    break;
+                                            }
+                                        </MudItem>
+                                        <MudItem xs="10">
+                                            <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
+                                                <MudButton @onclick="@(() => DownloadDocumentationFile(file.FileUploadId, file?.FileName) )">
+                                                    <MudItem>
+                                                        <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
+                                                    </MudItem>
+                                                </MudButton>
+                                            </MudTooltip>
+                                        </MudItem>
+                                        <MudItem xs="1" Class="mt-2" Style="text-align:end !important">
+                                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" @onclick="(() => RemoveEvidence(file.FileUploadId))"></MudIconButton>
+                                        </MudItem>
+                                    }
+                                }
+                                else
+                                {
+                                    <span>No files uploaded yet</span>
+                                }
+                            </td>
+                        </tr>
+                    </tbody>
+                </MudItem>
+                <MudItem xs="12" Style="max-height: 380px;">
+                    <MudStack Style="width: 100%">
+                        <MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="OnInputFileChanged" Hidden="false" Class="flex-1" InputClass="absolute mud-width-full mud-height-full overflow-hidden z-20" InputStyle="opacity:0"
+                        @ondragenter="@SetDragClass" @ondragleave="@ClearDragClass" @ondragend="@ClearDragClass">
+                            <ButtonTemplate Context="evidence">
+                                <MudPaper Height="300px" Outlined="true" Class="@DragClass">
+                                    <MudText Typo="Typo.h6">Drag and drop evidence files here or click</MudText>
+
+                                    <MudGrid Class="d-flex justify-center flex-row align-content-center align-center" Style="max-width: 100%; max-height: 90%; overflow-y: auto">
+                                        @foreach (var file in fileNames)
+                                        {
+                                            <MudItem xs="12" style="text-align:center" Class="d-flex flex-column align-content-center align-center z-30">
+                                                <MudGrid Class="flex-row">
+                                                    <MudItem xs="1">
+                                                        @switch (file.ftype)
+                                                        {
+                                                            case "application/pdf":
+                                                                <img src="Images/pdf.png" Height="25" Width="25" />
+                                                                break;
+
+                                                            case "application/msword":
+                                                                // Para documentos Word con extensión .doc
+                                                                <img src="Images/doc.png" Height="25" Width="25" />
+
+                                                                break;
+
+                                                            case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+                                                                <img src="Images/docx.png" Height="25" Width="25" />
+
+                                                                // Para documentos Word con extensión .docx
+                                                                break;
+
+                                                            case "application/vnd.ms-powerpoint":
+                                                                <img src="Images/ppt.png" Height="25" Width="25" />
+                                                                // Para presentaciones PowerPoint con extensión .ppt
+                                                                break;
+
+                                                            case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+                                                                <img src="Images/pptx.png" Height="25" Width="25" />
+
+                                                                // Para presentaciones PowerPoint con extensión .pptx
+                                                                break;
+
+                                                            case "application/vnd.ms-excel":
+                                                                // Para hojas de cálculo Excel con extensión .xls
+                                                                <img src="Images/xls.png" Height="25" Width="25" />
+                                                                break;
+
+                                                            case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+                                                                // Para hojas de cálculo Excel con extensión .xlsx
+                                                                <img src="Images/xlsx.png" Height="25" Width="25" />
+
+                                                                break;
+
+                                                            case "image/jpeg":
+                                                                <img src="Images/jpg.png" Height="25" Width="25" />
+
+                                                                // Para imágenes JPEG con extensión .jpg o .jpeg
+                                                                break;
+
+                                                            case "image/png":
+                                                                // Para imágenes PNG con extensión .png
+                                                                <img src="Images/png.png" Height="25" Width="25" />
+
+                                                                break;
+
+                                                            case "image/gif":
+                                                                // Para imágenes GIF con extensión .gif
+                                                                <img src="Images/gif.png" Height="25" Width="25" />
+                                                                break;
+
+                                                            default:
+                                                                <img src="Images/error.png" Height="25" Width="25" />
+                                                                break;
+                                                        }
+                                                    </MudItem>
+                                                    <MudItem xs="10">
+                                                        <MudButton Target="_blank"
+                                                                   Variant="Variant.Text"
+                                                                   Color="Color.Secondary"
+                                                                   Style="text-transform:none; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; max-width:100%; cursor: pointer;"
+                                                                   OnClick="() => DownloadFile(file)">
+                                                            <MudTooltip Color="Color.Secondary" Arrow="true" Text="Download">@file.name</MudTooltip>
+                                                        </MudButton>
+                                                    </MudItem>
+                                                    <MudItem xs="1" Style="text-align:center !important;">
+                                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" @onclick="(() => RemoveLoadFile(file))"></MudIconButton>
+                                                    </MudItem>
+                                                </MudGrid>
+                                            </MudItem>
+                                        }
+                                    </MudGrid>
+
+                                </MudPaper>
+                            </ButtonTemplate>
+                        </MudFileUpload>
+                        <MudToolBar DisableGutters="true" Class="gap-4">
+                            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.CloudUpload" OnClick="Upload" Disabled="@(upload)" Color="Color.Info" Variant="Variant.Filled">
+                                @if (LoadingFlag)
+                                {
+                                    <MudText>Loading</MudText>
+                                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                                }
+                                else
+                                {
+                                    <MudText>Upload</MudText>
+                                }
+                            </MudButton>
+                            <MudButton Size="Size.Small" OnClick="Clear" Disabled="@(!fileNames.Any() )" Color="Color.Error" Variant="Variant.Filled"><MudText>Clear</MudText></MudButton>
+                        </MudToolBar>
+                    </MudStack>
+                </MudItem>
+            </MudGrid>
         </DialogContent>
         <DialogActions>
-            <MudButton OnClick="Close"><MudText>Cancel</MudText></MudButton>
-            <MudButton Color="Color.Info" Variant="Variant.Filled" OnClick="RevisionFinished" Disabled=@DisabledButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Save" Disabled="@(!pir.Documentation.Any() || DisabledButton)">
                 @if (DisabledButton)
                 {
                     <MudText>Loading</MudText>
@@ -570,55 +773,16 @@
                 }
                 else
                 {
-                    <MudText>Confirm</MudText>
+                    <MudText>Documentation Ready</MudText>
                 }
             </MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Close"><MudText>Cancel</MudText></MudButton>
         </DialogActions>
     </MudDialog>
-
-    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForTransportInfo" Options="options">
-        <TitleContent>
-            <MudText Typo="Typo.h6">
-                <MudIcon Color="Color.Info" Icon="@Icons.Material.Filled.LocalShipping" Class="mr-3 mb-n1" />
-                Transport Information
-            </MudText>
-        </TitleContent>
-        <DialogContent>
-            <EditForm Model="@transport" OnValidSubmit="confirmation" OnInvalidSubmit="HandleInvalidSubmit">
-                <DataAnnotationsValidator />
-                <MudGrid>
-                    <MudItem xs="12">
-                        <MudGrid>
-                            <MudItem xs="3" Class="mt-7" Style="text-align: start"><b style="color: #045c72;">Transport Number</b></MudItem>
-                            <MudItem xs="9"><MudTextField @bind-Value="@transport.TransportNumber" For="@(() => transport.TransportNumber)" Immediate="true" Validation="ValidateNotEmpty" /></MudItem>
-
-                            <MudItem xs="3" Class="mt-7" Style="text-align: start"><b style="color: #045c72;">Container Number</b></MudItem>
-                            <MudItem xs="9"><MudTextField @bind-Value="@transport.ContainerNumber" For="@(() => transport.ContainerNumber)" Immediate="true" Validation="ValidateNotEmpty" /></MudItem>
-
-                            <MudItem xs="3" Class="mt-7" Style="text-align: start"><b style="color: #045c72;">Transportist Name</b></MudItem>
-                            <MudItem xs="9"><MudTextField @bind-Value="@transport.TransportistName" For="@(() => transport.TransportistName)" Immediate="true" Validation="ValidateNotEmpty" /></MudItem>
-                        </MudGrid>
-                        <br /><br />
-                        <MudCardActions>
-                            <MudButton ButtonType="ButtonType.Reset" OnClick="Close"><MudText>Cancel</MudText></MudButton>
-                            <MudButton Color="Color.Info" Variant="Variant.Filled" ButtonType="ButtonType.Submit" Disabled=@DisabledButton>
-                                @if (DisabledButton)
-                                {
-                                    <MudText>Loading</MudText>
-                                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
-                                }
-                                else
-                                {
-                                    <MudText>Save</MudText>
-                                }
-                            </MudButton>
-                        </MudCardActions>
-                    </MudItem>
-                </MudGrid>
-            </EditForm>
-        </DialogContent>
-    </MudDialog>
-            
+}
+else
+{
+    <MudProgressLinear Color="Color.Info" Indeterminate="true" Class="my-7" Striped="true" Size="Size.Large" />
 }
 
 @code {
@@ -629,17 +793,17 @@
     private Models.ReviewedParts rParts = new Models.ReviewedParts();
     private Models.Company company = new Models.Company();
     private Models.Notification notification = new Models.Notification();
-    private Models.Transport transport = new Models.Transport();
     Models.PIR pir { get; set; } = new Models.PIR();
     public string searchString1 = "";
     public string status = "";
-    public string userLoged = "ADuser";
+    private Models.Users userLoged;
     public string error = "You need to insert a description of the error";
     public bool dataLoaded = false;
     public bool scrap = false;
     public bool visibleForNoti = false;
+    public bool visibleForDocumentation = false;
+    public bool returnSelected = false;
 
-    private Models.Users Logged;
     private bool DisabledButton;
 
 
@@ -647,7 +811,7 @@
     {
         new BreadcrumbItem("Home", href: "#"),
         new BreadcrumbItem("PIRs", href: "pir-page"),
-        new BreadcrumbItem("Send Parts", href: "pir-info/{pirID:int}", disabled: true)
+        new BreadcrumbItem("Creation of CDCP Documentation", href: "pir-info/{pirID:int}", disabled: true)
     };
 
 
@@ -659,22 +823,21 @@
 
     private async Task LoadData()
     {
-        if (!await LocalStorage.ContainKeyAsync("User"))
+        if(!await LocalStorage.ContainKeyAsync("User"))
         {
             Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
             NavManager.NavigateTo("/");
         }
 
-        Logged = await LocalStorage.GetItemAsync<Models.Users>("User");
+        userLoged = await LocalStorage.GetItemAsync<Models.Users>("User");
 
-        if (!Logged.UserType.PirPermits.View || !Logged.UserType.PirExtras.CanMarkAsSendParts)
+        if (!userLoged.UserType.PirPermits.View || !userLoged.UserType.PirExtras.CanUploadPartDocumentation)
         {
             Snackbar.Add("You do not have permition to see this page", Severity.Error);
             await JS.InvokeVoidAsync("history.back");
         }
 
         pir = await PirService.GetPIRById(pirId);
-        pir.Transport = new Models.Transport();
         if (pir.Status == 0)
         {
             status = "New";
@@ -687,11 +850,21 @@
         {
             status = "Recurrent";
         }
+
         if (pir.ScrapAt > 0)
         {
             scrap = true;
         }
+        else
+        {
+            if (pir.ScrapAt == null)
+            {
+                pir.ScrapAt = 0;
+            }
+        }
+
         company = pir.Company;
+
         for (int i = 0; i < pir.Resources.Count; i++)
         {
             //try
@@ -730,87 +903,121 @@
         NavManager.NavigateTo("pir-page");
     }
 
-    private void HandleInvalidSubmit()
+    public async Task NotificateError()
     {
-        Snackbar.Add("A required field is empty, please verify your Transport Information", Severity.Error);
-        Close();
+        notification.EntryDate = DateTime.Now;
+        notification.MadeBy = userLoged.DisplayName;
+        notification.NotificationType = "RevisionError";
+        notification.TargetRelation = pir.PIRID;
+        notification.StaffId = pir.MadeBy.UserID;
+        visibleForNoti = true;
+    }
+
+    public void Close()
+    {
+        visibleForNoti = false;
+        visibleForDocumentation = false;
     }
 
     private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
-    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, MaxWidth = MaxWidth.Small, FullWidth = true };
 
-    private void Close()
-    {
-        visibleForConfirmation = false;
-        visibleForTransportInfo = false;
-        transport = new Models.Transport();
-    }
+    //public async Task Save()
+    //{
+    //    await NotiService.CreateNotificationWMessage(notification);
+    //    visibleForNoti = false;
 
-    private bool visibleForConfirmation = false;
-    private bool visibleForTransportInfo = false;
-
-    private void confirmation()
-    {
-        visibleForConfirmation = true;
-    }
-
-    private void transportInfo()
-    {
-        visibleForTransportInfo = true;
-    }
+    //    Models.PIR_ActionHistory action = new PIR_ActionHistory
+    //        {
+    //            Pir = pir,
+    //            EditedBy =  new Models.Users { UserID = await LocalStorage.GetItemAsync<int>("UserID") },
+    //            Type = 0,
+    //            ActionType = 3,
+    //            Message = $"Reject in {pir.Supplier.SupplierName} Revision",
+    //            Date = DateTime.Now
+    //        };
+    //    await PirService.CreateActionHistory(action);
+    //    NavManager.NavigateTo("pir-page");
+    //}
 
     public async Task RevisionFinished()
     {
+        visibleForDocumentation = true;
+    }
+
+    public async Task Save()
+    {
         DisabledButton = true;
-
-        if(await PirService.AddTransportInfo(transport, pirId))
-        {
-            Models.PIR_ActionHistory action = new PIR_ActionHistory
-                {
-                    Pir = pir,
-                    EditedBy = new Models.Users { UserID = Logged.UserID },
-                    Type = 0,
-                    ActionType = 7,
-                    Message = $"Success Parts Semt",
-                    Date = DateTime.Now
-                };
-
-            Models.Notification noti = new Models.Notification();
-            noti.MadeBy = Logged.DisplayName;
-            noti.NotificationType = "LogisticNotification";
-            noti.EntryDate = DateTime.Now;
-            noti.TargetRelation = pir.PIRID;
-            noti.Message = $"The PIR {pir.ControlNumber} is ready to start the parts shipment process";
-            //noti.StaffId =
-
-            if (await PirService.UpdateFollowStatus(pir.PIRID, 5, Logged.UserID))
+        Models.PIR_ActionHistory action = new PIR_ActionHistory
             {
-                await PirService.CreateActionHistory(action);
+                Pir = pir,
+                EditedBy = new Models.Users { UserID = userLoged.UserID },
+                Type = 0,
+                ActionType = 11,
+                Message = $"Documentation Added",
+                Date = DateTime.Now
+            };
+        if (await PirService.UpdateFollowStatus(pir.PIRID, 10, userLoged.UserID, pir.FollowUpStatus))
+        {
+            var notification = new Models.Notification();
+            notification.EntryDate = DateTime.Now;
+            notification.MadeBy = userLoged.DisplayName;
+            notification.NotificationType = "CDCPDoc";
+            notification.TargetRelation = pir.PIRID;
+            notification.StaffId = pir.CompanyStaff.UserID;
+            notification.Message = "The PIR documentation has been uploaded";
 
+            //await NotiService.CreateMany(notification, position: 11);
+
+            switch(await NotiService.CreateMany(notification,position:11))
+            {
+                case 1:
+                    Snackbar.Add($"Material Handling has been notified", Severity.Info);
+                    break;
+                case 503:
+                    Snackbar.Add($"Could not notify users through email", Severity.Error);
+                    break;
+                case 404:
+                    Snackbar.Add($"No one was notified, No production controller users found", Severity.Warning);
+                    break;
+                case 409:
+                    Snackbar.Add($"Failed to notified any one through email", Severity.Warning);
+                    break;
+                case 418:
+                    Snackbar.Add($"Some users where not notified through email", Severity.Warning);
+                    break;
+                default:
+                    Snackbar.Add($"Something went wrong", Severity.Error);
+                    break;
+            }
+
+            await PirService.CreateActionHistory(action);
+            @if (await PirService.UpdatePartsReturn(pir.PIRID, pir.ScrapAt.Value))
+            {
                 using var content = new MultipartFormDataContent();
                 content.Add(content: new StringContent(pir.PIRID.ToString()), name: "Pir");
                 content.Add(content: new StringContent(pir.ControlNumber), name: "CtrlNmbr");
-                //content.Add(content: new StringContent(action.EditedBy.UserID.ToString()), name: "Responsible");
+                content.Add(content: new StringContent(action.EditedBy.UserID.ToString()), name: "Responsible");
                 content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "Date");
-                content.Add(content: new StringContent(6.ToString()), name: "StatusStep");
+                content.Add(content: new StringContent(3.ToString()), name: "StatusStep");
 
                 await PartStatus.Create(content);
 
-                Snackbar.Add("The Status was correctly changed to Parts Sent ", Severity.Success);
-
-                NavManager.NavigateTo("pir-page");
+                Snackbar.Add("Submit succesfully ", Severity.Success);
             }
             else
             {
-                Snackbar.Add("Error changing the Status to Parts Sent ", Severity.Error);
+                Snackbar.Add("Incorrect Submit ", Severity.Warning);
             }
+
+
+            NavManager.NavigateTo("pir-page");
         }
         else
         {
-            Snackbar.Add("There was an error adding the Transport Info", Severity.Error);
+            Snackbar.Add("There was an error finishing the submit ", Severity.Error);
         }
-
         DisabledButton = false;
+        Close();
     }
 
     private bool FilterFunc1(Models.ReviewedParts element) => FilterFunc(element, searchString1);
@@ -841,6 +1048,175 @@
         return false;
     }
 
+    private static string DefaultDragClass = "relative rounded-lg border-2 border-dashed pa-4 mt-4 mud-width-full mud-height-full";
+    private string DragClass = DefaultDragClass;
+
+    private List<FileToDisplay> fileNames = new List<FileToDisplay>();
+    private List<IBrowserFile> fileNames2 = new List<IBrowserFile>();
+
+
+    private bool upload = true;
+    private bool LoadingFlag;
+
+    private int maxAllowedFiles = 5;
+    private long maxFileSize = long.MaxValue;
+
+    private async void RemoveEvidence(int fileUploadId)
+    {
+        var response = await PirService.RemoveDocumentation(pir.PIRID, fileUploadId);
+        Console.WriteLine(fileUploadId);
+        if (response)
+        {
+            Snackbar.Clear();
+            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+            Snackbar.Add($"File removed", Severity.Info);
+            pir = await PirService.GetPIRById(pir.PIRID);
+            StateHasChanged();
+        }
+        else
+        {
+            Snackbar.Clear();
+            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+            Snackbar.Add($"Failed to remove the file", Severity.Error);
+        }
+    }
+
+    private async Task DownloadFile(FileToDisplay fileToDisplay)
+    {
+        if (fileToDisplay?.File == null)
+        {
+            Console.WriteLine("File is null");
+            return;
+        }
+
+        try
+        {
+            using var stream = fileToDisplay.File.OpenReadStream();
+            var buffer = new byte[fileToDisplay.File.Size];
+            await stream.ReadAsync(buffer);
+
+            var base64 = Convert.ToBase64String(buffer);
+            var mimeType = fileToDisplay.ftype;
+            var fileName = fileToDisplay.name;
+
+            await JS.InvokeVoidAsync("downloadFile", base64, mimeType, fileName);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error downloading file: {ex.Message}");
+        }
+    }
+
+    private void RemoveLoadFile(FileToDisplay file)
+    {
+        fileNames.Remove(file);
+        fileNames2.RemoveAll(f => f.Name == file.name);
+
+        StateHasChanged();
+    }
+
+    private async void OnInputFileChanged(InputFileChangeEventArgs e)
+    {
+        ClearDragClass();
+        fileNames.Clear();
+        fileNames2.Clear();
+        var files = e.GetMultipleFiles();
+        foreach (var file in files)
+        {
+            try
+            {
+                var buffer = new byte[file.Size];
+                await file.OpenReadStream().ReadAsync(buffer);
+
+                var fileToDisplay = new FileToDisplay
+                    {
+                        name = file.Name,
+                        ftype = file.ContentType,
+                        message = file.Name,
+                        File = file,
+                        FileContent = buffer
+                    };
+
+                fileNames.Add(fileToDisplay);
+                fileNames2.Add(file);
+
+                StateHasChanged();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error reading file: {ex.Message}");
+            }
+        }
+
+        upload = true;
+
+    }
+
+    private async Task Clear()
+    {
+        upload = false;
+        fileNames.Clear();
+        fileNames2.Clear();
+
+        ClearDragClass();
+        await Task.Delay(100);
+    }
+
+    private async Task Upload()
+    {
+        upload = LoadingFlag = true;
+        //Upload the files here
+        Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+        //call function upload files
+        Console.WriteLine($" en carga {fileNames2.Count}");
+
+
+        foreach (var file in fileNames2)
+        {
+            using var content = new MultipartFormDataContent();
+            var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+
+            content.Add(
+                     content: fileContent,
+                     name: "\"file\"",
+                     fileName: file.Name);
+
+            var result = await FilesServices.UploadDocumentation(content, pir.PIRID);
+            if (result is not null)
+            {
+                Snackbar.Configuration.MaxDisplayedSnackbars = 10;
+                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+                Snackbar.Add($"{file.Name} Documentation file attached to PIR {pir.PIRID}", Severity.Success);
+            }
+            else
+            {
+                Snackbar.Clear();
+                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+                Snackbar.Add($"Failed to upload Documentation to PIR", Severity.Error);
+                break;
+            }
+        }
+
+        fileNames.Clear();
+        fileNames2.Clear();
+        pir = await PirService.GetPIRById(pir.PIRID);
+        LoadingFlag = false;
+        StateHasChanged();
+
+
+    }
+
+    private void SetDragClass()
+    {
+        DragClass = $"{DefaultDragClass} mud-border-primary";
+    }
+
+    private void ClearDragClass()
+    {
+        DragClass = DefaultDragClass;
+    }
+
     private async Task DownloadFile(int fileId, string filename)
     {
         if (pir.Ticket.File4M.FileUploadId == fileId || pir.Ticket.Attachments.FirstOrDefault(p => p.FileUploadId == fileId) != null)
@@ -856,11 +1232,6 @@
     private async Task DownloadDocumentationFile(int fileId, string filename)
     {
         await FilesServices.DownloadFileEvidence(fileId, filename, 4, $"{pir.Company.Flags.DocumentationName}\\{pir.ControlNumber}");
-    }
-
-    private bool ValidateNotEmpty(string value)
-    {
-        return !string.IsNullOrWhiteSpace(value);
     }
 
     private void OpenShippingInfoDialog()
@@ -887,6 +1258,5 @@
         DialogService.ShowAsync<ShippingInformation>("Transport Information", parameters, options);
     }
 }
-
 
 

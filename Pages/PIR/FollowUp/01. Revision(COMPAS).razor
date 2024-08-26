@@ -1198,7 +1198,7 @@ else
             }
         }
 
-        if(await PirService.UpdateFollowStatus(pir.PIRID, 8, userLoged.UserID))
+        if(await PirService.UpdateFollowStatus(pir.PIRID, 8, userLoged.UserID, pir.FollowUpStatus))
             Snackbar.Add("Rejection finished succesfully", Severity.Success);
         else
         {
@@ -1591,7 +1591,7 @@ else
                     break;
             }
 
-            if (await PirService.UpdateFollowStatus(pir.PIRID, 3, userLoged.UserID))
+            if (await PirService.UpdateFollowStatus(pir.PIRID, 3, userLoged.UserID, pir.FollowUpStatus))
             {
                 await PirService.CreateActionHistory(action);
 
