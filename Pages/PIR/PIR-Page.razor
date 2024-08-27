@@ -934,6 +934,7 @@ else
                 times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 23); break;
             case 7: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 2); break;
             case 8: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 1); break;
+            case 10: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 24); break;
         }
 
         if ((DateTime.Now - pir.LastMoveDate).TotalHours <= times.OnTime) 

@@ -747,7 +747,7 @@
                             </ButtonTemplate>
                         </MudFileUpload>
                         <MudToolBar DisableGutters="true" Class="gap-4">
-                            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.CloudUpload" OnClick="Upload" Disabled="@(upload)" Color="Color.Info" Variant="Variant.Filled">
+                            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.CloudUpload" OnClick="Upload" Disabled="@upload" Color="Color.Info" Variant="Variant.Filled">
                                 @if (LoadingFlag)
                                 {
                                     <MudText>Loading</MudText>
@@ -1112,6 +1112,9 @@ else
         fileNames.Remove(file);
         fileNames2.RemoveAll(f => f.Name == file.name);
 
+        if (fileNames.Count == 0)
+            upload = true;
+
         StateHasChanged();
     }
 
@@ -1139,6 +1142,7 @@ else
 
                 fileNames.Add(fileToDisplay);
                 fileNames2.Add(file);
+                upload = false;
 
                 StateHasChanged();
             }
@@ -1148,13 +1152,13 @@ else
             }
         }
 
-        upload = true;
+        upload = false;
 
     }
 
     private async Task Clear()
     {
-        upload = false;
+        upload = true;
         fileNames.Clear();
         fileNames2.Clear();
 
