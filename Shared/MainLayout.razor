@@ -31,11 +31,11 @@
 <MudDialogProvider />
 <MudSnackbarProvider />
 
-<AuthorizeView>
+@*<AuthorizeView>
     <NotAuthorized>
         <LoginView/>
     </NotAuthorized>
-    <Authorized>
+    <Authorized>*@
         @if (dataloaded)
         {
             <MudLayout>
@@ -246,7 +246,7 @@
                                                     <MudSpacer />
                                                     <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Color="Color.Info" @onclick="@(() => ForRevisionMC(notification.TargetRelation))" />
                                                     <MudSpacer />
-                                                    <MudButton Variant=Variant.Outlined Color="Color.Primary" @onclick="@(() => Received(notification.TargetRelation))">I'm Aware'</MudButton>
+                                                    <MudButton Variant=Variant.Outlined Color="Color.Primary" @onclick="@(() => Received(notification.TargetRelation, notification))">I'm Aware'</MudButton>
                                                     <MudSpacer />
                                                     <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read" Disabled=@disabled
                                                     @onclick="@(() => {disabled=true;updateStatus(notification);})" />
@@ -316,8 +316,41 @@
                                             {
                                                 <MudCardContent>
                                                     <MudText>
-                                                        Ah new Sorting Report was created by @notification.MadeBy,
+                                                        A new Sorting Report was created by @notification.MadeBy,
                                                         it was related to you, check it out on Sorting Reports
+                                                    </MudText>
+                                                </MudCardContent>
+                                                <MudCardActions>
+                                                    <MudSpacer />
+                                                    <MudSpacer />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read" Disabled=@disabled
+                                                    @onclick="@(() => {disabled=true;updateStatus(notification);})" />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => {disabled=true;Delete(notification, notification.NotificationType);})" />
+                                                </MudCardActions>
+                                            }
+                                            else if (notification.NotificationType == "CDCPDoc")
+                                            {
+                                                var pir = pirs.FirstOrDefault(p => p.PIRID == notification.TargetRelation);
+                                                <MudCardContent>
+                                                    <MudText>
+                                                        The respective documentation was attached to the PIR,
+                                                        you can this documentation in the PIR @pir.ControlNumber
+                                                    </MudText>
+                                                </MudCardContent>
+                                                <MudCardActions>
+                                                    <MudSpacer />
+                                                    <MudSpacer />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read" Disabled=@disabled
+                                                    @onclick="@(() => {disabled=true;updateStatus(notification);})" />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => {disabled=true;Delete(notification, notification.NotificationType);})" />
+                                                </MudCardActions>
+                                            }
+                                    else if (notification.NotificationType == "StaffChanged")
+                                            {
+                                                var pir = pirs.FirstOrDefault(p => p.PIRID == notification.TargetRelation);
+                                                <MudCardContent>
+                                                    <MudText>
+                                                        You was assigned to supply as the new Staff in the PIR @pir.ControlNumber
                                                     </MudText>
                                                 </MudCardContent>
                                                 <MudCardActions>
@@ -377,8 +410,8 @@
                 </DialogContent>
             </MudDialog>
         }
-    </Authorized>
-</AuthorizeView>
+    @*</Authorized>
+</AuthorizeView>*@
 
 
 @code {
@@ -704,7 +737,7 @@
         NavManager.NavigateTo($"pir-MotherCompany-Revision/{relation}");
     }
 
-    async Task Received(int relation)
+    async Task Received(int relation, Models.Notification notification)
     {
         Models.PIR pir = await PirService.GetPIRById(relation);
         Models.Notification noti = new Models.Notification();
@@ -735,10 +768,11 @@
         if (await NotiService.CreateNotificationWMessage(noti2) != null && await NotiService.CreateNotificationWMessage(noti) != null && await PirService.CreateActionHistory(action))
         {
             Snackbar.Add("COMPAS was notified correctly", Severity.Success);
+            await ConfirmRead(notification);
         }
         else
         {
-            Snackbar.Add("There was an error sending the notification to Compas Staff", Severity.Error);
+            Snackbar.Add("There was an error sending the notification to COMPAS Staff", Severity.Error);
         }
     }
 

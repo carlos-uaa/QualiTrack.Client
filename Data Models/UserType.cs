@@ -58,8 +58,10 @@ namespace DigitalPIR.Client.DataModels
         public bool CanMarkAsPirComplete { get; set; }
         public bool CanMarkAsEscalation { get; set; }
         public bool CanAnalyze8DFiles { get; set; }
+        public bool CanReviewDocumentation { get; set; }
+        public bool CanChangeStaff { get; set; }
 
-        public void set(int S, int A, int UT, int AS, int UP, int SP, int PC, int E, int A8)
+        public void set(int S, int A, int UT, int AS, int UP, int SP, int PC, int E, int A8, int RD, int CS)
         {
             CanSendToStaff = Convert.ToBoolean(S);
             CanAnalyzeStaff = Convert.ToBoolean(A);
@@ -70,6 +72,8 @@ namespace DigitalPIR.Client.DataModels
             CanMarkAsPirComplete = Convert.ToBoolean(PC);
             CanMarkAsEscalation = Convert.ToBoolean(E);
             CanAnalyze8DFiles = Convert.ToBoolean(A8);
+            CanReviewDocumentation = Convert.ToBoolean(RD);
+            CanChangeStaff = Convert.ToBoolean(CS);
         }
     }
 

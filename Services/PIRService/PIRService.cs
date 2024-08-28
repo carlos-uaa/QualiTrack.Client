@@ -14,12 +14,14 @@ namespace DigitalPIR.Client.Services.PIRService
         private readonly HttpClient _http;
         private readonly JsonSerializerOptions _options;
         private readonly IJSRuntime _js;
+        private readonly ISnackbar _snackbar;
 
-        public PIRService(HttpClient http, IJSRuntime jSRuntime)
+        public PIRService(HttpClient http, IJSRuntime jSRuntime, ISnackbar snackbar)
         {
             _http = http;
             _options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             _js = jSRuntime;
+            _snackbar = snackbar;
         }
         public async Task<int> CreatePIR(MultipartFormDataContent request)
         {
@@ -173,19 +175,59 @@ namespace DigitalPIR.Client.Services.PIRService
             return response.IsSuccessStatusCode;
         }
 
-        public async Task<bool> UpdateFollowStatus(int id, int status, int UserID)
+        public async Task<bool> UpdateFollowStatus(int id, int status, int UserID, int actualStatus)
         {
             var parameters = new
             {
                 PIRID = id,
                 state = status,
-                UserID = UserID
+                UserID = UserID,
+                actualStatus = actualStatus
             };
             var json = JsonSerializer.Serialize(parameters);
             var content = new StringContent(json, Encoding.UTF8, "application/json");
             var response = await _http.PatchAsync("PIRs/FollowUpStatus", content);
 
-            return response.IsSuccessStatusCode;
+            if (response.IsSuccessStatusCode)
+            {
+                return response.IsSuccessStatusCode;
+            }
+            else
+            {
+                var errorResponse = await response.Content.ReadFromJsonAsync<ErrorResponse>();
+                string currentStatus = "";
+
+                switch (errorResponse.CurrentStatus)
+                {
+                    case 0:
+                        currentStatus = "Created"; break;
+                    case 1:
+                        currentStatus = "MC Analysis"; break;
+                    case 2:
+                        currentStatus = "Creation of Documentation"; break;
+                    case 3:
+                        currentStatus = "Sent to Supplier"; break;
+                    case 4:
+                        currentStatus = "Ready to send parts"; break;
+                    case 5:
+                        currentStatus = "Parts Sent"; break;
+                    case 6:
+                        currentStatus = "Completed"; break;
+                    case 7:
+                        currentStatus = "In COMPAS revision"; break;
+                    case 8:
+                        currentStatus = "Returned"; break;
+                    case 9:
+                        currentStatus = "Rejected"; break;
+                    case 10:
+                        currentStatus = "Documentation Review"; break;
+                    case 11:
+                        currentStatus = "Closed"; break;
+                }
+
+                _snackbar.Add($"Error: {errorResponse.Message}, Current state: {currentStatus}", Severity.Warning);
+                return false;
+            }
         }
 
         public async Task<bool> RemoveEvidence(int pirId, int fileUploadId)
@@ -247,6 +289,22 @@ namespace DigitalPIR.Client.Services.PIRService
             var json = JsonSerializer.Serialize(parameters);
             var content = new StringContent(json, Encoding.UTF8, "application/json");
             var response = await _http.PatchAsync("PIRs/3rdLevelEscalation", content);
+
+            return response.IsSuccessStatusCode;
+        }
+
+        public async Task<bool> ChangeStaff(int pirID, int staffID, int authorID)
+        {
+            var parameters = new
+            {
+                pirid = pirID,
+                userID = staffID,
+                author = authorID
+            };
+
+            var json = JsonSerializer.Serialize(parameters);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            var response = await _http.PatchAsync("PIRs/ChangeStaff", content);
 
             return response.IsSuccessStatusCode;
         }
@@ -328,5 +386,12 @@ namespace DigitalPIR.Client.Services.PIRService
             var response = await _http.PatchAsync("PIRs/TransportInfo", content);
             return response.IsSuccessStatusCode;
         }
+    }
+
+    public class ErrorResponse
+    {
+        public bool Success { get; set; }
+        public string Message { get; set; }
+        public int CurrentStatus { get; set; }
     }
 }

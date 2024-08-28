@@ -747,7 +747,7 @@
                             </ButtonTemplate>
                         </MudFileUpload>
                         <MudToolBar DisableGutters="true" Class="gap-4">
-                            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.CloudUpload" OnClick="Upload" Disabled="@(upload)" Color="Color.Info" Variant="Variant.Filled">
+                            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.CloudUpload" OnClick="Upload" Disabled="@upload" Color="Color.Info" Variant="Variant.Filled">
                                 @if (LoadingFlag)
                                 {
                                     <MudText>Loading</MudText>
@@ -953,10 +953,10 @@ else
                 EditedBy = new Models.Users { UserID = userLoged.UserID },
                 Type = 0,
                 ActionType = 11,
-                Message = $"CDCP Documentation Added",
+                Message = $"Documentation Added",
                 Date = DateTime.Now
             };
-        if (await PirService.UpdateFollowStatus(pir.PIRID, 4, userLoged.UserID))
+        if (await PirService.UpdateFollowStatus(pir.PIRID, 10, userLoged.UserID, pir.FollowUpStatus))
         {
             var notification = new Models.Notification();
             notification.EntryDate = DateTime.Now;
@@ -964,7 +964,7 @@ else
             notification.NotificationType = "CDCPDoc";
             notification.TargetRelation = pir.PIRID;
             notification.StaffId = pir.CompanyStaff.UserID;
-            notification.Message = "The PIR CDCP/SQMS documentation has been uploaded";
+            notification.Message = "The PIR documentation has been uploaded";
 
             //await NotiService.CreateMany(notification, position: 11);
 
@@ -1112,6 +1112,9 @@ else
         fileNames.Remove(file);
         fileNames2.RemoveAll(f => f.Name == file.name);
 
+        if (fileNames.Count == 0)
+            upload = true;
+
         StateHasChanged();
     }
 
@@ -1139,6 +1142,7 @@ else
 
                 fileNames.Add(fileToDisplay);
                 fileNames2.Add(file);
+                upload = false;
 
                 StateHasChanged();
             }

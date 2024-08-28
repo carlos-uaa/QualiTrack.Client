@@ -21,11 +21,12 @@ namespace DigitalPIR.Client.Services.PIRService
 
         Task<bool> AddShippingInfo(OverseasSupplierInformation request, int pirID);
         Task<bool> AddTransportInfo(Transport request, int pirID);
-        Task<bool> UpdateFollowStatus(int id, int status, int UserID);
+        Task<bool> UpdateFollowStatus(int id, int status, int UserID, int actualStatus);
         Task<bool> UpdateLimitDay(int id, int addDays);
         Task<bool> UpdatePartsReturn(int id, int returnState);
         Task<bool> UpdateIfNotified(int id, bool state);
         Task<bool> Update3rdLevelEscalation(int id, bool state, int uid);
+        Task<bool> ChangeStaff(int pirID, int staffID, int authorID);
         Task<bool> RemoveEvidence(int pirId, int fileUploadId);
         Task<bool> RemoveDocumentation(int pirId, int fileUploadId);
 

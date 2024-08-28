@@ -1,17 +1,20 @@
-﻿@page "/pir-Complete-PIR/{pirID:int}"
+﻿@page "/pir-acceptation/{pirID:int}"
 @*@using System.Net;*@
+@using System.ComponentModel.DataAnnotations
 @inject IPIRService PirService
 @inject IPartsService PartsService
 @inject ICompanyService CompanyService
 @inject IFileService FilesServices
 @inject INotificationService NotiService
+@inject IJSRuntime JS
 @inject NavigationManager NavManager
 @inject ISnackbar Snackbar
-@inject IDialogService DialogService
-@inject IJSRuntime JS
 @inject ILocalStorageService LocalStorage
+@inject IDialogService DialogService
+@inject IPartStatusService PartStatus
+@inject ILoadingDialogService LoadingDialogService
 
-<PageTitle>Digital PIR | Complete PIR</PageTitle>
+<PageTitle>Digital PIR | PIR Acceptation</PageTitle>
 <MudBreadcrumbs Class="mb-10" Items="_links">
     <ItemTemplate Context="item">
         <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
@@ -20,7 +23,7 @@
 
 @if (dataLoaded)
 {
-        <MudContainer>
+    <MudContainer>
         <MudGrid Justify="Justify.Center" Style="margin-bottom: 70px">
             <MudItem lg="11" md="12" sm="12" xs="12">
                 <MudItem xs="12" sm="12" lg="12" md="12" Style="text-align: center">
@@ -314,7 +317,7 @@
                         <MudItem xs="6">
                             <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                 <MudText Class="ml-3 mt-2"><b style="color: #045c72;">Scrap</b></MudText>
-                                <MudSpacer/>
+                                <MudSpacer />
                                 @if (pir.ScrapAt > 2 && pir.ScrapAt < 10)
                                 {
                                     @if (pir.ScrapAt == 3)
@@ -543,44 +546,143 @@
                     </MudItem>
                 </MudGrid>
             </MudItem>
+            <MudItem xs="6">
+                <MudCard Class="mt-4" Elevation="1" Style="padding: 1rem;  box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
+                    <MudCardHeader xs="6" Style="text-align: center"><b style="color: #045c72;">Select the Scrap type</b></MudCardHeader><br/>
+                    <MudCardContent>
+                        <MudRadioGroup T="int?" @bind-SelectedOption=@pir.ScrapAt>
+                            <MudRadio T="int?" Option="3" Color="Color.Info" UnCheckedColor="Color.Error">Return by truck</MudRadio>
+                            <br />
+                            <MudRadio T="int?" Option="4" Color="Color.Info" UnCheckedColor="Color.Error">Pick up by supplier</MudRadio>
+                            <br />
+                            <MudRadio T="int?" Option="5" Color="Color.Info" UnCheckedColor="Color.Error">Return by shipping account (expense of supplier)</MudRadio>
+                            <br />
+                            <MudRadio T="int?" Option="6" Color="Color.Info" UnCheckedColor="Color.Error">Return by container (Overseas Only)</MudRadio>
+                            <br />
+                            <MudRadio T="int?" Option="7" Color="Color.Info" UnCheckedColor="Color.Error">Scrap at COMPAS (Overseas/sub assy Only)</MudRadio>
+                            <br />
+                            <MudRadio T="int?" Option="8" Color="Color.Info" UnCheckedColor="Color.Error">Return by dollies (Vesta Park Only)</MudRadio>
+                            <br />
+                            <MudRadio T="int?" Option="9" Color="Color.Info" UnCheckedColor="Color.Error">By Airfreight (Expense of supplier)</MudRadio>
+                        </MudRadioGroup>
+                    </MudCardContent>
+                </MudCard>
+            </MudItem>
+            @if(pir.ScrapAt == 5)
+            {
+                RequiredShippingInformation = true;
+                <MudItem xs="6">
+                    <MudCard Class="mt-4" Elevation="1" Style="padding: 1rem;  box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
+                        <MudCardHeader xs="6" Style="text-align: center"><b style="color: #045c72;">Shipping Information</b></MudCardHeader>
+                        <MudCardContent>
+                            <MudTextField @bind-Value="shippingInfo.SupplierName" For="@(() => shippingInfo.SupplierName)" Immediate="true" Label="Supplier Name" Validation="ValidateNotEmpty"/>
+                            <MudTextField @bind-Value="shippingInfo.TaxID" For="@(() => shippingInfo.TaxID)" Immediate="true" Label="Tax ID" Validation="ValidateNotEmpty"/>
+                            <MudTextField @bind-Value="shippingInfo.Adress" For="@(() => shippingInfo.Adress)" Immediate="true" Label="Address (Supplier address)" Validation="ValidateNotEmpty"/>
+                            <MudTextField @bind-Value="shippingInfo.FedexAccount" For="@(() => shippingInfo.FedexAccount)" Immediate="true" Label="Fedex account (9 digits)" Validation="ValidateFedexAccount" ErrorText="9 Digits required"/>
+                            <MudTextField @bind-Value="shippingInfo.NameOfResponsible" For="@(() => shippingInfo.NameOfResponsible)" Immediate="true" Label="Name of Responsible" Validation="ValidateNotEmpty"/>
+                            <MudTextField @bind-Value="shippingInfo.Email" For="@(() => shippingInfo.Email)" Immediate="true" Label="Email" Validation="ValidateEmail" ErrorText="Not a valid email"/>
+                            <MudTextField @bind-Value="shippingInfo.Phone" For="@(() => shippingInfo.Phone)" Immediate="true" Label="Phone Number" Validation="ValidateNotEmpty"/>
+                            <MudTextField @bind-Value="shippingInfo.PackInstructions" For="@(() => shippingInfo.PackInstructions)" Immediate="true" Label="Pack Instructions" Validation="ValidateNotEmpty" />
+                        </MudCardContent>
+                    </MudCard>
+                </MudItem>
+            }
+            else
+            {
+                RequiredShippingInformation = false;
+            }
         </MudGrid>
         <MudCardActions>
-            <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Error" Class="ml-auto"><MudText>Cancel</MudText></MudButton>
+            <MudButton OnClick=@(() => Cancel()) Variant="Variant.Outlined" Color="Color.Error" Class="ml-2"><MudText>Cancel</MudText></MudButton>
             <MudSpacer />
-            <MudButton OnClick=@(() => confirmation()) Variant="Variant.Filled" Color="Color.Info" Class="ml-auto" Disabled=@DisabledButton><MudText>Complete</MudText></MudButton>
+            <MudButton OnClick=@(() => NotificateError()) Variant="Variant.Filled" Color="Color.Warning" Class="ml-3" Disabled=@DisableAccept><MudText>Reject</MudText></MudButton>
+            @if (pir.ScrapAt >= 3 && pir.ScrapAt <= 9)
+            {
+                <MudButton OnClick=@(() => confirmation()) Variant="Variant.Filled" Color="Color.Info" Class="ml-3"><MudText>Accept</MudText></MudButton>
+            }
         </MudCardActions>
-    </MudContainer>
 
-    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForConfirmation" Options="closeOnEscapeKey">
-        <TitleContent>
-            <MudText Typo="Typo.h6">Complete PIR</MudText>
-        </TitleContent>
-        <DialogContent>
-            <MudText>Are you sure you want to Complete the process of the PIR?</MudText>
-        </DialogContent>
-        <DialogActions>
-            <MudButton OnClick="Close"><MudText>Cancel</MudText></MudButton>
-            <MudButton Color="Color.Info" Variant="Variant.Filled" OnClick="RevisionFinished" Disabled=@DisabledButton>
-                @if (DisabledButton)
+    </MudContainer>
+        
+
+        <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForNoti" Options="closeOnEscapeKey2">
+            <DialogContent>
+                <MudGrid>
+                    <MudItem xs="12">
+                        <MudTextField Label="MadeBy" Value="@userLoged.DisplayName" Disabled=true />
+                        <MudTextField Label="Entry Date" Value="@notification.EntryDate.ToString("dd/MM/yyyy")" Disabled=true />
+                        <MudTextField Label="PIR" Value="@pir.ControlNumber" Disabled=true />
+                        <MudTextField Label="For" Value="@pir.MadeBy.DisplayName" Disabled=true />
+
+                        <MudTextField Variant="Variant.Text" Label="Rejection Reason" Error=requiredRejectReason ErrorText="@error" @bind-Value=@notification.Message />
+                    </MudItem>
+                </MudGrid>
+            </DialogContent>
+            <DialogActions>
+            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Save">
+                @if(DisableReject)
                 {
-                    <MudText>Loading</MudText>
-                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                    <MudText>Saving</MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true"/>
                 }
                 else
                 {
-                    <MudText>Complete</MudText>
+                    <MudText>Finish</MudText>
                 }
             </MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Close"><MudText>Cancel</MudText></MudButton>
+            </DialogActions>
+        </MudDialog>
+
+    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForConfirmation" Options="closeOnEscapeKey">
+        <TitleContent>
+            <MudText Typo="Typo.h6">Finish Revision</MudText>
+        </TitleContent>
+        <DialogContent>
+            <MudText>Are you sure you want to Accept this PIR?</MudText>
+        </DialogContent>
+        <DialogActions>
+            <MudButton OnClick="Close"><MudText>Cancel</MudText></MudButton>
+            @if (RequiredShippingInformation)
+            {
+                <EditForm Model="@shippingInfo" OnValidSubmit="RevisionFinishedShipping" OnInvalidSubmit="HandleInvalidSubmit">
+                    <MudButton Color="Color.Info" Variant="Variant.Filled" ButtonType="ButtonType.Submit" Disabled=@DisableAccept>
+                        @if (DisableReject)
+                        {
+                            <MudText>Loading</MudText>
+                            <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                        }
+                        else
+                        {
+                            <MudText>Accept</MudText>
+                        }
+                    </MudButton>
+                    <DataAnnotationsValidator/>
+                </EditForm>
+            }
+            else{
+                <MudButton Color="Color.Info" Variant="Variant.Filled" OnClick="RevisionFinished" Disabled=@DisableAccept>
+                    @if (DisableReject)
+                    {
+                        <MudText>Loading</MudText>
+                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                    }
+                    else
+                    {
+                        <MudText>Accept</MudText>
+                    }
+                </MudButton>
+            }
         </DialogActions>
     </MudDialog>
-            
+}
+else
+{
+    <MudProgressLinear Color="Color.Info" Indeterminate="true" Class="my-7" Striped="true" Size="Size.Large" />
 }
 
 @code {
     [Parameter] public int pirId { get; set; }
-    //private List<Models.PIR> pirs { get; set; }
-    //private List<Models.PartMaster> parts { get; set; }
-    //private List<Models.Company> companies { get; set; }
     private Models.ReviewedParts rParts = new Models.ReviewedParts();
     private Models.Company company = new Models.Company();
     private Models.Notification notification = new Models.Notification();
@@ -593,14 +695,24 @@
     public bool scrap = false;
     public bool visibleForNoti = false;
 
-    private bool DisabledButton;
+    public bool requiredRejectReason = false;
 
+    private EditForm form;
+    private ShippingInfo shippingInfo = new ShippingInfo();
+
+    public bool DisableReject;
+    public bool DisableAccept;
+
+    private bool RequiredShippingInformation = false;
+    private bool RequiredSupplierName = false;
+
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
         new BreadcrumbItem("Home", href: "#"),
         new BreadcrumbItem("PIRs", href: "pir-page"),
-        new BreadcrumbItem("Complete", href: "pir-Complete-PIR/{pirID:int}", disabled: true)
+        new BreadcrumbItem("PIR Acceptation", href: "pir-Acceptation/{pirID:int}", disabled: true)
     };
 
 
@@ -620,44 +732,42 @@
 
         userLoged = await LocalStorage.GetItemAsync<Models.Users>("User");
 
-        if (!userLoged.UserType.PirPermits.View || !userLoged.UserType.PirExtras.CanMarkAsPirComplete)
+        if(!userLoged.UserType.PirPermits.View || !userLoged.UserType.PirExtras.CanAnalyzeSupplier)
         {
             Snackbar.Add("You do not have permition to see this page", Severity.Error);
             await JS.InvokeVoidAsync("history.back");
         }
 
         pir = await PirService.GetPIRById(pirId);
-        if (pir.Status == 0)
+        if (pir != null)
         {
-            status = "New";
-        }
-        else if (pir.Status == 1)
-        {
-            status = "Continuation";
-        }
-        else
-        {
-            status = "Recurrent";
-        }
-        if (pir.ScrapAt > 0)
-        {
-            scrap = true;
+            if (pir.Status == 0)
+            {
+                status = "New";
+            }
+            else if (pir.Status == 1)
+            {
+                status = "Continuation";
+            }
+            else
+            {
+                status = "Recurrent";
+            }
+
+            if (pir.ScrapAt > 0)
+            {
+                scrap = true;
+            }
+            else
+            {
+                if(pir.ScrapAt == null)
+                    pir.ScrapAt = 0;
+            }
         }
         company = await CompanyService.GetCompanyById(pir.Company.CompanyID);
-        for (int i = 0; i < pir.Resources.Count; i++)
+
+        for(int i = 0; i<pir.Resources.Count;i++)
         {
-            //try
-            //{
-            //    var request = WebRequest.Create(pir.Resources.ElementAt(i).Uri);
-            //    request.Method = "HEAD";
-            //    using (var response = await request.GetResponseAsync())
-            //    {
-            //        var nothing = response.ContentType.ToLower().StartsWith("image/");
-            //    }
-            //}
-            //catch (Exception e)
-            //{
-            //Console.WriteLine(e);
             string name = pir.Resources.ElementAt(i).Name;
             string b64Uri = string.Empty;
             if (pir.Ticket != null && pir.Resources.ElementAt(i) == pir.Ticket.Evidence)
@@ -672,8 +782,6 @@
             {
                 pir.Resources.ElementAt(i).Uri = b64Uri;
             }
-            //    continue;
-            //}
         }
     }
 
@@ -682,10 +790,19 @@
         NavManager.NavigateTo("pir-page");
     }
 
-    private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
-
-    private void Close()
+    public async Task NotificateError()
     {
+        notification.EntryDate = DateTime.Now;
+        notification.MadeBy = userLoged.DisplayName;
+        notification.NotificationType = "RejectedPIR";
+        notification.TargetRelation = pir.PIRID;
+        notification.StaffId = pir.MadeBy.UserID;
+        visibleForNoti = true;
+    }
+
+    public void Close()
+    {
+        visibleForNoti = false;
         visibleForConfirmation = false;
     }
 
@@ -696,31 +813,237 @@
         visibleForConfirmation = true;
     }
 
-    public async Task RevisionFinished()
+    private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+    private DialogOptions closeOnEscapeKey2 = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true };
+
+    public async Task Save()
     {
-        DisabledButton = true;
+        if (!(string.IsNullOrWhiteSpace(notification.Message) || string.IsNullOrEmpty(notification.Message)))
+        {
+            requiredRejectReason = false;
+            var parameters = new DialogParameters();
+            parameters.Add("ContentText", $"Are you sure you want to reject the PIR {pir.ControlNumber}?");
+            parameters.Add("ButtonText", "Reject");
+            parameters.Add("Color", Color.Warning);
+
+            var dialog = await DialogService.ShowAsync<Confirmation>($"Reject PIR", parameters, options);
+            var result = await dialog.Result;
+
+            if (!result.Canceled)
+            {
+                try
+                {
+                    await LoadingDialogService.Show("Rejecting...");
+                    await ConfirmReject();
+                    NavManager.NavigateTo("pir-page");
+                }
+                finally
+                {
+                    await LoadingDialogService.Hide();
+                }
+            }
+        }
+        else
+        {
+            requiredRejectReason = true;
+            Snackbar.Add("You need to add some reason to reject", Severity.Warning);
+        }
+    }
+
+    private async Task ConfirmReject()
+    {
+        DisableReject = true;
+
+        var validation2 = await NotiService.ValidateEmail(pir.Staff.Email, pir.Staff.DisplayName);
+
+        if (!validation2.Item1)
+        {
+            string usermessage = string.Empty;
+            usermessage += $"<b style=\"color:rgba(255,152,0,1);\">The pir staff {pir.Staff.DisplayName} does not have a valid email</b><br/>";
+            usermessage += "Do you wish to continue...<br/><h5>Or contact the user directly or an admin</h5>";
+            var parameters = new DialogParameters();
+            parameters.Add("message", usermessage);
+            DialogOptions closeOnEscapeKey = new DialogOptions()
+                { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true, CloseButton = true };
+
+            var dialog = DialogService.Show<ConfirmationDialog>($"Warning", parameters, closeOnEscapeKey);
+            var dialogresult = await dialog.Result;
+
+            if (dialogresult.Canceled || !dialogresult.Data.Equals(true))
+            {
+                DisableReject = false;
+                return;
+            }
+        }
+
+        if (await PirService.UpdateFollowStatus(pir.PIRID, 8, userLoged.UserID, pir.FollowUpStatus))
+            Snackbar.Add("Rejection finished succesfully", Severity.Success);
+        else
+        {
+            Snackbar.Add("An error ocurred rejecting the PIR", Severity.Success);
+            return;
+        }
+
+        await LoadingDialogService.Hide();
+        await LoadingDialogService.Show("Notifying...");
+
+        if (await NotiService.CreateNotificationWMessage(notification) != null)
+        {
+            Snackbar.Add($"Ticket creator notified", Severity.Info);
+        }
+        else
+        {
+            Snackbar.Add($"Ticket creator could not be notified", Severity.Warning);
+        }
+
+        visibleForNoti = false;
+
         Models.PIR_ActionHistory action = new PIR_ActionHistory
             {
                 Pir = pir,
                 EditedBy = new Models.Users { UserID = userLoged.UserID },
                 Type = 0,
-                ActionType = 8,
-                Message = $"PIR Correctly Completed",
+                ActionType = 5,
+                Message = notification.Message,
                 Date = DateTime.Now
             };
-        if (await PirService.UpdateFollowStatus(pir.PIRID, 6, userLoged.UserID))
-        {
-            await PirService.CreateActionHistory(action);
-            Snackbar.Add("The PIR was correctly Completed ", Severity.Success);
+        if (!await PirService.CreateActionHistory(action))
+            Snackbar.Add("Can't Update History action, please contact an admin", Severity.Warning);
+    }
 
-            NavManager.NavigateTo("pir-page");
+    public async Task RevisionFinished()
+    {
+        try
+        {
+            await LoadingDialogService.Show("Accepting & Notifying...");
+
+            DisableAccept = true;
+            Models.PIR_ActionHistory action = new PIR_ActionHistory
+                {
+                    Pir = pir,
+                    EditedBy = new Models.Users { UserID = userLoged.UserID },
+                    Type = 0,
+                    ActionType = 4,
+                    Message = "",
+                    Date = DateTime.Now
+                };
+            if (await PirService.UpdateFollowStatus(pir.PIRID, 2, userLoged.UserID, pir.FollowUpStatus))
+            {
+                if (!await PirService.CreateActionHistory(action))
+                    Snackbar.Add("Can't Update History action, please contact an admin", Severity.Warning);
+
+
+                if (await PirService.UpdatePartsReturn(pir.PIRID, pir.ScrapAt.Value))
+                {
+                    using var content = new MultipartFormDataContent();
+                    content.Add(content: new StringContent(pir.PIRID.ToString()), name: "Pir");
+                    content.Add(content: new StringContent(pir.ControlNumber), name: "CtrlNmbr");
+                    content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "Date");
+                    content.Add(content: new StringContent(1.ToString()), name: "StatusStep");
+
+                    await PartStatus.Create(content);
+
+                    Snackbar.Add("The PIR was Accepted ", Severity.Success);
+                }
+                else
+                {
+                    Snackbar.Add("The Acceptation had an error saving the parts return ", Severity.Warning);
+                }
+                NavManager.NavigateTo("pir-page");
+            }
+            else
+            {
+                Snackbar.Add("Error saving the Acceptation ", Severity.Error);
+            }
+            DisableAccept = false;
+        }
+        finally
+        {
+            await LoadingDialogService.Hide();
+        }
+    }
+
+    public async Task RevisionFinishedShipping()
+    {
+        DisableAccept = true;
+
+        if (ValidateEmail(shippingInfo.Email) && ValidateFedexAccount(shippingInfo.FedexAccount))
+        {
+            try
+            {
+                await LoadingDialogService.Show("Accepting & Notifying...");
+
+                pir.ShippingInformation = new OverseasSupplierInformation();
+
+                pir.ShippingInformation.SupplierName = shippingInfo.SupplierName;
+                pir.ShippingInformation.TaxID = shippingInfo.TaxID;
+                pir.ShippingInformation.Adress = shippingInfo.Adress;
+                pir.ShippingInformation.FedexAccount = shippingInfo.FedexAccount;
+                pir.ShippingInformation.NameOfResponsible = shippingInfo.NameOfResponsible;
+                pir.ShippingInformation.Email = shippingInfo.Email;
+                pir.ShippingInformation.Phone = shippingInfo.Phone;
+                pir.ShippingInformation.PackInstructions = shippingInfo.PackInstructions;
+                if (await PirService.AddShippingInfo(pir.ShippingInformation, pir.PIRID))
+                {
+
+                    Models.PIR_ActionHistory action = new PIR_ActionHistory
+                        {
+                            Pir = pir,
+                            EditedBy = new Models.Users { UserID = userLoged.UserID },
+                            Type = 0,
+                            ActionType = 4,
+                            Message = "",
+                            Date = DateTime.Now
+                        };
+                    if (await PirService.UpdateFollowStatus(pir.PIRID, 2, userLoged.UserID, pir.FollowUpStatus))
+                    {
+                        if (!await PirService.CreateActionHistory(action))
+                            Snackbar.Add("Can't Update History action, please contact an admin", Severity.Warning);
+
+
+                        if (await PirService.UpdatePartsReturn(pir.PIRID, pir.ScrapAt.Value))
+                        {
+                            using var content = new MultipartFormDataContent();
+                            content.Add(content: new StringContent(pir.PIRID.ToString()), name: "Pir");
+                            content.Add(content: new StringContent(pir.ControlNumber), name: "CtrlNmbr");
+                            content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "Date");
+                            content.Add(content: new StringContent(1.ToString()), name: "StatusStep");
+
+                            await PartStatus.Create(content);
+
+                            Snackbar.Add("The PIR was Accepted ", Severity.Success);
+                        }
+                        else
+                        {
+                            Snackbar.Add("The Acceptation had an error saving the parts return ", Severity.Warning);
+                        }
+                        NavManager.NavigateTo("pir-page");
+                    }
+                    else
+                    {
+                        Snackbar.Add("Error saving the Acceptation ", Severity.Error);
+                    }
+                    DisableAccept = false;
+                }
+                else
+                {
+                    Snackbar.Add("The Shipping information had an error while saving", Severity.Warning);
+                    DisableAccept = false;
+                }
+            }
+            finally
+            {
+                await LoadingDialogService.Hide();
+            }
         }
         else
         {
-            Snackbar.Add("Error in the Complete process ", Severity.Error);
+            DisableAccept = false;
+            HandleInvalidSubmit();
         }
-        DisabledButton = false;
     }
+
+    private void HandleInvalidSubmit() => Snackbar.Add("A required field is empty or incorrect, please verify your Shipping Information", Severity.Warning);
 
     private bool FilterFunc1(Models.ReviewedParts element) => FilterFunc(element, searchString1);
 
@@ -752,19 +1075,35 @@
 
     private async Task DownloadFile(int fileId, string filename)
     {
-        if (pir.Ticket.File4M.FileUploadId == fileId || pir.Ticket.Attachments.FirstOrDefault(p => p.FileUploadId == fileId) != null)
+        if (pir.Ticket != null && (pir.Ticket.File4M != null || pir.Ticket.Attachments != null) && (pir.Ticket.File4M.FileUploadId == fileId || pir.Ticket.Attachments.FirstOrDefault(p => p.FileUploadId == fileId) != null))
         {
             await FilesServices.DownloadFileEvidence(fileId, filename, 3, pir.Ticket.ControlNumber);
         }
         else
         {
-            await FilesServices.DownloadFileEvidence(fileId, filename);
+            await FilesServices.DownloadFileEvidence(fileId, filename);            
         }
     }
-
     private async Task DownloadDocumentationFile(int fileId, string filename)
     {
-        await FilesServices.DownloadFileEvidence(fileId, filename, 4, $"{pir.Company.Flags.DocumentationName}\\{pir.ControlNumber}");
+        await FilesServices.DownloadFileEvidence(fileId, filename, 4, pir.Company.Flags.DocumentationName);
+    }
+
+    private bool ValidateFedexAccount(string value)
+    {
+        return !string.IsNullOrWhiteSpace(value) && value.Length == 9 && value.All(char.IsDigit);
+    }
+
+    private bool ValidateEmail(string value)
+    {
+        var emailRegex = new System.Text.RegularExpressions.Regex(@"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$");
+
+        return !string.IsNullOrWhiteSpace(value) && emailRegex.IsMatch(value);
+    }
+
+    private bool ValidateNotEmpty(string value)
+    {
+        return !string.IsNullOrWhiteSpace(value);
     }
 
     private void OpenShippingInfoDialog()
@@ -774,7 +1113,7 @@
         parameters.Add("type", 1);
         parameters.Add("title", "Shipping Information");
 
-        DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, MaxWidth = MaxWidth.Small, FullWidth=true};
+        DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, MaxWidth = MaxWidth.Small, FullWidth = true };
 
         DialogService.ShowAsync<ShippingInformation>("Shipping Information", parameters, options);
     }
@@ -790,4 +1129,27 @@
 
         DialogService.ShowAsync<ShippingInformation>("Transport Information", parameters, options);
     }
+
+    public class ShippingInfo
+    {
+        [Required]
+        public string SupplierName { get; set; }
+        [Required]
+        public string TaxID {get; set;}
+        [Required]
+        public string Adress {get; set;}
+        [Required]
+        public string FedexAccount {get; set;}
+        [Required]
+        public string NameOfResponsible {get; set;}
+        [Required]
+        public string Email {get; set;}
+        [Required]
+        public string Phone {get; set;}
+        [Required]
+        public string PackInstructions { get; set; }
+
+    }
 }
+
+
