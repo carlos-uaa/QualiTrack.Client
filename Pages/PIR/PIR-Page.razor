@@ -127,7 +127,7 @@
                     <MudTd>@context.MadeBy.DisplayName</MudTd>
                     <MudTd>@context.Date.Value.ToString("dd/MM/yyyy")</MudTd>
                     <MudTd>
-                        @if (TimeStatus(context) == 1 || context.FollowUpStatus == 6)
+                        @if (TimeStatus(context) == 1 || context.FollowUpStatus == 6 || context.FollowUpStatus == 11)
                         {
                             <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Success" Dense="true" Class="my-2">@followUp(context)</MudAlert>
                         }
@@ -180,6 +180,10 @@
                                 @if (context.FollowUpStatus == 5 && Extras.CanMarkAsPirComplete)
                                 {
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Recommend" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>Complete(context)" @ontouchstart="()=>Complete(context)">Complete</MudMenuItem>
+                                }
+                                @if (context.FollowUpStatus == 6 && LoggedUser.UserType.Position == 0)
+                                {
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.AssignmentTurnedIn" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>Close(context)" @ontouchstart="()=>Close(context)">Close PIR</MudMenuItem>
                                 }
                                 @if (context.FollowUpStatus == 7 && Extras.CanAnalyzeStaff)
                                 {
@@ -893,11 +897,12 @@ else
             case 3: text=$"Sent to {context.Supplier.SupplierName}"; break;
             case 4: text="Ready to send Parts"; break;
             case 5: text="Parts sent"; break;
-            case 6: text="Completed"; break;
+            case 6: text="Ready to close"; break;
             case 7: text="Sent to Revision(COMPAS)"; break;
             case 8: text="Returned"; break;
             case 9: text="Rejected"; break;
             case 10: text="Documentation Review"; break;
+            case 11: text="PIR Closed"; break;
         }
         return text;
     }
@@ -996,6 +1001,11 @@ else
     private void Complete(Models.PIR pir)
     {
         NavManager.NavigateTo($"pir-Complete-PIR/{pir.PIRID}");
+    }
+
+    private void Close(Models.PIR pir)
+    {
+        NavManager.NavigateTo($"pir-Close-PIR/{pir.PIRID}");
     }
 
     async Task Open8DDialog(Models.PIR pir)
