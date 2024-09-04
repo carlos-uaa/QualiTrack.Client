@@ -347,7 +347,7 @@
                                             }
                                             else if (notification.NotificationType == "StaffChanged")
                                             {
-                                                var pir = pirs.FirstOrDefault(p => p.PIRID == notification.TargetRelation);
+                                        var pir = pirs.FirstOrDefault(p => p.PIRID == notification.TargetRelation);
                                                 <MudCardContent>
                                                     <MudText>
                                                         You was assigned to supply as the new Staff in the PIR @pir.ControlNumber
@@ -607,6 +607,10 @@
                     tickets.Add(await TicketService.GetSingle(noti.TargetRelation)); break;
                 case "TicketRejection":
                     tickets.Add(await TicketService.GetSingle(noti.TargetRelation)); break;
+                case "CDCPDoc":
+                    pirs.Add(await PirService.GetPIRById(noti.TargetRelation)); break;
+                case "StaffChanged":
+                    pirs.Add(await PirService.GetPIRById(noti.TargetRelation)); break;
             }
             if (noti.IsAccepted == false)
             {
