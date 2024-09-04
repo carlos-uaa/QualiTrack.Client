@@ -209,10 +209,6 @@
                                         <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.KeyboardReturn" Size="Size.Small" IconColor="Color.Warning" @onclick="()=>RecallPIR(context)" @ontouchstart="()=>RecallPIR(context)">Recall</MudMenuItem>
                                     }
                                 }
-                                @if (context.FollowUpStatus == 3 && LoggedUser.UserType.Position == 0)
-                                {
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.ArrowOutward" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>confirmation(context)" @ontouchstart="()=>confirmation(context)">Send to Revision</MudMenuItem>
-                                }
                                 @if (Extras.CanChangeStaff || (context.MadeBy != null && context.MadeBy.UserID == LoggedUser.UserID) || (context.Staff != null && context.Staff.UserID == LoggedUser.UserID)){
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Info" @onclick="()=>ToggleChangeStaff(context.PIRID)" @ontouchstart="()=>ToggleChangeStaff(context.PIRID)">Change Staff</MudMenuItem>
                                 }
