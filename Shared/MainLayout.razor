@@ -345,7 +345,7 @@
                                                     <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => {disabled=true;Delete(notification, notification.NotificationType);})" />
                                                 </MudCardActions>
                                             }
-                                    else if (notification.NotificationType == "StaffChanged")
+                                            else if (notification.NotificationType == "StaffChanged")
                                             {
                                                 var pir = pirs.FirstOrDefault(p => p.PIRID == notification.TargetRelation);
                                                 <MudCardContent>

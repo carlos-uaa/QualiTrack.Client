@@ -127,7 +127,7 @@
                     <MudTd>@context.MadeBy.DisplayName</MudTd>
                     <MudTd>@context.Date.Value.ToString("dd/MM/yyyy")</MudTd>
                     <MudTd>
-                        @if (TimeStatus(context) == 1 || context.FollowUpStatus == 6)
+                        @if (TimeStatus(context) == 1 || context.FollowUpStatus == 6 || context.FollowUpStatus == 11)
                         {
                             <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Success" Dense="true" Class="my-2">@followUp(context)</MudAlert>
                         }
@@ -181,6 +181,10 @@
                                 {
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Recommend" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>Complete(context)" @ontouchstart="()=>Complete(context)">Complete</MudMenuItem>
                                 }
+                                @if (context.FollowUpStatus == 6 && LoggedUser.UserType.Position == 0)
+                                {
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.AssignmentTurnedIn" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>Close(context)" @ontouchstart="()=>Close(context)">Close PIR</MudMenuItem>
+                                }
                                 @if (context.FollowUpStatus == 7 && Extras.CanAnalyzeStaff)
                                 {
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.ContentPasteSearch" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>AnalysisCOMPAS(context)" @ontouchstart="()=>AnalysisCOMPAS(context)">Analysis (COMPAS)</MudMenuItem>
@@ -193,6 +197,21 @@
                                 {
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Flag" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>OpenCreateDialog(context)" @ontouchstart="()=>OpenCreateDialog(context)">Change Status</MudMenuItem>
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" IconColor="Color.Info" @onclick="()=>NavToUpdate(context)" @ontouchstart="()=>NavToUpdate(context)">Edit PIR</MudMenuItem>
+                                }
+                                @if (LoggedUser.UserType.Position == 0 && context.FollowUpStatus == 3)
+                                {
+                                    if(TimeStatus(context) == 1)
+                                    {
+                                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.KeyboardReturn" Size="Size.Small" IconColor="Color.Success" @onclick="()=>RecallPIR(context)" @ontouchstart="()=>RecallPIR(context)">Recall</MudMenuItem>
+                                    }
+                                    else if(TimeStatus(context) == 2)
+                                    {
+                                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.KeyboardReturn" Size="Size.Small" IconColor="Color.Warning" @onclick="()=>RecallPIR(context)" @ontouchstart="()=>RecallPIR(context)">Recall</MudMenuItem>
+                                    }
+                                }
+                                @if (context.FollowUpStatus == 3 && LoggedUser.UserType.Position == 0)
+                                {
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.ArrowOutward" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>confirmation(context)" @ontouchstart="()=>confirmation(context)">Send to Revision</MudMenuItem>
                                 }
                                 @if (Extras.CanChangeStaff || (context.MadeBy != null && context.MadeBy.UserID == LoggedUser.UserID) || (context.Staff != null && context.Staff.UserID == LoggedUser.UserID)){
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Info" @onclick="()=>ToggleChangeStaff(context.PIRID)" @ontouchstart="()=>ToggleChangeStaff(context.PIRID)">Change Staff</MudMenuItem>
@@ -893,11 +912,12 @@ else
             case 3: text=$"Sent to {context.Supplier.SupplierName}"; break;
             case 4: text="Ready to send Parts"; break;
             case 5: text="Parts sent"; break;
-            case 6: text="Completed"; break;
+            case 6: text="Ready to close"; break;
             case 7: text="Sent to Revision(COMPAS)"; break;
             case 8: text="Returned"; break;
             case 9: text="Rejected"; break;
             case 10: text="Documentation Review"; break;
+            case 11: text="PIR Closed"; break;
         }
         return text;
     }
@@ -998,6 +1018,11 @@ else
         NavManager.NavigateTo($"pir-Complete-PIR/{pir.PIRID}");
     }
 
+    private void Close(Models.PIR pir)
+    {
+        NavManager.NavigateTo($"pir-Close-PIR/{pir.PIRID}");
+    }
+
     async Task Open8DDialog(Models.PIR pir)
     {
         var parameters = new DialogParameters();
@@ -1025,6 +1050,61 @@ else
         DialogOptions closeOnEscapeKey = new DialogOptions() { MaxWidth = MaxWidth.ExtraLarge, CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
         var dialog = DialogService.Show<ChangePIRStaff>("Change Staff of PIR", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
+    }
+
+    private async Task RecallPIR(Models.PIR pir)
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure you want to Recall the PIR {pir.ControlNumber}?");
+        parameters.Add("ButtonText", "Recall");
+        parameters.Add("Color", Color.Warning);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Recall PIR", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            try
+            {
+                await LoadingDialogService.Show("Recalling...");
+                await ConfirmRecall(pir);
+            }
+            finally
+            {
+                await LoadingDialogService.Hide();
+            }
+        }
+    }
+
+    private async Task ConfirmRecall(Models.PIR pir)
+    {
+        if (await PirService.UpdateFollowStatus(pir.PIRID, 7, LoggedUser.UserID, pir.FollowUpStatus))
+            {
+
+                Snackbar.Add("PIR Recalled", Severity.Success);
+                pir.FollowUpStatus = 7;
+                StateHasChanged();
+
+                //if (!await PirService.CreateActionHistory(action))
+                //    Snackbar.Add("Error updating the history, please contact an administrator", Severity.Success);
+
+                using var content = new MultipartFormDataContent();
+                content.Add(content: new StringContent(pir.PIRID.ToString()), name: "Pir");
+                content.Add(content: new StringContent(pir.ControlNumber), name: "CtrlNmbr");
+                content.Add(content: new StringContent(pir.Staff.UserID.ToString()), name: "Responsible");
+                content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "Date");
+                content.Add(content: new StringContent(0.ToString()), name: "StatusStep");
+
+                if (await PartStatus.Create(content))
+                {
+                    MainTable.ReloadServerData();
+                }
+
+        }
+        else
+        {
+            Snackbar.Add("Something went wrong ", Severity.Error);
+        }
     }
 
     private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true};
