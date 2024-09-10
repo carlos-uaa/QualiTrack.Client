@@ -161,7 +161,7 @@
                                 <MudGrid>
                                     <MudItem xs="12" Style="text-align: start"><b style="color: #045c72;">Inspection Detail at Table Below</b></MudItem>
 
-                                    <table class="styled-table ml-10 mt-2">
+                                    <table class="styled-table ml-10 mt-5 pb-6">
 
                                         <thead>
                                             <tr>
@@ -190,7 +190,7 @@
                             <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                 <MudGrid>
                                     <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Concern</b></MudItem>
-                                    <MudItem xs="9"><MudTextField ReadOnly=true Value="@pir.DefectDescription" Variant="Variant.Text" Margin="Margin.Dense" /></MudItem>
+                                    <MudItem xs="9"><MudTextField Lines="3" ReadOnly=true Value="@pir.DefectDescription" Variant="Variant.Text" Margin="Margin.Dense" /></MudItem>
                                     <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Area Detected</b></MudItem>
                                     <MudItem xs="9"><MudTextField ReadOnly=true Value="@pir.Area" Variant="Variant.Text" Margin="Margin.Dense" /></MudItem>
                                 </MudGrid>
@@ -1032,14 +1032,28 @@
 
         Models.Notification noti = new Models.Notification();
         noti.MadeBy = Logged.DisplayName;
-        noti.NotificationType = "LogisticNotification";
+        noti.NotificationType = "PIRInformation";
         noti.EntryDate = DateTime.Now;
         noti.TargetRelation = pir.PIRID;
+        noti.StaffId = pir.CompanyStaff.UserID;
         noti.Message = $"The PIR {pir.ControlNumber} is ready to start the parts shipment process";
 
         if (await PirService.UpdateFollowStatus(pir.PIRID, 4, Logged.UserID, pir.FollowUpStatus))
         {
             await PirService.CreateActionHistory(action);
+
+            //Notifying SQE/PQE
+            if (await NotiService.CreateNotificationWMessage(noti) != null)
+                Snackbar.Add($"MC Staff notified", Severity.Info);
+            else
+                Snackbar.Add($"MC Staff could not be notified", Severity.Warning);
+
+            //Notifying PQA Staff
+            notification.StaffId = pir.Staff.UserID;
+            if (await NotiService.CreateNotificationWMessage(noti) != null)
+                Snackbar.Add($"PQA Staff notified", Severity.Info);
+            else
+                Snackbar.Add($"PQA Staff could not be notified", Severity.Warning);
 
             using var content = new MultipartFormDataContent();
             content.Add(content: new StringContent(pir.PIRID.ToString()), name: "Pir");

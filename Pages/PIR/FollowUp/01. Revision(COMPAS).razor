@@ -188,7 +188,7 @@
                                         <MudGrid>
                                             <MudItem xs="12" Style="text-align: start"><b>Inspection Detail at Table Below</b></MudItem>
 
-                                            <table class="styled-table ml-2">
+                                            <table class="styled-table mt-3 pb-6">
 
                                                 <thead>
                                                     <tr>
@@ -217,7 +217,7 @@
                             <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                     <MudGrid Class="mt-1">
                                             <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Concern</b></MudItem>
-                                        <MudItem xs="9"><MudTextField @bind-Value="@pir.DefectDescription" Variant="Variant.Text" Margin="Margin.Dense" /></MudItem>
+                                        <MudItem xs="9"><MudTextField @bind-Value="@pir.DefectDescription" Lines="3" Variant="Variant.Text" Margin="Margin.Dense" /></MudItem>
                                     <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Area Detected</b></MudItem>
                                             <MudItem xs="9">
                                                 <MudSelect T="int" InputMode="InputMode.text" Variant="Variant.Text" AnchorOrigin="Origin.CenterCenter" @bind-Value="@areaId" SelectedValuesChanged="setArea">
@@ -1656,25 +1656,28 @@ else
                 Snackbar.Add($"Ticket creator could not be notified", Severity.Warning);
             }
 
+            notification.NotificationType = "PIRInformation";
+            notification.Message = $"The PIR {pir.ControlNumber} was finshed the COMPAS Revision succesfully";
+
             switch (await NotiService.CreateMany(notification, position: 9))
             {
                 case 1:
-                    Snackbar.Add($"Material Handling notified", Severity.Info);
+                    Snackbar.Add($"Production Controller notified", Severity.Info);
                     break;
                 case 503:
-                    Snackbar.Add($"Could not notify users through email", Severity.Error);
+                    Snackbar.Add($"Could not notify Production Controller through email", Severity.Error);
                     break;
                 case 404:
                     Snackbar.Add($"No one was notified, No production controller users found", Severity.Warning);
                     break;
                 case 409:
-                    Snackbar.Add($"Failed to notified any one through email", Severity.Warning);
+                    Snackbar.Add($"Failed to notified any Production Controller through email", Severity.Warning);
                     break;
                 case 418:
-                    Snackbar.Add($"Some users where not notified through email", Severity.Warning);
+                    Snackbar.Add($"Some Production Controller users where not notified through email", Severity.Warning);
                     break;
                 default:
-                    Snackbar.Add($"Something went wrong", Severity.Error);
+                    Snackbar.Add($"Something went wrong notifying Production Controller users", Severity.Error);
                     break;
             }
 
@@ -1683,8 +1686,6 @@ else
                 await PirService.CreateActionHistory(action);
 
                 Snackbar.Add("The Revision was correctly finished ", Severity.Success);
-
-
 
                 NavManager.NavigateTo("pir-page");
             }

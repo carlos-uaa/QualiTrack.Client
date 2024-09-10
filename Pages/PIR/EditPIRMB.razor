@@ -186,7 +186,7 @@
                                         <MudGrid>
                                             <MudItem xs="12" Style="text-align: start"><b>Inspection Detail at Table Below</b></MudItem>
 
-                                            <table class="styled-table ml-2">
+                                            <table class="styled-table ml-2 mt-3 pb-6">
 
                                                 <thead>
                                                     <tr>
@@ -215,7 +215,7 @@
                             <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                     <MudGrid Class="mt-1">
                                             <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Concern</b></MudItem>
-                                        <MudItem xs="9"><MudTextField @bind-Value="@pir.DefectDescription" Variant="Variant.Text" Margin="Margin.Dense" /></MudItem>
+                                    <MudItem xs="9"><MudTextField @bind-Value="@pir.DefectDescription" Lines="3" Variant="Variant.Text" Margin="Margin.Dense" /></MudItem>
                                     <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Area Detected</b></MudItem>
                                             <MudItem xs="9">
                                                 <MudSelect T="int" InputMode="InputMode.text" Variant="Variant.Text" AnchorOrigin="Origin.CenterCenter" @bind-Value="@areaId" SelectedValuesChanged="setArea">
