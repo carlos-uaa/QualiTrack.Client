@@ -347,10 +347,25 @@
                                             }
                                             else if (notification.NotificationType == "StaffChanged")
                                             {
-                                        var pir = pirs.FirstOrDefault(p => p.PIRID == notification.TargetRelation);
+                                            var pir = pirs.FirstOrDefault(p => p.PIRID == notification.TargetRelation);
                                                 <MudCardContent>
                                                     <MudText>
                                                         You was assigned to supply as the new Staff in the PIR @pir.ControlNumber
+                                                    </MudText>
+                                                </MudCardContent>
+                                                <MudCardActions>
+                                                    <MudSpacer />
+                                                    <MudSpacer />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read" Disabled=@disabled
+                                                    @onclick="@(() => {disabled=true;updateStatus(notification);})" />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => {disabled=true;Delete(notification, notification.NotificationType);})" />
+                                                </MudCardActions>
+                                            }
+                                            else if (notification.NotificationType == "PIRInformation")
+                                            {
+                                                <MudCardContent>
+                                                    <MudText>
+                                                        @notification.Message;
                                                     </MudText>
                                                 </MudCardContent>
                                                 <MudCardActions>

@@ -160,7 +160,7 @@
                                 <MudGrid>
                                     <MudItem xs="12" Style="text-align: start"><b style="color: #045c72;">Inspection Detail at Table Below</b></MudItem>
 
-                                    <table class="styled-table ml-10 mt-2">
+                                    <table class="styled-table ml-10 mt-5 pb-6">
 
                                         <thead>
                                             <tr>
@@ -189,7 +189,7 @@
                             <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                 <MudGrid>
                                     <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Concern</b></MudItem>
-                                    <MudItem xs="9"><MudTextField ReadOnly=true Value="@pir.DefectDescription" Variant="Variant.Text" Margin="Margin.Dense" /></MudItem>
+                                    <MudItem xs="9"><MudTextField Lines="3" ReadOnly=true Value="@pir.DefectDescription" Variant="Variant.Text" Margin="Margin.Dense" /></MudItem>
                                     <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Area Detected</b></MudItem>
                                     <MudItem xs="9"><MudTextField ReadOnly=true Value="@pir.Area" Variant="Variant.Text" Margin="Margin.Dense" /></MudItem>
                                 </MudGrid>
@@ -1053,27 +1053,39 @@ else
             notification.StaffId = pir.CompanyStaff.UserID;
             notification.Message = "The PIR documentation has been uploaded";
 
-            //await NotiService.CreateMany(notification, position: 11);
+            //Notifying SQE/PQE
+            if (await NotiService.CreateNotificationWMessage(notification) != null)
+                Snackbar.Add($"MC Staff notified", Severity.Info);
+            else
+                Snackbar.Add($"MC Staff could not be notified", Severity.Warning);
 
-            switch(await NotiService.CreateMany(notification,position:11))
+            //Notifying PQA Staff
+            notification.StaffId = pir.Staff.UserID;
+            if (await NotiService.CreateNotificationWMessage(notification) != null)
+                Snackbar.Add($"PQA Staff notified", Severity.Info);
+            else
+                Snackbar.Add($"PQA Staff could not be notified", Severity.Warning);
+
+            //Notyfying NG PQA Controller
+            switch (await NotiService.CreateMany(notification, position: 11))
             {
                 case 1:
-                    Snackbar.Add($"Material Handling has been notified", Severity.Info);
+                    Snackbar.Add($"PQA NG Controller notified", Severity.Info);
                     break;
                 case 503:
-                    Snackbar.Add($"Could not notify users through email", Severity.Error);
+                    Snackbar.Add($"Could not notify PQA NG Controller users through email", Severity.Error);
                     break;
                 case 404:
-                    Snackbar.Add($"No one was notified, No production controller users found", Severity.Warning);
+                    Snackbar.Add($"No one was notified, No PQA NG Controller users found", Severity.Warning);
                     break;
                 case 409:
-                    Snackbar.Add($"Failed to notified any one through email", Severity.Warning);
+                    Snackbar.Add($"Failed to notified any PQA NG Controller users through email", Severity.Warning);
                     break;
                 case 418:
-                    Snackbar.Add($"Some users where not notified through email", Severity.Warning);
+                    Snackbar.Add($"Some PQA NG Controller users where not notified through email", Severity.Warning);
                     break;
                 default:
-                    Snackbar.Add($"Something went wrong", Severity.Error);
+                    Snackbar.Add($"Something went wrong notifying PQA NG Controller", Severity.Error);
                     break;
             }
 
