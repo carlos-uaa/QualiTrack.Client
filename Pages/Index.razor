@@ -324,6 +324,13 @@ else
 
             user = await UsersService.GetUserByObjectIdWithCollections(result.userPrincipalName);
 
+            if (!user.IsActive)
+            {
+                Snackbar.Add($"The user was removed from the system, please contact an admin to solve this problem", Severity.Error);
+                _processing = false;
+                return;
+            }
+
             if (user != null)
             {
 

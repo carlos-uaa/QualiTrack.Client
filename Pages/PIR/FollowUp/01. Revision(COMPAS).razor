@@ -1573,6 +1573,19 @@ else
             Snackbar.Add("The PIR was Updated Succesfully ", Severity.Success);
             await Upload();
             MediaUris = new Dictionary<string, (string, string)>();
+
+            Models.PIR_ActionHistory action = new PIR_ActionHistory
+            {
+                Pir = pir,
+                EditedBy = new Models.Users { UserID = userLoged.UserID },
+                Type = 0,
+                ActionType = 1,
+                Message = "Edited in COMPAS Revision",
+                Date = DateTime.Now
+            };
+
+            if (!await PirService.CreateActionHistory(action))
+                Snackbar.Add("Can't Update History action, please contact an admin", Severity.Warning);
         }
         else
         {
@@ -1933,16 +1946,15 @@ else
     {
         ClearDragClass();
 
-        fileNames.Clear();
-        fileNames2.Clear();
-
         var files = e.GetMultipleFiles();
         foreach (var file in files)
         {
             try
             {
+                // Limitar el tamaño máximo de archivo permitido
+                var maxFileSize = 1024 * 1024 * 15; // 15 MB
                 var buffer = new byte[file.Size];
-                await file.OpenReadStream().ReadAsync(buffer);
+                await file.OpenReadStream(maxAllowedSize: maxFileSize).ReadAsync(buffer);
 
                 var fileToDisplay = new FileToDisplay
                 {
@@ -1955,7 +1967,6 @@ else
 
                 fileNames.Add(fileToDisplay);
                 fileNames2.Add(file);
-
                 StateHasChanged();
             }
             catch (Exception ex)
@@ -1966,6 +1977,7 @@ else
 
         upload = false;
     }
+
 
     private async Task Clear()
     {
