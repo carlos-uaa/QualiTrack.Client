@@ -815,6 +815,7 @@ else
     private Models.Supplier supplier = new Models.Supplier();
     private Models.VehicleModel model = new Models.VehicleModel();
     private Models.Areas area = new Models.Areas();
+    private Models.Users Logged = new Models.Users();
     public Models.ReviewedParts rPart { get; set; } = new Models.ReviewedParts();
 
     public List<int> OldFilesId { get; set; } = new List<int>();
@@ -864,7 +865,7 @@ else
             NavManager.NavigateTo("/");
         }
 
-        Models.Users Logged = await LocalStorage.GetItemAsync<Models.Users>("User");
+        Logged = await LocalStorage.GetItemAsync<Models.Users>("User");
 
         if (!Logged.UserType.PirPermits.Update)
         {
@@ -1139,6 +1140,19 @@ else
         if (await PirService.UpdatePIR(content))
         {
             SnackbarService.Add("The PIR was Updated Succesfully ", Severity.Success);
+            Models.PIR_ActionHistory action = new PIR_ActionHistory
+            {
+                Pir = pir,
+                EditedBy = { UserID = Logged.UserID },
+                Type = 0,
+                ActionType = 1,
+                Message = "",
+                Date = DateTime.Now
+            };
+
+            if (!await PirService.CreateActionHistory(action))
+                SnackbarService.Add("Can't Update History action, please contact an admin", Severity.Warning);
+
             NavManager.NavigateTo("pir-page");
         }
         else
