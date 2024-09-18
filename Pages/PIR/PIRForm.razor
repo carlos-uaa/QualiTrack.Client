@@ -839,6 +839,8 @@ else
 
     private async Task loadDefects() => defects = await DFService.GetDefects();
 
+    private async Task loadAreas() => areas = await AreaService.GetAreas();
+
     private async Task<IEnumerable<string>> SearchPIRS(string search)
     {
         var pirs = await PirService.GetPIRsToRelate(pir.Company.CompanyID, search);
@@ -1554,6 +1556,9 @@ else
         DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
         var dialog = DialogService.Show<Areas.AreasForm>("Create an area", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
+
+        await loadAreas();
+        RelateArea(areas.Last());
     }
 
     public void RelateArea(Models.Areas area)
