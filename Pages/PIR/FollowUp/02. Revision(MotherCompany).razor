@@ -291,11 +291,11 @@
                                     <MudItem xs="6"><b style="color: #045c72;">Concept</b></MudItem>
                                     <MudItem xs="6"><b style="color: #045c72;">Quantity</b></MudItem>
 
-                                    <MudItem xs="6"><b>Inspection Fee</b></MudItem>
+                                    <MudItem xs="6"><b>Inspection Time</b></MudItem>
                                     <MudItem xs="3"><b>@pir.InspectionTime</b></MudItem>
                                     <MudItem xs="3"><b>Minutes</b></MudItem>
 
-                                    <MudItem xs="6"><b>Rework Fee</b></MudItem>
+                                    <MudItem xs="6"><b>Rework Time</b></MudItem>
                                     <MudItem xs="3"><b>@pir.ReworkTime</b></MudItem>
                                     <MudItem xs="3"><b>Minutes</b></MudItem>
 
@@ -434,7 +434,7 @@
                                     </MudItem>
                                     <MudItem xs="11">
                                         <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Right" Arrow="true" ShowOnFocus="true">
-                                            <MudButton @onclick="@(() => DownloadDocumentationFile(evidence.FileUploadId, evidence?.FileName) )">
+                                            <MudButton @onclick="@(() => DownloadFile(evidence.FileUploadId, evidence?.FileName) )">
                                                 <MudItem>
                                                     <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@evidence?.FileName" Color="Color.Info" />
                                                 </MudItem>
@@ -834,7 +834,14 @@
 
     private async Task DownloadFile(int fileId, string filename)
     {
-        await FilesServices.DownloadFileEvidence(fileId, filename);
+        if (pir.Ticket != null && (pir.Ticket.File4M != null || pir.Ticket.Attachments != null) && (pir.Ticket.File4M.FileUploadId == fileId || pir.Ticket.Attachments.FirstOrDefault(p => p.FileUploadId == fileId) != null))
+        {
+            await FilesServices.DownloadFileEvidence(fileId, filename, 3, pir.Ticket.ControlNumber);
+        }
+        else
+        {
+            await FilesServices.DownloadFileEvidence(fileId, filename);
+        }
     }
     private async Task DownloadDocumentationFile(int fileId, string filename)
     {

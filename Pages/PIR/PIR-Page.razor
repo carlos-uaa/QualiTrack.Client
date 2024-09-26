@@ -86,7 +86,10 @@
                 <MudTh><MudTableSortLabel Style="color: white" SortLabel="st_field" T="DataModels.PIR"><b style="color: white">Status</b></MudTableSortLabel></MudTh>
                 <MudTh><MudTableSortLabel Style="color: white" SortLabel="mb_field" T="DataModels.PIR"><b style="color: white">Made By</b></MudTableSortLabel></MudTh>
                 <MudTh><MudTableSortLabel Style="color: white" SortLabel="dt_field" T="DataModels.PIR"><b style="color: white">Date</b></MudTableSortLabel></MudTh>
-                <MudTh Style="text-align: center"><MudTableSortLabel Style="color: white" SortLabel="fu_field" T="DataModels.PIR"><b style="color: white">FollowUp</b></MudTableSortLabel></MudTh>
+                <MudTh Style="text-align: center"><b style="color: white">Last move Date</b></MudTh>
+                <MudTh Style="text-align: center"><b style="color: white">Expiration Date</b></MudTh>
+                <MudTh Style="text-align: center"><b style="color: white">FollowUp Time</b></MudTh>
+                <MudTh Style="text-align: center"><MudTableSortLabel Style="color: white" SortLabel="fu_field" T="DataModels.PIR"><b style="color: white">Follow Up</b></MudTableSortLabel></MudTh>
                 <MudTh><b style="color: white">Actions</b></MudTh>
             </HeaderContent>
             <RowTemplate>
@@ -126,6 +129,35 @@
                     </MudTd>
                     <MudTd>@context.MadeBy.DisplayName</MudTd>
                     <MudTd>@context.Date.Value.ToString("dd/MM/yyyy")</MudTd>
+                    <MudTd Style="text-align: center">@context.LastMoveDate</MudTd>
+                    <MudTd Style="text-align: center">
+                        @if (context.FollowUpStatus == 6 || context.FollowUpStatus == 9 || context.FollowUpStatus == 11)
+                        {
+                            <MudText Style="text-align: center">N/A</MudText>
+                        }
+                        else
+                        {
+                            @Expiration(context)
+                        }
+                    </MudTd>
+                    <MudTd>
+                        @if (context.FollowUpStatus == 6 || context.FollowUpStatus == 9 || context.FollowUpStatus == 11)
+                        {
+                            <MudText Style="text-align: center">N/A</MudText>
+                        }
+                        else if(TimeStatus(context) == 1)
+                        {
+                            <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Success" Dense="true" Class="my-2">@Hours(context)</MudAlert>
+                        }
+                        else if (TimeStatus(context) == 2)
+                        {
+                            <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Warning" Dense="true" Class="my-2">@Hours(context)</MudAlert>
+                        }
+                        else if (TimeStatus(context) == 3)
+                        {
+                            <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Error" Dense="true" Class="my-2">@Hours(context)</MudAlert>
+                        }
+                    </MudTd>
                     <MudTd>
                         @if (TimeStatus(context) == 1 || context.FollowUpStatus == 6 || context.FollowUpStatus == 11)
                         {
@@ -916,6 +948,101 @@ else
             case 11: text="PIR Closed"; break;
         }
         return text;
+    }
+
+    private DateTime Expiration(Models.PIR pir)
+    {
+        Models.AlertTimeLimits times = new Models.AlertTimeLimits();
+
+        switch (pir.FollowUpStatus)
+        {
+            case 0: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 1); break;
+            case 1: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 2); break;
+            case 2: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == pir.Company.Flags.AlertID); break;
+            case 3: 
+                if (pir.Supplier.CountryCode.IndexOf("Mex") > -1)
+                    times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 3);
+                else
+                    times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 4); 
+                break;
+            case 4:
+                switch (pir.ScrapAt)
+                {
+                    case 3: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 16); break;
+                    case 4: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 17); break;
+                    case 5: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 18); break;
+                    case 6: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 19); break;
+                    case 7: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 20); break;
+                    case 8: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 21); break;
+                    case 9: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 22); break;
+                }
+                break;
+            case 5:
+                times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 23); break;
+            case 7: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 2); break;
+            case 8: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 1); break;
+            case 10: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 24); break;
+        }
+
+        DateTime expirationDate = pir.LastMoveDate.AddHours((double)(times.OnTime));
+
+        return expirationDate;
+    }
+
+    private string Hours(Models.PIR pir)
+    {
+        Models.AlertTimeLimits times = new Models.AlertTimeLimits();
+        int hoursRemaining = 0;
+
+        switch (pir.FollowUpStatus)
+        {
+            case 0: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 1); break;
+            case 1: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 2); break;
+            case 2: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == pir.Company.Flags.AlertID); break;
+            case 3: 
+                if (pir.Supplier.CountryCode.IndexOf("Mex") > -1)
+                    times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 3);
+                else
+                    times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 4); 
+                break;
+            case 4:
+                switch (pir.ScrapAt)
+                {
+                    case 3: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 16); break;
+                    case 4: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 17); break;
+                    case 5: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 18); break;
+                    case 6: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 19); break;
+                    case 7: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 20); break;
+                    case 8: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 21); break;
+                    case 9: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 22); break;
+                }
+                break;
+            case 5:
+                times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 23); break;
+            case 7: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 2); break;
+            case 8: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 1); break;
+            case 10: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 24); break;
+        }
+
+        if ((DateTime.Now - pir.LastMoveDate).TotalHours <= times.OnTime) 
+        {
+            hoursRemaining = (int)(times.OnTime - (DateTime.Now - pir.LastMoveDate).TotalHours);
+        }
+        else if((DateTime.Now - pir.LastMoveDate).TotalHours > times.OnTime && (DateTime.Now - pir.LastMoveDate).TotalHours <= times.Overdue)
+        {
+            hoursRemaining = (int)(times.OnTime - (DateTime.Now - pir.LastMoveDate).TotalHours);
+        }
+        else
+        {
+            hoursRemaining = (int)(DateTime.Now - Expiration(pir)).TotalHours;
+        }
+
+        int days = hoursRemaining / 24;
+        int hours = hoursRemaining % 24;
+
+        string result = $"{days} D / {hours} Hrs";
+
+        return result;
     }
 
     private int TimeStatus(Models.PIR pir)
