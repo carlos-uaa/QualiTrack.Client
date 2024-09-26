@@ -930,7 +930,7 @@
 
     private async Task DownloadFile(int fileId, string filename)
     {
-        if (pir.Ticket.File4M.FileUploadId == fileId || pir.Ticket.Attachments.FirstOrDefault(p => p.FileUploadId == fileId) != null)
+        if (pir.Ticket != null && (pir.Ticket.File4M.FileUploadId == fileId || pir.Ticket.Attachments.FirstOrDefault(p => p.FileUploadId == fileId) != null))
         {
             await FilesServices.DownloadFileEvidence(fileId, filename, 3, pir.Ticket.ControlNumber);
         }
