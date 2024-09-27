@@ -236,16 +236,18 @@
                                 <MudItem xs="4">
                                     <MudGrid>
                                         <MudItem xs="10">
-                                            <MudSelect Error=!defectRequired HelperText="This field is required" HelperTextOnFocus=true T="int" Label="Defect" InputMode="InputMode.text" Variant="Variant.Text" Placeholder="Select a Defect" AnchorOrigin="Origin.BottomCenter" @bind-Value="@defectid" SelectedValuesChanged="setDefect">
-                                                <MudSelectItem Disabled="true" Value="0">Select the Defect</MudSelectItem>
-                                                @if (defects != null)
-                                                {
-                                                    @foreach (var type in defects)
-                                                    {
-                                                        <MudSelectItem Value="type.DefectID">@($"{type.Description}")</MudSelectItem>
-                                                    }
-                                                }
-                                            </MudSelect>
+                                            <MudAutocomplete T="int" Label="Defect"
+                                                             Error="!defectRequired"
+                                                             HelperText="This field is required"
+                                                             HelperTextOnFocus="true"
+                                                             Placeholder="Select a Defect"
+                                                             SearchFunc="@SearchDefects"
+                                                             Variant="Variant.Text"
+                                                             ValueChanged="@(defectId => OnDefectSelected(defectId))"
+                                                             ToStringFunc="@(defect => defects?.FirstOrDefault(d => d.DefectID == defect) != null 
+                                                                ? $"{defects.FirstOrDefault(d => d.DefectID == defect).Code} / {defects.FirstOrDefault(d => d.DefectID == defect).Description}" 
+                                                                : string.Empty)">
+                                            </MudAutocomplete>
                                         </MudItem>
                                         <MudItem xs="2">
                                             <MudIconButton Variant=Variant.Outlined Color="Color.Success" Icon="@Icons.Material.Filled.Add" OnClick="OpenMakeADefect" />
@@ -590,6 +592,8 @@ else
         {"Defect Description", false},
         {"Evidence", false}
     };
+
+    public string searchDefects = "";
 
     public string date;
     public int? modelid = null;
@@ -1588,4 +1592,30 @@ else
 
     private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
     private DialogOptions closeOnEscapeKey2 = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth= MaxWidth.ExtraSmall, FullWidth=true};
+
+    private async Task<IEnumerable<int>> SearchDefects(string searchText)
+    {
+        // Si el texto de búsqueda está vacío, obtener todos los defectos
+        var result = string.IsNullOrEmpty(searchText) 
+            ? await DFService.GetDefects()  // Llamar al método para obtener todos los defectos
+            : await DFService.GetDefectsByCode(searchText); // Buscar por código si hay un texto de búsqueda
+
+        return result.Select(d => d.DefectID);
+    }
+
+    private void OnDefectSelected(int defectId)
+    {
+        // Actualizar el valor de defectid
+        defectid = defectId;
+
+        // Buscar el defecto seleccionado en la lista de defects
+        var selectedDefect = defects.FirstOrDefault(d => d.DefectID == defectId);
+
+        if (selectedDefect != null)
+        {
+            // Llamar a la función setDefect pasando el objeto seleccionado
+            setDefect();
+        }
+    }
+
 }
