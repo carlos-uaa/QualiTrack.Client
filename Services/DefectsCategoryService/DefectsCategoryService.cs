@@ -1,4 +1,5 @@
 ﻿using DigitalPIR.Client.DataModels;
+using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
 
@@ -36,6 +37,19 @@ namespace DigitalPIR.Client.Services.DefectsCategoryService
         public async Task<DefectsCategory> GetDefectsByDescription(string description)
         {
             return await _http.GetFromJsonAsync<DefectsCategory>($"Defects/ByDescription/{description}");
+        }
+
+        public async Task<List<DefectsCategory>> GetDefectsByCode(string query)
+        {
+            var response = await _http.GetAsync($"Defects/CodeSearch?query={query}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                var defects = await response.Content.ReadFromJsonAsync<List<DefectsCategory>>();
+                return defects ?? new List<DefectsCategory>();
+            }
+
+            throw new ApplicationException($"Error fetching defects: {response.ReasonPhrase}");
         }
 
         public Task<DefectsCategory> GetDefectsById(int id)
