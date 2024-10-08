@@ -1,41 +1,53 @@
 ﻿@using DigitalPIR.Client.Pages.Contacts
+@using DigitalPIR.Server.Models;
 @inject NavigationManager NavManager
 @inject ISupplierService SupplierService
 @inject ILoadingDialogService LoadingDialogService
 @inject ISnackbar Snackbar
 @inject IDialogService DialogService
 
-<EditForm Model="@supplier">
-    <MudDialog Style="width: 500px">
-        <DialogContent>
-            <MudContainer Style="max-height: 500px; overflow-y: scroll">
-                <MudTextField Label="Name" @bind-Value="@supplier.SupplierName" Variant="Variant.Text" AdornmentColor="Color.Info" Error=requiredSuppName />
-                <br>
-                <MudTextField Label="Supplier ID" @bind-Value="@supplier.SupplierNumber" Variant="Variant.Text" AdornmentColor="Color.Info" Error=requiredSuppNumber />
-                <br>
-                <MudTextField Label="Country Code" @bind-Value="@supplier.CountryCode" Variant="Variant.Text" AdornmentColor="Color.Info" Error=requiredCountryCode />
-                <br>
-                <MudText Typo="Typo.h6">Contact group</MudText>
-                <ContactsForm @ref="contactsForm" contact="@supplier.Contacts"></ContactsForm>
-            </MudContainer>
-        </DialogContent>
-        <DialogActions>
-            <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info" OnClick="Submit" Disabled=@DisabledButton>
-                @if (DisabledButton)
-                {
-                    <MudText>Loading </MudText>
-                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
-                }
-                else
-                {
-                    <MudText>@ButtonText</MudText>
-                }
-            </MudButton>
-            <DataAnnotationsValidator />
-            <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()"><MudText>Cancel</MudText></MudButton>
-        </DialogActions>
-    </MudDialog>
-</EditForm>
+@if (loaded)
+{
+    <EditForm Model="@supplier">
+        <MudDialog Style="width: 700px">
+            <DialogContent>
+                <MudContainer Style="max-height: 700px; overflow-y: scroll">
+                    <MudTextField Label="Name" @bind-Value="@supplier.SupplierName" Variant="Variant.Text" AdornmentColor="Color.Info" Error=requiredSuppName />
+                    <br>
+                    <MudTextField Label="Supplier ID" @bind-Value="@supplier.SupplierNumber" Variant="Variant.Text" AdornmentColor="Color.Info" Error=requiredSuppNumber />
+                    <br>
+                    <MudTextField Label="Country Code" @bind-Value="@supplier.CountryCode" Variant="Variant.Text" AdornmentColor="Color.Info" Error=requiredCountryCode />
+                    <br>
+                    <MudGrid>
+                        <MudItem xs="3"><MudButton Style="height: 2ren; align-items: center" Variant="Variant.Filled" Color="@(string.IsNullOrWhiteSpace(supplier.WindowPerson.Name) ? Color.Error : Color.Success)" OnClick="@(() => OpenSupplierUserInfo("Window Person", "WP", supplier.WindowPerson))">Window Person</MudButton></MudItem>
+                        <MudItem xs="3"><MudButton Style="height: 2ren; align-items: center" Variant="Variant.Filled" Color="@(string.IsNullOrWhiteSpace(supplier.CostumeService.Name) ? Color.Error : Color.Success)" OnClick="@(() => OpenSupplierUserInfo("Costume Service", "CS", supplier.CostumeService))">Costume Service</MudButton></MudItem>
+                        <MudItem xs="3"><MudButton Style="height: 2ren; align-items: center" Variant="Variant.Filled" Color="@(string.IsNullOrWhiteSpace(supplier.Manager.Name) ? Color.Error : Color.Success)" OnClick="@(() => OpenSupplierUserInfo("Manager", "MG", supplier.Manager))">Manager<br />&nbsp;</MudButton></MudItem>
+                        <MudItem xs="3">
+                            <MudButton Style="height: 2ren; align-items: center" Variant="Variant.Filled" Color="@(string.IsNullOrWhiteSpace(supplier.Director.Name) ? Color.Error : Color.Success)" OnClick="@(() => OpenSupplierUserInfo("Director", "DT", supplier.Director))">Director<br />&nbsp;</MudButton>
+                        </MudItem>
+                    </MudGrid>
+                    <br>
+                    <MudText Typo="Typo.h6">Contact group</MudText>
+                    <ContactsForm @ref="contactsForm" contact="@supplier.Contacts"></ContactsForm>
+                </MudContainer>
+            </DialogContent>
+            <DialogActions>
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()"><MudText>Cancel</MudText></MudButton>
+                <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info" OnClick="Submit" Disabled=@DisabledButton>
+                    @if (DisabledButton)
+                    {
+                        <MudText>Loading </MudText>
+                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                    }
+                    else
+                    {
+                        <MudText>@ButtonText</MudText>
+                    }
+                </MudButton>
+            </DialogActions>
+        </MudDialog>
+    </EditForm>
+}
 
 
 @code {
@@ -55,6 +67,22 @@
     private bool requiredSuppName;
     private bool requiredCountryCode;
 
+    private bool loaded = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        loaded = false;
+        if (supplier.WindowPerson == null)
+            supplier.WindowPerson = new SupplierUserInfo();
+        if (supplier.CostumeService == null)
+            supplier.CostumeService = new SupplierUserInfo();
+        if (supplier.Manager == null)
+            supplier.Manager = new SupplierUserInfo();
+        if (supplier.Director == null)
+            supplier.Director = new SupplierUserInfo();
+        loaded = true;
+    }
+
     public async void Submit()
     {
         DisabledButton = true;
@@ -73,7 +101,8 @@
             {
                 try
                 {
-                    await LoadingDialogService.Show("Saving changes in the Supplier");
+                    await LoadingDialogService.Show("Saving changes in the Supplier...");
+                    ConfirmSubmit();
                 }
                 finally
                 {
@@ -155,7 +184,53 @@
         else
             requiredCountryCode = false;
 
+        if (string.IsNullOrEmpty(supplier.WindowPerson.Name))
+        {
+            invalid++;
+            Snackbar.Add("The \"Window Person\" is required, please verify your information", Severity.Warning);
+        }
+
+        if (string.IsNullOrEmpty(supplier.CostumeService.Name))
+        {
+            invalid++;
+            Snackbar.Add("The \"Costume Service\" is required, please verify your information", Severity.Warning);
+        }
+
+        if (string.IsNullOrEmpty(supplier.Manager.Name))
+        {
+            invalid++;
+            Snackbar.Add("The \"Manager\" is required, please verify your information", Severity.Warning);
+        }
+
+        if (string.IsNullOrEmpty(supplier.Director.Name))
+        {
+            invalid++;
+            Snackbar.Add("The \"Director\" is required, please verify your information", Severity.Warning);
+        }
+
         return invalid;
+    }
+
+    private async Task OpenSupplierUserInfo(string title, string type, SupplierUserInfo supplierUserTemp)
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("ButtonText", "Save");
+        parameters.Add("Color", Color.Info);
+        parameters.Add("supplierUser", supplierUserTemp);
+
+        var dialog = await DialogService.ShowAsync<SupplierUserInfoDialog>(title, parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Cancelled && result.Data is SupplierUserInfo supplierUser)
+        {
+            switch (type)
+            {
+                case "WP": supplier.WindowPerson = supplierUser; break;
+                case "CS": supplier.CostumeService = supplierUser; break;
+                case "MG": supplier.Manager = supplierUser; break;
+                case "DT": supplier.Director = supplierUser; break;
+            }
+        }
     }
 
     void Cancel() => MudDialog.Cancel();
