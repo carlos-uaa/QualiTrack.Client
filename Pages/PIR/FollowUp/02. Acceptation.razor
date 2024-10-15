@@ -14,6 +14,12 @@
 @inject IPartStatusService PartStatus
 @inject ILoadingDialogService LoadingDialogService
 
+<style>
+    .my-custom-class {
+        backdrop-filter: blur(10px);
+    }
+</style>
+
 <PageTitle>Digital PIR | PIR Acceptation</PageTitle>
 <MudBreadcrumbs Class="mb-10" Items="_links">
     <ItemTemplate Context="item">
@@ -685,7 +691,7 @@
             <MudButton OnClick=@(() => NotificateError()) Variant="Variant.Filled" Color="Color.Warning" Class="ml-3" Disabled=@DisableAccept><MudText>Reject</MudText></MudButton>
             @if (pir.ScrapAt >= 3 && pir.ScrapAt <= 9)
             {
-                <MudButton OnClick=@(() => confirmation()) Variant="Variant.Filled" Color="Color.Info" Class="ml-3"><MudText>Accept</MudText></MudButton>
+                <MudButton OnClick=@(() => OpenLoadDocumentation()) Variant="Variant.Filled" Color="Color.Info" Class="ml-3"><MudText>Load Documentation</MudText></MudButton>
             }
         </MudCardActions>
 
@@ -881,6 +887,461 @@
             }
         </DialogActions>
     </MudDialog>
+
+    <MudDialog DisableSidePadding="true" @bind-IsVisible="visibleUploadDocumentation" Options="closeOnEscapeKey3">
+        <DialogContent>
+            <MudText Class="ml-2" Typo="Typo.h5">Upload Files</MudText>
+            <br/>
+            <MudButton Variant="Variant.Filled"
+                       Color="@GetButtonColor(1)"
+                       OnClick="@(() => OpenFileLoad(1))"
+                       Class="ml-3">
+                RAN Warranty
+            </MudButton>
+
+            <MudButton Variant="Variant.Filled"
+                       Color="@GetButtonColor(2)"
+                       OnClick="@(() => OpenFileLoad(2))">
+                Q3
+            </MudButton>
+
+            <MudButton Variant="Variant.Filled"
+                       Color="@GetButtonColor(3)"
+                       OnClick="@(() => OpenFileLoad(3))">
+                Q4
+            </MudButton>
+        </DialogContent>
+        <DialogActions>
+            <MudButton Color="Color.Error" Variant="Variant.Outlined" OnClick="(() => Close())">Close</MudButton>
+            <MudButton OnClick=@(() => confirmation()) Disabled="(pir.Q3 == null || pir.Q3.Count == 0) || (pir.RANWarranty == null || pir.RANWarranty.Count == 0)" Variant="Variant.Filled" Color="Color.Info" Class="ml-3"><MudText>Accept</MudText></MudButton>
+        </DialogActions>
+    </MudDialog>
+
+    <MudDialog @bind-IsVisible="visibleFileLoad" DisableSidePadding="true" Options="closeOnEscapeKey3">
+        <DialogContent>
+            <MudGrid>
+                <MudItem xs="12" Style="text-align: center"><b>Documentation</b></MudItem>
+                <MudItem xs="12" Style="max-height: 250px; overflow-y: scroll;">
+                    <tbody>
+                        <tr>
+                            <td class="d-flex" style="flex-direction: row; flex-wrap: wrap; justify-content: flex-start;">
+                                @switch (typeSupplierUpload)
+                                {
+                                    case 1:
+                                        @if (pir.RANWarranty.Count > 0)
+                                        {
+                                            @foreach (var file in pir.RANWarranty)
+                                            {
+                                                <MudItem xs="1" Style="text-align:center" Class="d-flex mt-2">
+                                                    @switch (file?.ContentType)
+                                                    {
+                                                        case "application/pdf":
+                                                            <MudImage Src="Images/pdf.png" Height="25" Width="25" />
+                                                            break;
+
+                                                        case "application/msword":
+                                                            // Para documentos Word con extensión .doc
+                                                            <MudImage Src="Images/doc.png" Height="25" Width="25" />
+
+                                                            break;
+
+                                                        case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+                                                            <MudImage Src="Images/docx.png" Height="25" Width="25" />
+
+                                                            // Para documentos Word con extensión .docx
+                                                            break;
+
+                                                        case "application/vnd.ms-powerpoint":
+                                                            <MudImage Src="Images/ppt.png" Height="25" Width="25" />
+                                                            // Para presentaciones PowerPoint con extensión .ppt
+                                                            break;
+
+                                                        case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+                                                            <MudImage Src="Images/pptx.png" Height="25" Width="25" />
+
+                                                            // Para presentaciones PowerPoint con extensión .pptx
+                                                            break;
+
+                                                        case "application/vnd.ms-excel":
+                                                            // Para hojas de cálculo Excel con extensión .xls
+                                                            <MudImage Src="Images/xls.png" Height="25" Width="25" />
+                                                            break;
+
+                                                        case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+                                                            // Para hojas de cálculo Excel con extensión .xlsx
+                                                            <MudImage Src="Images/xlsx.png" Height="25" Width="25" />
+
+                                                            break;
+
+                                                        case "image/jpeg":
+                                                            <MudImage Src="Images/jpg.png" Height="25" Width="25" />
+
+                                                            // Para imágenes JPEG con extensión .jpg o .jpeg
+                                                            break;
+
+                                                        case "image/png":
+                                                            // Para imágenes PNG con extensión .png
+                                                            <MudImage Src="Images/png.png" Height="25" Width="25" />
+
+                                                            break;
+
+                                                        case "image/gif":
+                                                            // Para imágenes GIF con extensión .gif
+                                                            <MudImage Src="Images/gif.png" Height="25" Width="25" />
+                                                            break;
+
+                                                        default:
+                                                            <MudImage src="Images/error.png" Height="25" Width="25" />
+                                                            break;
+                                                    }
+                                                </MudItem>
+                                                <MudItem xs="10">
+                                                    <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
+                                                        <MudButton @onclick="@(() => DownloadDocumentationFile(file.FileUploadId, file?.FileName) )">
+                                                            <MudItem>
+                                                                <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
+                                                            </MudItem>
+                                                        </MudButton>
+                                                    </MudTooltip>
+                                                </MudItem>
+                                                <MudItem xs="1" Class="mt-2" Style="text-align:end !important">
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" @onclick="(() => RemoveEvidence(file.FileUploadId, typeSupplierUpload))"></MudIconButton>
+                                                </MudItem>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span>No files uploaded yet</span>
+                                        }
+                                        break;
+                                    case 2:
+                                        @if (pir.Q3.Count > 0)
+                                        {
+                                            @foreach (var file in pir.Q3)
+                                            {
+                                                <MudItem xs="1" Style="text-align:center" Class="d-flex mt-2">
+                                                    @switch (file?.ContentType)
+                                                    {
+                                                        case "application/pdf":
+                                                            <MudImage Src="Images/pdf.png" Height="25" Width="25" />
+                                                            break;
+
+                                                        case "application/msword":
+                                                            // Para documentos Word con extensión .doc
+                                                            <MudImage Src="Images/doc.png" Height="25" Width="25" />
+
+                                                            break;
+
+                                                        case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+                                                            <MudImage Src="Images/docx.png" Height="25" Width="25" />
+
+                                                            // Para documentos Word con extensión .docx
+                                                            break;
+
+                                                        case "application/vnd.ms-powerpoint":
+                                                            <MudImage Src="Images/ppt.png" Height="25" Width="25" />
+                                                            // Para presentaciones PowerPoint con extensión .ppt
+                                                            break;
+
+                                                        case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+                                                            <MudImage Src="Images/pptx.png" Height="25" Width="25" />
+
+                                                            // Para presentaciones PowerPoint con extensión .pptx
+                                                            break;
+
+                                                        case "application/vnd.ms-excel":
+                                                            // Para hojas de cálculo Excel con extensión .xls
+                                                            <MudImage Src="Images/xls.png" Height="25" Width="25" />
+                                                            break;
+
+                                                        case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+                                                            // Para hojas de cálculo Excel con extensión .xlsx
+                                                            <MudImage Src="Images/xlsx.png" Height="25" Width="25" />
+
+                                                            break;
+
+                                                        case "image/jpeg":
+                                                            <MudImage Src="Images/jpg.png" Height="25" Width="25" />
+
+                                                            // Para imágenes JPEG con extensión .jpg o .jpeg
+                                                            break;
+
+                                                        case "image/png":
+                                                            // Para imágenes PNG con extensión .png
+                                                            <MudImage Src="Images/png.png" Height="25" Width="25" />
+
+                                                            break;
+
+                                                        case "image/gif":
+                                                            // Para imágenes GIF con extensión .gif
+                                                            <MudImage Src="Images/gif.png" Height="25" Width="25" />
+                                                            break;
+
+                                                        default:
+                                                            <MudImage src="Images/error.png" Height="25" Width="25" />
+                                                            break;
+                                                    }
+                                                </MudItem>
+                                                <MudItem xs="10">
+                                                    <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
+                                                        <MudButton @onclick="@(() => DownloadDocumentationFile(file.FileUploadId, file?.FileName) )">
+                                                            <MudItem>
+                                                                <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
+                                                            </MudItem>
+                                                        </MudButton>
+                                                    </MudTooltip>
+                                                </MudItem>
+                                                <MudItem xs="1" Class="mt-2" Style="text-align:end !important">
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" @onclick="(() => RemoveEvidence(file.FileUploadId, typeSupplierUpload))"></MudIconButton>
+                                                </MudItem>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span>No files uploaded yet</span>
+                                        }
+                                        break;
+                                    case 3:
+                                        @if (pir.Q4.Count > 0)
+                                        {
+                                            @foreach (var file in pir.Q4)
+                                            {
+                                                <MudItem xs="1" Style="text-align:center" Class="d-flex mt-2">
+                                                    @switch (file?.ContentType)
+                                                    {
+                                                        case "application/pdf":
+                                                            <MudImage Src="Images/pdf.png" Height="25" Width="25" />
+                                                            break;
+
+                                                        case "application/msword":
+                                                            // Para documentos Word con extensión .doc
+                                                            <MudImage Src="Images/doc.png" Height="25" Width="25" />
+
+                                                            break;
+
+                                                        case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+                                                            <MudImage Src="Images/docx.png" Height="25" Width="25" />
+
+                                                            // Para documentos Word con extensión .docx
+                                                            break;
+
+                                                        case "application/vnd.ms-powerpoint":
+                                                            <MudImage Src="Images/ppt.png" Height="25" Width="25" />
+                                                            // Para presentaciones PowerPoint con extensión .ppt
+                                                            break;
+
+                                                        case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+                                                            <MudImage Src="Images/pptx.png" Height="25" Width="25" />
+
+                                                            // Para presentaciones PowerPoint con extensión .pptx
+                                                            break;
+
+                                                        case "application/vnd.ms-excel":
+                                                            // Para hojas de cálculo Excel con extensión .xls
+                                                            <MudImage Src="Images/xls.png" Height="25" Width="25" />
+                                                            break;
+
+                                                        case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+                                                            // Para hojas de cálculo Excel con extensión .xlsx
+                                                            <MudImage Src="Images/xlsx.png" Height="25" Width="25" />
+
+                                                            break;
+
+                                                        case "image/jpeg":
+                                                            <MudImage Src="Images/jpg.png" Height="25" Width="25" />
+
+                                                            // Para imágenes JPEG con extensión .jpg o .jpeg
+                                                            break;
+
+                                                        case "image/png":
+                                                            // Para imágenes PNG con extensión .png
+                                                            <MudImage Src="Images/png.png" Height="25" Width="25" />
+
+                                                            break;
+
+                                                        case "image/gif":
+                                                            // Para imágenes GIF con extensión .gif
+                                                            <MudImage Src="Images/gif.png" Height="25" Width="25" />
+                                                            break;
+
+                                                        default:
+                                                            <MudImage src="Images/error.png" Height="25" Width="25" />
+                                                            break;
+                                                    }
+                                                </MudItem>
+                                                <MudItem xs="10">
+                                                    <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
+                                                        <MudButton @onclick="@(() => DownloadDocumentationFile(file.FileUploadId, file?.FileName) )">
+                                                            <MudItem>
+                                                                <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
+                                                            </MudItem>
+                                                        </MudButton>
+                                                    </MudTooltip>
+                                                </MudItem>
+                                                <MudItem xs="1" Class="mt-2" Style="text-align:end !important">
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" @onclick="(() => RemoveEvidence(file.FileUploadId, typeSupplierUpload))"></MudIconButton>
+                                                </MudItem>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span>No files uploaded yet</span>
+                                        }
+                                        break;
+                                }
+                            </td>
+                        </tr>
+                    </tbody>
+                </MudItem>
+                <MudItem xs="12" Style="max-height: 380px;">
+                    <MudStack Style="width: 100%">
+                        <MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="OnInputFileChanged" Hidden="false" Class="flex-1" InputClass="absolute mud-width-full mud-height-full overflow-hidden z-20" InputStyle="opacity:0"
+                        @ondragenter="@SetDragClass" @ondragleave="@ClearDragClass" @ondragend="@ClearDragClass">
+                            <ButtonTemplate Context="evidence">
+                                <MudPaper Height="300px" Outlined="true" Class="@DragClass">
+                                    <MudText Typo="Typo.h6">Drag and drop evidence files here or click</MudText>
+
+                                    <MudGrid Class="d-flex justify-center flex-row align-content-center align-center" Style="max-width: 100%; max-height: 90%; overflow-y: auto">
+                                        @foreach (var file in fileNames)
+                                        {
+                                            <MudItem xs="12" style="text-align:center" Class="d-flex flex-column align-content-center align-center z-30">
+                                                <MudGrid Class="flex-row">
+                                                    <MudItem xs="1">
+                                                        @switch (file.ftype)
+                                                        {
+                                                            case "application/pdf":
+                                                                <img src="Images/pdf.png" Height="25" Width="25" />
+                                                                break;
+
+                                                            case "application/msword":
+                                                                // Para documentos Word con extensión .doc
+                                                                <img src="Images/doc.png" Height="25" Width="25" />
+
+                                                                break;
+
+                                                            case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+                                                                <img src="Images/docx.png" Height="25" Width="25" />
+
+                                                                // Para documentos Word con extensión .docx
+                                                                break;
+
+                                                            case "application/vnd.ms-powerpoint":
+                                                                <img src="Images/ppt.png" Height="25" Width="25" />
+                                                                // Para presentaciones PowerPoint con extensión .ppt
+                                                                break;
+
+                                                            case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+                                                                <img src="Images/pptx.png" Height="25" Width="25" />
+
+                                                                // Para presentaciones PowerPoint con extensión .pptx
+                                                                break;
+
+                                                            case "application/vnd.ms-excel":
+                                                                // Para hojas de cálculo Excel con extensión .xls
+                                                                <img src="Images/xls.png" Height="25" Width="25" />
+                                                                break;
+
+                                                            case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+                                                                // Para hojas de cálculo Excel con extensión .xlsx
+                                                                <img src="Images/xlsx.png" Height="25" Width="25" />
+
+                                                                break;
+
+                                                            case "image/jpeg":
+                                                                <img src="Images/jpg.png" Height="25" Width="25" />
+
+                                                                // Para imágenes JPEG con extensión .jpg o .jpeg
+                                                                break;
+
+                                                            case "image/png":
+                                                                // Para imágenes PNG con extensión .png
+                                                                <img src="Images/png.png" Height="25" Width="25" />
+
+                                                                break;
+
+                                                            case "image/gif":
+                                                                // Para imágenes GIF con extensión .gif
+                                                                <img src="Images/gif.png" Height="25" Width="25" />
+                                                                break;
+
+                                                            default:
+                                                                <img src="Images/error.png" Height="25" Width="25" />
+                                                                break;
+                                                        }
+                                                    </MudItem>
+                                                    <MudItem xs="10">
+                                                        <MudButton Target="_blank"
+                                                                   Variant="Variant.Text"
+                                                                   Color="Color.Secondary"
+                                                                   Style="text-transform:none; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; max-width:100%; cursor: pointer;"
+                                                                   OnClick="() => DownloadFile(file)">
+                                                            <MudTooltip Color="Color.Secondary" Arrow="true" Text="Download">@file.name</MudTooltip>
+                                                        </MudButton>
+                                                    </MudItem>
+                                                    <MudItem xs="1" Style="text-align:center !important;">
+                                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" @onclick="(() => RemoveLoadFile(file))"></MudIconButton>
+                                                    </MudItem>
+                                                </MudGrid>
+                                            </MudItem>
+                                        }
+                                    </MudGrid>
+
+                                </MudPaper>
+                            </ButtonTemplate>
+                        </MudFileUpload>
+                        <MudToolBar DisableGutters="true" Class="gap-4">
+                            <MudButton Size="Size.Small" OnClick="Clear" Disabled="@(!fileNames.Any() )" Color="Color.Error" Variant="Variant.Filled"><MudText>Clear</MudText></MudButton>
+                        </MudToolBar>
+                    </MudStack>
+                </MudItem>
+            </MudGrid>
+        </DialogContent>
+        <DialogActions>
+            @switch (typeSupplierUpload)
+            {
+                case 1:
+                    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.CloudUpload" OnClick="(() => UploadSupplierDocumentation(1))" Disabled="@upload" Color="Color.Info" Variant="Variant.Filled">
+                        @if (LoadingFlag)
+                        {
+                            <MudText>Loading</MudText>
+                            <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                        }
+                        else
+                        {
+                            <MudText>Upload</MudText>
+                        }
+                    </MudButton>
+                    break;
+                case 2:
+                    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.CloudUpload" OnClick="(() => UploadSupplierDocumentation(2))" Disabled="@upload" Color="Color.Info" Variant="Variant.Filled">
+                        @if (LoadingFlag)
+                        {
+                            <MudText>Loading</MudText>
+                            <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                        }
+                        else
+                        {
+                            <MudText>Upload</MudText>
+                        }
+                    </MudButton>
+                    break;
+                case 3:
+                    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.CloudUpload" OnClick="(() => UploadSupplierDocumentation(3))" Disabled="@upload" Color="Color.Info" Variant="Variant.Filled">
+                        @if (LoadingFlag)
+                        {
+                            <MudText>Loading</MudText>
+                            <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                        }
+                        else
+                        {
+                            <MudText>Upload</MudText>
+                        }
+                    </MudButton>
+                    break;
+            }
+            <MudButton Size="Size.Small" OnClick="CloseFileLoad" Color="Color.Error" Variant="Variant.Outlined"><MudText>Close</MudText></MudButton>
+        </DialogActions>
+    </MudDialog>
 }
 else
 {
@@ -900,6 +1361,8 @@ else
     public bool dataLoaded = false;
     public bool scrap = false;
     public bool visibleForNoti = false;
+    public bool visibleUploadDocumentation = false;
+    public bool visibleFileLoad = false;
 
     public bool requiredRejectReason = false;
 
@@ -911,6 +1374,8 @@ else
 
     private bool RequiredShippingInformation = false;
     private bool RequiredSupplierName = false;
+
+    private bool LoadingFlag = false;
 
     private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
 
@@ -1010,7 +1475,16 @@ else
     {
         visibleForNoti = false;
         visibleForConfirmation = false;
+        visibleUploadDocumentation = false;
     }
+
+    public void CloseFileLoad()
+    {
+        visibleFileLoad = false;
+        Clear();
+    }
+
+    public void OpenLoadDocumentation() => visibleUploadDocumentation = true;
 
     private bool visibleForConfirmation = false;
 
@@ -1021,6 +1495,7 @@ else
 
     private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
     private DialogOptions closeOnEscapeKey2 = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true };
+    private DialogOptions closeOnEscapeKey3 = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true, DisableBackdropClick = true };
 
     public async Task Save()
     {
@@ -1456,6 +1931,7 @@ else
 
     private int maxAllowedFiles = 5;
     private long maxFileSize = long.MaxValue;
+    private bool upload = true;
 
     private void OnInputFilesChanged(InputFileChangeEventArgs e)
     {
@@ -1480,6 +1956,223 @@ else
         fileNames.Remove(file);
         fileNames2.RemoveAt(index);
         NewFilesStreams.RemoveAt(index);
+    }
+
+    private Color GetButtonColor(int typo)
+    {
+        switch (typo)
+        {
+            case 1:
+                if (pir.RANWarranty == null || pir.RANWarranty.Count == 0)
+                    return Color.Error;
+                break;
+
+            case 2:
+                if (pir.Q3 == null || pir.Q3.Count == 0)
+                    return Color.Error;
+                break;
+
+            case 3:
+                if (pir.Q4 == null || pir.Q4.Count == 0)
+                    return Color.Error;
+                break;
+        }
+        return Color.Success;
+    }
+
+    private int typeSupplierUpload = 0;
+
+    private void OpenFileLoad(int type)
+    {
+        typeSupplierUpload = type;
+        visibleFileLoad = true;
+    }
+
+    private async Task UploadSupplierDocumentation(int type)
+    {
+        upload = LoadingFlag = true;
+        Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+        Console.WriteLine($" en carga {fileNames2.Count}");
+
+
+        foreach (var file in fileNames2)
+        {
+            using var content = new MultipartFormDataContent();
+            var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+
+            content.Add(
+                     content: fileContent,
+                     name: "\"file\"",
+                     fileName: file.Name);
+
+            FileUpload? result = null;
+
+            switch (type)
+            {
+                case 1: 
+                    result = await FilesServices.UploadSupplierDocumentation(content, pir.PIRID, 1); break;
+                case 2: 
+                    result = await FilesServices.UploadSupplierDocumentation(content, pir.PIRID, 2); break;
+                case 3: 
+                    result = await FilesServices.UploadSupplierDocumentation(content, pir.PIRID ,3); break;
+
+            }
+
+            if (result is not null)
+            {
+                Snackbar.Configuration.MaxDisplayedSnackbars = 10;
+                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+                Snackbar.Add($"{file.Name} Documentation file attached to PIR {pir.ControlNumber}", Severity.Success);
+            }
+            else
+            {
+                Snackbar.Clear();
+                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+                Snackbar.Add($"Failed to upload Documentation to PIR", Severity.Error);
+                break;
+            }
+        }
+
+        fileNames.Clear();
+        fileNames2.Clear();
+        int? temporalScrap = pir.ScrapAt;
+        pir = await PirService.GetPIRById(pir.PIRID);
+        pir.ScrapAt = temporalScrap;
+        LoadingFlag = false;
+        StateHasChanged();
+    }
+
+    private async Task Clear()
+    {
+        upload = true;
+        fileNames.Clear();
+        fileNames2.Clear();
+
+        ClearDragClass();
+        await Task.Delay(100);
+    }
+
+    private static string DefaultDragClass = "relative rounded-lg border-2 border-dashed pa-4 mt-4 mud-width-full mud-height-full";
+    private string DragClass = DefaultDragClass;
+
+    private void SetDragClass()
+    {
+        DragClass = $"{DefaultDragClass} mud-border-primary";
+    }
+
+    private void ClearDragClass()
+    {
+        DragClass = DefaultDragClass;
+    }
+
+    private async Task DownloadSupplierFile(int fileId, string filename)
+    {
+        if (pir.Ticket != null && (pir.Ticket.File4M.FileUploadId == fileId || pir.Ticket.Attachments.FirstOrDefault(p => p.FileUploadId == fileId) != null))
+        {
+            await FilesServices.DownloadFileEvidence(fileId, filename, 3, pir.Ticket.ControlNumber);
+        }
+        else
+        {
+            await FilesServices.DownloadFileEvidence(fileId, filename);
+        }
+    }
+
+    private async Task DownloadFile(FileToDisplay fileToDisplay)
+    {
+        if (fileToDisplay?.File == null)
+        {
+            Console.WriteLine("File is null");
+            return;
+        }
+
+        try
+        {
+            using var stream = fileToDisplay.File.OpenReadStream();
+            var buffer = new byte[fileToDisplay.File.Size];
+            await stream.ReadAsync(buffer);
+
+            var base64 = Convert.ToBase64String(buffer);
+            var mimeType = fileToDisplay.ftype;
+            var fileName = fileToDisplay.name;
+
+            await JS.InvokeVoidAsync("downloadFile", base64, mimeType, fileName);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error downloading file: {ex.Message}");
+        }
+    }
+
+    private void RemoveLoadFile(FileToDisplay file)
+    {
+        fileNames.Remove(file);
+        fileNames2.RemoveAll(f => f.Name == file.name);
+
+        if (fileNames.Count == 0)
+            upload = true;
+
+        StateHasChanged();
+    }
+
+    private async void OnInputFileChanged(InputFileChangeEventArgs e)
+    {
+        ClearDragClass();
+        fileNames.Clear();
+        fileNames2.Clear();
+        var files = e.GetMultipleFiles();
+        foreach (var file in files)
+        {
+            try
+            {
+                var buffer = new byte[file.Size];
+                await file.OpenReadStream().ReadAsync(buffer);
+
+                var fileToDisplay = new FileToDisplay
+                    {
+                        name = file.Name,
+                        ftype = file.ContentType,
+                        message = file.Name,
+                        File = file,
+                        FileContent = buffer
+                    };
+
+                fileNames.Add(fileToDisplay);
+                fileNames2.Add(file);
+                upload = false;
+
+                StateHasChanged();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error reading file: {ex.Message}");
+            }
+        }
+
+        upload = false;
+
+    }
+
+    private async void RemoveEvidence(int fileUploadId, int type)
+    {
+        var response = await PirService.RemoveSupplierDocumentation(pir.PIRID, fileUploadId, type);
+        Console.WriteLine(fileUploadId);
+        if (response)
+        {
+            Snackbar.Clear();
+            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+            Snackbar.Add($"File removed", Severity.Info);
+            int? temporalScrap = pir.ScrapAt;
+            pir = await PirService.GetPIRById(pir.PIRID);
+            pir.ScrapAt = temporalScrap;
+            StateHasChanged();
+        }
+        else
+        {
+            Snackbar.Clear();
+            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+            Snackbar.Add($"Failed to remove the file", Severity.Error);
+        }
     }
 
     public class ShippingInfo

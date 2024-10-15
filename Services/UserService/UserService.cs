@@ -1,5 +1,6 @@
 ﻿using DigitalPIR.Client.DataModels;
 using Microsoft.JSInterop;
+using MudBlazor;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text;
@@ -12,12 +13,14 @@ namespace DigitalPIR.Client.Services.UserService
         private readonly HttpClient _http;
         private readonly JsonSerializerOptions _options;
         private readonly IJSRuntime _js;
+        private readonly ISnackbar _snackbar;
 
-        public UserService(HttpClient http, IJSRuntime  jSRuntime)
+        public UserService(HttpClient http, IJSRuntime  jSRuntime, ISnackbar snackbar)
         {
             _http = http;
             _options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             _js = jSRuntime;
+            _snackbar = snackbar;
         }
 
         public async Task<List<Users>?> GetUsers()
@@ -48,6 +51,16 @@ namespace DigitalPIR.Client.Services.UserService
         public async Task<Users> CreateUser(DTOs.UserDto user)
         {
             var response = await _http.PostAsJsonAsync("User", user);
+
+            if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
+            {
+                var error = await response.Content.ReadFromJsonAsync<Dictionary<string, string>>();
+                _snackbar.Add(error["message"], Severity.Error);
+                throw new InvalidOperationException(error["message"]);
+            }
+
+            response.EnsureSuccessStatusCode(); // Asegura que no hayan otros errores
+
             var userRet = await response.Content.ReadFromJsonAsync<Users>();
             return userRet;
         }
