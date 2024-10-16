@@ -145,6 +145,47 @@ namespace DigitalPIR.Client.Services.FileService
             return null;
         }
 
+        public async Task<FileUpload> UploadSupplierDocumentation(MultipartFormDataContent? contentfiles, int pirId, int type)
+        {
+            DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
+            try
+            {
+                var response = await _http.PostAsync($"Files/UploadSupplierDocumentation?pirId={pirId}&type={type}", contentfiles);
+
+                if (response.IsSuccessStatusCode)
+                {
+
+                    var result = await response.Content.ReadFromJsonAsync<FileUpload>();
+                    return result;
+
+                }
+                else
+                {
+                    _snackbar.Add("An error ocurred in the File Upload", Severity.Error);
+
+                    DialogParameters parameters;
+
+                    parameters = new DialogParameters();
+                    parameters.Add("ContentText", $"Error Upload Data error: {response.Content.ReadAsStringAsync().Result}");
+                    parameters.Add("ButtonText", "Ok");
+
+                    var dialogFile = await _dialog.ShowAsync<InformationDialog>("Files upload fail", parameters, options);
+                    var resultFile = await dialogFile.Result;
+                }
+            }
+            catch (HttpRequestException ex)
+            {
+                Console.WriteLine($"Error while making the request: {ex.Message}");
+            }
+            catch (TaskCanceledException ex)
+            {
+                Console.WriteLine($"The request has been canceled: {ex.Message}");
+            }
+
+            return null;
+        }
+
         public async Task<FileUpload> UploadRejectDocumentation(MultipartFormDataContent? contentfiles, int pirId)
         {
             DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };

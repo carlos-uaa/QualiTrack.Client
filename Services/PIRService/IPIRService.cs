@@ -29,6 +29,7 @@ namespace DigitalPIR.Client.Services.PIRService
         Task<bool> ChangeStaff(int pirID, int staffID, int authorID);
         Task<bool> RemoveEvidence(int pirId, int fileUploadId);
         Task<bool> RemoveDocumentation(int pirId, int fileUploadId);
+        Task<bool> RemoveSupplierDocumentation(int pirId, int fileUploadId, int type);
 
         Task<bool> CreateActionHistory(PIR_ActionHistory request);
         Task<List<PIR_ActionHistory>> GetHistory(int id);

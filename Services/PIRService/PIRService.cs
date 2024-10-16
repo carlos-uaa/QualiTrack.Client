@@ -254,6 +254,18 @@ namespace DigitalPIR.Client.Services.PIRService
             return false;
         }
 
+        public async Task<bool> RemoveSupplierDocumentation(int pirId, int fileUploadId, int type)
+        {
+            var response = await _http.PostAsJsonAsync($"PIRs/{pirId}/supplierdocumentation/remove?type={type}", fileUploadId);
+
+            if (response.StatusCode == System.Net.HttpStatusCode.OK)
+            {
+                return true;
+            }
+
+            return false;
+        }
+
         public async Task<bool> UpdateLimitDay(int id, int addDays)
         {
             var content = new StringContent($"{{\"PIRID\":{id},\"addDays\":{addDays}}}", Encoding.UTF8, "application/json");

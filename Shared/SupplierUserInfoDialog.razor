@@ -1,0 +1,67 @@
+﻿@using DigitalPIR.Server.Models;
+@inject ISnackbar Snackbar
+<MudDialog>
+    <DialogContent>
+        <MudGrid>
+            <MudItem xs="3" Class="mt-5" Style="text-align: start">
+                <b style="color: #045c72;">Name</b>
+            </MudItem>
+            <MudItem xs="9">
+                <MudTextField @bind-Value="supplierUser.Name" />
+            </MudItem>
+
+            <MudItem xs="3" Class="mt-5" Style="text-align: start">
+                <b style="color: #045c72;">Email</b>
+            </MudItem>
+            <MudItem xs="9">
+                <MudTextField @bind-Value="supplierUser.Email"/>
+            </MudItem>
+
+            <MudItem xs="3" Class="mt-5" Style="text-align: start">
+                <b style="color: #045c72;">Phone Number</b>
+            </MudItem>
+            <MudItem xs="9">
+                <MudTextField @bind-Value="supplierUser.PhoneNumber"/>
+            </MudItem>
+        </MudGrid>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Color="Color.Error" Variant="Variant.Outlined" OnClick="Close"><MudText>Cancel</MudText></MudButton>
+        <MudButton Color="@Color" Variant="Variant.Filled" OnClick="Submit"><MudText>@ButtonText</MudText></MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+
+    [Parameter] public string ButtonText { get; set; }
+    [Parameter] public Color Color { get; set; } = Color.Info;
+    [Parameter] public SupplierUserInfo supplierUser { get; set; }
+
+    async void Submit()
+    {
+        if (string.IsNullOrWhiteSpace(supplierUser.Name))
+        {
+            Snackbar.Add("Name is required", Severity.Warning);
+            return;
+        }
+
+        var emailPattern = @"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$";
+        if (!System.Text.RegularExpressions.Regex.IsMatch(supplierUser.Email ?? "", emailPattern))
+        {
+            Snackbar.Add("Invalid email format", Severity.Warning);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(supplierUser.PhoneNumber) || supplierUser.PhoneNumber.Length != 10 || !supplierUser.PhoneNumber.All(char.IsDigit))
+        {
+            Snackbar.Add("Phone number must be 10 digits", Severity.Warning);
+            return;
+        }
+
+        Snackbar.Add("Info added to supplier", Severity.Success);
+        MudDialog.Close(DialogResult.Ok(supplierUser));
+    }
+
+    void Close() => MudDialog.Close();
+}

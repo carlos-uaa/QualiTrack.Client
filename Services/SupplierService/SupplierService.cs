@@ -39,6 +39,33 @@ namespace DigitalPIR.Client.Services.SupplierService
                     supplierNumber = supplier.SupplierNumber,
                     countryCode = supplier.CountryCode,
                     supplierName = supplier.SupplierName,
+                    WindowPerson = new {
+                        SupplierUserID = 0,
+                        Name = supplier.WindowPerson.Name,
+                        Email = supplier.WindowPerson.Email,
+                        PhoneNumber = supplier.WindowPerson.PhoneNumber
+                    },
+                    CostumeService = new
+                    {
+                        SupplierUserID = 0,
+                        Name = supplier.CostumeService.Name,
+                        Email = supplier.CostumeService.Email,
+                        PhoneNumber = supplier.CostumeService.PhoneNumber
+                    },
+                    Manager = new
+                    {
+                        SupplierUserID = 0,
+                        Name = supplier.Manager.Name,
+                        Email = supplier.Manager.Email,
+                        PhoneNumber = supplier.Manager.PhoneNumber
+                    },
+                    Director = new
+                    {
+                        SupplierUserID = 0,
+                        Name = supplier.Director.Name,
+                        Email = supplier.Director.Email,
+                        PhoneNumber = supplier.Director.PhoneNumber
+                    },
                     contacts = new {
                         contacts = ids,
                         description = supplier.Contacts.Description
@@ -94,6 +121,34 @@ namespace DigitalPIR.Client.Services.SupplierService
                 supplierNumber = supplier.SupplierNumber,
                 countryCode = supplier.CountryCode,
                 supplierName = supplier.SupplierName,
+                WindowPerson = new
+                {
+                    SupplierUserID = 0,
+                    Name = supplier.WindowPerson.Name,
+                    Email = supplier.WindowPerson.Email,
+                    PhoneNumber = supplier.WindowPerson.PhoneNumber
+                },
+                CostumeService = new
+                {
+                    SupplierUserID = 0,
+                    Name = supplier.CostumeService.Name,
+                    Email = supplier.CostumeService.Email,
+                    PhoneNumber = supplier.CostumeService.PhoneNumber
+                },
+                Manager = new
+                {
+                    SupplierUserID = 0,
+                    Name = supplier.Manager.Name,
+                    Email = supplier.Manager.Email,
+                    PhoneNumber = supplier.Manager.PhoneNumber
+                },
+                Director = new
+                {
+                    SupplierUserID = 0,
+                    Name = supplier.Director.Name,
+                    Email = supplier.Director.Email,
+                    PhoneNumber = supplier.Director.PhoneNumber
+                },
                 contacts = new
                 {
                     contacts = ids,
