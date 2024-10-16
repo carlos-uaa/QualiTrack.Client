@@ -72,8 +72,13 @@
 
     public async void Submit()
     {
+        DisabledButton = true;
         if (await ValidateUser())
+        {
+            DisabledButton = false;
             return;
+        }
+
 
         var parameters = new DialogParameters();
         parameters.Add("ContentText", "You want to save the changes in the Part?");
@@ -83,12 +88,15 @@
         var dialog = await DialogService.ShowAsync<Confirmation>("Save changes in Part", parameters, options);
         var result = await dialog.Result;
 
+        DisabledButton = false;
+
         if (!result.Canceled)
         {
             await ConfirmSubmit();
             MudDialog.Close();
         }
 
+        DisabledButton = false;
         StateHasChanged();
     }
 
@@ -119,11 +127,12 @@
         {
             userRequired = true;
             Snackbar.Add("You need to select a User", Severity.Warning);
+            return true;
         }
 
         userRequired = false;
 
-        return !userRequired;
+        return userRequired;
     }
 
     void Cancel() => MudDialog.Cancel();
