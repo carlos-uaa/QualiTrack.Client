@@ -29,6 +29,19 @@
                                 }
                             </MudSelectItem>
                         }
+                        else if(user.UserID == userid)
+                        {
+                            <MudSelectItem Disabled="@(!user.IsActive)" Value="@user.UserID">
+                                @if (user.IsActive)
+                                {
+                                    @($"{user.DisplayName} / {user.UserType.Description}")
+                                }
+                                else
+                                {
+                                    @($"{user.DisplayName}⚠️ / {user.UserType.Description}")
+                                }
+                            </MudSelectItem>
+                        }
                     }
                 }
             </MudSelect>
@@ -87,6 +100,9 @@ else
         Pir = await PIRService.GetPIRById(pirId);
         CurrentStaff = await UsersService.GetUserByBddID(Pir.Staff.UserID);
         Staffs = await UsersService.GetUsers();
+
+        if (CurrentStaff.UserType == null)
+            CurrentStaff.UserType = new UserType();
 
         if (!CurrentStaff.IsActive)
             Staffs.Add(CurrentStaff);

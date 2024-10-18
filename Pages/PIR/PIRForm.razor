@@ -1358,7 +1358,7 @@ else
 
             //pir.Model = partTofill.Model;
 
-            pir.ControlNumber = pir.ControlNumber + "P" + partTofill.Model.Code.FirstOrDefault() + pir.Date.Value.ToString("yyMM");
+            pir.ControlNumber = pir.ControlNumber + "P";
 
             pir.Supplier = suppliers.Where(s => s.SupplierID == partTofill.SupplierInfo.SupplierID).FirstOrDefault(); ;
             contacts = suppliers.Where(s => s.SupplierID == partTofill.SupplierInfo.SupplierID).FirstOrDefault();
@@ -1402,6 +1402,15 @@ else
 
     public void setModel(){
         pir.Model = models.Where(m => m.ModelID == modelid.Value).FirstOrDefault();
+        if (pir.Model.Code.Contains("P71A") && pir.Model.Code.Contains("N71A"))
+        {
+            pir.ControlNumber = "P" + "I" + pir.Date.Value.ToString("yyMM");
+        }
+        else
+        {
+            pir.ControlNumber = "P" + pir.Model.Code.FirstOrDefault() + pir.Date.Value.ToString("yyMM");
+        }
+        
         modelRequired = true;
     }
     //public void setPrevPir() => pir.PreviousPIR = pirs.Where(m => m.PIRID == pirid).FirstOrDefault().ControlNumber;
