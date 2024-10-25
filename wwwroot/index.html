@@ -53,6 +53,26 @@
             document.body.removeChild(link);
         }
     </script>
+    <script>
+        window.downloadFilePDF = function (fileName, base64Data) {
+            // Convertir la cadena Base64 a un Blob
+            var byteCharacters = atob(base64Data);
+            var byteNumbers = new Array(byteCharacters.length);
+            for (var i = 0; i < byteCharacters.length; i++) {
+                byteNumbers[i] = byteCharacters.charCodeAt(i);
+            }
+            var byteArray = new Uint8Array(byteNumbers);
+            var blob = new Blob([byteArray], { type: 'application/pdf' });
+
+            // Crear un enlace de descarga
+            var link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob);
+            link.download = fileName;  // Usar el nombre proporcionado desde C#
+            link.click();
+        };
+    </script>
+    <script src="_content/BlazorBarcodeScanner.ZXing.JS/zxingjs.index.min.js"></script>
+    <script src="_content/BlazorBarcodeScanner.ZXing.JS/BlazorBarcodeScanner.js"></script>
 </body>
 
 </html>
