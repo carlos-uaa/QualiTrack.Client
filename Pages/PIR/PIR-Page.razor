@@ -12,6 +12,8 @@
 @inject NavigationManager NavManager
 @inject IPartStatusService PartStatus
 @inject ILoadingDialogService LoadingDialogService
+@using BlazorBarcodeScanner.ZXing.JS
+@using Newtonsoft.Json;
 
 
 <PageTitle>Digital PIR | PIR</PageTitle>
@@ -68,6 +70,7 @@
                         {
                             <MudTextField Style="transition-delay: 2s" @bind-Value="searchString1" OnKeyUp="@Enter" Label="Search" Adornment="Adornment.Start" IconSize="Size.Medium"></MudTextField>
                         }
+                        <MudIconButton Class="mt-3" Icon="@Icons.Material.Filled.QrCodeScanner" OnClick="OpenScanner"></MudIconButton>
                         <MudSpacer />
                         <MudItem Style="justify-content: end" Class="ml-auto">
                             @if(permition.Delete){
@@ -240,6 +243,9 @@
                                     {
                                         <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.KeyboardReturn" Size="Size.Small" IconColor="Color.Warning" @onclick="()=>RecallPIR(context)" @ontouchstart="()=>RecallPIR(context)">Recall</MudMenuItem>
                                     }
+                                }
+                                @if (LoggedUser.UserType.Position == 0 && (context.FollowUpStatus != 0 && context.FollowUpStatus != 1 && context.FollowUpStatus != 7 && context.FollowUpStatus != 8)){
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.SimCardDownload" Size="Size.Small" IconColor="Color.Success" @onclick="()=>DownloadPDF(context.PIRID)" @ontouchstart="()=>DownloadPDF(context.PIRID)">Download PIR</MudMenuItem>
                                 }
                                 @if (LoggedUser.UserType.Position == 0 || Extras.CanChangeStaff){
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Info" @onclick="()=>ToggleChangeStaff(context.PIRID)" @ontouchstart="()=>ToggleChangeStaff(context.PIRID)">Change Staff</MudMenuItem>
@@ -646,6 +652,27 @@
             </MudButton>
         </DialogActions>
     </MudDialog>
+
+    <MudDialog DisableSidePadding="true" @bind-IsVisible="visibleScanner" Options="dialogOptionsScanner">
+        <TitleContent>
+            <MudText Typo="Typo.h6"><b>QR Scanner</b></MudText>
+        </TitleContent>
+        <DialogContent>
+            <div style="margin: 0px 2rem">
+                <MudCard Outlined=true Style="padding: 2rem; border-radius: 15px; width: 550px; height 550px; display: flex; justify-content: center; align-items: center">
+                    <BlazorBarcodeScanner.ZXing.JS.BarcodeReader Title="Scan Barcode from Camera"
+                                                                 StartCameraAutomatically="true"
+                                                                 ShowVideoDeviceList="true"
+                                                                 VideoWidth="500"
+                                                                 VideoHeight="500"
+                                                                 OnBarcodeReceived="HandleBarcodeScanned" />
+                </MudCard>
+            </div>
+        </DialogContent>
+        <DialogActions>
+            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="CloseScanner">Close</MudButton>
+        </DialogActions>
+    </MudDialog>
 }
 else
 {
@@ -678,6 +705,8 @@ else
     private bool filter = false;
     private int table = 0;
     private int escalationDays = 0;
+
+    private bool visibleScanner = false;
 
     private bool DisabledButton;
 
@@ -1202,26 +1231,26 @@ else
     private async Task ConfirmRecall(Models.PIR pir)
     {
         if (await PirService.UpdateFollowStatus(pir.PIRID, 7, LoggedUser.UserID, pir.FollowUpStatus))
+        {
+
+            Snackbar.Add("PIR Recalled", Severity.Success);
+            pir.FollowUpStatus = 7;
+            StateHasChanged();
+
+            //if (!await PirService.CreateActionHistory(action))
+            //    Snackbar.Add("Error updating the history, please contact an administrator", Severity.Success);
+
+            using var content = new MultipartFormDataContent();
+            content.Add(content: new StringContent(pir.PIRID.ToString()), name: "Pir");
+            content.Add(content: new StringContent(pir.ControlNumber), name: "CtrlNmbr");
+            content.Add(content: new StringContent(pir.Staff.UserID.ToString()), name: "Responsible");
+            content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "Date");
+            content.Add(content: new StringContent(0.ToString()), name: "StatusStep");
+
+            if (await PartStatus.Create(content))
             {
-
-                Snackbar.Add("PIR Recalled", Severity.Success);
-                pir.FollowUpStatus = 7;
-                StateHasChanged();
-
-                //if (!await PirService.CreateActionHistory(action))
-                //    Snackbar.Add("Error updating the history, please contact an administrator", Severity.Success);
-
-                using var content = new MultipartFormDataContent();
-                content.Add(content: new StringContent(pir.PIRID.ToString()), name: "Pir");
-                content.Add(content: new StringContent(pir.ControlNumber), name: "CtrlNmbr");
-                content.Add(content: new StringContent(pir.Staff.UserID.ToString()), name: "Responsible");
-                content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "Date");
-                content.Add(content: new StringContent(0.ToString()), name: "StatusStep");
-
-                if (await PartStatus.Create(content))
-                {
-                    MainTable.ReloadServerData();
-                }
+                MainTable.ReloadServerData();
+            }
 
         }
         else
@@ -1499,6 +1528,7 @@ else
     }
 
     private DialogOptions dialogOptions = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions dialogOptionsScanner = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = false };
     private bool visibleForRelate = false;
     private bool DisableRelateButton = false;
     private bool ticketRequired = false;
@@ -1509,7 +1539,7 @@ else
     {
         Models.VehicleModel model = await ModelsService.GetModeleById(pirToRelate.Model.ModelID);
         var tickets = await TicketService.GetTicketsToRelate(model.Code, search);
-       
+
         return tickets;
     }
 
@@ -1519,7 +1549,6 @@ else
         pirToRelate = new Models.PIR();
         ticketRequired = false;
         tkt = new DTOs.NgTktDto();
-
     }
 
     private void RelateToTicket(Models.PIR pir)
@@ -1552,5 +1581,57 @@ else
             DisableRelateButton = false;
             MainTable.ReloadServerData();
         }
+    }
+
+    private async Task DownloadPDF(int PirID)
+    {
+        bool result = false;
+        Models.PIR pir = await PirService.GetPIRById(PirID);
+        if(pir != null)
+        {
+            if (pir.Company != null && pir.Company.CompanyName.ToLower().Contains("mercedes"))
+                result  = await PirService.GetPIRPDF(PirID,1);
+            else
+                result  = await PirService.GetPIRPDF(PirID,2);
+
+            if(result)
+                Snackbar.Add("PIR Downloaded", Severity.Info);
+            else
+                Snackbar.Add("Error in PIR Download, if the problem persist, please contact an admin", Severity.Error);
+        }
+    }
+
+    private void OpenScanner()
+    {
+        visibleScanner = true;
+    }
+
+    private void CloseScanner()
+    {
+        visibleScanner = false;
+    }
+
+    private void HandleBarcodeScanned(BarcodeReceivedEventArgs args)
+    {
+        var pirData = JsonConvert.DeserializeObject<PIRData>(args.BarcodeText);
+
+        NavManager.NavigateTo($"pir-info/{pirData.PIRID}");
+    }
+
+    public class PIRData
+    {
+        [JsonProperty("PIR ID")]
+        public string PIRID { get; set; }
+        public string Date { get; set; }
+        public string PIR_Created_By { get; set; }
+        public string Staff { get; set; }
+        public string PIR_Number { get; set; }
+        public string Supplier_Name { get; set; }
+        public string Part_Number { get; set; }
+        public string Part_Name { get; set; }
+        public string Model { get; set; }
+        public string Defect { get; set; }
+        public string Initial_Reject_Count { get; set; }
+        public string Location { get; set; }
     }
 }

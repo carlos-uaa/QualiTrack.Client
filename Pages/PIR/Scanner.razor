@@ -1,0 +1,39 @@
+﻿@page "/scanner"
+@using BlazorBarcodeScanner.ZXing.JS
+
+<h3>QR Scanner</h3>
+
+<MudButton OnClick="StartScanning">Activar Cámara</MudButton>
+<MudButton OnClick="StopScanning" Disabled="@(!isScanning)">Desactivar Cámara</MudButton>
+
+@if (isScanning)
+{
+    <BlazorBarcodeScanner.ZXing.JS.BarcodeReader Title="Scan Barcode from Camera"
+                                                 StartCameraAutomatically="true"
+                                                 ShowStart="true"
+                                                 ShowReset="true"
+                                                 ShowToggleTorch="true"
+                                                 ShowVideoDeviceList="true"
+                                                 VideoWidth="300"
+                                                 VideoHeight="200"
+                                                 OnBarcodeReceived="HandleBarcodeScanned" />
+}
+
+@code {
+    private bool isScanning = false;
+
+    private void StartScanning()
+    {
+        isScanning = true;
+    }
+
+    private void StopScanning()
+    {
+        isScanning = false;
+    }
+
+    private void HandleBarcodeScanned(BarcodeReceivedEventArgs args)
+    {
+        Console.WriteLine($"Código escaneado: {args.BarcodeText}");
+    }
+}

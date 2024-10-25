@@ -11,6 +11,7 @@ namespace DigitalPIR.Client.Services.PIRService
         Task<PirPaginationDto> GetInactivePIRs(int page, int size, int StsFilter, int? sortOrder, string? sortLabel, string? filter = null, DateTime? start = null, DateTime? end = null);
         Task<string> GetQR(int id);
         Task<PIR> GetPIRById(int pirId);
+        Task<bool> GetPIRPDF(int pirId, int flag);
         Task<PIR> GetPIRByControlNumber(string cNumber);
         Task<bool> MakeRelation(int tID, int pID);
         Task<int> CreatePIR(MultipartFormDataContent request);
