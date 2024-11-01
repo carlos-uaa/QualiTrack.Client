@@ -168,7 +168,7 @@
                                                 <MudTh Style="background-color: #045c72; color: #ffffff !important"><b></b></MudTh>
                                                 <MudTh Style="background-color: #045c72; color: #ffffff !important"><b>Inspected</b></MudTh>
                                                 <MudTh Style="background-color: #045c72; color: #ffffff !important"><b>Repair</b></MudTh>
-                                                <MudTh Style="background-color: #045c72; color: #ffffff !important"><b>Scrap</b></MudTh>
+                                                <MudTh Style="background-color: #045c72; color: #ffffff !important"><b>Rejected</b></MudTh>
                                                 <MudTh Style="background-color: #045c72; color: #ffffff !important"><b>Accepted</b></MudTh>
                                             </tr>
                                         </thead>
@@ -256,7 +256,7 @@
                             }
                             <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.Tally.Inspected)"><b style="color: white">Inspected</b></MudTableSortLabel></MudTh>
                             <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.Tally.Reworked_Scraped)"><b style="color: white">Repair</b></MudTableSortLabel></MudTh>
-                            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.Tally.Rejected)"><b style="color: white">Scrap</b></MudTableSortLabel></MudTh>
+                            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.Tally.Rejected)"><b style="color: white">Rejected</b></MudTableSortLabel></MudTh>
                             <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.Tally.Accepted)"><b style="color: white">Accepted</b></MudTableSortLabel></MudTh>
                         </HeaderContent>
                         <RowTemplate>
