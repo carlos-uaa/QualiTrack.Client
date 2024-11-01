@@ -236,16 +236,22 @@
                                 <MudItem xs="4">
                                     <MudGrid>
                                         <MudItem xs="10">
-                                            <MudAutocomplete T="int" Label="Defect"
+                                            <MudAutocomplete T="string"
+                                                             Label="Defect"
                                                              Error="!defectRequired"
                                                              HelperText="This field is required"
                                                              HelperTextOnFocus="true"
                                                              Placeholder="Select a Defect"
                                                              SearchFunc="@SearchDefects"
                                                              Variant="Variant.Text"
-                                                             ValueChanged="@(defectId => OnDefectSelected(defectId))"
-                                                             ToStringFunc="@(defect => defects?.FirstOrDefault(d => d.DefectID == defect) != null 
-                                                                ? $"{defects.FirstOrDefault(d => d.DefectID == defect).Code} / {defects.FirstOrDefault(d => d.DefectID == defect).Description}" 
+                                                             Text="@defectCode"
+                                                             ResetValueOnEmptyText=false
+                                                             AutoFocus=false
+                                                             Immediate=false
+                                                             MinCharacters=1
+                                                             ValueChanged="@(defectCode => OnDefectSelected(defectCode))"
+                                                             ToStringFunc="@(defect => defects?.FirstOrDefault(d => d.Code == defect) != null 
+                                                                ? $"{defects.FirstOrDefault(d => d.Code == defect).Code} / {defects.FirstOrDefault(d => d.Code == defect).Description}"
                                                                 : string.Empty)">
                                             </MudAutocomplete>
                                         </MudItem>
@@ -287,7 +293,7 @@
                             <MudGrid>
                                 <MudItem xs="3"><MudNumericField Disabled=true Label="Inspected" @bind-Value="@Inspected" Variant="Variant.Text" /></MudItem>
                                 <MudItem xs="3"><MudNumericField Disabled=true Label="Repair" @bind-Value="@Reworked_Scraped" Variant="Variant.Text" /></MudItem>
-                                <MudItem xs="3"><MudNumericField Disabled=true Label="Scrap" @bind-Value="@Rejected" Variant="Variant.Text" /></MudItem>
+                                <MudItem xs="3"><MudNumericField Disabled=true Label="Rejected" @bind-Value="@Rejected" Variant="Variant.Text" /></MudItem>
                                 <MudItem xs="3"><MudNumericField Disabled=true Label="Accepted" @bind-Value="@Accepted" Variant="Variant.Text" /></MudItem>
                             </MudGrid>
                         </MudItem>
@@ -1410,7 +1416,7 @@ else
         {
             pir.ControlNumber = "P" + pir.Model.Code.FirstOrDefault() + pir.Date.Value.ToString("yyMM");
         }
-        
+
         modelRequired = true;
     }
     //public void setPrevPir() => pir.PreviousPIR = pirs.Where(m => m.PIRID == pirid).FirstOrDefault().ControlNumber;
@@ -1432,8 +1438,9 @@ else
         pir.Supplier = suppliers.Where(m => m.SupplierID == supplierid).FirstOrDefault();
         selectSupplier = true;
     }
-    public void setDefect()
+    public async void setDefect()
     {
+        defects = await DFService.GetDefects();
         pir.Category = defects.Where(m => m.DefectID == defectid).FirstOrDefault();
         defectRequired = true;
         selectDefect = true;
@@ -1536,6 +1543,8 @@ else
         visibleForRelate = true;
     }
 
+    private string defectCode = "";
+
     private async void OpenMakeADefect()
     {
         var parameters = new DialogParameters();
@@ -1550,14 +1559,13 @@ else
 
     public void RelateDefect(Models.DefectsCategory defect)
     {
-        defects.Add(defect);
         StateHasChanged();
 
         pir.Category = defect;
         defectRequired = true;
         selectDefect = true;
-
-        defectid = defect.DefectID;
+        defectCode = pir.Category.Code;
+        //await SearchDefects(pir.Category.Code);
 
         StateHasChanged();
     }
@@ -1602,23 +1610,24 @@ else
     private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
     private DialogOptions closeOnEscapeKey2 = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth= MaxWidth.ExtraSmall, FullWidth=true};
 
-    private async Task<IEnumerable<int>> SearchDefects(string searchText)
+    private async Task<IEnumerable<string>> SearchDefects(string searchText)
     {
         // Si el texto de búsqueda está vacío, obtener todos los defectos
-        var result = string.IsNullOrEmpty(searchText) 
+        var result = string.IsNullOrEmpty(searchText)
             ? await DFService.GetDefects()  // Llamar al método para obtener todos los defectos
             : await DFService.GetDefectsByCode(searchText); // Buscar por código si hay un texto de búsqueda
-
-        return result.Select(d => d.DefectID);
+        return result.Select(d => d.Code);
     }
 
-    private void OnDefectSelected(int defectId)
+    private async void OnDefectSelected(string defectCode)
     {
+        List<Models.DefectsCategory> categories = await DFService.GetDefects();
+        Models.DefectsCategory Category = categories.FirstOrDefault(c => c.Code == defectCode);
         // Actualizar el valor de defectid
-        defectid = defectId;
+        defectid = Category.DefectID;
 
         // Buscar el defecto seleccionado en la lista de defects
-        var selectedDefect = defects.FirstOrDefault(d => d.DefectID == defectId);
+        var selectedDefect = Category;
 
         if (selectedDefect != null)
         {

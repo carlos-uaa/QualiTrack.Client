@@ -44,7 +44,7 @@
                             <MudSelectItem Value="3">Draft</MudSelectItem>
                         </MudSelect>
                         <MudSpacer />
-                        <MudSelect T="int" Label="Made By" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Person" Placeholder="Select a User" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@userId" SelectedValuesChanged="CheckUser">
+                        <MudSelect T="int" Label="Accountable" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Person" Placeholder="Select a User" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@userId" SelectedValuesChanged="CheckUser">
                             <MudSelectItem Value="0" >All</MudSelectItem>
                             @foreach(var usr in Users)
                             {
@@ -87,7 +87,7 @@
             <HeaderContent>
                 <MudTh Style="text-align: center"><MudTableSortLabel Style="color: white" SortLabel="cn_field" T="DataModels.PIR"><b style="color: white">Control Number</b></MudTableSortLabel></MudTh>
                 <MudTh><MudTableSortLabel Style="color: white" SortLabel="st_field" T="DataModels.PIR"><b style="color: white">Status</b></MudTableSortLabel></MudTh>
-                <MudTh><MudTableSortLabel Style="color: white" SortLabel="mb_field" T="DataModels.PIR"><b style="color: white">Made By</b></MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel Style="color: white" SortLabel="mb_field" T="DataModels.PIR"><b style="color: white">Accountable</b></MudTableSortLabel></MudTh>
                 <MudTh><MudTableSortLabel Style="color: white" SortLabel="dt_field" T="DataModels.PIR"><b style="color: white">Date</b></MudTableSortLabel></MudTh>
                 <MudTh Style="text-align: center"><b style="color: white">Last move Date</b></MudTh>
                 <MudTh Style="text-align: center"><b style="color: white">Expiration Date</b></MudTh>
@@ -130,7 +130,7 @@
                             <MudText Color="Color.Info">Draft</MudText>
                         }
                     </MudTd>
-                    <MudTd>@context.MadeBy.DisplayName</MudTd>
+                    <MudTd>@context.Staff.DisplayName</MudTd>
                     <MudTd>@context.Date.Value.ToString("dd/MM/yyyy")</MudTd>
                     <MudTd Style="text-align: center">@context.LastMoveDate</MudTd>
                     <MudTd Style="text-align: center">
@@ -244,7 +244,7 @@
                                         <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.KeyboardReturn" Size="Size.Small" IconColor="Color.Warning" @onclick="()=>RecallPIR(context)" @ontouchstart="()=>RecallPIR(context)">Recall</MudMenuItem>
                                     }
                                 }
-                                @if (LoggedUser.UserType.Position == 0 && (context.FollowUpStatus != 0 && context.FollowUpStatus != 1 && context.FollowUpStatus != 7 && context.FollowUpStatus != 8)){
+                                @if ((LoggedUser.UserType.Position == 0 || LoggedUser.UserType.Position == 1 || LoggedUser.UserType.Position == 2) && (context.FollowUpStatus != 0 && context.FollowUpStatus != 1 && context.FollowUpStatus != 7 && context.FollowUpStatus != 8)){
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.SimCardDownload" Size="Size.Small" IconColor="Color.Success" @onclick="()=>DownloadPDF(context.PIRID)" @ontouchstart="()=>DownloadPDF(context.PIRID)">Download PIR</MudMenuItem>
                                 }
                                 @if (LoggedUser.UserType.Position == 0 || Extras.CanChangeStaff){
@@ -305,7 +305,7 @@
                         <MudSelectItem Value="3">Draft</MudSelectItem>
                     </MudSelect>
                     <MudSpacer />
-                    <MudSelect T="int" Label="Made By" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Person" Placeholder="Select a User" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@userId" SelectedValuesChanged="CheckUser">
+                    <MudSelect T="int" Label="Accountable" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Person" Placeholder="Select a User" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@userId" SelectedValuesChanged="CheckUser">
                         <MudSelectItem Value="0">All</MudSelectItem>
                         @foreach (var usr in Users)
                         {
@@ -447,7 +447,7 @@
                             <MudSelectItem Value="3">Draft</MudSelectItem>
                         </MudSelect>
                         <MudSpacer />
-                        <MudSelect T="int" Label="Made By" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Person" Placeholder="Select a User" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@userId" SelectedValuesChanged="CheckUser">
+                        <MudSelect T="int" Label="Accountable" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Person" Placeholder="Select a User" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@userId" SelectedValuesChanged="CheckUser">
                             <MudSelectItem Value="0" >All</MudSelectItem>
                             @foreach(var usr in Users)
                             {
@@ -487,7 +487,7 @@
             <HeaderContent>
                 <MudTh><MudTableSortLabel Style="color: white" SortLabel="cn_field" T="DataModels.PIR"><b style="color: white">Control Number</b></MudTableSortLabel></MudTh>
                 <MudTh><MudTableSortLabel Style="color: white" SortLabel="st_field" T="DataModels.PIR"><b style="color: white">Status</b></MudTableSortLabel></MudTh>
-                <MudTh><MudTableSortLabel Style="color: white" SortLabel="mb_field" T="DataModels.PIR"><b style="color: white">Made By</b></MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel Style="color: white" SortLabel="mb_field" T="DataModels.PIR"><b style="color: white">Accountable</b></MudTableSortLabel></MudTh>
                 <MudTh><MudTableSortLabel Style="color: white" SortLabel="dt_field" T="DataModels.PIR"><b style="color: white">Date</b></MudTableSortLabel></MudTh>
                 <MudTh><MudTableSortLabel Style="color: white" SortLabel="fu_field" T="DataModels.PIR"><b style="color: white">FollowUp</b></MudTableSortLabel></MudTh>
                 <MudTh><b style="color: white">Actions</b></MudTh>
@@ -526,7 +526,7 @@
                         <MudText Color="Color.Info">Draft</MudText>
                     }
                 </MudTd>
-                <MudTd>@context.MadeBy.DisplayName</MudTd>
+                <MudTd>@context.Staff.DisplayName</MudTd>
                 <MudTd>@context.Date.Value.ToString("dd/MM/yyyy")</MudTd>
                 <MudTd>@followUp(context)</MudTd>
                 <MudTd>
@@ -1409,12 +1409,10 @@ else
             if (element.Category.Code.Contains(searchString, StringComparison.OrdinalIgnoreCase))
                 return true;
         }
-        if(element.MadeBy.DisplayName.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+        if(element.Staff.DisplayName.Contains(searchString, StringComparison.OrdinalIgnoreCase))
         {
 
         }
-        if (element.Staff.UserPrincipalName.Contains(searchString, StringComparison.OrdinalIgnoreCase))
-            return true;
         foreach(var part in element.Parts)
         {
             if(part.PartInfo.PartDescription.Contains(searchString, StringComparison.OrdinalIgnoreCase))
