@@ -236,23 +236,8 @@
                                 <MudItem xs="4">
                                     <MudGrid>
                                         <MudItem xs="10">
-                                            <MudAutocomplete T="string"
-                                                             Label="Defect"
-                                                             Error="!defectRequired"
-                                                             HelperText="This field is required"
-                                                             HelperTextOnFocus="true"
-                                                             Placeholder="Select a Defect"
-                                                             SearchFunc="@SearchDefects"
-                                                             Variant="Variant.Text"
-                                                             Text="@defectCode"
-                                                             ResetValueOnEmptyText=false
-                                                             AutoFocus=false
-                                                             Immediate=false
-                                                             MinCharacters=1
-                                                             ValueChanged="@(defectCode => OnDefectSelected(defectCode))"
-                                                             ToStringFunc="@(defect => defects?.FirstOrDefault(d => d.Code == defect) != null 
-                                                                ? $"{defects.FirstOrDefault(d => d.Code == defect).Code} / {defects.FirstOrDefault(d => d.Code == defect).Description}"
-                                                                : string.Empty)">
+                                            <MudAutocomplete T="Models.DefectsCategory" Label="Select A Defect" @bind-Value="pir.Category"
+                                                             SearchFunc="@Search" ToStringFunc="@(e=> (e==null || e.DefectID == 0)?null : $"{e.Description} ({e.Code})")">
                                             </MudAutocomplete>
                                         </MudItem>
                                         <MudItem xs="2">
@@ -1543,7 +1528,8 @@ else
         visibleForRelate = true;
     }
 
-    private string defectCode = "";
+    //private string defectCode = "";
+    private Models.DefectsCategory defectSelection = new Models.DefectsCategory();
 
     private async void OpenMakeADefect()
     {
@@ -1554,6 +1540,7 @@ else
         var result = await dialog.Result;
 
         await loadDefects();
+        StateHasChanged();
         RelateDefect(defects.Last());
     }
 
@@ -1564,7 +1551,7 @@ else
         pir.Category = defect;
         defectRequired = true;
         selectDefect = true;
-        defectCode = pir.Category.Code;
+        //defectCode = pir.Category.Code;
         //await SearchDefects(pir.Category.Code);
 
         StateHasChanged();
@@ -1619,21 +1606,8 @@ else
         return result.Select(d => d.Code);
     }
 
-    private async void OnDefectSelected(string defectCode)
+    private async Task<IEnumerable<Models.DefectsCategory>> Search(string value)
     {
-        List<Models.DefectsCategory> categories = await DFService.GetDefects();
-        Models.DefectsCategory Category = categories.FirstOrDefault(c => c.Code == defectCode);
-        // Actualizar el valor de defectid
-        defectid = Category.DefectID;
-
-        // Buscar el defecto seleccionado en la lista de defects
-        var selectedDefect = Category;
-
-        if (selectedDefect != null)
-        {
-            // Llamar a la función setDefect pasando el objeto seleccionado
-            setDefect();
-        }
+        return defects.Where(d => d.Code.ToUpper().Contains(value.ToUpper()));
     }
-
 }
