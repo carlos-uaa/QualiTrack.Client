@@ -1,8 +1,12 @@
 ﻿using DigitalPIR.Client.DataModels;
 using DigitalPIR.Client.DTOs;
+using DocumentFormat.OpenXml.Math;
 using DocumentFormat.OpenXml.Office2010.Excel;
+using DocumentFormat.OpenXml.Office2016.Excel;
 using Microsoft.JSInterop;
 using MudBlazor;
+using MudBlazor.Charts;
+using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
@@ -441,8 +445,69 @@ namespace DigitalPIR.Client.Services.PIRService
             return false;
         }
 
+        public async Task<LocalizationInformation> GetLocalizationInformation(int pirID)
+        {
+            var response = await _http.GetAsync($"PIRs/LocalizationInformation/{pirID}");
+            if (response.IsSuccessStatusCode)
+            {
+                var content = await response.Content.ReadAsStringAsync();
+                if (content == "")
+                    return null;
+                var info = JsonSerializer.Deserialize<LocalizationInformation>(content, _options);
+                return info;
+            }
 
+            return null;
+        }
 
+        public async Task<bool> CreateLocalizationInformation(LocalizationInformation info)
+        {
+            var parameters = new
+            {
+                ID = 0,
+                PIRID = info.PIRID,
+                Floor = info.Floor,
+                Shelf = info.Shelf,
+                Level = info.Level,
+                Box = info.Box,
+                TRP = info.TRP
+            };
+            var json = JsonSerializer.Serialize(parameters);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            var response = await _http.PostAsync("PIRs/CreateLocalizationInformation", content);
+            return response.IsSuccessStatusCode;
+        }
+
+        public async Task<bool> UpdateLocalizationInformation(LocalizationInformation info)
+        {
+            var parameters = new
+            {
+                ID = info.ID,
+                PIRID = info.PIRID,
+                Floor = info.Floor,
+                Shelf = info.Shelf,
+                Level = info.Level,
+                Box = info.Box,
+                TRP = info.TRP
+            };
+            var json = JsonSerializer.Serialize(parameters);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+            var response = await _http.PutAsync("PIRs/UpdateLocalizationInformation", content);
+            return response.IsSuccessStatusCode;
+        }
+
+        public async Task<bool> DeleteLocalizationInfo(int pirID)
+        {
+            var response = await _http.DeleteAsync($"PIRs/DeleteLocalizationInfo/{pirID}");
+            return response.IsSuccessStatusCode;
+        }
+
+        public async Task<bool> SetLocalizationType(int pirID, int type)
+        {
+            var response = await _http.PatchAsync($"PIRs/SetLocalizationType?PIRID={pirID}&locType={type}", null);
+            return response.IsSuccessStatusCode;
+        }
     }
 
     public class ErrorResponse

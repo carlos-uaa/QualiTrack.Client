@@ -85,7 +85,8 @@ namespace DigitalPIR.Client.DataModels
 
         public Transport? Transport { get; set; }
 		public NGTicket? Ticket { get; set; }
-	}
+        public int LocalizationType { get; set; } = 0;
+    }
 
     public class Transport
     {

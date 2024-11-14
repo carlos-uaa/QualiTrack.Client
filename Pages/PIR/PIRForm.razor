@@ -1608,6 +1608,8 @@ else
 
     private async Task<IEnumerable<Models.DefectsCategory>> Search(string value)
     {
+        if (string.IsNullOrEmpty(value))
+            return defects;
         return defects.Where(d => d.Code.ToUpper().Contains(value.ToUpper()));
     }
 }
