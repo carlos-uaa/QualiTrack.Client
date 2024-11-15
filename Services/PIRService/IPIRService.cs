@@ -13,6 +13,11 @@ namespace DigitalPIR.Client.Services.PIRService
         Task<PIR> GetPIRById(int pirId);
         Task<bool> GetPIRPDF(int pirId, int flag);
         Task<PIR> GetPIRByControlNumber(string cNumber);
+        Task<LocalizationInformation> GetLocalizationInformation(int pirID);
+        Task <bool> CreateLocalizationInformation(LocalizationInformation info);
+        Task <bool> UpdateLocalizationInformation(LocalizationInformation info);
+        Task<bool> DeleteLocalizationInfo(int pirID);
+        Task<bool> SetLocalizationType(int  pirID, int type);
         Task<bool> MakeRelation(int tID, int pID);
         Task<int> CreatePIR(MultipartFormDataContent request);
         Task<bool> UpdatePIR(MultipartFormDataContent request);

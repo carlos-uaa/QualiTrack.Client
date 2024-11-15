@@ -214,7 +214,7 @@
                 GenerateFlags();
 
                 bool firstRow = true;
-                foreach (var row in workSheet.Rows()){
+                foreach (var row in workSheet.RowsUsed()){
                     List<string> rw = new List<string>();
                     if(firstRow){
 

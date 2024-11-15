@@ -11,6 +11,16 @@
 @inject ILoadingDialogService LoadingDialogService
 @inject IDialogService DialogService
 
+<style>
+    .vertical-divider {
+        height: 100%;
+        width: 2px;
+        background-color: #045c72;
+        ;
+        margin: 0 auto;
+    }
+</style>
+
 <PageTitle>Digital PIR | Full PIR</PageTitle>
 <MudBreadcrumbs Items="_links">
     <ItemTemplate Context="item">
@@ -32,61 +42,156 @@
                     </MudItem>
                     <br />
                     <MudItem xs="12">
-                    <MudCard Outlined=true Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
+                        <MudCard Outlined=true Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                             <MudGrid>
-                                <MudItem xs="12">
+                                <MudItem xs="5">
                                     <MudGrid>
-                                        <MudItem Class="mt-5" xs="2">
-                                            <label><b style="color: #045c72;">Control Number:</b></label>
+                                        <MudItem xs="12">
+                                            <MudGrid>
+                                                <MudItem Class="mt-5" xs="4">
+                                                    <label><b style="color: #045c72;">Control Number:</b></label>
+                                                </MudItem>
+                                                <MudItem xs="8">
+                                                    <MudTextField ReadOnly=true Variant="Variant.Text" Margin="Margin.Dense" Value="@pir.ControlNumber"></MudTextField>
+                                                </MudItem>
+                                            </MudGrid>
                                         </MudItem>
-                                        <MudItem xs="3">
-                                            <MudTextField ReadOnly=true Variant="Variant.Text" Margin="Margin.Dense" Value="@pir.ControlNumber"></MudTextField>
+                                        <br />
+                                        <MudItem xs="12">
+                                            <MudGrid>
+                                                <MudItem Class="mt-5" xs="4">
+                                                    <label><b style="color: #045c72;">Model: </b></label>
+                                                </MudItem>
+                                                <MudItem xs="8">
+                                                    <MudTextField ReadOnly=true Variant="Variant.Text" Margin="Margin.Dense" Value="@pir.Model.Code"></MudTextField>
+                                                </MudItem>
+                                            </MudGrid>
                                         </MudItem>
-                                    </MudGrid>
-                                </MudItem>
-                                <br />
-                                <MudItem xs="12">
-                                    <MudGrid>
-                                        <MudItem Class="mt-5" xs="2">
-                                            <label><b style="color: #045c72;">Model: </b></label>
-                                        </MudItem>
-                                        <MudItem xs="3">
-                                            <MudTextField ReadOnly=true Variant="Variant.Text" Margin="Margin.Dense" Value="@pir.Model.Code"></MudTextField>
-                                        </MudItem>
-                                    </MudGrid>
-                                </MudItem>
-                                <br />
-                                <MudItem xs="12">
-                                    <MudGrid>
-                                        <MudItem Class="mt-5" xs="2">
-                                            <label><b style="color: #045c72;">Status</b></label>
-                                        </MudItem>
-                                        <MudItem xs="3">
-                                            <MudChip Color="Color.Warning" Variant="Variant.Filled">@status</MudChip>
-                                            <b>
-                                                @if (pir.Status == 1)
+                                        <br />
+                                        <MudItem xs="12">
+                                            <MudGrid>
+                                                <MudItem Class="mt-5" xs="4">
+                                                    <label><b style="color: #045c72;">Status</b></label>
+                                                </MudItem>
+                                            <MudItem Class="mt-3" xs="8">
+                                                @switch (pir.Status)
                                                 {
-                                                    <text>Previous PIR @pir.PreviousPIR</text>
+                                                    case 0:
+                                                        <MudChip Color="Color.Success" Variant="Variant.Filled">@status</MudChip>
+                                                        break;
+                                                    case 1:
+                                                        <MudChip Color="Color.Warning" Variant="Variant.Filled">@status</MudChip>
+                                                        break;
+                                                    case 2:
+                                                        <MudChip Color="Color.Error" Variant="Variant.Filled">@status</MudChip>
+                                                        break;
                                                 }
-                                                else if (pir.Status == 2)
-                                                {
-                                                    <text>Previous PIR @pir.PreviousPIR</text>
-                                                }
-                                            </b>
+                                                <b>
+                                                    @if (pir.Status == 1)
+                                                    {
+                                                        <text>Previous PIR @pir.PreviousPIR</text>
+                                                    }
+                                                    else if (pir.Status == 2)
+                                                    {
+                                                        <text>Previous PIR @pir.PreviousPIR</text>
+                                                    }
+                                                </b>
+                                                </MudItem>
+                                            </MudGrid>
+                                        </MudItem>
+                                        <br />
+                                        <MudItem xs="12">
+                                            <MudGrid>
+                                                <MudItem Class="mt-5" xs="4">
+                                                    <label><b style="color: #045c72;">Date</b></label><br />
+                                                </MudItem>
+                                                <MudItem xs="8">
+                                                    <MudTextField ReadOnly=true Variant="Variant.Text" Margin="Margin.Dense" Value="@pir.Date.Value.ToString("dd/MM/yyyy")"></MudTextField>
+                                                </MudItem>
+                                            </MudGrid>
                                         </MudItem>
                                     </MudGrid>
                                 </MudItem>
-                                <br />
-                                <MudItem xs="12">
-                                    <MudGrid>
-                                        <MudItem Class="mt-5" xs="2">
-                                        <label><b style ="color: #045c72;">Date</b></label><br />
-                                        </MudItem>
-                                        <MudItem xs="3">
-                                            <MudTextField ReadOnly=true Variant="Variant.Text" Margin="Margin.Dense" Value="@pir.Date.Value.ToString("dd/MM/yyyy")"></MudTextField>
-                                        </MudItem>
-                                    </MudGrid>
+                                <MudItem xs="2">
+                                    <MudDivider Class="vertical-divider" />
                                 </MudItem>
+                                <MudItem xs="5">
+                                    <MudText Class="mt-5" Typo="Typo.h6"><b style="color: #045c72;">Localization</b></MudText>
+                                @switch (pir.LocalizationType)
+                                {
+                                    case 0:
+                                        <MudItem xs="12">
+                                            <MudGrid>
+                                                <MudItem Class="mt-5" xs="12">
+                                                    <label><b>No localization setted Yet </b></label>
+                                                </MudItem>
+                                            </MudGrid>
+                                        </MudItem>
+                                        <br />
+                                        break;
+                                    case 1: 
+                                        <MudItem xs="12">
+                                            <MudGrid>
+                                                <MudItem Class="mt-5" xs="2">
+                                                    <label><b style="color: #045c72;">Floor: </b></label>
+                                                </MudItem>
+                                                <MudItem xs="8">
+                                                    <MudTextField ReadOnly=true Variant="Variant.Text" Margin="Margin.Dense" Value="@pirLocInfo.Floor"></MudTextField>
+                                                </MudItem>
+                                            </MudGrid>
+                                        </MudItem>
+                                        <br />
+                                        break;
+                                    case 2: 
+                                        <MudItem xs="12">
+                                            <MudGrid>
+                                                <MudItem Class="mt-5" xs="2">
+                                                    <label><b style="color: #045c72;">Shelf: </b></label>
+                                                </MudItem>
+                                                <MudItem xs="8">
+                                                    <MudTextField ReadOnly=true Variant="Variant.Text" Margin="Margin.Dense" Value="@pirLocInfo.Shelf"></MudTextField>
+                                                </MudItem>
+                                            </MudGrid>
+                                        </MudItem>
+                                        <br />
+                                        <MudItem xs="12">
+                                            <MudGrid>
+                                                <MudItem Class="mt-5" xs="2">
+                                                    <label><b style="color: #045c72;">Level: </b></label>
+                                                </MudItem>
+                                                <MudItem xs="8">
+                                                    <MudTextField ReadOnly=true Variant="Variant.Text" Margin="Margin.Dense" Value="@pirLocInfo.Level"></MudTextField>
+                                                </MudItem>
+                                            </MudGrid>
+                                        </MudItem>
+                                        <br />
+                                        <MudItem xs="12">
+                                            <MudGrid>
+                                                <MudItem Class="mt-5" xs="2">
+                                                    <label><b style="color: #045c72;">Box: </b></label>
+                                                </MudItem>
+                                                <MudItem xs="8">
+                                                    <MudTextField ReadOnly=true Variant="Variant.Text" Margin="Margin.Dense" Value="@pirLocInfo.Box"></MudTextField>
+                                                </MudItem>
+                                            </MudGrid>
+                                        </MudItem>
+                                        <br />
+                                        break;
+                                    case 3: 
+                                        <MudItem xs="12">
+                                            <MudGrid>
+                                                <MudItem Class="mt-5" xs="2">
+                                                    <label><b style="color: #045c72;">TRP: </b></label>
+                                                </MudItem>
+                                                <MudItem xs="8">
+                                                    <MudTextField ReadOnly=true Variant="Variant.Text" Margin="Margin.Dense" Value="@pirLocInfo.TRP"></MudTextField>
+                                                </MudItem>
+                                            </MudGrid>
+                                        </MudItem>
+                                        <br />
+                                        break;
+                                }
+                            </MudItem>
                             </MudGrid>
                         </MudCard>
                     </MudItem>
@@ -929,6 +1034,7 @@ else
     private Models.ReviewedParts rParts = new Models.ReviewedParts();
     private Models.Company company = new Models.Company();
     Models.PIR pir { get; set; } = new Models.PIR();
+    private Models.LocalizationInformation pirLocInfo = new Models.LocalizationInformation();
     public string searchString1 = "";
     public string status = "";
     public string? codigoQR = null;
@@ -984,6 +1090,8 @@ else
             scrap = true;
         }
         company = pir.Company;
+
+        pirLocInfo = await PirService.GetLocalizationInformation(pirId);
 
         for(int i = 0; i<pir.Resources.Count;i++)
         {

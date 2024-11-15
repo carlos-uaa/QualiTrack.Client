@@ -15,6 +15,13 @@
 @using BlazorBarcodeScanner.ZXing.JS
 @using Newtonsoft.Json;
 
+<style>
+    .horizontal-radio-group {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+    }
+</style>
 
 <PageTitle>Digital PIR | PIR</PageTitle>
 <MudBreadcrumbs Class="mb-5" Items="_links">
@@ -252,7 +259,11 @@
                                 }
                                 @if (Extras.CanMarkAsEscalation && context._3rdLevelEscalation == false)
                                 {
-                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.IntegrationInstructions" Size="Size.Small" IconColor="Color.Dark" @onclick="@(() => Open3rdEcalatiopnDialog(context))" @ontouchstart="@(() => Open3rdEcalatiopnDialog(context))">Set in 3rd Level Escalation</MudMenuItem>
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.IntegrationInstructions" Size="Size.Small" IconColor="Color.Dark" @onclick="@(() => Open3rdEcalatiopnDialog(context))" @ontouchstart="@(() => Open3rdEcalatiopnDialog(context))">Set 3rd Level Escalation</MudMenuItem>
+                                }
+                                @if (LoggedUser.UserType.Position == 11 || LoggedUser.UserType.Position == 0)
+                                {
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Place" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>OpenLocateAPIR(context)" @ontouchstart="()=>OpenLocateAPIR(context)">Set PIR Localization</MudMenuItem>
                                 }
                                 @*@if(context.Ticket == null)
                                 {
@@ -653,6 +664,59 @@
         </DialogActions>
     </MudDialog>
 
+    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleLocalizationInfo" Options="dialogOptions2">
+        <TitleContent>
+            <MudText Typo="Typo.h6">Set Localization Information</MudText>
+        </TitleContent>
+        <DialogContent>
+            <MudGrid Justify=Justify.Center AlignItems="Center">
+                <MudItem xs="12" sm="8">
+                    <MudText Typo="Typo.h6" Align=Align.Center><b>Select a Localization Type</b></MudText>
+                </MudItem>
+
+                <MudItem xs="12" sm="8" Style="display: flex; justify-content: center;">
+                    <MudRadioGroup T="int" @bind-SelectedOption="localizationType" Class="horizontal-radio-group">
+                        <MudRadio T="int" Option="1" Color="Color.Info" UnCheckedColor="Color.Default">Floor</MudRadio>
+                        <MudRadio T="int" Option="2" Color="Color.Info" UnCheckedColor="Color.Default">Shelf</MudRadio>
+                        <MudRadio T="int" Option="3" Color="Color.Info" UnCheckedColor="Color.Default">TRP</MudRadio>
+                    </MudRadioGroup>
+                </MudItem>
+
+                <MudItem xs="12" sm="8">
+                    @switch (localizationType)
+                    {
+                        case 1:
+                            <MudTextField @bind-Value="locInfo.Floor" Label="Floor" Variant="Variant.Text" Margin="Margin.Dense" Error="requiredFloor"></MudTextField>
+                            break;
+                        case 2:
+                            <MudTextField @bind-Value="locInfo.Shelf" Label="Shelf" Variant="Variant.Text" Margin="Margin.Dense" Error="requiredShelf"></MudTextField>
+                            <MudTextField @bind-Value="locInfo.Level" Label="Level" Variant="Variant.Text" Margin="Margin.Dense" Error="requiredLevel"></MudTextField>
+                            <MudTextField @bind-Value="locInfo.Box" Label="Box" Variant="Variant.Text" Margin="Margin.Dense" Error="requiredBox"></MudTextField>
+                            break;
+                        case 3:
+                            <MudTextField @bind-Value="locInfo.TRP" Label="TRP" Variant="Variant.Text" Margin="Margin.Dense" Error="requiredTRP"></MudTextField>
+                            break;
+                    }
+                </MudItem>
+            </MudGrid>
+        </DialogContent>
+
+        <DialogActions>
+            <MudButton OnClick="CancelLocalizationInfo">Cancel</MudButton>
+            <MudButton Color="Color.Info" Variant="Variant.Filled" OnClick="()=>SaveLocInfo()" Disabled=@DisableLocalizationButton>
+                @if (DisableLocalizationButton)
+                {
+                    <MudText>Saving... </MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Save</MudText>
+                }
+            </MudButton>
+        </DialogActions>
+    </MudDialog>
+
     <MudDialog DisableSidePadding="true" @bind-IsVisible="visibleScanner" Options="dialogOptionsScanner">
         <TitleContent>
             <MudText Typo="Typo.h6"><b>QR Scanner</b></MudText>
@@ -696,6 +760,9 @@ else
 
     private Models.Users LoggedUser;
 
+    private Models.PIR pirToLocate = new Models.PIR();
+    private Models.LocalizationInformation locInfo = new Models.LocalizationInformation();
+
     private int statusId = 4;
     private int userId = 0;
     public DateTime? filterDateInit = null;
@@ -707,7 +774,6 @@ else
     private int escalationDays = 0;
 
     private bool visibleScanner = false;
-
     private bool DisabledButton;
 
     private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
@@ -1505,6 +1571,28 @@ else
         _3rdEscalation = true;
     }
 
+    private int pirToRelateLocation = 0;
+    private int localizationType = 0;
+    private bool isUpdatingLocInfo = false;
+
+    private async Task OpenLocateAPIR(Models.PIR pir)
+    {
+        isUpdatingLocInfo = false;
+        localizationType = 0;
+        pirToRelateLocation = pir.PIRID;
+        pirToLocate = pir;
+        locInfo = await PirService.GetLocalizationInformation(pirToRelateLocation);
+        if (locInfo != null)
+        {
+            isUpdatingLocInfo = true;
+            localizationType = pir.LocalizationType;
+        }
+        else
+            locInfo = new Models.LocalizationInformation();
+
+        visibleLocalizationInfo = true;
+    }
+
     async Task OpenCreateDialog2(Models.PIR pir)
     {
         var parameters = new DialogParameters();
@@ -1526,9 +1614,12 @@ else
     }
 
     private DialogOptions dialogOptions = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions dialogOptions2 = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true, MaxWidth = MaxWidth.Small};
     private DialogOptions dialogOptionsScanner = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = false };
     private bool visibleForRelate = false;
+    private bool visibleLocalizationInfo = false;
     private bool DisableRelateButton = false;
+    private bool DisableLocalizationButton = false;
     private bool ticketRequired = false;
     private DTOs.NgTktDto tkt = new DTOs.NgTktDto();
     Models.PIR pirToRelate = new Models.PIR();
@@ -1547,6 +1638,21 @@ else
         pirToRelate = new Models.PIR();
         ticketRequired = false;
         tkt = new DTOs.NgTktDto();
+    }
+
+    private void CancelLocalizationInfo()
+    {
+        localizationType = 0;
+        locInfo = new Models.LocalizationInformation();
+        isUpdatingLocInfo = false;
+        visibleLocalizationInfo = false;
+        pirToLocate = new Models.PIR();
+        pirToRelateLocation = 0;
+        requiredFloor = false;
+        requiredShelf = false;
+        requiredLevel = false;
+        requiredBox = false;
+        requiredTRP = false;
     }
 
     private void RelateToTicket(Models.PIR pir)
@@ -1579,6 +1685,156 @@ else
             DisableRelateButton = false;
             MainTable.ReloadServerData();
         }
+    }
+
+    private bool requiredFloor = false;
+    private bool requiredShelf = false;
+    private bool requiredLevel = false;
+    private bool requiredBox = false;
+    private bool requiredTRP = false;
+
+    private async Task SaveLocInfo()
+    {
+        DisableLocalizationButton = true;
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure you want to save the Info?");
+        parameters.Add("ButtonText", "Save");
+        parameters.Add("Color", Color.Info);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Save Information", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            try
+            {
+                await LoadingDialogService.Show("Saving...");
+                await ConfirmSaveLocInfo();
+            }
+            finally
+            {
+                await LoadingDialogService.Hide();
+            }
+        }
+        DisableLocalizationButton = false;
+    }
+
+    private async Task ConfirmSaveLocInfo()
+    {
+        DisableLocalizationButton = true;
+        if (validateLocalizationInfo())
+        {
+            pirToLocate.LocalizationType = localizationType;
+            switch (pirToLocate.LocalizationType)
+            {
+                case 1:
+                    locInfo.Shelf = null;
+                    locInfo.Level = null;
+                    locInfo.Box = null;
+                    locInfo.TRP = null;
+                    break;
+                case 2:
+                    locInfo.Floor = null;
+                    locInfo.TRP = null;
+                    break;
+                case 3:
+                    locInfo.Shelf = null;
+                    locInfo.Level = null;
+                    locInfo.Box = null;
+                    locInfo.Floor = null;
+                    break;
+            }
+            locInfo.PIRID = pirToLocate.PIRID;
+
+            if (await PirService.SetLocalizationType(pirToLocate.PIRID, pirToLocate.LocalizationType))
+            {
+                if (isUpdatingLocInfo)
+                {
+                    if (await PirService.UpdateLocalizationInformation(locInfo))
+                    {
+                        Snackbar.Add("Success Localization Information Updated", Severity.Success);
+                        CancelLocalizationInfo();
+                    }
+                    else
+                        Snackbar.Add("Error while saving Localization Information", Severity.Error);
+                }
+                else
+                {
+                    if (await PirService.CreateLocalizationInformation(locInfo))
+                    {
+                        Snackbar.Add("Success Localization Information Added", Severity.Success);
+                        CancelLocalizationInfo();
+                    }
+                    else
+                        Snackbar.Add("Error while saving Localization Information", Severity.Error);                    
+                }
+            }
+            else
+                Snackbar.Add("Error while updating Localization Type", Severity.Error);
+        }
+        DisableLocalizationButton = false;
+    }
+
+    private bool validateLocalizationInfo()
+    {
+        if(localizationType == 0)
+        {
+            Snackbar.Add("You need to select a Localization Type", Severity.Warning);
+            return false;
+        }
+
+        if(localizationType == 1)
+        {
+            if (string.IsNullOrEmpty(locInfo.Floor))
+            {
+                Snackbar.Add("Floor field is required in this selection", Severity.Error);
+                requiredFloor = true;
+                return false;
+            }
+        }
+
+        if (localizationType == 2)
+        {
+            int counter = 0;
+            if (string.IsNullOrEmpty(locInfo.Shelf))
+            {
+                Snackbar.Add("Shelf field is required in this selection", Severity.Error);
+                requiredShelf = true;
+                counter++;
+            }
+            if (string.IsNullOrEmpty(locInfo.Level))
+            {
+                Snackbar.Add("Level field is required in this selection", Severity.Error);
+                requiredLevel = true;
+                counter++;
+            }
+            if (string.IsNullOrEmpty(locInfo.Shelf))
+            {
+                Snackbar.Add("Box field is required in this selection", Severity.Error);
+                requiredBox = true;
+                counter++;
+            }
+            if (counter > 0)
+                return false;
+        }
+
+        if (localizationType == 3)
+        {
+            if (string.IsNullOrEmpty(locInfo.TRP))
+            {
+                Snackbar.Add("TRP field is required in this selection", Severity.Error);
+                requiredTRP = true;
+                return false;
+            }
+        }
+
+        requiredFloor = false;
+        requiredShelf = false;
+        requiredLevel = false;
+        requiredBox = false;
+        requiredTRP = false;
+
+        return true;
     }
 
     private async Task DownloadPDF(int PirID)
