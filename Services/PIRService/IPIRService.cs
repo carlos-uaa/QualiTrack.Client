@@ -12,6 +12,7 @@ namespace DigitalPIR.Client.Services.PIRService
         Task<string> GetQR(int id);
         Task<PIR> GetPIRById(int pirId);
         Task<bool> GetPIRPDF(int pirId, int flag);
+        Task<bool> GetQRLabel(int pirId);
         Task<PIR> GetPIRByControlNumber(string cNumber);
         Task<LocalizationInformation> GetLocalizationInformation(int pirID);
         Task <bool> CreateLocalizationInformation(LocalizationInformation info);
