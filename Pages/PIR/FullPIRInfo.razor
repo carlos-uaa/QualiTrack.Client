@@ -1045,7 +1045,9 @@
             }
         </DialogContent>
         <DialogActions>
-            <MudButton Color="Color.Info" OnClick="Close" Variant="Variant.Filled"><MudText>Close</MudText></MudButton>
+            <MudButton Color="Color.Info" OnClick="PrintQR" Variant="Variant.Filled"><MudText>Print Label</MudText></MudButton>
+            <MudSpacer/>
+            <MudButton Color="Color.Error" OnClick="Close" Variant="Variant.Outlined"><MudText>Close</MudText></MudButton>
         </DialogActions>
     </MudDialog>
 }
@@ -1100,7 +1102,7 @@ else
         }
 
         pir = await PirService.GetPIRById(pirId);
-        
+
         if (pir.ColateralDamages != null && pir.ColateralDamages.Count > 0)
             includeColateralDamage = true;
 
@@ -1244,5 +1246,16 @@ else
         DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, MaxWidth = MaxWidth.Small, FullWidth = true };
 
         DialogService.ShowAsync<ShippingInformation>("Transport Information", parameters, options);
+    }
+
+    private async Task PrintQR()
+    {
+        bool result = false;
+        result = await PirService.GetQRLabel(pirId);
+
+        if (result)
+            Snackbar.Add("QR Label Downloaded", Severity.Info);
+        else
+            Snackbar.Add("Error in QR Label Download, if the problem persist, please contact an admin", Severity.Error);
     }
 }

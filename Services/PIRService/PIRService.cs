@@ -445,6 +445,41 @@ namespace DigitalPIR.Client.Services.PIRService
             return false;
         }
 
+        public async Task<bool> GetQRLabel(int pirId)
+        {
+            HttpResponseMessage response = null;
+
+            response = await _http.GetAsync($"PIRs/GetQRLabel/{pirId}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                string fileName = "";
+
+                // Leer los bytes del PDF desde la respuesta
+                var pdfBytes = await response.Content.ReadAsByteArrayAsync();
+
+                PIR pir = await GetPIRById(pirId);
+                if (pir != null)
+                {
+                    fileName = $"QRLabel{pir.ControlNumber}{DateTime.Now.ToString("dd/MM/yyy-HH:mm")}";
+                }
+                else
+                {
+                    fileName = response.Content.Headers.ContentDisposition?.FileName?.Trim('"') ?? "downloaded-file.pdf";
+                }
+
+                // Convertir los bytes a Base64 para enviarlo al navegador
+                var base64String = Convert.ToBase64String(pdfBytes);
+
+                // Llamar a JavaScript para descargar el archivo en el navegador
+                await _js.InvokeVoidAsync("downloadFilePDF", fileName, base64String);
+
+                return true;
+            }
+
+            return false;
+        }
+
         public async Task<LocalizationInformation> GetLocalizationInformation(int pirID)
         {
             var response = await _http.GetAsync($"PIRs/LocalizationInformation/{pirID}");
