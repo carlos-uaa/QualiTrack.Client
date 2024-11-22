@@ -428,10 +428,66 @@
                                 </MudGrid>
                             </MudItem>
                         }
+
+                        <br>
+                        <br>
+                        <MudSwitch Color="Color.Info" @bind-Checked=includeColateralDamage>Include Colateral Damage</MudSwitch>
+
+                        @if (includeColateralDamage)
+                        {
+                            <MudItem xs="12">
+                                <MudCard Elevation="3">
+                                    <MudCardContent>
+                                        <MudGrid>
+                                            <MudItem xs="6" Class="mt-4">
+                                                <BlazoredTypeahead SearchMethod="SearchParts" @bind-Value="@colateralDamage.Part" placeholder="Search by Part Number" PreventDefault="true" EnableDropDown="true" MaximumSuggestions="20">
+                                                    <SelectedTemplate Context="PartDamaged">@PartDamaged.PartNumber</SelectedTemplate>
+                                                    <ResultTemplate Context="PartDamaged">@PartDamaged.PartNumber / @PartDamaged.PartDescription</ResultTemplate>
+                                                    <NotFoundTemplate Context="PartDamaged">
+                                                        Sorry, there weren't any search results.
+                                                    </NotFoundTemplate>
+                                                </BlazoredTypeahead>
+                                            </MudItem>
+
+                                            <MudItem xs="6">
+                                                <MudNumericField Label="Quantity Damaged" @bind-Value="@colateralDamage.QuantityDamaged" Variant="Variant.Text" AdornmentColor="Color.Info" />
+                                            </MudItem>
+                                        </MudGrid>
+                                    </MudCardContent>
+                                    <MudCardActions>
+                                        <MudButton Variant="Variant.Filled" Color="Color.Info" StartIcon="@Icons.Material.Filled.Add" Size="Size.Medium" OnClick="@(()=>AddEntry(colateralDamage))"><MudText>Add Part</MudText></MudButton>
+                                    </MudCardActions>
+                                </MudCard>
+                            </MudItem>
+                            <br />
+                            <MudItem xs="12">
+                                <MudTable Items="pir.ColateralDamages" Dense=true Bordered=true>
+                                    <HeaderContent>
+                                        <MudTh xs="2">Part Number</MudTh>
+                                        <MudTh xs="2">Part Name</MudTh>
+                                        <MudTh xs="1">Quantity</MudTh>
+                                        <MudTh xs="1"></MudTh>
+                                    </HeaderContent>
+                                    <RowTemplate Context="PartDamaged">
+                                        <MudTd>@PartDamaged.Part.PartNumber</MudTd>
+                                        <MudTd>@PartDamaged.Part.PartDescription</MudTd>
+                                        <MudTd>@PartDamaged.QuantityDamaged</MudTd>
+                                        <MudTd>
+                                            <MudGrid>
+                                                <MudItem xs="6">
+                                                    <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="@(() => edit(PartDamaged))"></MudIconButton>
+                                                </MudItem>
+                                                <MudItem xs="6">
+                                                    <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => pir.ColateralDamages.Remove(PartDamaged))"></MudIconButton>
+                                                </MudItem>
+                                            </MudGrid>
+                                        </MudTd>
+                                    </RowTemplate>
+                                </MudTable>
+                            </MudItem>
+                        }
                     }
                 }
-                <br>
-                <br>
                 <br>
                 <br>
                 <br>
@@ -616,6 +672,9 @@ else
     private bool defectRequired = true;
     private bool descriptionRequired = true;
 
+
+    private bool includeColateralDamage = false;
+
     public string SupplierName;
     public string TaxID;
     public string Adress;
@@ -653,6 +712,7 @@ else
     public Models.PartMaster partTofill { get; set; } = new Models.PartMaster();
     public Models.Supplier contacts { get; set; } = new Models.Supplier();
     public Models.NGTicket Ticket { get; set; } = new Models.NGTicket();
+    public Models.ColateralDamage colateralDamage { get; set; } = new Models.ColateralDamage();
 
     public List<int> OldFilesId { get; set; } = new List<int>();
 
@@ -1014,6 +1074,22 @@ else
 
         rvdParts = JsonSerializer.Serialize(parts);
 
+        string colDamage = "";
+        List<object> partsDamaged = new List<object>();
+        if(pir.ColateralDamages != null && includeColateralDamage)
+        {
+            foreach (var item in pir.ColateralDamages)
+            {
+                partsDamaged.Add(new
+                {
+                    PartID = item.Part.PartID,
+                    QuantityDamaged = item.QuantityDamaged
+                });
+            }
+
+            colDamage = JsonSerializer.Serialize(partsDamaged);
+        }
+
         if(pir.Status == 0)
             pir.PreviousPIR = null;
         //pir.DefectDescription = "defect";
@@ -1039,6 +1115,7 @@ else
 
         content.Add(content: new StringContent(pir.Supplier.SupplierID.ToString()),name: "pir.SupplierID");
         content.Add(content: new StringContent(rvdParts),name: "pir.PartsString");
+        content.Add(content: new StringContent(colDamage), name: "pir.ColateralDamageString");
         content.Add(content: new StringContent(pir.TotalTally.Inspected.ToString()),name: "pir.TotalTally.Inspected");
         content.Add(content: new StringContent(pir.TotalTally.Reworked_Scraped.ToString()),name: "pir.TotalTally.Reworked_Scraped");
         content.Add(content: new StringContent(pir.TotalTally.Rejected.ToString()),name: "pir.TotalTally.Rejected");
@@ -1213,6 +1290,22 @@ else
 
         rvdParts = JsonSerializer.Serialize(parts);
 
+        string colDamage = "";
+        List<object> partsDamaged = new List<object>();
+        if(pir.ColateralDamages != null && includeColateralDamage)
+        {
+            foreach (var item in pir.ColateralDamages)
+            {
+                partsDamaged.Add(new
+                {
+                    PartID = item.Part.PartID,
+                    QuantityDamaged = item.QuantityDamaged
+                });
+            }
+
+            colDamage = JsonSerializer.Serialize(partsDamaged);
+        }
+
         pir.Status = 3;
         pir.PreviousPIR = null;
         //pir.DefectDescription = "defect";
@@ -1240,6 +1333,7 @@ else
 
         content.Add(content: new StringContent(pir.Supplier.SupplierID.ToString()), name: "pir.SupplierID");
         content.Add(content: new StringContent(rvdParts), name: "pir.PartsString");
+        content.Add(content: new StringContent(colDamage), name: "pir.ColateralDamageString");
         content.Add(content: new StringContent(pir.TotalTally.Inspected.ToString()), name: "pir.TotalTally.Inspected");
         content.Add(content: new StringContent(pir.TotalTally.Reworked_Scraped.ToString()), name: "pir.TotalTally.Reworked_Scraped");
         content.Add(content: new StringContent(pir.TotalTally.Rejected.ToString()), name: "pir.TotalTally.Rejected");
@@ -1611,5 +1705,54 @@ else
         if (string.IsNullOrEmpty(value))
             return defects;
         return defects.Where(d => d.Code.ToUpper().Contains(value.ToUpper()));
+    }
+
+    private async Task<IEnumerable<Models.PartMaster>> SearchParts(string search)
+    {
+        var response = await PartService.GetParts(1, 20, null, null, search, null, pir.Company.CompanyID);
+        return response.Parts;
+    }
+
+    private bool exist = false;
+
+    public async Task AddEntry(Models.ColateralDamage damaged)
+    {
+        exist = false;
+        Models.ColateralDamage entry = new Models.ColateralDamage
+        {
+            Part = damaged.Part,
+            QuantityDamaged = damaged.QuantityDamaged
+        };
+
+        if (pir.ColateralDamages.Count == 0)
+        {
+            pir.ColateralDamages.Add(entry);
+        }
+        else
+        {
+            foreach (var damage in pir.ColateralDamages)
+            {
+                if (damage.Part.PartID == entry.Part.PartID)
+                {
+                    Snackbar.Add(@<h3><b>The Part -@entry.Part.PartNumber- was already added</b></h3>, Severity.Warning);
+                    exist = true;
+                    break;
+                }
+            }
+            if (!exist)
+            {
+                pir.ColateralDamages.Add(entry);
+            }
+        }
+        
+        colateralDamage = new Models.ColateralDamage();
+    }
+
+    public void edit(Models.ColateralDamage dmgdPart)
+    {
+        colateralDamage.Part = dmgdPart.Part;
+        colateralDamage.QuantityDamaged = dmgdPart.QuantityDamaged;
+
+        pir.ColateralDamages.Remove(dmgdPart);
     }
 }

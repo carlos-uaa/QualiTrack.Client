@@ -243,7 +243,7 @@
                             }
                             <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.PartInfo.PartNumber)"><b style="color: white">COMPAS Part Number</b></MudTableSortLabel></MudTh>
                             <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.PartInfo.PartDescription)"><b style="color: white">Part Name</b></MudTableSortLabel></MudTh>
-                            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.PDSN_RAN_VIN)"><b style="color: white">PDSN/RAN/VIN</b></MudTableSortLabel></MudTh>
+                            <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.PDSN_RAN_VIN)"><b style="color: white">@(company.Flags.UsesTRIM ? "PDSN/RAN" : "PDSN/RAN/VIN")</b></MudTableSortLabel></MudTh>
                             @if (company.Flags.UsesTRIM)
                             {
                                 <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.VIN_TRIM)"><b style="color: white">VIN/TRIM</b></MudTableSortLabel></MudTh>
@@ -356,6 +356,32 @@
                         </MudItem>
                     </MudGrid>
                 </MudItem>
+
+                <br />
+                <br />
+
+                <MudSwitch Disabled=true Color="Color.Info" @bind-Checked=includeColateralDamage>Include Colateral Damage</MudSwitch>
+
+                <br />
+
+                @if (includeColateralDamage)
+                {
+                    <MudItem xs="11" Style="text-align: center"><b style="color: #045c72;">Colateral Damages</b></MudItem>
+                    <MudItem xs="12">
+                        <MudTable Style="box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px" Items="@pir.ColateralDamages" Dense=true Striped=true SortLabel="SortBy" Class="styled-table">
+                            <HeaderContent>
+                                <MudTh><b style="color: white">Part Number</b></MudTh>
+                                <MudTh><b style="color: white">Part Name</b></MudTh>
+                                <MudTh><b style="color: white">Quantity Damanged</b></MudTh>
+                            </HeaderContent>
+                            <RowTemplate Context="DamagedPart">
+                                <MudTd>@DamagedPart.Part.PartNumber</MudTd>
+                                <MudTd>@DamagedPart.Part.PartDescription</MudTd>
+                                <MudTd>@DamagedPart.QuantityDamaged</MudTd>
+                            </RowTemplate>
+                        </MudTable>
+                    </MudItem>
+                }
 
                 <br />
                 <br />
@@ -945,6 +971,7 @@
     public bool dataLoaded = false;
     public bool scrap = false;
     public bool visibleForNoti = false;
+    public bool includeColateralDamage = false;
 
     private bool DisabledButton;
 
@@ -980,6 +1007,10 @@
         }
 
         pir = await PirService.GetPIRById(pirId);
+        
+        if (pir.ColateralDamages != null && pir.ColateralDamages.Count > 0)
+            includeColateralDamage = true;
+
         if (pir.Status == 0)
         {
             status = "New";

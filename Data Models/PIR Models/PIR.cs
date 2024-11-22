@@ -38,6 +38,7 @@ namespace DigitalPIR.Client.DataModels
 
         public virtual ICollection<ReviewedParts> Parts { get; set; } = new List<ReviewedParts>();
 
+        public ICollection<ColateralDamage>? ColateralDamages { get; set; } = new List<ColateralDamage>();
         public virtual PartsTally? TotalTally { get; set; }
 
         [Required]

@@ -24,7 +24,7 @@
                     </MudItem>
 
                     <MudItem xs="6">
-                        <MudTextField Label="PDSN / RAN" @bind-Value="@rPart.PDSN_RAN_VIN" MaxLength=13 HelperText="Max lenght 13 Characters" Variant="Variant.Text" AdornmentColor="Color.Info" />
+                            <MudTextField Label="@(ReviewedParts.Company.Flags.UsesTRIM ? "PDSN / RAN" : "PDSN / RAN / VIN")" @bind-Value="@rPart.PDSN_RAN_VIN" MaxLength=13 HelperText="Max lenght 13 Characters" Variant="Variant.Text" AdornmentColor="Color.Info" />
                     </MudItem>
 
                     <MudItem xs="6">
@@ -61,7 +61,7 @@
                 {
                     <MudTh xs="2">VIN / TRIM</MudTh>
                 }
-                <MudTh xs="2">PDSN / RAN</MudTh>
+                    <MudTh xs="2">@(ReviewedParts.Company.Flags.UsesTRIM ? "PDSN / RAN" : "PDSN / RAN / VIN")</MudTh>
                 @if (ReviewedParts.Company.Flags.UsesReviewdPartsOrder)
                 {
                     <MudTd>Order</MudTd>
