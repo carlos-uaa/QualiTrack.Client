@@ -34,10 +34,10 @@ builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
 //Dev
-//builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://localhost:7225/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
+builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://localhost:7225/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
 
 //Testing
-builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://10.91.117.12:10204/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
+//builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://10.91.117.12:10204/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
 
 //Prod
 //builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://10.91.117.12:10203/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
