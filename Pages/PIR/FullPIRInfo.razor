@@ -1250,12 +1250,20 @@ else
 
     private async Task PrintQR()
     {
-        bool result = false;
-        result = await PirService.GetQRLabel(pirId);
+         try
+        {
+            await LoadingDialogService.Show("Downloading QR Label...");
+            bool result = false;
+            result = await PirService.GetQRLabel(pirId);
 
-        if (result)
-            Snackbar.Add("QR Label Downloaded", Severity.Info);
-        else
-            Snackbar.Add("Error in QR Label Download, if the problem persist, please contact an admin", Severity.Error);
+            if (result)
+                Snackbar.Add("QR Label Downloaded", Severity.Info);
+            else
+                Snackbar.Add("Error in QR Label Download, if the problem persist, please contact an admin", Severity.Error);
+        }
+        finally
+        {
+            await LoadingDialogService.Hide();
+        }
     }
 }
