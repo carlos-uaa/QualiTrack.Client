@@ -77,7 +77,8 @@
                         {
                             <MudTextField Style="transition-delay: 2s" @bind-Value="searchString1" OnKeyUp="@Enter" Label="Search" Adornment="Adornment.Start" IconSize="Size.Medium"></MudTextField>
                         }
-                        <MudIconButton Class="mt-3" Icon="@Icons.Material.Filled.QrCodeScanner" OnClick="OpenScanner"></MudIconButton>
+                        <MudIconButton Class="mt-3" Color="Color.Success" Icon="@Icons.Material.Filled.QrCodeScanner" OnClick="OpenScanner"></MudIconButton>
+                        <MudIconButton Class="mt-3" Color="Color.Primary" Icon="@Icons.Material.Filled.DateRange" OnClick="OpenRevisionDates"></MudIconButton>
                         <MudSpacer />
                         <MudItem Style="justify-content: end" Class="ml-auto">
                             @if(permition.Delete){
@@ -737,6 +738,39 @@
             <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="CloseScanner">Close</MudButton>
         </DialogActions>
     </MudDialog>
+
+    <MudDialog DisableSidePadding="true" @bind-IsVisible="visibleRevisionDates" Options="dialogOptionsRevisionDates">
+        <TitleContent>
+            <MudText Typo="Typo.h6"><b>Revision Date Configuration</b></MudText>
+        </TitleContent>
+        <DialogContent>
+            <MudGrid Class="mr-4 ml-4">
+                <MudItem xs="2"><MudText Color="Color.Info"><b>No. Revision</b></MudText></MudItem>
+                <MudItem xs="4"><MudText Color="Color.Info"><b>Last Revision</b></MudText></MudItem>
+                <MudItem xs="4"><MudText Color="Color.Info"><b>Next Revision</b></MudText></MudItem>
+                <MudItem xs="2"></MudItem>
+
+                <MudItem xs="2"><MudNumericField @bind-Value="revisionDate.RevisionNumber" /></MudItem>
+                <MudItem xs="4"><MudDatePicker Color="Color.Success" @bind-Date="LastDate" OpenTo="OpenTo.Year" FixDay="1" DateFormat="yyyy/MM" AdornmentColor="Color.Success"/></MudItem>
+                <MudItem xs="4"><MudDatePicker Color="Color.Error" @bind-Date="NextDate" OpenTo="OpenTo.Year" FixDay="1" DateFormat="yyyy/MM" AdornmentColor="Color.Error"/></MudItem>
+                <MudItem xs="2"></MudItem>
+            </MudGrid>
+        </DialogContent>
+        <DialogActions>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="CloseRevisionDates">Cancel</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="SaveRevisionDate" Disabled=disableSavingRevision>
+                @if (disableSavingRevision)
+                {
+                    <MudText>Saving... </MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Save</MudText>
+                }
+            </MudButton>
+        </DialogActions>
+    </MudDialog>
 }
 else
 {
@@ -748,6 +782,7 @@ else
     public List<Models.Users> Users { get; set; }
     public List<Models.Notification> notifications { get; set; }
     public List<Models.AlertTimeLimits> timeLimits { get; set; }
+    public List<Models.RevisionDates> revisionDates { get; set; }
 
     private MudTable<DataModels.PIR> MainTable;
 
@@ -757,6 +792,7 @@ else
     private DataModels.Permits permition;
     private DataModels.PirExtraPermits Extras;
     private DataModels.Notification noti = new DataModels.Notification();
+    private DataModels.RevisionDates revisionDate = new DataModels.RevisionDates();
 
     private Models.Users LoggedUser;
 
@@ -799,7 +835,6 @@ else
             Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
             NavManager.NavigateTo("/");
         }
-
 
         LoggedUser = await LocalStorage.GetItemAsync<Models.Users>("User");
 
@@ -1616,6 +1651,7 @@ else
     private DialogOptions dialogOptions = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
     private DialogOptions dialogOptions2 = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true, MaxWidth = MaxWidth.Small};
     private DialogOptions dialogOptionsScanner = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = false };
+    private DialogOptions dialogOptionsRevisionDates = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = false, MaxWidth = MaxWidth.Medium};
     private bool visibleForRelate = false;
     private bool visibleLocalizationInfo = false;
     private bool DisableRelateButton = false;
@@ -1870,6 +1906,119 @@ else
         var pirData = JsonConvert.DeserializeObject<PIRData>(args.BarcodeText);
 
         NavManager.NavigateTo($"pir-info/{pirData.PIRID}");
+    }
+
+    private DateTime? LastDate = new DateTime();
+    private DateTime? NextDate = new DateTime();
+
+    private bool visibleRevisionDates = false;
+    private bool disableSavingRevision = false;
+
+    private async Task OpenRevisionDates()
+    {
+        revisionDates = await PirService.GetRevisionDates();
+        revisionDate = revisionDates.LastOrDefault();
+        if(revisionDate != null || revisionDate.RevisionDateID != 0)
+        {
+            LastDate = revisionDate.LastRevision;
+            NextDate = revisionDate.NextRevision;
+        }
+        else
+        {
+            LastDate = DateTime.Today;
+            NextDate = DateTime.Today;
+        }
+        visibleRevisionDates = true;
+    }
+
+    private void CloseRevisionDates()
+    {
+        revisionDate = new RevisionDates();
+        visibleRevisionDates = false;
+        LastDate = new DateTime();
+        NextDate = new DateTime();
+        disableSavingRevision = false;
+    }
+
+    private bool ValidateRevisionDates()
+    {
+
+        if(LastDate == null)
+        {
+            Snackbar.Add("Last Revision Date can't be empty", Severity.Warning); 
+            return false;
+        }
+
+        if(LastDate > DateTime.Today)
+        {
+            Snackbar.Add("Last Revision Date can't be a future Date", Severity.Warning); 
+            return false;
+        }
+
+        if (LastDate > NextDate)
+        {
+            Snackbar.Add("Last Revision Date can't be bigger than Next Revision Date", Severity.Warning);
+            return false;
+        }
+
+        if (NextDate == null)
+        {
+            Snackbar.Add("Next Revision Date can't be empty", Severity.Warning);
+            return false;
+        }
+
+        return true;
+    }
+
+    private async Task SaveRevisionDate()
+    {
+        if (ValidateRevisionDates())
+        {
+            disableSavingRevision = true;
+            var parameters = new DialogParameters();
+            parameters.Add("ContentText", $"Are you sure you want to modify the Revision Information?");
+            parameters.Add("ButtonText", "Yes");
+            parameters.Add("Color", Color.Success);
+
+            var dialog = await DialogService.ShowAsync<Confirmation>($"Save Revision Information", parameters, options);
+            var result = await dialog.Result;
+
+            if (!result.Canceled)
+            {
+                try
+                {
+                    await LoadingDialogService.Show("Saving...");
+                    await ConfirmSaveRevisionInfo();
+                }
+                finally
+                {
+                    await LoadingDialogService.Hide();
+                    disableSavingRevision = false;
+                }
+            }
+            disableSavingRevision = false;
+        }
+    }
+
+    private async Task ConfirmSaveRevisionInfo()
+    {
+        if(LastDate != null)
+            revisionDate.LastRevision = LastDate.Value;
+
+        if(NextDate != null)
+            revisionDate.NextRevision = NextDate.Value;
+
+        bool response  = await PirService.UpdateRevisionDate(revisionDate);
+
+        if(response)
+        {
+            Snackbar.Add("Correctly Updated the Revision Information", Severity.Success);
+            CloseRevisionDates();
+        }
+        else
+        {
+            Snackbar.Add("An error ocurred updating the Revision Information", Severity.Error);
+        }
     }
 
     public class PIRData
