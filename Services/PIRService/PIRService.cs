@@ -1,5 +1,6 @@
 ﻿using DigitalPIR.Client.DataModels;
 using DigitalPIR.Client.DTOs;
+using DocumentFormat.OpenXml.EMMA;
 using DocumentFormat.OpenXml.Math;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using DocumentFormat.OpenXml.Office2016.Excel;
@@ -29,7 +30,7 @@ namespace DigitalPIR.Client.Services.PIRService
         }
         public async Task<int> CreatePIR(MultipartFormDataContent request)
         {
-            var response = await _http.PostAsync("PIRs",request);
+            var response = await _http.PostAsync("PIRs", request);
             if (response.IsSuccessStatusCode)
             {
                 var resp = response.Content;
@@ -91,7 +92,7 @@ namespace DigitalPIR.Client.Services.PIRService
             await _js.InvokeVoidAsync("alert", $"Error : {response.Content.ReadAsStringAsync().Result}");
             return null;
         }
-        
+
         public async Task<PIR> GetPIRByControlNumber(string cNumber)
         {
             var response = await _http.GetAsync($"PIRs/ControlNumber/{cNumber}");
@@ -174,7 +175,7 @@ namespace DigitalPIR.Client.Services.PIRService
             //content.Add(content: new StringContent(id.ToString(), Encoding.UTF8, "application/json"), name: "PIRID");
             //content.Add(content: new StringContent(status.ToString(), Encoding.UTF8, "application/json"), name: "state");
             var content = new StringContent($"{{\"PIRID\":{id},\"state\":{status},\"CtrlNmbr\":\"{ctrl}\"}}", Encoding.UTF8, "application/json");
-            var response = await _http.PatchAsync("PIRs",content);
+            var response = await _http.PatchAsync("PIRs", content);
 
             return response.IsSuccessStatusCode;
         }
@@ -325,7 +326,7 @@ namespace DigitalPIR.Client.Services.PIRService
             return response.IsSuccessStatusCode;
         }
 
-        public async Task<PIR> Get8Ds (int id)
+        public async Task<PIR> Get8Ds(int id)
         {
             var response = await _http.GetAsync($"PIRs/8D/{id}");
             if (response.IsSuccessStatusCode)
@@ -339,7 +340,7 @@ namespace DigitalPIR.Client.Services.PIRService
             return null;
         }
 
-        public async Task<bool> Upload8Ds (MultipartFormDataContent request)
+        public async Task<bool> Upload8Ds(MultipartFormDataContent request)
         {
             var response = await _http.PostAsync($"Files/Upload8D", request);
             if (response.IsSuccessStatusCode)
@@ -387,7 +388,7 @@ namespace DigitalPIR.Client.Services.PIRService
             var response = await _http.PatchAsync("PIRs/ShippingInfo", content);
             return response.IsSuccessStatusCode;
         }
-        
+
         public async Task<bool> AddTransportInfo(Transport request, int pirID)
         {
             var parameters = new
@@ -419,7 +420,7 @@ namespace DigitalPIR.Client.Services.PIRService
             if (response.IsSuccessStatusCode)
             {
                 string fileName = "";
-                
+
                 // Leer los bytes del PDF desde la respuesta
                 var pdfBytes = await response.Content.ReadAsByteArrayAsync();
 
@@ -541,6 +542,28 @@ namespace DigitalPIR.Client.Services.PIRService
         public async Task<bool> SetLocalizationType(int pirID, int type)
         {
             var response = await _http.PatchAsync($"PIRs/SetLocalizationType?PIRID={pirID}&locType={type}", null);
+            return response.IsSuccessStatusCode;
+        }
+
+        public async Task<List<RevisionDates>> GetRevisionDates()
+        {
+            return await _http.GetFromJsonAsync<List<RevisionDates>>("PIRs/GetRevisionDates");
+        }
+
+        public async Task<bool> UpdateRevisionDate(RevisionDates revisionDate)
+        {
+            var parameters = new
+            {
+                RevisionDateID = revisionDate.RevisionDateID,
+                RevisionNumber = revisionDate.RevisionNumber,
+                LastRevision = revisionDate.LastRevision,
+                NextRevision = revisionDate.NextRevision,
+            };
+            var json = JsonSerializer.Serialize(parameters);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+            var response = await _http.PutAsync($"PIRs/UpdateRevisionDate", content);
+
             return response.IsSuccessStatusCode;
         }
     }

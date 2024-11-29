@@ -44,5 +44,7 @@ namespace DigitalPIR.Client.Services.PIRService
 
         Task<PIR> Get8Ds(int id);
         Task<bool> Upload8Ds(MultipartFormDataContent pir);
+        Task<List<RevisionDates>> GetRevisionDates();
+        Task<bool> UpdateRevisionDate(RevisionDates revisionDate);
     }
 }
