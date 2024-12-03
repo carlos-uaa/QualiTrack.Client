@@ -4,6 +4,7 @@
 @inject ILocalStorageService LocalStorage
 @inject INGTicketService TicketService
 @inject INotificationService NotiService
+@inject ICompanyService CompanyService
 @inject IModelsService ModelsService
 @inject IAlertTimeLimitService AlertService
 @inject IJSRuntime JS
@@ -78,7 +79,9 @@
                             <MudTextField Style="transition-delay: 2s" @bind-Value="searchString1" OnKeyUp="@Enter" Label="Search" Adornment="Adornment.Start" IconSize="Size.Medium"></MudTextField>
                         }
                         <MudIconButton Class="mt-3" Color="Color.Success" Icon="@Icons.Material.Filled.QrCodeScanner" OnClick="OpenScanner"></MudIconButton>
-                        <MudIconButton Class="mt-3" Color="Color.Primary" Icon="@Icons.Material.Filled.DateRange" OnClick="OpenRevisionDates"></MudIconButton>
+                        @if(LoggedUser.UserType.Position == 0){
+                            <MudIconButton Class="mt-3" Color="Color.Primary" Icon="@Icons.Material.Filled.DateRange" OnClick="OpenRevisionDates"></MudIconButton>
+                        }
                         <MudSpacer />
                         <MudItem Style="justify-content: end" Class="ml-auto">
                             @if(permition.Delete){
@@ -744,21 +747,79 @@
             <MudText Typo="Typo.h6"><b>Revision Date Configuration</b></MudText>
         </TitleContent>
         <DialogContent>
+            @foreach(var Company in Companies)
+            {
+                <MudButton Class="mr-3 ml-3" Variant="Variant.Filled" Color="Color.Info" OnClick="@( () => CompanyChanged(Company.CompanyID))">@Company.CompanyName</MudButton>
+            }
+        </DialogContent>
+        <DialogActions>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="CloseRevisionDates">Cancel</MudButton>
+        </DialogActions>
+    </MudDialog>
+
+    <MudDialog DisableSidePadding="true" @bind-IsVisible="CompanySelected" Options="dialogOptionsRevisionDates">
+        <TitleContent>
+            <MudText Typo="Typo.h6"><b>Revision Date Configuration @Companies.FirstOrDefault(c => c.CompanyID == companySelectionID).CompanyName</b></MudText>
+        </TitleContent>
+        <DialogContent>
+            @if (revisionDate != null && revisionDate.RevisionDateID != 0)
+            {
+                <MudGrid Class="mr-4 ml-4">
+                    <MudItem xs="2"><MudText Color="Color.Info"><b>No. Revision</b></MudText></MudItem>
+                    <MudItem xs="4"><MudText Color="Color.Info"><b>Last Revision</b></MudText></MudItem>
+                    <MudItem xs="4"><MudText Color="Color.Info"><b>Next Revision</b></MudText></MudItem>
+                    <MudItem xs="2"></MudItem>
+
+                    <MudItem xs="2"><MudTextField @bind-Value="revisionDate.RevisionNumber" /></MudItem>
+                    <MudItem xs="4"><MudDatePicker Color="Color.Success" @bind-Date="LastDate" OpenTo="OpenTo.Year" FixDay="1" DateFormat="yyyy/MM" AdornmentColor="Color.Success" /></MudItem>
+                    <MudItem xs="4"><MudDatePicker Color="Color.Error" @bind-Date="NextDate" OpenTo="OpenTo.Year" FixDay="1" DateFormat="yyyy/MM" AdornmentColor="Color.Error" /></MudItem>
+                    <MudItem xs="2"></MudItem>
+                </MudGrid>
+            }
+            else
+            {
+                <MudItem Class="ml-2 mr-2" Style="display:flex; flex-direction: row; align-items:center; justify-content: center;">
+                    <MudText Align="Align.Center">No Revision Dates established</MudText>
+                    <MudButton Class="ml-4" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Add" IconColor="Color.Success" Color="Color.Info" OnClick="OpenCreateRevisionDate"><MudText Align="Align.Center" Color="Color.Success">Create</MudText></MudButton>
+                </MudItem>
+            }
+        </DialogContent>
+        <DialogActions>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="CloseRevisionDatesSelected">Cancel</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="SaveRevisionDate" Disabled=@(disableSavingRevision || !CompanySelected)>
+                @if (disableSavingRevision)
+                {
+                    <MudText>Saving... </MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Save</MudText>
+                }
+            </MudButton>
+        </DialogActions>
+    </MudDialog>
+
+    <MudDialog DisableSidePadding="true" @bind-IsVisible="CreateRevisionDateVisible" Options="dialogOptionsRevisionDates">
+        <TitleContent>
+            <MudText Typo="Typo.h6"><b>Create Revision Date</b></MudText>
+        </TitleContent>
+        <DialogContent>
             <MudGrid Class="mr-4 ml-4">
                 <MudItem xs="2"><MudText Color="Color.Info"><b>No. Revision</b></MudText></MudItem>
                 <MudItem xs="4"><MudText Color="Color.Info"><b>Last Revision</b></MudText></MudItem>
                 <MudItem xs="4"><MudText Color="Color.Info"><b>Next Revision</b></MudText></MudItem>
                 <MudItem xs="2"></MudItem>
 
-                <MudItem xs="2"><MudNumericField @bind-Value="revisionDate.RevisionNumber" /></MudItem>
-                <MudItem xs="4"><MudDatePicker Color="Color.Success" @bind-Date="LastDate" OpenTo="OpenTo.Year" FixDay="1" DateFormat="yyyy/MM" AdornmentColor="Color.Success"/></MudItem>
-                <MudItem xs="4"><MudDatePicker Color="Color.Error" @bind-Date="NextDate" OpenTo="OpenTo.Year" FixDay="1" DateFormat="yyyy/MM" AdornmentColor="Color.Error"/></MudItem>
+                <MudItem xs="2"><MudTextField @bind-Value="forCreateRevisionDates.RevisionNumber" /></MudItem>
+                <MudItem xs="4"><MudDatePicker Color="Color.Success" @bind-Date="LastDate" OpenTo="OpenTo.Year" FixDay="1" DateFormat="yyyy/MM" AdornmentColor="Color.Success" /></MudItem>
+                <MudItem xs="4"><MudDatePicker Color="Color.Error" @bind-Date="NextDate" OpenTo="OpenTo.Year" FixDay="1" DateFormat="yyyy/MM" AdornmentColor="Color.Error" /></MudItem>
                 <MudItem xs="2"></MudItem>
             </MudGrid>
         </DialogContent>
         <DialogActions>
-            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="CloseRevisionDates">Cancel</MudButton>
-            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="SaveRevisionDate" Disabled=disableSavingRevision>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="CloseCreateRevisionDate">Cancel</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="SaveCreateRevisionDate" Disabled=disableSavingRevision>
                 @if (disableSavingRevision)
                 {
                     <MudText>Saving... </MudText>
@@ -783,6 +844,7 @@ else
     public List<Models.Notification> notifications { get; set; }
     public List<Models.AlertTimeLimits> timeLimits { get; set; }
     public List<Models.RevisionDates> revisionDates { get; set; }
+    public List<Models.Company> Companies { get; set; }
 
     private MudTable<DataModels.PIR> MainTable;
 
@@ -808,9 +870,11 @@ else
     private bool filter = false;
     private int table = 0;
     private int escalationDays = 0;
+    private int companySelectionID = 0;
 
     private bool visibleScanner = false;
     private bool DisabledButton;
+    private bool CompanySelected = false;
 
     private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
 
@@ -851,6 +915,7 @@ else
         notifications = await NotiService.GetNotification(LoggedUser.UserID);
 
         Users = await UserService.GetUsersThatCanCreatePirs();
+        Companies = await CompanyService.GetCompanies();
     }
 
     async Task<TableData<DataModels.PIR>> LoadPirs(TableState state)
@@ -1914,27 +1979,53 @@ else
     private bool visibleRevisionDates = false;
     private bool disableSavingRevision = false;
 
-    private async Task OpenRevisionDates()
+    private void OpenRevisionDates()
     {
-        revisionDates = await PirService.GetRevisionDates();
-        revisionDate = revisionDates.LastOrDefault();
-        if(revisionDate != null || revisionDate.RevisionDateID != 0)
+        companySelectionID = 0;
+        CompanySelected = false;
+        visibleRevisionDates = true;
+    }
+
+    private async Task CompanyChanged(int companyID)
+    {
+        companySelectionID = companyID;
+        revisionDate = new RevisionDates();
+        //revisionDates = await PirService.GetRevisionDates();
+        //revisionDate = revisionDates.Where(r => r.CompanyID == companyID).LastOrDefault();
+        revisionDate = await PirService.GetRevisionDateByCompanyID(companyID);
+        if (revisionDate != null && revisionDate.RevisionDateID != 0)
         {
             LastDate = revisionDate.LastRevision;
             NextDate = revisionDate.NextRevision;
         }
         else
         {
+            revisionDate = new RevisionDates();
             LastDate = DateTime.Today;
             NextDate = DateTime.Today;
         }
-        visibleRevisionDates = true;
+        revisionDate.CompanyID = companyID;
+        StateHasChanged();
+        CompanySelected = true;
+        StateHasChanged();
     }
 
     private void CloseRevisionDates()
     {
+        companySelectionID = 0;
+        CompanySelected = false;
         revisionDate = new RevisionDates();
         visibleRevisionDates = false;
+        LastDate = new DateTime();
+        NextDate = new DateTime();
+        disableSavingRevision = false;
+    }
+
+    private void CloseRevisionDatesSelected()
+    {
+        companySelectionID = 0;
+        CompanySelected = false;
+        revisionDate = new RevisionDates();
         LastDate = new DateTime();
         NextDate = new DateTime();
         disableSavingRevision = false;
@@ -1965,6 +2056,13 @@ else
         {
             Snackbar.Add("Next Revision Date can't be empty", Severity.Warning);
             return false;
+        }
+
+        string revisionNumber = revisionDate.RevisionNumber.ToUpper();
+
+        if (!(System.Text.RegularExpressions.Regex.IsMatch(revisionNumber, @"^\d+$|^N$")))
+        {
+            Snackbar.Add("The Revision Number should be a Number or N", Severity.Warning);
         }
 
         return true;
@@ -2018,6 +2116,114 @@ else
         else
         {
             Snackbar.Add("An error ocurred updating the Revision Information", Severity.Error);
+        }
+    }
+
+    private bool CreateRevisionDateVisible = false;
+    private Models.RevisionDates forCreateRevisionDates = new Models.RevisionDates();
+
+    private void OpenCreateRevisionDate()
+    {
+        CreateRevisionDateVisible = true;
+        forCreateRevisionDates = new Models.RevisionDates();
+    }
+
+    private void CloseCreateRevisionDate()
+    {
+        forCreateRevisionDates = new Models.RevisionDates();
+        CreateRevisionDateVisible = false;
+        LastDate = new DateTime();
+        NextDate = new DateTime();
+    }
+
+    private async Task SaveCreateRevisionDate()
+    {
+        if(ValidateCreateRevisionDate())
+        {
+            disableSavingRevision = true;
+            var parameters = new DialogParameters();
+            parameters.Add("ContentText", $"Are you sure you want to CREATE the Revision Information?");
+            parameters.Add("ButtonText", "Yes");
+            parameters.Add("Color", Color.Success);
+
+            var dialog = await DialogService.ShowAsync<Confirmation>($"Create Revision Information", parameters, options);
+            var result = await dialog.Result;
+
+            if (!result.Canceled)
+            {
+                try
+                {
+                    await LoadingDialogService.Show("Creating...");
+                    await ConfirmCreateRevisionInfo();
+                }
+                finally
+                {
+                    await LoadingDialogService.Hide();
+                    disableSavingRevision = false;
+                }
+            }
+            disableSavingRevision = false;
+        }
+    }
+
+    private bool ValidateCreateRevisionDate()
+    {
+        if (LastDate == null)
+        {
+            Snackbar.Add("Last Revision Date can't be empty", Severity.Warning);
+            return false;
+        }
+
+        if (LastDate > DateTime.Today)
+        {
+            Snackbar.Add("Last Revision Date can't be a future Date", Severity.Warning);
+            return false;
+        }
+
+        if (LastDate > NextDate)
+        {
+            Snackbar.Add("Last Revision Date can't be bigger than Next Revision Date", Severity.Warning);
+            return false;
+        }
+
+        if (NextDate == null)
+        {
+            Snackbar.Add("Next Revision Date can't be empty", Severity.Warning);
+            return false;
+        }
+
+        string revisionNumber = forCreateRevisionDates.RevisionNumber.ToUpper();
+
+        if (!(System.Text.RegularExpressions.Regex.IsMatch(revisionNumber, @"^\d+$|^N$")))
+        {
+            Snackbar.Add("The Revision Number should be a Number or N", Severity.Warning);
+            return false;
+        }
+
+        return true;
+    }
+
+    private async Task ConfirmCreateRevisionInfo()
+    {
+        if (LastDate != null)
+            forCreateRevisionDates.LastRevision = LastDate.Value;
+
+        if (NextDate != null)
+            forCreateRevisionDates.NextRevision = NextDate.Value;
+
+        forCreateRevisionDates.CompanyID = companySelectionID;
+
+        bool response = await PirService.CreateRevisionDate(forCreateRevisionDates);
+
+        if (response)
+        {
+            Snackbar.Add("Correctly Created the Revision Information", Severity.Success);
+            CloseRevisionDates();
+            CloseCreateRevisionDate();
+        }
+        else
+        {
+            Snackbar.Add("An error ocurred creating the Revision Information", Severity.Error);
         }
     }
 

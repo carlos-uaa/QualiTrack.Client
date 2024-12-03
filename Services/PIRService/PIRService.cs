@@ -550,6 +550,37 @@ namespace DigitalPIR.Client.Services.PIRService
             return await _http.GetFromJsonAsync<List<RevisionDates>>("PIRs/GetRevisionDates");
         }
 
+        public async Task<RevisionDates> GetRevisionDateByCompanyID(int companyID)
+        {
+            var response = await _http.GetAsync($"PIRs/GetRevisionDateByCompanyID/{companyID}");
+            if (response.IsSuccessStatusCode)
+            {
+                var content = await response.Content.ReadAsStringAsync();
+
+                var dates = JsonSerializer.Deserialize<RevisionDates>(content, _options);
+                return dates;
+            }
+            return null;
+        }
+
+        public async Task<bool> CreateRevisionDate(RevisionDates revisionDate)
+        {
+            var parameters = new
+            {
+                RevisionDateID = 0,
+                RevisionNumber = revisionDate.RevisionNumber,
+                LastRevision = revisionDate.LastRevision,
+                NextRevision = revisionDate.NextRevision,
+                CompanyID = revisionDate.CompanyID
+            };
+            var json = JsonSerializer.Serialize(parameters);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+            var response = await _http.PostAsync($"PIRs/CreateRevisionDate", content);
+
+            return response.IsSuccessStatusCode;
+        }
+
         public async Task<bool> UpdateRevisionDate(RevisionDates revisionDate)
         {
             var parameters = new
@@ -558,6 +589,7 @@ namespace DigitalPIR.Client.Services.PIRService
                 RevisionNumber = revisionDate.RevisionNumber,
                 LastRevision = revisionDate.LastRevision,
                 NextRevision = revisionDate.NextRevision,
+                CompanyID = revisionDate.CompanyID
             };
             var json = JsonSerializer.Serialize(parameters);
             var content = new StringContent(json, Encoding.UTF8, "application/json");
