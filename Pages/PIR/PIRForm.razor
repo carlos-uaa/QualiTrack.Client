@@ -1,6 +1,7 @@
 ﻿@page "/pir-form/{companyid:int}/{fromTicket:int}"
 @using System.Text.Json;
 @using System.Text;
+@using System.Text.RegularExpressions;
 @inject IModelsService ModelsService
 @inject IUserService UserService
 @inject IPIRService PirService
@@ -96,14 +97,18 @@
                                     <ValidationMessage For="@(() => pir.Status)"/>
                                     @if(pir.Status == 1 || pir.Status == 2)
                                     {
-                                        <BlazoredTypeahead SearchMethod="SearchPIRS" @bind-Value="@pir.PreviousPIR" placeholder="Search by Control Number" PreventDefault="true">
+                                        @*<BlazoredTypeahead SearchMethod="SearchPIRS" @bind-Value="@pir.PreviousPIR" placeholder="Search by Control Number" PreventDefault="true">
                                             <SelectedTemplate Context="selpir">@selpir</SelectedTemplate>
                                             <ResultTemplate Context="result">@result</ResultTemplate>
                                             <NotFoundTemplate Context="huh">
                                                 Sorry, there weren't any search results.
                                             </NotFoundTemplate>
-                                        </BlazoredTypeahead>
-                                        <ValidationMessage For="@(() => pir.PreviousPIR)"/>
+                                        </BlazoredTypeahead>*@
+                                        <MudTextField Label="Previous PIR" @bind-Value="@pir.PreviousPIR" Error="PreviousPIRRequired"/>
+                                        @if(!string.IsNullOrEmpty(pir.PreviousPIR))
+                                        {
+                                            <MudChip>@pir.PreviousPIR</MudChip>
+                                        }
                                     }
                                 </MudItem>
                                 <MudItem xs="6">
@@ -671,6 +676,7 @@ else
     private bool areaRequired = true;
     private bool defectRequired = true;
     private bool descriptionRequired = true;
+    private bool PreviousPIRRequired = true;
 
 
     private bool includeColateralDamage = false;
@@ -987,11 +993,31 @@ else
     public async Task Submit()
     {
         DisabledButtons = DisabledFinish = true;
+        PreviousPIRRequired = false;
 
         if (!checkValidFields())
         {
             DisabledButtons = DisabledFinish = false;
             return;
+        }
+
+        if((pir.Status == 1 || pir.Status == 2) && string.IsNullOrEmpty(pir.PreviousPIR))
+        {
+            Snackbar.Add($"The -Prevoius PIR- field is empty. Please verify again ", Severity.Warning);
+            PreviousPIRRequired = true;
+            DisabledButtons = DisabledFinish = false;
+            return;
+        }
+        else
+        {
+            pir.PreviousPIR = pir.PreviousPIR.ToUpper();
+            if (!Regex.IsMatch(pir.PreviousPIR, @"^(?:[A-Za-z]{1}[0-9]{4}-[0-9]{4}|[A-Za-z]{2}[0-9]{4}-[0-9]{4})$"))
+            {
+                Snackbar.Add($"Invalid PIR Format", Severity.Warning);
+                PreviousPIRRequired = true;
+                DisabledButtons = DisabledFinish = false;
+                return;
+            }
         }
 
         pir.TotalTally.Inspected = Inspected;

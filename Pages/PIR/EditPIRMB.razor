@@ -1,6 +1,7 @@
 ﻿@page "/edit-PIR/{pirID:int}"
 @using System.Text.Json;
 @using DigitalPIR.Client.Data_Models
+@using System.Text.RegularExpressions;
 @inject IPIRService PirService
 @inject ICompanyService CompanyService
 @inject IPartsService PartService
@@ -81,20 +82,18 @@
                                                 <b>
                                                 @if (pir.Status == 1 || pir.Status == 2)
                                                 {
-                                                    @*<MudSelect T="int" Label="Previous PIR" Variant="Variant.Text" @bind-Value="@previousPirID" AnchorOrigin="Origin.TopCenter" SelectedValuesChanged="setPIR">
-                                                        <MudSelectItem Disabled="true" Value="0">Select a PIR</MudSelectItem>
-                                                        @foreach (var type in pirs)
-                                                        {
-                                                            <MudSelectItem Value="type.PIRID">@($"{type.ControlNumber} - {type.Company.CompanyName}")</MudSelectItem>
-                                                        }
-                                                    </MudSelect>*@
-                                                    <BlazoredTypeahead SearchMethod="SearchPIRS" @bind-Value="@pir.PreviousPIR" placeholder="Search by Control Number" PreventDefault="true">
+                                                    @*<BlazoredTypeahead SearchMethod="SearchPIRS" @bind-Value="@pir.PreviousPIR" placeholder="Search by Control Number" PreventDefault="true">
                                                         <SelectedTemplate Context="selpir">@selpir</SelectedTemplate>
                                                         <ResultTemplate Context="result">@result</ResultTemplate>
                                                         <NotFoundTemplate Context="huh">
                                                             Sorry, there weren't any search results.
                                                         </NotFoundTemplate>
-                                                    </BlazoredTypeahead>
+                                                    </BlazoredTypeahead>*@
+                                                    <MudTextField Label="Previous PIR" @bind-Value="@pir.PreviousPIR" Error="PreviousPIRRequired"/>
+                                                    @if(!string.IsNullOrEmpty(pir.PreviousPIR))
+                                                    {
+                                                        <MudChip>@pir.PreviousPIR</MudChip>
+                                                    }
                                                 }
                                                 </b>  
                                             </MudItem>
@@ -905,6 +904,7 @@ else
         new BreadcrumbItem("Edit PIR", href: "edit-PIR/{pirID:intD}", disabled: true)
     };
 
+    private bool PreviousPIRRequired = false;
     private bool dataLoaded = false;
     private bool visibleForParts = false;
     private bool visibleForPartsEdit = false;
@@ -1068,9 +1068,29 @@ else
     public async Task Done()
     {
         DisabledButton = true;
+        PreviousPIRRequired = false;
         if (!scrap)
         {
             pir.ScrapAt = 0;
+        }
+
+        if((pir.Status == 1 || pir.Status == 2) && string.IsNullOrEmpty(pir.PreviousPIR))
+        {
+            SnackbarService.Add($"The -Prevoius PIR- field is empty. Please verify again ", Severity.Warning);
+            PreviousPIRRequired = true;
+            DisabledButton = false;
+            return;
+        }
+        else
+        {
+            pir.PreviousPIR = pir.PreviousPIR.ToUpper();
+            if (!Regex.IsMatch(pir.PreviousPIR, @"^(?:[A-Za-z]{1}[0-9]{4}-[0-9]{4}|[A-Za-z]{2}[0-9]{4}-[0-9]{4})$"))
+            {
+                SnackbarService.Add($"Invalid PIR Format", Severity.Warning);
+                PreviousPIRRequired = true;
+                DisabledButton = false;
+                return;
+            }
         }
 
         using var content = new MultipartFormDataContent();
