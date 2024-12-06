@@ -3,6 +3,8 @@
 @inject ISupplierService SupplierService
 @inject IPartsService PartService
 @inject ISnackbar SnackbarService
+@inject ISnackbar SnackbarService
+@inject IDialogService DialogService
 
 @if(dataLoaded){
 <MudGrid Justify="Justify.Center">
@@ -115,6 +117,8 @@
     public bool exist;
     public bool dataLoaded = false;
 
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+
     protected override async Task OnInitializedAsync()
     {
         await LoadData();
@@ -185,16 +189,32 @@
             {
                 if (part.PartInfo.PartID == entry.PartInfo.PartID)
                 {
-                    SnackbarService.Add
-                    (
-                        @<h3><b>The Part -@entry.PartInfo.PartNumber- was already added</b></h3>,
-                        Severity.Warning
-                    );
+                    //SnackbarService.Add
+                    //(
+                    //    @<h3><b>The Part -@entry.PartInfo.PartNumber- was already added</b></h3>,
+                    //    Severity.Warning
+                    //);
+
+                    //break;
+
                     exist = true;
-                    break;
                 }
             }
-            if (!exist)
+            if(exist)
+            {
+                var parameters = new DialogParameters();
+                parameters.Add("ContentText", "This part was already addded, do you want to add it again?");
+                parameters.Add("ButtonText", "Yes");
+
+                var dialog = await DialogService.ShowAsync<Confirmation>("Repeaat part", parameters, options);
+                var result = await dialog.Result;
+
+                if (!result.Canceled)
+                {
+                    exist = false;
+                }
+            }
+            if(!exist)
             {
                 ReviewedParts.Parts.Add(entry);
             }

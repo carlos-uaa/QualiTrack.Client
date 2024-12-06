@@ -1059,6 +1059,8 @@ else
             content.Add(content: new StringContent(companyid.ToString()), name: "pir.TicketID");
         }
 
+        pir.TotalTally = new PartsTally();
+
         string rvdParts = "";
         List<object> parts = new List<object>();
         foreach (var item in pir.Parts)
@@ -1070,6 +1072,11 @@ else
                 Order = item.Order,
                 Tally = item.Tally
             });
+
+            pir.TotalTally.Inspected = item.Tally.Inspected;
+            pir.TotalTally.Reworked_Scraped = item.Tally.Reworked_Scraped;
+            pir.TotalTally.Rejected = item.Tally.Rejected;
+            pir.TotalTally.Accepted = item.Tally.Accepted;
         }
 
         rvdParts = JsonSerializer.Serialize(parts);
@@ -1093,8 +1100,6 @@ else
         if(pir.Status == 0)
             pir.PreviousPIR = null;
         //pir.DefectDescription = "defect";
-
-
 
         //var stringContent = new StringContent(SelectedCompany.CompanyID.ToString());
         content.Add(content: new StringContent(pir.PIRID.ToString()),name: "PIRID");

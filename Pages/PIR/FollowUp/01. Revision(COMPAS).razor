@@ -1480,6 +1480,7 @@ else
         visibleForParts = false;
         visibleForPartsEdit = false;
         notification.Message = string.Empty;
+        StateHasChanged();
     }
 
     public async void addEntry(Models.ReviewedParts reviewedPart)
@@ -1518,13 +1519,25 @@ else
                                 existingPart.Order = entry.Order;
                             }
                         }
-                        else
-                            Snackbar.Add(@<h3><b>The Part -@entry.PartInfo.PartNumber- was already added</b></h3>, Severity.Warning);
                         exist = true;
                         break;
                     }
                 }
-                if (!exist)
+                if (exist && !isUpdating)
+                {
+                    var parameters = new DialogParameters();
+                    parameters.Add("ContentText", "This part was already addded, do you want to add it again?");
+                    parameters.Add("ButtonText", "Yes");
+
+                    var dialog = await DialogService.ShowAsync<Confirmation>("Repeaat part", parameters, options);
+                    var result = await dialog.Result;
+
+                    if (!result.Canceled)
+                    {
+                        exist = false;
+                    }
+                }
+                if(!exist)
                 {
                     pir.Parts.Add(entry);
                 }
@@ -1532,6 +1545,7 @@ else
             partid = 0;
             rPart = new Models.ReviewedParts();
             tally = new Models.PartsTally();
+            StateHasChanged();
             Close();
         }
     }

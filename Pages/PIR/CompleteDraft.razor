@@ -1609,7 +1609,7 @@ else
     public Models.PartsTally tally { get; set; } = new Models.PartsTally();
     public Models.PartMaster firstPart { get; set; } = new Models.PartMaster();
 
-    public void addEntry(Models.ReviewedParts reviewedPart)
+    public async void addEntry(Models.ReviewedParts reviewedPart)
     {
         exist = false;
         Models.ReviewedParts entry = new Models.ReviewedParts
@@ -1632,16 +1632,30 @@ else
             {
                 if (part.PartInfo.PartID == entry.PartInfo.PartID)
                 {
-                    SnackbarService.Add
-                (
-    @<h3><b>The Part -@entry.PartInfo.PartNumber- was already added</b></h3>,
-            Severity.Warning
-        );
+                    //SnackbarService.Add
+                    //(
+                    //    @<h3><b>The Part -@entry.PartInfo.PartNumber- was already added</b></h3>,
+                    //    Severity.Warning
+                    //);
                     exist = true;
-                    break;
+                    //break;
                 }
             }
-            if (!exist)
+            if (exist)
+            {
+                var parameters = new DialogParameters();
+                parameters.Add("ContentText", "This part was already addded, do you want to add it again?");
+                parameters.Add("ButtonText", "Yes");
+
+                var dialog = await DialogService.ShowAsync<Confirmation>("Repeaat part", parameters, options);
+                var result = await dialog.Result;
+
+                if (!result.Canceled)
+                {
+                    exist = false;
+                }
+            }
+            if(!exist)
             {
                 pir.Parts.Add(entry);
             }
