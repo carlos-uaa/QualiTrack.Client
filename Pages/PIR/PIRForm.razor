@@ -241,7 +241,7 @@
                                 <MudItem xs="4">
                                     <MudGrid>
                                         <MudItem xs="10">
-                                            <MudAutocomplete T="Models.DefectsCategory" Label="Select A Defect" @bind-Value="pir.Category"
+                                            <MudAutocomplete T="Models.DefectsCategory" Label="Write A Defect" @bind-Value="pir.Category"
                                                              SearchFunc="@Search" ToStringFunc="@(e=> (e==null || e.DefectID == 0)?null : $"{e.Description} ({e.Code})")">
                                             </MudAutocomplete>
                                         </MudItem>
@@ -1735,7 +1735,7 @@ else
     {
         if (string.IsNullOrEmpty(value))
             return defects;
-        return defects.Where(d => d.Code.ToUpper().Contains(value.ToUpper()));
+        return defects.Where(d => d.Code.ToUpper().Contains(value.ToUpper()) || d.Description.ToUpper().Contains(value.ToUpper()));
     }
 
     private async Task<IEnumerable<Models.PartMaster>> SearchParts(string search)
