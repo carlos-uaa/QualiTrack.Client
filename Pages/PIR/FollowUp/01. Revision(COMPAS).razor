@@ -1,7 +1,7 @@
 ﻿@page "/pir-COMPAS-Revision/{pirID:int}"
 @using System.Text.Json;
 @using DigitalPIR.Client.Data_Models
-@*@using System.Net;*@
+@using System.Text.RegularExpressions;
 @inject IPIRService PirService
 @inject IPartsService PartsService
 @inject ICompanyService CompanyService
@@ -90,13 +90,18 @@
                                                 <b>
                                                 @if (pir.Status == 1 || pir.Status == 2)
                                                 {
-                                                    <BlazoredTypeahead SearchMethod="SearchPIRS" @bind-Value="@pir.PreviousPIR" placeholder="Search by Control Number" PreventDefault="true">
+                                                    @*<BlazoredTypeahead SearchMethod="SearchPIRS" @bind-Value="@pir.PreviousPIR" placeholder="Search by Control Number" PreventDefault="true">
                                                         <SelectedTemplate Context="selpir">@selpir</SelectedTemplate>
                                                         <ResultTemplate Context="result">@result</ResultTemplate>
                                                         <NotFoundTemplate Context="huh">
                                                             Sorry, there weren't any search results.
                                                         </NotFoundTemplate>
-                                                    </BlazoredTypeahead>
+                                                    </BlazoredTypeahead>*@
+                                                <MudTextField Label="Previous PIR" @bind-Value="@pir.PreviousPIR" Error="requiredPreviousPIR" />
+                                                    @if(!string.IsNullOrEmpty(pir.PreviousPIR))
+                                                    {
+                                                        <MudChip>@pir.PreviousPIR</MudChip>
+                                                    }
                                                 }
                                                 </b>  
                                             </MudItem>
@@ -1480,6 +1485,7 @@ else
         visibleForParts = false;
         visibleForPartsEdit = false;
         notification.Message = string.Empty;
+        StateHasChanged();
     }
 
     public async void addEntry(Models.ReviewedParts reviewedPart)
@@ -1518,13 +1524,25 @@ else
                                 existingPart.Order = entry.Order;
                             }
                         }
-                        else
-                            Snackbar.Add(@<h3><b>The Part -@entry.PartInfo.PartNumber- was already added</b></h3>, Severity.Warning);
                         exist = true;
                         break;
                     }
                 }
-                if (!exist)
+                if (exist && !isUpdating)
+                {
+                    var parameters = new DialogParameters();
+                    parameters.Add("ContentText", "This part was already addded, do you want to add it again?");
+                    parameters.Add("ButtonText", "Yes");
+
+                    var dialog = await DialogService.ShowAsync<Confirmation>("Repeaat part", parameters, options);
+                    var result = await dialog.Result;
+
+                    if (!result.Canceled)
+                    {
+                        exist = false;
+                    }
+                }
+                if(!exist)
                 {
                     pir.Parts.Add(entry);
                 }
@@ -1532,6 +1550,7 @@ else
             partid = 0;
             rPart = new Models.ReviewedParts();
             tally = new Models.PartsTally();
+            StateHasChanged();
             Close();
         }
     }
@@ -1772,6 +1791,26 @@ else
         if (!scrap)
         {
             pir.ScrapAt = 0;
+        }
+
+        requiredPreviousPIR = false;
+        if ((pir.Status == 1 || pir.Status == 2) && string.IsNullOrEmpty(pir.PreviousPIR))
+        {
+            Snackbar.Add($"The -Prevoius PIR- field is empty. Please verify again ", Severity.Warning);
+            requiredPreviousPIR = true;
+            DisabledButton = false;
+            return;
+        }
+        else
+        {
+            pir.PreviousPIR = pir.PreviousPIR.ToUpper();
+            if (!Regex.IsMatch(pir.PreviousPIR, @"^(?:[A-Za-z]{1}[0-9]{4}-[0-9]{4}|[A-Za-z]{2}[0-9]{4}-[0-9]{4})$"))
+            {
+                Snackbar.Add($"Invalid PIR Format", Severity.Warning);
+                requiredPreviousPIR = true;
+                DisabledButton = false;
+                return;
+            }
         }
 
         foreach (var file in fileNames2)
