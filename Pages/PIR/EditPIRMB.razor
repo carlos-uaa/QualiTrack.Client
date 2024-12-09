@@ -1074,24 +1074,25 @@ else
             pir.ScrapAt = 0;
         }
 
-        if((pir.Status == 1 || pir.Status == 2) && string.IsNullOrEmpty(pir.PreviousPIR))
-        {
-            SnackbarService.Add($"The -Prevoius PIR- field is empty. Please verify again ", Severity.Warning);
-            PreviousPIRRequired = true;
-            DisabledButton = false;
-            return;
-        }
-        else
-        {
-            pir.PreviousPIR = pir.PreviousPIR.ToUpper();
-            if (!Regex.IsMatch(pir.PreviousPIR, @"^(?:[A-Za-z]{1}[0-9]{4}-[0-9]{4}|[A-Za-z]{2}[0-9]{4}-[0-9]{4})$"))
+        if(pir.Status == 1 || pir.Status == 2)
+            if(string.IsNullOrEmpty(pir.PreviousPIR))
             {
-                SnackbarService.Add($"Invalid PIR Format", Severity.Warning);
+                SnackbarService.Add($"The -Prevoius PIR- field is empty. Please verify again ", Severity.Warning);
                 PreviousPIRRequired = true;
                 DisabledButton = false;
                 return;
             }
-        }
+            else
+            {
+                pir.PreviousPIR = pir.PreviousPIR.ToUpper();
+                if (!Regex.IsMatch(pir.PreviousPIR, @"^(?:[A-Za-z]{1}[0-9]{4}-[0-9]{4}|[A-Za-z]{2}[0-9]{4}-[0-9]{4})$"))
+                {
+                    SnackbarService.Add($"Invalid PIR Format", Severity.Warning);
+                    PreviousPIRRequired = true;
+                    DisabledButton = false;
+                    return;
+                }
+            }
 
         using var content = new MultipartFormDataContent();
         foreach (var item in MediaUris)
