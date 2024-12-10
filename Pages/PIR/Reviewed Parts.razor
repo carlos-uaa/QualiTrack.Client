@@ -43,7 +43,7 @@
                         }
                     </MudItem>
 
-                    <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Inspected" @bind-Value="@tally.Inspected" Variant="Variant.Text" /></MudItem>
+                    <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Inspected" @bind-Value="@tally.Inspected" Variant="Variant.Text" Error=requiredInspected /></MudItem>
                     <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Repair" @bind-Value="@tally.Reworked_Scraped" Variant="Variant.Text" /></MudItem>
                     <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Scrap" @bind-Value="@tally.Rejected" Variant="Variant.Text" /></MudItem>
                     <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Accepted" @bind-Value="@tally.Accepted" Variant="Variant.Text" /></MudItem>
@@ -176,52 +176,80 @@
             Order = reviewedPart.Order,
         };
 
-        if(ReviewedParts.Parts.Count == 0)
+        if (await ValidateEntry(entry) == 0)
         {
-            ReviewedParts.Parts.Add(entry);
-            firstPart = entry.PartInfo;
-            //ReviewedParts.Supplier = await SupplierService.GetSupplierById(entry.PartInfo.SupplierInfo.SupplierID);
-            ReviewedParts.Supplier = reviewedPart.PartInfo.SupplierInfo;
-        }
-        else
-        {
-            foreach (var part in ReviewedParts.Parts)
-            {
-                if (part.PartInfo.PartID == entry.PartInfo.PartID)
-                {
-                    //SnackbarService.Add
-                    //(
-                    //    @<h3><b>The Part -@entry.PartInfo.PartNumber- was already added</b></h3>,
-                    //    Severity.Warning
-                    //);
-
-                    //break;
-
-                    exist = true;
-                }
-            }
-            if(exist)
-            {
-                var parameters = new DialogParameters();
-                parameters.Add("ContentText", "This part was already addded, do you want to add it again?");
-                parameters.Add("ButtonText", "Yes");
-
-                var dialog = await DialogService.ShowAsync<Confirmation>("Repeaat part", parameters, options);
-                var result = await dialog.Result;
-
-                if (!result.Canceled)
-                {
-                    exist = false;
-                }
-            }
-            if(!exist)
+            if (ReviewedParts.Parts.Count == 0)
             {
                 ReviewedParts.Parts.Add(entry);
+                firstPart = entry.PartInfo;
+                //ReviewedParts.Supplier = await SupplierService.GetSupplierById(entry.PartInfo.SupplierInfo.SupplierID);
+                ReviewedParts.Supplier = reviewedPart.PartInfo.SupplierInfo;
             }
+            else
+            {
+                foreach (var part in ReviewedParts.Parts)
+                {
+                    if (part.PartInfo.PartID == entry.PartInfo.PartID)
+                    {
+                        //SnackbarService.Add
+                        //(
+                        //    @<h3><b>The Part -@entry.PartInfo.PartNumber- was already added</b></h3>,
+                        //    Severity.Warning
+                        //);
+
+                        //break;
+
+                        exist = true;
+                    }
+                }
+                if (exist)
+                {
+                    var parameters = new DialogParameters();
+                    parameters.Add("ContentText", "This part was already addded, do you want to add it again?");
+                    parameters.Add("ButtonText", "Yes");
+
+                    var dialog = await DialogService.ShowAsync<Confirmation>("Repeaat part", parameters, options);
+                    var result = await dialog.Result;
+
+                    if (!result.Canceled)
+                    {
+                        exist = false;
+                    }
+                }
+                if (!exist)
+                {
+                    ReviewedParts.Parts.Add(entry);
+                }
+            }
+            partid = 0;
+            rPart = new Models.ReviewedParts();
+            tally = new Models.PartsTally();
         }
-        partid = 0;
-        rPart = new Models.ReviewedParts();
-        tally = new Models.PartsTally();
+    }
+
+    private bool requiredPart = false;
+    private bool requiredInspected = false;
+
+    private async Task<int> ValidateEntry(Models.ReviewedParts reviewedPart)
+    {
+        int invalid = 0;
+        if (reviewedPart.PartInfo == null)
+        {
+            invalid++;
+            requiredPart = true;
+            SnackbarService.Add("You need to select a Part", Severity.Warning);
+        }
+        else
+            requiredPart = false;
+        if (reviewedPart.Tally.Inspected < (reviewedPart.Tally.Accepted + reviewedPart.Tally.Rejected + reviewedPart.Tally.Reworked_Scraped))
+        {
+            invalid++;
+            requiredInspected = true;
+            SnackbarService.Add("Quantity of inspected don't match with all parts, verify yor quantities", Severity.Warning);
+        }
+        else
+            requiredInspected = false;
+        return invalid;
     }
 
     //public void removeEntry(dynamic item)

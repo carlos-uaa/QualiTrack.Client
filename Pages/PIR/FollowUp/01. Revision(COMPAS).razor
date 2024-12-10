@@ -1485,6 +1485,8 @@ else
         visibleForParts = false;
         visibleForPartsEdit = false;
         notification.Message = string.Empty;
+        tally = new PartsTally();
+        rPart = new ReviewedParts();
         StateHasChanged();
     }
 
@@ -1554,6 +1556,7 @@ else
             Close();
         }
     }
+
     private async Task<int> ValidateEntry(Models.ReviewedParts reviewedPart)
     {
         int invalid = 0;
@@ -1791,6 +1794,26 @@ else
         if (!scrap)
         {
             pir.ScrapAt = 0;
+        }
+
+        pir.TotalTally = new PartsTally();
+
+        Inspected = 0;
+        Reworked = 0;
+        Rejected = 0;
+        Accepted = 0;
+
+        foreach (var item in pir.Parts)
+        {
+            pir.TotalTally.Inspected += item.Tally.Inspected;
+            pir.TotalTally.Reworked_Scraped += item.Tally.Reworked_Scraped;
+            pir.TotalTally.Rejected += item.Tally.Rejected;
+            pir.TotalTally.Accepted += item.Tally.Accepted;
+
+            Inspected += item.Tally.Inspected;
+            Reworked += item.Tally.Reworked_Scraped;
+            Rejected += item.Tally.Rejected;
+            Accepted += item.Tally.Accepted;
         }
 
         requiredPreviousPIR = false;
