@@ -1443,6 +1443,8 @@ else
 
     private void OpenShowAdd() => visibleForParts = true;
 
+    private int position = 0;
+
     public void edit(Models.ReviewedParts revPart)
     {
         partid = revPart.PartInfo.PartID;
@@ -1460,6 +1462,12 @@ else
         tally.Inspected = revPart.Tally.Inspected;
         tally.Rejected = revPart.Tally.Rejected;
         tally.Reworked_Scraped = revPart.Tally.Reworked_Scraped;
+
+        position = pir.Parts
+            .Select((part, index) => new { part, index })
+            .Where(x => x.part.ReviewdPartID == revPart.ReviewdPartID)
+            .Select(x => x.index)
+            .FirstOrDefault(-1);
 
         isUpdating = true;
         visibleForPartsEdit = true;
@@ -1515,17 +1523,6 @@ else
                 {
                     if (part.PartInfo.PartID == entry.PartInfo.PartID)
                     {
-                        if(isUpdating){
-                            var existingPart = pir.Parts.FirstOrDefault(p => p.PartInfo.PartID == entry.PartInfo.PartID);
-                            if (existingPart != null)
-                            {
-                                existingPart.PartInfo = entry.PartInfo;
-                                existingPart.VIN_TRIM = entry.VIN_TRIM;
-                                existingPart.PDSN_RAN_VIN = entry.PDSN_RAN_VIN;
-                                existingPart.Tally = entry.Tally;
-                                existingPart.Order = entry.Order;
-                            }
-                        }
                         exist = true;
                         break;
                     }
@@ -1546,7 +1543,31 @@ else
                 }
                 if(!exist)
                 {
-                    pir.Parts.Add(entry);
+                    if (isUpdating && (position >= 0 && position < pir.Parts.Count))
+                    {
+                        pir.Parts.ElementAt(position).PartInfo = entry.PartInfo;
+                        pir.Parts.ElementAt(position).VIN_TRIM = entry.VIN_TRIM;
+                        pir.Parts.ElementAt(position).PDSN_RAN_VIN = entry.PDSN_RAN_VIN;
+                        pir.Parts.ElementAt(position).Tally = entry.Tally;
+                        pir.Parts.ElementAt(position).Order = entry.Order;
+                    }    
+                    else
+                        pir.Parts.Add(entry);
+                }
+                else
+                {
+                    if (isUpdating)
+                    {
+                        var existingPart = pir.Parts.FirstOrDefault(p => p.PartInfo.PartID == entry.PartInfo.PartID);
+                        if (existingPart != null)
+                        {
+                            existingPart.PartInfo = entry.PartInfo;
+                            existingPart.VIN_TRIM = entry.VIN_TRIM;
+                            existingPart.PDSN_RAN_VIN = entry.PDSN_RAN_VIN;
+                            existingPart.Tally = entry.Tally;
+                            existingPart.Order = entry.Order;
+                        }
+                    }
                 }
             }
             partid = 0;
