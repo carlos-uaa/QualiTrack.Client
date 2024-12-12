@@ -496,7 +496,7 @@
                                     @foreach (var evidence in pir.Attachments)
                                     {
                                         <MudItem xs="3">
-                                    <MudPaper Class="mr-5 mt-5" Style=" box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
+                                        <MudPaper Class="mr-5 mt-5" Style=" box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                             <MudItem Style="text-align:end !important">
                                                 <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" @onclick="(() => RemoveEvidence(evidence.FileUploadId))"></MudIconButton>
                                             </MudItem>
@@ -559,14 +559,18 @@
                                                         <img src="Images/gif.png" Height="70" Width="70" />
                                                         break;
 
+                                                    case "application/vnd.ms-outlook":
+                                                        <img src="Images/msg.png" Height="70" Width="70" />
+                                                        break;
+
                                                     default:
                                                         <img src="Images/error.png" Height="70" Width="70" />
                                                         break;
                                                 }
                                                 <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
-                                                    <MudButton @onclick="@(() => DownloadFile(evidence.FileUploadId, evidence?.FileName) )" Style="text-transform:none; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; max-width:100%;">
-                                                        <MudItem>
-                                                        <MudChip Variant="Variant.Text" Icon="@Icons.Material.Filled.Download" Text="@evidence?.FileName" Color="Color.Info" />
+                                                    <MudButton @onclick="@(() => DownloadFile(evidence.FileUploadId, evidence?.FileName) )" Style="text-transform:none; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; max-width:75%;">
+                                                        <MudItem Style="max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                                            <MudChip Variant="Variant.Text" Icon="@Icons.Material.Filled.Download" Text="@evidence?.FileName" Color="Color.Info"/>
                                                         </MudItem>
                                                     </MudButton>
                                                 </MudTooltip>
@@ -658,6 +662,10 @@
                                                                 case "image/gif":
                                                                     // Para imágenes GIF con extensión .gif
                                                                     <img src="Images/gif.png" Height="25" Width="25" />
+                                                                    break;
+
+                                                                case "application/vnd.ms-outlook":
+                                                                    <img src="Images/msg.png" Height="25" Width="25" />
                                                                     break;
 
                                                                 default:
@@ -761,8 +769,12 @@
                                                                         <MudImage Src="Images/gif.png" Height="25" Width="25" />
                                                                         break;
 
+                                                                    case "application/vnd.ms-outlook":
+                                                                        <MudImage Src="Images/msg.png" Height="25" Width="25" />
+                                                                        break;
+
                                                                     default:
-                                                                        <MudImage src="Images/error.png" Height="25" Width="25" />
+                                                                        <MudImage Src="Images/error.png" Height="25" Width="25" />
                                                                         break;
                                                                 }
                                                             </MudItem>
@@ -846,6 +858,10 @@
                                                                     case "image/gif":
                                                                         // Para imágenes GIF con extensión .gif
                                                                         <MudImage Src="Images/gif.png" Height="25" Width="25" />
+                                                                        break;
+
+                                                                    case "application/vnd.ms-outlook":
+                                                                        <MudImage Src="Images/msg.png" Height="25" Width="25" />
                                                                         break;
 
                                                                     default:
@@ -933,6 +949,10 @@
                                                                     case "image/gif":
                                                                         // Para imágenes GIF con extensión .gif
                                                                         <MudImage Src="Images/gif.png" Height="25" Width="25" />
+                                                                        break;
+
+                                                                    case "application/vnd.ms-outlook":
+                                                                        <MudImage Src="Images/msg.png" Height="25" Width="25" />
                                                                         break;
 
                                                                     default:
@@ -1023,8 +1043,12 @@
                                                                         <MudImage Src="Images/gif.png" Height="25" Width="25" />
                                                                         break;
 
+                                                                    case "application/vnd.ms-outlook":
+                                                                        <MudImage Src="Images/msg.png" Height="25" Width="25" />
+                                                                        break;
+
                                                                     default:
-                                                                        <MudImage src="Images/error.png" Height="25" Width="25" />
+                                                                        <MudImage Src="Images/error.png" Height="25" Width="25" />
                                                                         break;
                                                                 }
                                                             </MudItem>
@@ -1443,6 +1467,8 @@ else
 
     private void OpenShowAdd() => visibleForParts = true;
 
+    private int position = 0;
+
     public void edit(Models.ReviewedParts revPart)
     {
         partid = revPart.PartInfo.PartID;
@@ -1460,6 +1486,12 @@ else
         tally.Inspected = revPart.Tally.Inspected;
         tally.Rejected = revPart.Tally.Rejected;
         tally.Reworked_Scraped = revPart.Tally.Reworked_Scraped;
+
+        position = pir.Parts
+            .Select((part, index) => new { part, index })
+            .Where(x => x.part.ReviewdPartID == revPart.ReviewdPartID)
+            .Select(x => x.index)
+            .FirstOrDefault(-1);
 
         isUpdating = true;
         visibleForPartsEdit = true;
@@ -1485,6 +1517,8 @@ else
         visibleForParts = false;
         visibleForPartsEdit = false;
         notification.Message = string.Empty;
+        tally = new PartsTally();
+        rPart = new ReviewedParts();
         StateHasChanged();
     }
 
@@ -1513,17 +1547,6 @@ else
                 {
                     if (part.PartInfo.PartID == entry.PartInfo.PartID)
                     {
-                        if(isUpdating){
-                            var existingPart = pir.Parts.FirstOrDefault(p => p.PartInfo.PartID == entry.PartInfo.PartID);
-                            if (existingPart != null)
-                            {
-                                existingPart.PartInfo = entry.PartInfo;
-                                existingPart.VIN_TRIM = entry.VIN_TRIM;
-                                existingPart.PDSN_RAN_VIN = entry.PDSN_RAN_VIN;
-                                existingPart.Tally = entry.Tally;
-                                existingPart.Order = entry.Order;
-                            }
-                        }
                         exist = true;
                         break;
                     }
@@ -1544,7 +1567,31 @@ else
                 }
                 if(!exist)
                 {
-                    pir.Parts.Add(entry);
+                    if (isUpdating && (position >= 0 && position < pir.Parts.Count))
+                    {
+                        pir.Parts.ElementAt(position).PartInfo = entry.PartInfo;
+                        pir.Parts.ElementAt(position).VIN_TRIM = entry.VIN_TRIM;
+                        pir.Parts.ElementAt(position).PDSN_RAN_VIN = entry.PDSN_RAN_VIN;
+                        pir.Parts.ElementAt(position).Tally = entry.Tally;
+                        pir.Parts.ElementAt(position).Order = entry.Order;
+                    }    
+                    else
+                        pir.Parts.Add(entry);
+                }
+                else
+                {
+                    if (isUpdating)
+                    {
+                        var existingPart = pir.Parts.FirstOrDefault(p => p.PartInfo.PartID == entry.PartInfo.PartID);
+                        if (existingPart != null)
+                        {
+                            existingPart.PartInfo = entry.PartInfo;
+                            existingPart.VIN_TRIM = entry.VIN_TRIM;
+                            existingPart.PDSN_RAN_VIN = entry.PDSN_RAN_VIN;
+                            existingPart.Tally = entry.Tally;
+                            existingPart.Order = entry.Order;
+                        }
+                    }
                 }
             }
             partid = 0;
@@ -1554,6 +1601,7 @@ else
             Close();
         }
     }
+
     private async Task<int> ValidateEntry(Models.ReviewedParts reviewedPart)
     {
         int invalid = 0;
@@ -1793,6 +1841,26 @@ else
             pir.ScrapAt = 0;
         }
 
+        pir.TotalTally = new PartsTally();
+
+        Inspected = 0;
+        Reworked = 0;
+        Rejected = 0;
+        Accepted = 0;
+
+        foreach (var item in pir.Parts)
+        {
+            pir.TotalTally.Inspected += item.Tally.Inspected;
+            pir.TotalTally.Reworked_Scraped += item.Tally.Reworked_Scraped;
+            pir.TotalTally.Rejected += item.Tally.Rejected;
+            pir.TotalTally.Accepted += item.Tally.Accepted;
+
+            Inspected += item.Tally.Inspected;
+            Reworked += item.Tally.Reworked_Scraped;
+            Rejected += item.Tally.Rejected;
+            Accepted += item.Tally.Accepted;
+        }
+
         requiredPreviousPIR = false;
         if ((pir.Status == 1 || pir.Status == 2))
             if(string.IsNullOrEmpty(pir.PreviousPIR))
@@ -1818,7 +1886,11 @@ else
         {
             using var AttachedContent = new MultipartFormDataContent();
             var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
-            fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+            var contentType = string.IsNullOrEmpty(file.ContentType)
+                      ? GetMimeType(file.Name)
+                      : file.ContentType;
+
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue(contentType);
 
             AttachedContent.Add(
                      content: fileContent,
@@ -1984,6 +2056,25 @@ else
             Snackbar.Add("There was an error updating the PIR ", Severity.Error);
         }
         DisabledButton = false;
+    }
+
+    private static string GetMimeType(string fileName)
+    {
+        var extension = Path.GetExtension(fileName).ToLowerInvariant();
+
+        return extension switch
+        {
+            ".msg" => "application/vnd.ms-outlook",
+            ".pdf" => "application/pdf",
+            ".jpg" => "image/jpeg",
+            ".png" => "image/png",
+            ".txt" => "text/plain",
+            ".doc" => "application/msword",
+            ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            ".xls" => "application/vnd.ms-excel",
+            ".xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            _ => "application/octet-stream"
+        };
     }
 
     public async Task RevisionFinished()

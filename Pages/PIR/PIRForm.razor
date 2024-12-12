@@ -888,6 +888,7 @@ else
             //{
             //    consecutive = "0001";
             //}
+            pir.AdministrativeCharge = 170;
 
             pir.Company = await CompanyService.GetCompanyById(companyid);
             foreach (var model in models.Where(m => m.Company.CompanyID == pir.Company.CompanyID))
@@ -1100,10 +1101,10 @@ else
                 Tally = item.Tally
             });
 
-            pir.TotalTally.Inspected = item.Tally.Inspected;
-            pir.TotalTally.Reworked_Scraped = item.Tally.Reworked_Scraped;
-            pir.TotalTally.Rejected = item.Tally.Rejected;
-            pir.TotalTally.Accepted = item.Tally.Accepted;
+            pir.TotalTally.Inspected += item.Tally.Inspected;
+            pir.TotalTally.Reworked_Scraped += item.Tally.Reworked_Scraped;
+            pir.TotalTally.Rejected += item.Tally.Rejected;
+            pir.TotalTally.Accepted += item.Tally.Accepted;
         }
 
         rvdParts = JsonSerializer.Serialize(parts);

@@ -483,7 +483,7 @@
                         <br/>
                         <br/>
 
-                <MudItem xs="12" Style="text-align: center"><b style="color: #045c72;">Attached Files</b></MudItem>
+                    <MudItem xs="12" Style="text-align: center"><b style="color: #045c72;">Attached Files</b></MudItem>
                         <MudItem xs="12">
                             @if (pir.Attachments.Count > 0)
                             {
@@ -554,13 +554,17 @@
                                                             <img src="Images/gif.png" Height="70" Width="70" />
                                                             break;
 
+                                                        case "application/vnd.ms-outlook":
+                                                            <img src="Images/msg.png" Height="70" Width="70" />
+                                                            break;
+
                                                         default:
                                                             <img src="Images/error.png" Height="70" Width="70" />
                                                             break;
                                                     }
                                                     <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
-                                                        <MudButton @onclick="@(() => DownloadFile(evidence.FileUploadId, evidence?.FileName) )">
-                                                            <MudItem>
+                                                        <MudButton @onclick="@(() => DownloadFile(evidence.FileUploadId, evidence?.FileName) )" Style="text-transform:none; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; max-width:75%;">
+                                                            <MudItem Style="max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                                                                 <MudChip Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@evidence?.FileName" Color="Color.Info" />
                                                             </MudItem>
                                                         </MudButton>
@@ -643,6 +647,10 @@
                                                             case "image/gif":
                                                                 // Para imágenes GIF con extensión .gif
                                                                 <img src="Images/gif.png" Height="25" Width="25" />
+                                                                break;
+
+                                                            case "application/vnd.ms-outlook":
+                                                                <img src="Images/msg.png" Height="25" Width="25" />
                                                                 break;
 
                                                             default:
@@ -1595,7 +1603,11 @@ else
         {
             using var content = new MultipartFormDataContent();
             var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
-            fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+            var contentType = string.IsNullOrEmpty(file.ContentType)
+                      ? GetMimeType(file.Name)
+                      : file.ContentType;
+
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue(contentType);
 
             content.Add(
                      content: fileContent,
@@ -1625,6 +1637,25 @@ else
         StateHasChanged();
 
 
+    }
+
+    private static string GetMimeType(string fileName)
+    {
+        var extension = Path.GetExtension(fileName).ToLowerInvariant();
+
+        return extension switch
+        {
+            ".msg" => "application/vnd.ms-outlook",
+            ".pdf" => "application/pdf",
+            ".jpg" => "image/jpeg",
+            ".png" => "image/png",
+            ".txt" => "text/plain",
+            ".doc" => "application/msword",
+            ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            ".xls" => "application/vnd.ms-excel",
+            ".xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            _ => "application/octet-stream"
+        };
     }
 
     private void SetDragClass()

@@ -1854,6 +1854,18 @@ else
                     if (await PirService.UpdateLocalizationInformation(locInfo))
                     {
                         Snackbar.Add("Success Localization Information Updated", Severity.Success);
+
+                        Models.PIR_ActionHistory action = new Models.PIR_ActionHistory();
+                        action.Pir = pirToLocate;
+                        action.EditedBy = new Models.Users { UserID = LoggedUser.UserID };
+                        action.Type = 0;
+                        action.ActionType = 17;
+                        action.Message = "";
+                        action.Date = DateTime.Now;
+
+                        if(!await PirService.CreateActionHistory(action))
+                            Snackbar.Add("Error creating action History, contact an admin", Severity.Error);
+
                         CancelLocalizationInfo();
                     }
                     else
@@ -1864,6 +1876,18 @@ else
                     if (await PirService.CreateLocalizationInformation(locInfo))
                     {
                         Snackbar.Add("Success Localization Information Added", Severity.Success);
+
+                        Models.PIR_ActionHistory action = new Models.PIR_ActionHistory();
+                        action.Pir = pirToLocate;
+                        action.EditedBy = new Models.Users { UserID = LoggedUser.UserID };
+                        action.Type = 0;
+                        action.ActionType = 16;
+                        action.Message = "Localized PIR";
+                        action.Date = DateTime.Now;
+
+                        if (!await PirService.CreateActionHistory(action))
+                            Snackbar.Add("Error creating action History, contact an admin", Severity.Error);
+
                         CancelLocalizationInfo();
                     }
                     else

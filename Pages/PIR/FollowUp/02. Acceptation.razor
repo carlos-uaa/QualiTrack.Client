@@ -463,6 +463,10 @@
                                                 <MudImage Src="Images/gif.png" Height="25" Width="25" />
                                                 break;
 
+                                            case "application/vnd.ms-outlook":
+                                                <img src="Images/msg.png" Height="25" Width="25" />
+                                                break;
+
                                             default:
                                                 <MudImage src="Images/error.png" Height="25" Width="25" />
                                                 break;
@@ -550,6 +554,10 @@
                                                     case "image/gif":
                                                         // Para imágenes GIF con extensión .gif
                                                         <MudImage Src="Images/gif.png" Height="25" Width="25" />
+                                                        break;
+
+                                                    case "application/vnd.ms-outlook":
+                                                        <img src="Images/msg.png" Height="25" Width="25" />
                                                         break;
 
                                                     default:
@@ -647,6 +655,10 @@
                                                         <MudImage Src="Images/gif.png" Height="25" Width="25" />
                                                         break;
 
+                                                    case "application/vnd.ms-outlook":
+                                                        <img src="Images/msg.png" Height="25" Width="25" />
+                                                        break;
+
                                                     default:
                                                         <MudImage src="Images/error.png" Height="25" Width="25" />
                                                         break;
@@ -732,6 +744,10 @@
                                                     case "image/gif":
                                                         // Para imágenes GIF con extensión .gif
                                                         <MudImage Src="Images/gif.png" Height="25" Width="25" />
+                                                        break;
+
+                                                    case "application/vnd.ms-outlook":
+                                                        <img src="Images/msg.png" Height="25" Width="25" />
                                                         break;
 
                                                     default:
@@ -821,6 +837,10 @@
                                                         <MudImage Src="Images/gif.png" Height="25" Width="25" />
                                                         break;
 
+                                                    case "application/vnd.ms-outlook":
+                                                        <img src="Images/msg.png" Height="25" Width="25" />
+                                                        break;
+
                                                     default:
                                                         <MudImage src="Images/error.png" Height="25" Width="25" />
                                                         break;
@@ -907,6 +927,10 @@
                                                     case "image/gif":
                                                         // Para imágenes GIF con extensión .gif
                                                         <MudImage Src="Images/gif.png" Height="25" Width="25" />
+                                                        break;
+
+                                                    case "application/vnd.ms-outlook":
+                                                        <img src="Images/msg.png" Height="25" Width="25" />
                                                         break;
 
                                                     default:
@@ -1082,6 +1106,10 @@
                                                                     case "image/gif":
                                                                         // Para imágenes GIF con extensión .gif
                                                                         <MudImage src="Images/gif.png" Height="25" Width="25" />
+                                                                        break;
+
+                                                                    case "application/vnd.ms-outlook":
+                                                                        <img src="Images/msg.png" Height="25" Width="25" />
                                                                         break;
 
                                                                     default:
@@ -1831,13 +1859,36 @@ else
         }
     }
 
+    private static string GetMimeType(string fileName)
+    {
+        var extension = Path.GetExtension(fileName).ToLowerInvariant();
+
+        return extension switch
+        {
+            ".msg" => "application/vnd.ms-outlook",
+            ".pdf" => "application/pdf",
+            ".jpg" => "image/jpeg",
+            ".png" => "image/png",
+            ".txt" => "text/plain",
+            ".doc" => "application/msword",
+            ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            ".xls" => "application/vnd.ms-excel",
+            ".xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            _ => "application/octet-stream"
+        };
+    }
+
     private async Task uploadRejectFiles()
     {
         foreach (var file in fileNames2)
         {
             using var content = new MultipartFormDataContent();
             var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
-            fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+            var contentType = string.IsNullOrEmpty(file.ContentType)
+                      ? GetMimeType(file.Name)
+                      : file.ContentType;
+
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue(contentType);
 
             content.Add(
                      content: fileContent,
@@ -2299,7 +2350,11 @@ else
         {
             using var content = new MultipartFormDataContent();
             var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
-            fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+            var contentType = string.IsNullOrEmpty(file.ContentType)
+                      ? GetMimeType(file.Name)
+                      : file.ContentType;
+
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue(contentType);
 
             content.Add(
                      content: fileContent,
