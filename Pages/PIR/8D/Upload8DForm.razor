@@ -80,6 +80,10 @@
                                             <img src="Images/gif.png" Height="70" Width="70" />
                                             break;
 
+                                        case "application/vnd.ms-outlook":
+                                            <img src="Images/msg.png" Height="70" Width="70" />
+                                            break;
+
                                         default:
                                             <img src="Images/error.png" Height="70" Width="70" />
                                             break;
@@ -158,7 +162,11 @@
 
 
         var fileContent = new StreamContent(Files.OpenReadStream(Files.Size));
-        fileContent.Headers.ContentType = new MediaTypeHeaderValue(Files.ContentType);
+        var contentType = string.IsNullOrEmpty(Files.ContentType)
+                      ? GetMimeType(Files.Name)
+                      : Files.ContentType;
+
+        fileContent.Headers.ContentType = new MediaTypeHeaderValue(contentType);
 
         content.Add(
             content: fileContent,
@@ -179,6 +187,25 @@
         {
             Snackbar.Add("Something went wrong", Severity.Error);
         }
+    }
+
+    private static string GetMimeType(string fileName)
+    {
+        var extension = Path.GetExtension(fileName).ToLowerInvariant();
+
+        return extension switch
+        {
+            ".msg" => "application/vnd.ms-outlook",
+            ".pdf" => "application/pdf",
+            ".jpg" => "image/jpeg",
+            ".png" => "image/png",
+            ".txt" => "text/plain",
+            ".doc" => "application/msword",
+            ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            ".xls" => "application/vnd.ms-excel",
+            ".xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            _ => "application/octet-stream"
+        };
     }
 
     private static string DefaultDragClass = "relative rounded-lg border-2 border-dashed pa-4 mt-4 mud-width-full mud-height-full";
