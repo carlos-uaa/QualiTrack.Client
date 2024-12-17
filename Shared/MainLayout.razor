@@ -691,6 +691,7 @@
         else
             Snackbar.Add("An error ocurred triyng to delete the notification", Severity.Error);
 
+        Close();
         StateHasChanged();
     }
 
@@ -746,6 +747,8 @@
         }
         else
             Snackbar.Add("An error ocurred triyng to set as red the notification", Severity.Error);
+
+        Close();
         StateHasChanged();
     }
 
