@@ -40,7 +40,7 @@
                 </MudSelect>
                 <ValidationMessage For="@(() => FaultyPart.AreaDetected)" />
                 <br />                
-                <MudSwitch Label="Notify PQA" Color="Color.Info" @bind-Checked="@FaultyPart.NotifyPQA"></MudSwitch>
+                <MudSwitch T="bool" Label="Notify PQA" Color="Color.Info" @bind-Checked="@FaultyPart.NotifyPQA"></MudSwitch>
             </MudCardContent>
             <MudCardActions>
                 <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Success">@txtBtn</MudButton>

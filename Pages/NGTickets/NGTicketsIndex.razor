@@ -18,7 +18,7 @@
 
 @if (dataloaded)
 {
-    <MudTable ServerData="@(new Func<TableState, Task<TableData<DataModels.NGTicket>>>(LoadTickets))"
+    <MudTable T="DataModels.NGTicket" ServerData="LoadTickets"
               Dense=true SortLabel="SortBy" Class="styled-table table-striped" @ref="table">
         <ToolBarContent>
                     <MudSelect T="string" Label="Model" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.DirectionsCar" AdornmentColor="Color.Info" Placeholder="Select a Model" Class="mt-3" AnchorOrigin="Origin.BottomCenter"
@@ -134,30 +134,29 @@
             }
             <MudTd>
                 <MudMenu Size="Size.Small" StartIcon="@Icons.Material.Filled.Construction" Variant="Variant.Outlined" Color="Color.Primary" EndIcon="@Icons.Material.Filled.ExpandMore" Dense=true>
-
-                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Info" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>NavToInfo(context)" @ontouchstart="()=>NavToInfo(context)"> Ticket Info</MudMenuItem>
+                    <MudMenuItem Class="mr-2" Icon="@Icons.Material.Filled.Info" IconColor="Color.Tertiary" @onclick="()=>NavToInfo(context)" @ontouchstart="()=>NavToInfo(context)"> Ticket Info</MudMenuItem>
                     @if (current.UserType.NgTicketsExtras.CanAnalyzeNgTickets && context.Status == 1 && context.Judgement != 2)
                     {
-                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>NavToInfo(context, true)" @ontouchstart="()=>NavToInfo(context, true)"> Accept/Reject</MudMenuItem>
+                        <MudMenuItem Class="mr-2" Icon="@Icons.Material.Filled.Person" IconColor="Color.Primary" @onclick="()=>NavToInfo(context, true)" @ontouchstart="()=>NavToInfo(context, true)"> Accept/Reject</MudMenuItem>
                     }
 
                     @if (current.UserType.NgTicketsExtras.CanMarkAsPartsMovedToWarehouse && context.Status == 2)
                     {
-                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>confirmationMoveParts(context)" @ontouchstart="()=>confirmationMoveParts(context)">Set as parts already moved</MudMenuItem>
+                        <MudMenuItem Class="mr-2" Icon="@Icons.Material.Filled.Person" IconColor="Color.Primary" @onclick="()=>confirmationMoveParts(context)" @ontouchstart="()=>confirmationMoveParts(context)">Set as parts already moved</MudMenuItem>
                     }
 
                     @if (NgPerms.Update && context.Status < 1)
                     {
-                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" IconColor="Color.Info" @onclick="()=>OpenUpdateDialog(context)" @ontouchstart="()=>OpenUpdateDialog(context)">Edit Ticket</MudMenuItem>
+                        <MudMenuItem Class="mr-2" Icon="@Icons.Material.Filled.Edit" IconColor="Color.Info" @onclick="()=>OpenUpdateDialog(context)" @ontouchstart="()=>OpenUpdateDialog(context)">Edit Ticket</MudMenuItem>
                     }
-                    @if(context.PIR == null)
+                    @if (context.PIR == null)
                     {
-                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.JoinLeft" Size="Size.Small" IconColor="Color.Success" @onclick="()=>CreatePIR(context)" @ontouchstart="()=>CreatePIR(context)">Create a PIR</MudMenuItem>
+                        <MudMenuItem Class="mr-2" Icon="@Icons.Material.Filled.JoinLeft" IconColor="Color.Success" @onclick="()=>CreatePIR(context)" @ontouchstart="()=>CreatePIR(context)">Create a PIR</MudMenuItem>
                     }
                     @if (NgPerms.Deactivate)
                     {
-                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Size="Size.Small" IconColor="Color.Error" @onclick="@(() =>
-                            DeleteTicket(context))" @ontouchstart="@(() => DeleteTicket(context))">Delete Ticket</MudMenuItem>
+                        <MudMenuItem Class="mr-2" Icon="@Icons.Material.Filled.Delete" IconColor="Color.Error" @onclick="@(() =>
+                        DeleteTicket(context))" @ontouchstart="@(() => DeleteTicket(context))">Delete Ticket</MudMenuItem>
                     }
                 </MudMenu>
             </MudTd>
@@ -173,7 +172,7 @@
         </PagerContent>
     </MudTable>
 
-    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForRelate" Options="dialogOptions">
+    <MudDialog Visible="visibleForRelate" Options="dialogOptions">
         <TitleContent>
             <MudText Typo="Typo.h6">Relate Ticket & PIR</MudText>
         </TitleContent>
@@ -209,7 +208,7 @@
     private Permits NgPerms { get; set; }
     private Models.Users current;
     private List<Models.VehicleModel> Models { get; set; }
-    DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, DisableBackdropClick = true, CloseButton = true };
+    DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, BackdropClick = false, CloseButton = true };
     //private int Position { get; set; }
 
     private DateTime? filterStart = null;
@@ -257,7 +256,7 @@
 
     }
 
-    async Task<TableData<DataModels.NGTicket>> LoadTickets(TableState state)
+    async Task<TableData<DataModels.NGTicket>> LoadTickets(TableState state, CancellationToken cancellationToken)
     {
         if (state.SortDirection == SortDirection.None)
         {
@@ -392,7 +391,7 @@
         await table.ReloadServerData();
     }
 
-    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
     private async Task confirmationMoveParts(Models.NGTicket ticket)
     {
@@ -449,7 +448,7 @@
         await table.ReloadServerData();
     }
 
-    private DialogOptions dialogOptions = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions dialogOptions = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
     private bool visibleForRelate = false;
     private bool DisableRelateButton = false;
     private bool pirRequired = false;

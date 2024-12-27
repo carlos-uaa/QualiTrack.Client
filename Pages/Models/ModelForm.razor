@@ -15,9 +15,9 @@
                 <MudTextField Variant="Variant.Text" Label="Description" @bind-Value="@VehicleModel.Description" Error=requiredDescription />
                 <br />
                 <MudText>Status: </MudText><br />
-                <MudRadioGroup @bind-SelectedOption="@VehicleModel.IsActive">
-                    <MudRadio Option=true Color="Color.Info">Active</MudRadio>
-                    <MudRadio Disabled=true Option=false Color="Color.Info">Inactive</MudRadio>
+                <MudRadioGroup T="bool" @bind-Value="@VehicleModel.IsActive">
+                    <MudRadio T="bool" Value=true Color="Color.Info">Active</MudRadio>
+                    <MudRadio T="bool" Disabled=false Value=false Color="Color.Info">Inactive</MudRadio>
                 </MudRadioGroup>
                 <MudSelect T=int Label="Company" AdornmentColor="Color.Info" @bind-Value="id" SelectedValuesChanged="setCompany"
                            Variant="Variant.Text" Placeholder="Select an User Type" Error=requiredCompany >
@@ -69,7 +69,7 @@ else
     private bool requiredDescription = false;
     private bool requiredCompany = false;
 
-    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
     public async void Submit()
     {

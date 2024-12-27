@@ -27,6 +27,11 @@ namespace DigitalPIR.Client.Services.UserService
         {
             return await _http.GetFromJsonAsync<List<Users>>("User");
         }
+        
+        public async Task<List<Users>?> GetUsersByPosition(int position)
+        {
+            return await _http.GetFromJsonAsync<List<Users>>($"User/GetUsersByPosition/{position}");
+        }
 
         public async Task<List<Users>?> GetInactiveUsers()
         {

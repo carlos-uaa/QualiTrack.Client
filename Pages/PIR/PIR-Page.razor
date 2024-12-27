@@ -35,8 +35,8 @@
 {
     @if(table == 0)
     {
-        <MudTable ServerData="@(new Func<TableState, Task<TableData<DataModels.PIR>>>(LoadPirs))"
-            SortLabel="SortBy" Class="styled-table table-striped" @ref="MainTable">
+        <MudTable T="DataModels.PIR" ServerData="LoadPirs"
+            SortLabel="SortBy" Class="styled-table" Striped="true" @ref="MainTable">
             <ToolBarContent>
                 <MudToggleIconButton Class="mt-3" @bind-Toggled=@filter Icon="@Icons.Material.Filled.FilterAlt" Color="@Color.Default" Size="Size.Small"
                             ToggledIcon="@Icons.Material.Filled.FilterAltOff" ToggledSize="Size.Small"/>
@@ -303,7 +303,7 @@
     }
     else if(table == 1)
     {
-        <MudTable ServerData="@(new Func<TableState, Task<TableData<DataModels.PIR>>>(LoadPirs))"
+        <MudTable T="DataModels.PIR" ServerData="LoadPirs"
             SortLabel="SortBy" Class="styled-table table-striped" @ref="MainTable">
             <ToolBarContent>
                 <MudToggleIconButton Class="mt-3" @bind-Toggled=@filter Icon="@Icons.Material.Filled.FilterAlt" Color="@Color.Default" Size="Size.Small"
@@ -403,15 +403,15 @@
                 <MudTd>
                     @if (RemainingHours(context) < 0)
                     {
-                        <MudChip Icon="@Icons.Material.Filled.RemoveCircle" Variant="Variant.Filled" Color="Color.Error">Late</MudChip>
+                        <MudChip T="string" Icon="@Icons.Material.Filled.RemoveCircle" Variant="Variant.Filled" Color="Color.Error">Late</MudChip>
                     }
                         else if (RemainingHours(context) == 0)
                     {
-                        <MudChip Icon="@Icons.Material.Filled.FlagCircle" Variant="Variant.Filled" Color="Color.Warning">Getting Late</MudChip>
+                        <MudChip T="string" Icon="@Icons.Material.Filled.FlagCircle" Variant="Variant.Filled" Color="Color.Warning">Getting Late</MudChip>
                     }
                     else
                     {
-                        <MudChip Icon="@Icons.Material.Filled.WatchLater" Variant="Variant.Filled" Color="Color.Info">On Time</MudChip>
+                        <MudChip T="string" Icon="@Icons.Material.Filled.WatchLater" Variant="Variant.Filled" Color="Color.Info">On Time</MudChip>
                     }
                 </MudTd>
                 <MudTd>
@@ -445,7 +445,7 @@
     }
     else if(table == 2)
     {
-        <MudTable Dense=true ServerData="@(new Func<TableState, Task<TableData<DataModels.PIR>>>(LoadPirs))"
+        <MudTable T="DataModels.PIR" Dense=true ServerData="LoadPirs"
                   SortLabel="SortBy" Class="styled-table table-striped" @ref="MainTable">
             <ToolBarContent>
                 <MudToggleIconButton Class="mt-3" @bind-Toggled=@filter Icon="@Icons.Material.Filled.FilterAlt" Color="@Color.Default" Size="Size.Small"
@@ -564,7 +564,7 @@
         </MudTable>
     }
 
-    <MudDialog IsVisible=daysRemaining Options="closeOnEscapeKey">
+    <MudDialog Visible=daysRemaining Options="closeOnEscapeKey">
         <DialogContent>
             <MudText Typo="Typo.h6">Remainig Days</MudText>
             <MudNumericField T=int Margin="Margin.Dense" Variant="Variant.Text" @bind-Value="@days" />
@@ -585,7 +585,7 @@
         </DialogActions>
     </MudDialog>
 
-    <MudDialog IsVisible=_3rdEscalation Options="closeOnEscapeKey">
+    <MudDialog Visible=_3rdEscalation Options="closeOnEscapeKey">
         <DialogContent>
             <MudText>Are you sure you want to set the PIR @pirFor3rdEscalation.ControlNumber on 3rd Level Escalation?</MudText>
         </DialogContent>
@@ -605,7 +605,7 @@
         </DialogActions>
     </MudDialog>
 
-    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForConfirmation" Options="closeOnEscapeKey">
+    <MudDialog Visible="visibleForConfirmation" Options="closeOnEscapeKey">
         <TitleContent>
             <MudText Typo="Typo.h6">Send PIR to Revision</MudText>
         </TitleContent>
@@ -628,7 +628,7 @@
         </DialogActions>
     </MudDialog>
 
-    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForRelate" Options="dialogOptions">
+    <MudDialog Visible="visibleForRelate" Options="dialogOptions">
         <TitleContent>
             <MudText Typo="Typo.h6">Relate PIR & Ticket</MudText>
         </TitleContent>
@@ -668,7 +668,7 @@
         </DialogActions>
     </MudDialog>
 
-    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleLocalizationInfo" Options="dialogOptions2">
+    <MudDialog Visible="visibleLocalizationInfo" Options="dialogOptions2">
         <TitleContent>
             <MudText Typo="Typo.h6">Set Localization Information</MudText>
         </TitleContent>
@@ -679,10 +679,10 @@
                 </MudItem>
 
                 <MudItem xs="12" sm="8" Style="display: flex; justify-content: center;">
-                    <MudRadioGroup T="int" @bind-SelectedOption="localizationType" Class="horizontal-radio-group">
-                        <MudRadio T="int" Option="1" Color="Color.Info" UnCheckedColor="Color.Default">Floor</MudRadio>
-                        <MudRadio T="int" Option="2" Color="Color.Info" UnCheckedColor="Color.Default">Shelf</MudRadio>
-                        <MudRadio T="int" Option="3" Color="Color.Info" UnCheckedColor="Color.Default">TRP</MudRadio>
+                    <MudRadioGroup T="int" @bind-Value="localizationType" Class="horizontal-radio-group">
+                        <MudRadio T="int" Value="1" Color="Color.Info" UncheckedColor="Color.Default">Floor</MudRadio>
+                        <MudRadio T="int" Value="2" Color="Color.Info" UncheckedColor="Color.Default">Shelf</MudRadio>
+                        <MudRadio T="int" Value="3" Color="Color.Info" UncheckedColor="Color.Default">TRP</MudRadio>
                     </MudRadioGroup>
                 </MudItem>
 
@@ -721,13 +721,13 @@
         </DialogActions>
     </MudDialog>
 
-    <MudDialog DisableSidePadding="true" @bind-IsVisible="visibleScanner" Options="dialogOptionsScanner">
+    <MudDialog Visible="visibleScanner" Options="dialogOptionsScanner">
         <TitleContent>
             <MudText Typo="Typo.h6"><b>QR Scanner</b></MudText>
         </TitleContent>
         <DialogContent>
             <div style="margin: 0px 2rem">
-                <MudCard Outlined=true Style="padding: 2rem; border-radius: 15px; width: 550px; height 550px; display: flex; justify-content: center; align-items: center">
+                <MudCard Outlined=true Style="padding: 2rem; border-radius: 15px; width: 550px; height 550px; display: flex; justify-content: center; align-items: center;">
                     <BlazorBarcodeScanner.ZXing.JS.BarcodeReader Title="Scan Barcode from Camera"
                                                                  StartCameraAutomatically="true"
                                                                  ShowVideoDeviceList="true"
@@ -742,7 +742,7 @@
         </DialogActions>
     </MudDialog>
 
-    <MudDialog DisableSidePadding="true" @bind-IsVisible="visibleRevisionDates" Options="dialogOptionsRevisionDates">
+    <MudDialog Visible="visibleRevisionDates" Options="dialogOptionsRevisionDates">
         <TitleContent>
             <MudText Typo="Typo.h6"><b>Revision Date Configuration</b></MudText>
         </TitleContent>
@@ -757,7 +757,7 @@
         </DialogActions>
     </MudDialog>
 
-    <MudDialog DisableSidePadding="true" @bind-IsVisible="CompanySelected" Options="dialogOptionsRevisionDates">
+    <MudDialog Visible="CompanySelected" Options="dialogOptionsRevisionDates">
         <TitleContent>
             <MudText Typo="Typo.h6"><b>Revision Date Configuration @Companies.FirstOrDefault(c => c.CompanyID == companySelectionID).CompanyName</b></MudText>
         </TitleContent>
@@ -800,7 +800,7 @@
         </DialogActions>
     </MudDialog>
 
-    <MudDialog DisableSidePadding="true" @bind-IsVisible="CreateRevisionDateVisible" Options="dialogOptionsRevisionDates">
+    <MudDialog Visible="CreateRevisionDateVisible" Options="dialogOptionsRevisionDates">
         <TitleContent>
             <MudText Typo="Typo.h6"><b>Create Revision Date</b></MudText>
         </TitleContent>
@@ -876,7 +876,7 @@ else
     private bool DisabledButton;
     private bool CompanySelected = false;
 
-    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -918,7 +918,7 @@ else
         Companies = await CompanyService.GetCompanies();
     }
 
-    async Task<TableData<DataModels.PIR>> LoadPirs(TableState state)
+    private async Task<TableData<DataModels.PIR>> LoadPirs(TableState state, CancellationToken cancellationToken)
     {
         if(state.SortDirection == SortDirection.None)
         {
@@ -1346,7 +1346,7 @@ else
         var parameters = new DialogParameters();
         parameters.Add("pirId", pir.PIRID);
         parameters.Add("CtrlNmb",pir.ControlNumber);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
         var dialog = DialogService.Show<_8D._8DMenu>("8D's", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
     }
@@ -1356,7 +1356,7 @@ else
         var parameters = new DialogParameters();
         parameters.Add("pirId", pir.PIRID);
         parameters.Add("CtrlNmbr",pir.ControlNumber);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { MaxWidth = MaxWidth.ExtraLarge, CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { MaxWidth = MaxWidth.ExtraLarge, CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
         var dialog = DialogService.Show<PartStatuses.StatusDialog>("Part Status", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
     }
@@ -1365,7 +1365,7 @@ else
     {
         var parameters = new DialogParameters();
         parameters.Add("pirId", pirID);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { MaxWidth = MaxWidth.ExtraLarge, CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { MaxWidth = MaxWidth.ExtraLarge, CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
         var dialog = DialogService.Show<ChangePIRStaff>("Change Staff of PIR", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
     }
@@ -1425,7 +1425,7 @@ else
         }
     }
 
-    private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true};
+    private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
     private bool visibleForConfirmation = false;
     private Models.PIR pirToSend = new Models.PIR();
@@ -1456,7 +1456,7 @@ else
                 var parameters = new DialogParameters();
                 parameters.Add("message", usermessage);
                 DialogOptions closeOnEscapeKey = new DialogOptions()
-                    { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, DisableBackdropClick = true, CloseButton = true };
+                    { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, BackdropClick = false, CloseButton = true };
 
                 var dialog = DialogService.Show<ConfirmationDialog>($"Warning", parameters, closeOnEscapeKey);
                 var dialogresult = await dialog.Result;
@@ -1697,8 +1697,7 @@ else
     {
         var parameters = new DialogParameters();
         parameters.Add("pir", pir);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true
-                , DisableBackdropClick = true, CloseButton = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, BackdropClick = false, CloseButton = true };
         var dialog = DialogService.Show<History>($"PIR History - {pir.ControlNumber}", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadData();
@@ -1707,16 +1706,16 @@ else
     {
         var parameters = new DialogParameters();
         parameters.Add("pir", pir);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
         var dialog = DialogService.Show<PirStatusChange>("Update Status", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadData();
     }
 
-    private DialogOptions dialogOptions = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
-    private DialogOptions dialogOptions2 = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true, MaxWidth = MaxWidth.Small};
-    private DialogOptions dialogOptionsScanner = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = false };
-    private DialogOptions dialogOptionsRevisionDates = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = false, MaxWidth = MaxWidth.Medium};
+    private DialogOptions dialogOptions = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
+    private DialogOptions dialogOptions2 = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true, MaxWidth = MaxWidth.Small };
+    private DialogOptions dialogOptionsScanner = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = false };
+    private DialogOptions dialogOptionsRevisionDates = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = false, MaxWidth = MaxWidth.Medium };
     private bool visibleForRelate = false;
     private bool visibleLocalizationInfo = false;
     private bool DisableRelateButton = false;

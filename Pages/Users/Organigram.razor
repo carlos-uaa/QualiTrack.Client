@@ -258,7 +258,7 @@
 
 	public async void Save()
 	{
-		DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+		DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 		var parameters = new DialogParameters();
 		parameters.Add("ContentText", "Are you sure you want to save changes?");
 		parameters.Add("ButtonText", "Yes");

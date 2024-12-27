@@ -15,7 +15,7 @@
             <MudStack Style="width: 100%">
                 <MudFileUpload T="IBrowserFile" OnFilesChanged="OnInputFileChanged" Hidden="false" Class="flex-1" InputClass="absolute mud-width-full mud-height-full overflow-hidden z-20" InputStyle="opacity:0"
                                @ondragenter="@SetDragClass" @ondragleave="@ClearDragClass" @ondragend="@ClearDragClass">
-                    <ButtonTemplate Context="evidence">
+                    <ActivatorContent>
                         <MudPaper Height="300px" Outlined="true" Class="@DragClass">
                             <MudText Typo="Typo.h6">Drag and drop evidence files here or click</MudText>
 
@@ -100,7 +100,7 @@
                             </MudGrid>
 
                         </MudPaper>
-                    </ButtonTemplate>
+                    </ActivatorContent>
                 </MudFileUpload>
             </MudStack>
         </MudItem>
@@ -129,7 +129,7 @@
     public IBrowserFile Files { get; set; }
     private bool DisabledButton;
 
-    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
     private async void UploadFiles()
     {

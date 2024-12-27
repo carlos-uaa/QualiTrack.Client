@@ -12,14 +12,13 @@
             <MudItem Class="mt-3" xs="12"><MudText><b>Rejection Attachments</b></MudText></MudItem>
             <MudItem xs="12" Style="max-height: 400px;">
                 <MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="OnInputFilesChanged">
-                    <ButtonTemplate Context="evidence">
+                    <ActivatorContent>
                         <MudGrid>
                             <MudItem xs="12" Style="align-content: center">
                                 <MudButton HtmlTag="label"
                                            Variant="Variant.Filled"
                                            Color="Color.Info"
-                                           StartIcon="@Icons.Material.Filled.CloudUpload"
-                                           for="@evidence">
+                                           StartIcon="@Icons.Material.Filled.CloudUpload">
                                     <MudText>Upload Files</MudText>
                                 </MudButton> <!--Cambiar esto del paper nomas por un boton y luego del file upload poner la del archivo-->
                             </MudItem>
@@ -129,7 +128,7 @@
                                 }
                             </MudItem>
                         </MudGrid>
-                    </ButtonTemplate>
+                    </ActivatorContent>
                 </MudFileUpload>
                 @if (!(!fileNames.Any() || (Ticket.Attachments != null && Ticket.Attachments.Any())))
                 {
@@ -167,7 +166,7 @@
     private bool DisabledButton;
     private bool required = false;
 
-    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
     protected override async Task OnInitializedAsync()
     {
@@ -254,7 +253,7 @@
             var parameters = new DialogParameters();
             parameters.Add("message", usermessage);
             DialogOptions closeOnEscapeKey = new DialogOptions()
-                { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true, CloseButton = true };
+                { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, BackdropClick = false, CloseButton = true };
 
             var dialog = DialogService.Show<ConfirmationDialog>($"Warning", parameters, closeOnEscapeKey);
             var dialogresult = await dialog.Result;

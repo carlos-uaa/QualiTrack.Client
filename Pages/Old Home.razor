@@ -313,7 +313,7 @@ else
     async Task OpenCreateTicket()
     {
         var parameters = new DialogParameters(); 
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, DisableBackdropClick = true, CloseButton = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, BackdropClick = false, CloseButton = true };
         parameters.Add("UserID", user.UserID);
         var dialog = DialogService.Show<NGTickets.NGForm>($"Create NG Ticket", parameters, closeOnEscapeKey);
         var result = await dialog.Result;

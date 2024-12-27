@@ -368,7 +368,7 @@
         </MudItem>
     </MudGrid>
 
-    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForAdd" Options="options">
+    <MudDialog Visible="visibleForAdd" Options="options">
         <TitleContent>
             <MudGrid>
                 <MudIcon Class="mt-3 ml-3" Icon="@Icons.Material.Filled.ContentPasteSearch" Color="Color.Info" />
@@ -421,9 +421,9 @@
                             <td><MudDatePicker Color="Color.Warning" @bind-Date="reportEntry.InspectionEnding" /></td>
                             <td><MudDatePicker Color="Color.Secondary" @bind-Date="reportEntry.DateDeliverd" /></td>
                             <td colspan="2" style="justify-content: center; align-items: center;">
-                                <MudRadioGroup Style="justify-content: center; align-items: center;" T="bool" @bind-SelectedOption="@reportEntry.Repetition">
-                                    <MudRadio Option="false" Color="Color.Info" UnCheckedColor="Color.Default" Dense="true">New</MudRadio>
-                                    <MudRadio Option="true" Color="Color.Info" UnCheckedColor="Color.Default" Dense="false">Repetition</MudRadio>
+                                <MudRadioGroup T="bool" Style="justify-content: center; align-items: center;" T="bool" @bind-SelectedOption="@reportEntry.Repetition">
+                                    <MudRadio T="bool" Option="false" Color="Color.Info" UnCheckedColor="Color.Default" Dense="true">New</MudRadio>
+                                    <MudRadio T="bool" Option="true" Color="Color.Info" UnCheckedColor="Color.Default" Dense="false">Repetition</MudRadio>
                                 </MudRadioGroup>
                             </td>
                         </tr>
@@ -707,7 +707,7 @@ else
                     </td>
                     <td colspan="3" style=" background-color: #f0f0f0;"></td>
                 </tr>
-                <tr @onmouseover="MouseOver" @onmouseout="MouseOut" style="@(isHovered ? " background-color: #f0f0f0; cursor: pointer" : string.Empty)">
+                <tr @onmouseover="MouseOver" @onmouseout="MouseOut" style="@(isHovered ? "background-color: #f0f0f0; cursor: pointer" : string.Empty)">
                     <th colspan="18">
                         <MudSkeleton Width="100%" Animation="Animation.Wave" />
                     </th>
@@ -871,7 +871,7 @@ else
         reportEntry.TotalOk = reportEntry.MaterialOk + reportEntry.MaterialRW;
     }
 
-    private DialogOptions options = new DialogOptions() { FullWidth = true, MaxWidth = MaxWidth.Large, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { FullWidth = true, MaxWidth = MaxWidth.Large, CloseButton = true, BackdropClick = false };
     private bool visibleForAdd = false;
     private string buttonText;
 
@@ -1145,7 +1145,7 @@ else
         DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
         var dialog = DialogService.Show<DefectsCategory.DefectsForm>("Create a Defect Category", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
-        if (!result.Cancelled)
+        if (!result.Canceled)
         {
             await getDefects();
             RelateDefect(defects.LastOrDefault());

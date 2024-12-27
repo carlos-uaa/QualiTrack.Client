@@ -101,7 +101,7 @@ else
     private Models.Users Logged;
     private Models.Permits perms;
 
-    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -170,7 +170,7 @@ else
 
     async Task OpenCreateDialog()
     {
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false };
         var dialog = DialogService.Show<PlantsForm>("Create Plant", closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadPlants();
@@ -182,7 +182,7 @@ else
         var parameters = new DialogParameters();
         parameters.Add("Plant", plant);
         parameters.Add("ActionFlag", true);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false };
         var dialog = DialogService.Show<PlantsForm>("Update Plant", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadPlants();

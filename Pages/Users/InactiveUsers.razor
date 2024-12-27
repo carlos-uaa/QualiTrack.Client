@@ -85,7 +85,7 @@ else
 
     private Models.Users Logged;
 
-    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -171,7 +171,7 @@ else
         var parameters = new DialogParameters();
         parameters.Add("User", user);
         parameters.Add("ActionFlag", true);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true, DisableBackdropClick = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true, BackdropClick = false };
         var dialog = DialogService.Show<UserForm>("Update User", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadUserResources();

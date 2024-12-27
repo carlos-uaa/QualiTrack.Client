@@ -69,7 +69,7 @@
                                         <label><b style="color: #045c72;">Status</b></label>
                                     </MudItem>
                                     <MudItem xs="3">
-                                        <MudChip Color="Color.Warning" Variant="Variant.Filled">@status</MudChip>
+                                        <MudChip T="string" Color="Color.Warning" Variant="Variant.Filled">@status</MudChip>
                                         <b>
                                             @if (pir.Status == 1)
                                             {
@@ -218,7 +218,7 @@
                         {
                             @foreach (var file in pir.Resources)
                             {
-                                <MudListItem>
+                                <MudListItem T="string">
                                     @switch (file.type)
                                     {
                                         case "img":
@@ -328,38 +328,38 @@
                                 {
                                     @if (pir.ScrapAt == 3)
                                     {
-                                        <MudChip Class="ml-3" Text="Return by truck" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                        <MudChip T="string" Class="ml-3" Text="Return by truck" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
                                     }
                                     else if (pir.ScrapAt == 4)
                                     {
-                                        <MudChip Class="ml-3" Text="Pick up by supplier" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                        <MudChip T="string" Class="ml-3" Text="Pick up by supplier" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
                                     }
                                     else if (pir.ScrapAt == 5)
                                     {
-                                        <MudChip Class="ml-3" OnClick="OpenShippingInfoDialog" Text="Return by shipping account (expense of supplier)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                        <MudChip T="string" Class="ml-3" OnClick="OpenShippingInfoDialog" Text="Return by shipping account (expense of supplier)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
                                     }
                                     else if (pir.ScrapAt == 6)
                                     {
-                                        <MudChip Class="ml-3" Text="Return by container (Overseas Only)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                        <MudChip T="string" Class="ml-3" Text="Return by container (Overseas Only)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
                                     }
                                     else if (pir.ScrapAt == 7)
                                     {
-                                        <MudChip Class="ml-3" Text="Scrap at COMPAS (Overseas/sub assy Only)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                        <MudChip T="string" Class="ml-3" Text="Scrap at COMPAS (Overseas/sub assy Only)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
                                     }
                                     else if (pir.ScrapAt == 8)
                                     {
-                                        <MudChip Class="ml-3" Text="Return by dollies (Vesta Park Only)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                        <MudChip T="string" Class="ml-3" Text="Return by dollies (Vesta Park Only)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
                                     }
                                     else if (pir.ScrapAt == 9)
                                     {
-                                        <MudChip Class="ml-3" Text="By Airfreight (Expense of supplier)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                        <MudChip T="string" Class="ml-3" Text="By Airfreight (Expense of supplier)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
                                     }
                                 }
                                 <MudDivider Orientation="Orientation.Horizontal" Class="my-1 mt-2" />
                                 <MudText Class="ml-3 mt-2"><b style="color: #045c72;">Transport Info</b></MudText>
                                 @if (pir.Transport != null)
                                 {
-                                    <MudChip Class="ml-3" OnClick="OpenTransportInfoDialog" Color="Color.Tertiary">See Info</MudChip>
+                                    <MudChip T="string" Class="ml-3" OnClick="OpenTransportInfoDialog" Color="Color.Tertiary">See Info</MudChip>
                                 }
                             </MudCard>
                         </MudItem>
@@ -369,7 +369,7 @@
                 <br />
                 <br />
 
-                <MudSwitch Disabled=true Color="Color.Info" @bind-Checked=includeColateralDamage>Include Colateral Damage</MudSwitch>
+                <MudSwitch T="bool" Disabled=true Color="Color.Info" @bind-Checked=includeColateralDamage>Include Colateral Damage</MudSwitch>
 
                 <br />
 
@@ -476,7 +476,7 @@
                                         <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Right" Arrow="true" ShowOnFocus="true">
                                             <MudButton @onclick="@(() => DownloadFile(evidence.FileUploadId, evidence?.FileName) )">
                                                 <MudItem>
-                                                    <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@evidence?.FileName" Color="Color.Info" />
+                                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@evidence?.FileName" Color="Color.Info" />
                                                 </MudItem>
                                             </MudButton>
                                         </MudTooltip>
@@ -569,7 +569,7 @@
                                                 <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
                                                     <MudButton @onclick="@(() => DownloadDocumentationFile(file.FileUploadId, file?.FileName) )">
                                                         <MudItem>
-                                                            <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
+                                                            <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
                                                         </MudItem>
                                                     </MudButton>
                                                 </MudTooltip>
@@ -668,7 +668,7 @@
                                                 <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Right" Arrow="true" ShowOnFocus="true">
                                                     <MudButton @onclick="@(() => DownloadDocumentationFile(file.FileUploadId, file?.FileName) )">
                                                         <MudItem>
-                                                            <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
+                                                            <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
                                                         </MudItem>
                                                     </MudButton>
                                                 </MudTooltip>
@@ -759,7 +759,7 @@
                                                 <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Right" Arrow="true" ShowOnFocus="true">
                                                     <MudButton @onclick="@(() => DownloadDocumentationFile(file.FileUploadId, file?.FileName) )">
                                                         <MudItem>
-                                                            <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
+                                                            <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
                                                         </MudItem>
                                                     </MudButton>
                                                 </MudTooltip>
@@ -850,7 +850,7 @@
                                                 <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Right" Arrow="true" ShowOnFocus="true">
                                                     <MudButton @onclick="@(() => DownloadDocumentationFile(file.FileUploadId, file?.FileName) )">
                                                         <MudItem>
-                                                            <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
+                                                            <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
                                                         </MudItem>
                                                     </MudButton>
                                                 </MudTooltip>
@@ -942,7 +942,7 @@
                                                 <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Right" Arrow="true" ShowOnFocus="true">
                                                     <MudButton @onclick="@(() => DownloadDocumentationFile(file.FileUploadId, file?.FileName) )">
                                                         <MudItem>
-                                                            <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
+                                                            <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
                                                         </MudItem>
                                                     </MudButton>
                                                 </MudTooltip>
@@ -959,20 +959,20 @@
                 <MudCard Class="mt-4" Elevation="1" Style="padding: 1rem;  box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                     <MudCardHeader xs="6" Style="text-align: center"><b style="color: #045c72;">Select the Scrap type</b></MudCardHeader><br/>
                     <MudCardContent>
-                        <MudRadioGroup T="int?" @bind-SelectedOption=@pir.ScrapAt>
-                            <MudRadio T="int?" Option="3" Color="Color.Info" UnCheckedColor="Color.Error">Return by truck</MudRadio>
+                        <MudRadioGroup T="int?" @bind-Value=@pir.ScrapAt>
+                            <MudRadio T="int?" Value="3" Color="Color.Info" UncheckedColor="Color.Error">Return by truck</MudRadio>
                             <br />
-                            <MudRadio T="int?" Option="4" Color="Color.Info" UnCheckedColor="Color.Error">Pick up by supplier</MudRadio>
+                            <MudRadio T="int?" Value="4" Color="Color.Info" UncheckedColor="Color.Error">Pick up by supplier</MudRadio>
                             <br />
-                            <MudRadio T="int?" Option="5" Color="Color.Info" UnCheckedColor="Color.Error">Return by shipping account (expense of supplier)</MudRadio>
+                            <MudRadio T="int?" Value="5" Color="Color.Info" UncheckedColor="Color.Error">Return by shipping account (expense of supplier)</MudRadio>
                             <br />
-                            <MudRadio T="int?" Option="6" Color="Color.Info" UnCheckedColor="Color.Error">Return by container (Overseas Only)</MudRadio>
+                            <MudRadio T="int?" Value="6" Color="Color.Info" UncheckedColor="Color.Error">Return by container (Overseas Only)</MudRadio>
                             <br />
-                            <MudRadio T="int?" Option="7" Color="Color.Info" UnCheckedColor="Color.Error">Scrap at COMPAS (Overseas/sub assy Only)</MudRadio>
+                            <MudRadio T="int?" Value="7" Color="Color.Info" UncheckedColor="Color.Error">Scrap at COMPAS (Overseas/sub assy Only)</MudRadio>
                             <br />
-                            <MudRadio T="int?" Option="8" Color="Color.Info" UnCheckedColor="Color.Error">Return by dollies (Vesta Park Only)</MudRadio>
+                            <MudRadio T="int?" Value="8" Color="Color.Info" UncheckedColor="Color.Error">Return by dollies (Vesta Park Only)</MudRadio>
                             <br />
-                            <MudRadio T="int?" Option="9" Color="Color.Info" UnCheckedColor="Color.Error">By Airfreight (Expense of supplier)</MudRadio>
+                            <MudRadio T="int?" Value="9" Color="Color.Info" UncheckedColor="Color.Error">By Airfreight (Expense of supplier)</MudRadio>
                         </MudRadioGroup>
                     </MudCardContent>
                 </MudCard>
@@ -1014,7 +1014,7 @@
     </MudContainer>
         
 
-    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForNoti" Options="closeOnEscapeKey2">
+    <MudDialog Visible="visibleForNoti" Options="closeOnEscapeKey2">
         <DialogContent>
             <MudGrid>
                 <MudItem xs="12">
@@ -1028,14 +1028,13 @@
                 <MudItem Class="mt-3" xs="12"><MudText><b>Rejection Attachments</b></MudText></MudItem>
                 <MudItem xs="12" Style="max-height: 400px;">
                     <MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="OnInputFilesChanged">
-                        <ButtonTemplate Context="evidence">
+                        <ActivatorContent>
                             <MudGrid>
                                 <MudItem xs="12" Style="align-content: center">
                                     <MudButton HtmlTag="label"
                                                 Variant="Variant.Filled"
                                                 Color="Color.Info"
-                                                StartIcon="@Icons.Material.Filled.CloudUpload"
-                                                for="@evidence">
+                                                StartIcon="@Icons.Material.Filled.CloudUpload">
                                         <MudText>Upload Files</MudText>
                                     </MudButton> <!--Cambiar esto del paper nomas por un boton y luego del file upload poner la del archivo-->
                                 </MudItem>
@@ -1145,7 +1144,7 @@
                                     }
                                 </MudItem>
                             </MudGrid>
-                        </ButtonTemplate>
+                        </ActivatorContent>
                     </MudFileUpload>
                 </MudItem>
             </MudGrid>
@@ -1166,7 +1165,7 @@
         </DialogActions>
     </MudDialog>
 
-    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForConfirmation" Options="closeOnEscapeKey">
+    <MudDialog Visible="visibleForConfirmation" Options="closeOnEscapeKey">
         <TitleContent>
             <MudText Typo="Typo.h6">Finish Revision</MudText>
         </TitleContent>
@@ -1208,7 +1207,7 @@
         </DialogActions>
     </MudDialog>
 
-    <MudDialog DisableSidePadding="true" @bind-IsVisible="visibleUploadDocumentation" Options="closeOnEscapeKey3">
+    <MudDialog Visible="visibleUploadDocumentation" Options="closeOnEscapeKey3">
         <DialogContent>
             <div class="ml-3 mr-3">
                 <MudText Class="ml-2" Typo="Typo.h5">Upload Files</MudText>
@@ -1239,7 +1238,7 @@
         </DialogActions>
     </MudDialog>
 
-    <MudDialog @bind-IsVisible="visibleFileLoad" DisableSidePadding="true" Options="closeOnEscapeKey3">
+    <MudDialog Visible="visibleFileLoad" Options="closeOnEscapeKey3">
         <DialogContent>
             <MudGrid Class="ml-3 mr-3">
                 <MudItem xs="12" Style="text-align: center"><b>Documentation</b></MudItem>
@@ -1321,7 +1320,7 @@
                                                     <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
                                                         <MudButton @onclick="@(() => DownloadDocumentationFile(file.FileUploadId, file?.FileName) )">
                                                             <MudItem>
-                                                                <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
+                                                                <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
                                                             </MudItem>
                                                         </MudButton>
                                                     </MudTooltip>
@@ -1408,7 +1407,7 @@
                                                     <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
                                                         <MudButton @onclick="@(() => DownloadDocumentationFile(file.FileUploadId, file?.FileName) )">
                                                             <MudItem>
-                                                                <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
+                                                                <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
                                                             </MudItem>
                                                         </MudButton>
                                                     </MudTooltip>
@@ -1495,7 +1494,7 @@
                                                     <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
                                                         <MudButton @onclick="@(() => DownloadDocumentationFile(file.FileUploadId, file?.FileName) )">
                                                             <MudItem>
-                                                                <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
+                                                                <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
                                                             </MudItem>
                                                         </MudButton>
                                                     </MudTooltip>
@@ -1519,7 +1518,7 @@
                     <MudStack Style="width: 90%">
                         <MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="OnInputFileChanged" Hidden="false" Class="flex-1" InputClass="absolute mud-width-full mud-height-full overflow-hidden z-20" InputStyle="opacity:0"
                         @ondragenter="@SetDragClass" @ondragleave="@ClearDragClass" @ondragend="@ClearDragClass">
-                            <ButtonTemplate Context="evidence">
+                            <ActivatorContent>
                                 <MudPaper Height="300px" Outlined="true" Class="@DragClass">
                                     <MudText Typo="Typo.h6">Drag and drop evidence files here or click</MudText>
 
@@ -1609,7 +1608,7 @@
                                     </MudGrid>
 
                                 </MudPaper>
-                            </ButtonTemplate>
+                            </ActivatorContent>
                         </MudFileUpload>
                         <MudToolBar DisableGutters="true" Class="gap-4">
                             <MudButton Size="Size.Small" OnClick="Clear" Disabled="@(!fileNames.Any() )" Color="Color.Error" Variant="Variant.Filled"><MudText>Clear</MudText></MudButton>
@@ -1701,7 +1700,7 @@ else
 
     private bool LoadingFlag = false;
 
-    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -1821,9 +1820,9 @@ else
         visibleForConfirmation = true;
     }
 
-    private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
-    private DialogOptions closeOnEscapeKey2 = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true };
-    private DialogOptions closeOnEscapeKey3 = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, DisableBackdropClick = true };
+    private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false };
+    private DialogOptions closeOnEscapeKey2 = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, BackdropClick = false };
+    private DialogOptions closeOnEscapeKey3 = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, BackdropClick = false };
 
     public async Task Save()
     {
@@ -1933,7 +1932,7 @@ else
             var parameters = new DialogParameters();
             parameters.Add("message", usermessage);
             DialogOptions closeOnEscapeKey = new DialogOptions()
-                { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true, CloseButton = true };
+                { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, BackdropClick = false, CloseButton = true };
 
             var dialog = DialogService.Show<ConfirmationDialog>($"Warning", parameters, closeOnEscapeKey);
             var dialogresult = await dialog.Result;
@@ -2259,7 +2258,7 @@ else
         parameters.Add("type", 1);
         parameters.Add("title", "Shipping Information");
 
-        DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, MaxWidth = MaxWidth.Small, FullWidth = true };
+        DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, MaxWidth = MaxWidth.Small, FullWidth = true };
 
         DialogService.ShowAsync<ShippingInformation>("Shipping Information", parameters, options);
     }
@@ -2271,7 +2270,7 @@ else
         parameters.Add("type", 2);
         parameters.Add("title", "Transport Information");
 
-        DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, MaxWidth = MaxWidth.Small, FullWidth = true };
+        DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, MaxWidth = MaxWidth.Small, FullWidth = true };
 
         DialogService.ShowAsync<ShippingInformation>("Transport Information", parameters, options);
     }

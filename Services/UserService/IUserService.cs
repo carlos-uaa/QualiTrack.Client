@@ -5,6 +5,7 @@ namespace DigitalPIR.Client.Services.UserService
     public interface IUserService
     {
         Task<List<Users>?> GetUsers();
+        Task<List<Users>> GetUsersByPosition(int position);
         Task<List<Users>?> GetInactiveUsers();
         Task<List<Users>?> GetforNG(string search);
         Task<List<Users>?> GetUsersThatCanCreatePirs();

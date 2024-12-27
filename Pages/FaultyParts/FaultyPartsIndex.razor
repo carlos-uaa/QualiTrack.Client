@@ -136,7 +136,7 @@
                                             <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
                                                 <MudButton @onclick="@(() => DownloadFile(file.FileUploadId, file?.FileName) )">
                                                     <MudItem>
-                                                        <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
+                                                        <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
                                                     </MudItem>
                                                 </MudButton>
                                             </MudTooltip>

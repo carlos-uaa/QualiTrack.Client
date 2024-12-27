@@ -9,42 +9,42 @@
 
 
 @if(loaded){
-<MudDialog DisableSidePadding="false">
+<MudDialog>
     <TitleContent>
         <MudGrid>
-            <MudText Class="mt-3 mr-2" Typo="Typo.h6"><b>NG Ticket</b></MudText>
+            <MudText Class="mt-4 ml-4" Typo="Typo.h6"><b>NG Ticket</b></MudText>
             @if (!Action)
             {
                 @switch (Ticket.Judgement)
                 {
                     case 1:
-                        <MudAlert ContentAlignment="HorizontalAlignment.Center" Severity="Severity.Success" Dense="true" Class="my-2">Accepted</MudAlert>
+                        <MudAlert ContentAlignment="HorizontalAlignment.Center" Severity="Severity.Success" Dense="true" Class="mt-4 ml-2">Accepted</MudAlert>
                         break;
                     case 2:
-                        <MudAlert ContentAlignment="HorizontalAlignment.Center" Severity="Severity.Error" Dense="true" Class="my-2">Rejected</MudAlert>
+                        <MudAlert ContentAlignment="HorizontalAlignment.Center" Severity="Severity.Error" Dense="true" Class="mt-4 ml-2">Rejected</MudAlert>
                         break;
                     default:
-                        <MudAlert ContentAlignment="HorizontalAlignment.Center" Severity="Severity.Info" Dense="true" Class="my-2">Under Revision</MudAlert>
+                        <MudAlert ContentAlignment="HorizontalAlignment.Center" Severity="Severity.Info" Dense="true" Class="mt-4 ml-2">Under Revision</MudAlert>
                         break;
                 }
             }
             <MudSpacer/>
             @if (Ticket.ControlNumber != null)
             {
-                <MudField Label="Control Number" DisableUnderLine="true" Variant="Variant.Text">@Ticket.ControlNumber</MudField>
+                <MudField  Class="mt-4" Label="Control Number" Underline="false" Variant="Variant.Text">@Ticket.ControlNumber</MudField>
             }
             else
             {
-                <MudField Label="Control Number" DisableUnderLine="true" Variant="Variant.Text">No control number</MudField>
+                <MudField  Class="mt-4" Label="Control Number" Underline="false" Variant="Variant.Text">No control number</MudField>
             }
             <MudSpacer/>
             @if(Ticket.PIR != null)
             {
-                <MudField Label="PIR Related" DisableUnderLine="true" Variant="Variant.Text">@Ticket.PIR.ControlNumber</MudField>
+                <MudField  Class="mt-4" Label="PIR Related" Underline="false" Variant="Variant.Text">@Ticket.PIR.ControlNumber</MudField>
             }
             else
             {
-                <MudField Label="PIR Related" DisableUnderLine="true" Variant="Variant.Text">No relation yet</MudField>
+                <MudField  Class="mt-4" Label="PIR Related" Underline="false" Variant="Variant.Text">No relation yet</MudField>
             }
             </MudGrid>
     </TitleContent>
@@ -52,25 +52,25 @@
             <MudContainer Style="max-height: 75vh; overflow-y: scroll">
             @if(Ticket.Judgement==2)
             {
-                <MudField Label="Rejection reason" DisableUnderLine="true" Variant="Variant.Text">@Ticket.Reason</MudField>
+                    <MudField Label="Rejection reason" Underline="false" Variant="Variant.Text">@Ticket.Reason</MudField>
             }
                 <MudGrid>
                     <MudItem xs="6" Style="text-align: center">
-                        <MudField Label="Part" DisableUnderLine="true" Variant="Variant.Text">@Ticket.Part</MudField>
+                        <MudField Label="Part" Underline="false" Variant="Variant.Text">@Ticket.Part</MudField>
                     </MudItem>
                     <MudItem xs="6" Style="text-align: center">
-                        <MudField Label="Model" DisableUnderLine="true" Variant="Variant.Text">@Ticket.Model</MudField>
+                        <MudField Label="Model" Underline="false" Variant="Variant.Text">@Ticket.Model</MudField>
                     </MudItem>
                     <MudItem xs="6" Style="text-align: center">
-                        <MudField Label="Staff" DisableUnderLine="true" Variant="Variant.Text">@if(Ticket.Staff != null){ @($"{Ticket.Staff.DisplayName} | {Ticket.Staff.JobTitle}") }else{ @("No staff related yet") }</MudField>
+                        <MudField Label="Staff" Underline="false" Variant="Variant.Text">@if(Ticket.Staff != null){ @($"{Ticket.Staff.DisplayName} | {Ticket.Staff.JobTitle}") }else{ @("No staff related yet") }</MudField>
                     </MudItem>
                     <MudItem xs="6" Style="text-align: center">
-                        <MudField Label="Leader" DisableUnderLine="true" Variant="Variant.Text">@if(Ticket.Lider != null){ @($"{Ticket.Lider.DisplayName} | {Ticket.Lider.JobTitle}") }else{ @("No Leader related yet") }</MudField>
+                        <MudField Label="Leader" Underline="false" Variant="Variant.Text">@if(Ticket.Lider != null){ @($"{Ticket.Lider.DisplayName} | {Ticket.Lider.JobTitle}") }else{ @("No Leader related yet") }</MudField>
                     </MudItem>
                     <MudItem xs="6" Style="text-align: center">
                         @if(Ticket.To != null && Ticket.To.Count > 0)
                         {
-                            <MudField Label="@To" DisableUnderLine="true" Variant="Variant.Text">
+                            <MudField Label="@To" Underline="false" Variant="Variant.Text">
                                 <MudCarousel Class="mud-width-full" Style="height:45px;" ShowArrows="true" ShowBullets="false" EnableSwipeGesture=true AutoCycle="true" TData="object">
                                     <PreviousButtonTemplate>
                                         <MudIcon Style="cursor: pointer;" Class="mb-5" Icon="@Icons.Material.Filled.ArrowBackIosNew" Color="@Color.Info" />
@@ -91,16 +91,16 @@
                         }
                         else
                         {
-                            <MudField Label="To" DisableUnderLine="true" Variant="Variant.Text"><MudText Color="Color.Warning">No Extra Users Added</MudText></MudField>
+                            <MudField Label="To" Underline="false" Variant="Variant.Text"><MudText Color="Color.Warning">No Extra Users Added</MudText></MudField>
                         }
                     </MudItem>
                     <MudItem xs="6" Style="text-align: center">
-                        <MudField Label="From" DisableUnderLine="true" Variant="Variant.Text">@Ticket.MadeBy.DisplayName | @Ticket.MadeBy.JobTitle</MudField>
+                        <MudField Label="From" Underline="false" Variant="Variant.Text">@Ticket.MadeBy.DisplayName | @Ticket.MadeBy.JobTitle</MudField>
                     </MudItem>
                     <MudItem xs="6">
                         <MudItem xs="12"><MudText Color="Color.Info"><b>Evidence</b></MudText></MudItem>
                         <MudItem xs="9">
-                            <MudList>
+                            <MudList T="string">
                                 @if (Ticket.Evidence != null)
                                 {
                                     @switch (Ticket.Evidence.type)
@@ -202,7 +202,7 @@
                                             <MudTooltip Text="Download" Color="Color.Error" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
                                                 <MudButton @onclick="@(() => DownloadFile(Ticket.File4M.FileUploadId, Ticket.File4M.FileName) )">
                                                     <MudItem>
-                                                        <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@Ticket.File4M.FileName" Color="Color.Error" />
+                                                        <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@Ticket.File4M.FileName" Color="Color.Error" />
                                                     </MudItem>
                                                 </MudButton>
                                             </MudTooltip>
@@ -299,7 +299,7 @@
                                                 <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
                                                     <MudButton @onclick="@(() => DownloadFile(file.FileUploadId, file?.FileName) )">
                                                         <MudItem>
-                                                            <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
+                                                            <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
                                                         </MudItem>
                                                     </MudButton>
                                                 </MudTooltip>
@@ -396,7 +396,7 @@
                                                     <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
                                                         <MudButton @onclick="@(() => DownloadFile(file.FileUploadId, file?.FileName) )">
                                                             <MudItem>
-                                                                <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
+                                                                <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
                                                             </MudItem>
                                                         </MudButton>
                                                     </MudTooltip>
@@ -478,7 +478,7 @@ else
 
     private Models.Users loged;
 
-    private DialogOptions dialogOptions = new() { DisableBackdropClick = true, MaxWidth = MaxWidth.Small };
+    private DialogOptions dialogOptions = new() { BackdropClick = false, MaxWidth = MaxWidth.Small };
 
     protected override async Task OnInitializedAsync()
     {
@@ -511,7 +511,7 @@ else
         To = To + Ticket.To.Count + " Users)";
     }
 
-    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
     private async Task confirmation()
     {
@@ -567,7 +567,7 @@ else
 
             parameters.Add("message", message);
             DialogOptions closeOnEscapeKey = new DialogOptions()
-                { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true, CloseButton = true };
+                { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true, BackdropClick = false, CloseButton = true };
 
             var dialog = DialogService.Show<ConfirmationDialog>($"Warning", parameters, closeOnEscapeKey);
             var dialogresult = await dialog.Result;

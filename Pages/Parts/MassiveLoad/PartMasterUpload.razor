@@ -30,18 +30,18 @@
         <MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="OnInputFileChanged" Hidden="false" Class="flex-1" InputClass="absolute mud-width-full mud-height-full overflow-hidden z-20" InputStyle="opacity:0"
         @ondragenter="@SetDragClass" @ondragleave="@ClearDragClass" @ondragend="@ClearDragClass"
                        Accept=".xlsx">
-            <ButtonTemplate>
+            <ActivatorContent>
                 <MudPaper Height="300px" Outlined="true" Class="@DragClass">
                     <MudText Typo="Typo.h6">Drag and drop files here or click</MudText>
                     @foreach (var file in fileNames)
                     {
                         <MudItem style="text-align:center" Class="d-flex justify-center flex-column align-content-center align-center">
                             <img src="Images/@("xlsx.png")" Height="70" Width="70" />
-                            <MudChip style="background-color: #98db7c; color: white;" Text="@file" />
+                            <MudChip T="string" style="background-color: #98db7c; color: white;" Text="@file" />
                         </MudItem>
                     }
                 </MudPaper>
-            </ButtonTemplate>
+            </ActivatorContent>
         </MudFileUpload>
     </DialogContent>
     <DialogActions>
@@ -78,7 +78,7 @@
 
     private List<List<string>> DataTable = new List<List<string>>();
 
-    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
     private bool DisabledButton;
     private bool DisabledSelection = false;

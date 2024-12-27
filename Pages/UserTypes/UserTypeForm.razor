@@ -14,7 +14,7 @@
                 <br>
                 @if (ActionFlag)
                 {
-                    <MudSwitch Label="Status" @bind-Checked="@type.isPermited" Color="Color.Info" /><br />
+                    <MudSwitch T="bool" Label="Status" @bind-Checked="@type.isPermited" Color="Color.Info" /><br />
                 }
                 @if(!useTemplate)
                 {
@@ -177,7 +177,7 @@
     [Parameter] public List<Models.Company> companies { get; set; }
     [Parameter] public List<Models.Supplier> suppliers { get; set; }
 
-    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
     public bool useTemplate = true;
     public bool loaded;

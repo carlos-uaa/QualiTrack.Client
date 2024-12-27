@@ -14,23 +14,23 @@
                     <br />
                     <MudTextField @bind-Value="@Company.Description" MaxLength="200" HelperText="Max lenght: 200 characters" Immediate="true" Label="Description" Variant="Variant.Text" Error=requiredCompanyDescription />
                     <br />
-                    <MudRadioGroup @bind-SelectedOption="Company.IsActive">
-                        <MudRadio Option=true Color="Color.Info">Active</MudRadio>
-                        <MudRadio Option=false Color="Color.Info" Disabled=true>Inactive</MudRadio>
+                    <MudRadioGroup T="bool" @bind-Value="Company.IsActive">
+                        <MudRadio T="bool" Value=true Color="Color.Info">Active</MudRadio>
+                        <MudRadio T="bool" Value=false Color="Color.Info" Disabled=true>Inactive</MudRadio>
                     </MudRadioGroup>
                     <br />
                     <MudText>Flags</MudText>
-                    <MudSwitch Label="Uses Aditional Part number" @bind-Checked="@Company.Flags.UsesAditionalPartNumber" Color="Color.Info" /><br />
-                    <MudSwitch Label="Uses Shop" @bind-Checked="@Company.Flags.UsesShop" Color="Color.Info" /><br />
-                    <MudSwitch Label="Uses Company Staff" @bind-Checked="@Company.Flags.UsesMotherCompanyStaff" Color="Color.Info" /><br />
+                    <MudSwitch T="bool" Label="Uses Aditional Part number" @bind-Checked="@Company.Flags.UsesAditionalPartNumber" Color="Color.Info" /><br />
+                    <MudSwitch T="bool" Label="Uses Shop" @bind-Checked="@Company.Flags.UsesShop" Color="Color.Info" /><br />
+                    <MudSwitch T="bool" Label="Uses Company Staff" @bind-Checked="@Company.Flags.UsesMotherCompanyStaff" Color="Color.Info" /><br />
                     @if (Company.Flags.UsesMotherCompanyStaff)
                     {
                         <MudTextField Label="Select a name for the engineers" Margin="Margin.Dense" Variant="Variant.Text" @bind-Value="@Company.Flags.PositionName" Error=requiredMCStaffName />
 
                         <br />
                     }
-                    <MudSwitch Label="Uses Reviewed Parts Order" @bind-Checked="@Company.Flags.UsesReviewdPartsOrder" Color="Color.Info" /><br />
-                    <MudSwitch Label="Uses TRIM" @bind-Checked="@Company.Flags.UsesTRIM" Color="Color.Info" /><br />
+                    <MudSwitch T="bool" Label="Uses Reviewed Parts Order" @bind-Checked="@Company.Flags.UsesReviewdPartsOrder" Color="Color.Info" /><br />
+                    <MudSwitch T="bool" Label="Uses TRIM" @bind-Checked="@Company.Flags.UsesTRIM" Color="Color.Info" /><br />
                     <MudTextField Label="Part documentation process name" Margin="Margin.Dense" Variant="Variant.Text" @bind-Value="@Company.Flags.DocumentationName" Error=requiredDocumentationName /><br />
                     <MudSelect T="int?" Label="Alert time for the process" AdornmentColor="Color.Info" Variant="Variant.Text" Placeholder="Select an Alert time"
                     @bind-Value="@Company.Flags.AlertID" SelectedValuesChanged="setAlert" Error=requiredTimeForProcess>
@@ -83,7 +83,7 @@
     public List<Models.AlertTimeLimits> alertTimes { get; set; }
     private Models.UserType companyType = new Models.UserType();
 
-    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
     protected override async Task OnInitializedAsync()
     {

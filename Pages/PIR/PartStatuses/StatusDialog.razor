@@ -12,16 +12,16 @@
         <DialogContent>
             <MudGrid>
                 <MudItem xs="4">
-                    <MudField Label="Control Number" DisableUnderLine="true" Variant="Variant.Text">@CtrlNmbr</MudField>
+                    <MudField Label="Control Number" Underline="false" Variant="Variant.Text">@CtrlNmbr</MudField>
                 </MudItem>
                 <MudItem xs="4">
                     @switch (PrtSts.StatusStep)
                     {
                         case 0:
-                            <MudField Label="Status" DisableUnderLine="true" Variant="Variant.Text">Pir Sent to @PrtSts.Responsible.DisplayName</MudField>
+                            <MudField Label="Status" Underline="false" Variant="Variant.Text">Pir Sent to @PrtSts.Responsible.DisplayName</MudField>
                             break;
                         case 1:
-                            <MudField Label="Status" DisableUnderLine="true" Variant="Variant.Text">
+                            <MudField Label="Status" Underline="false" Variant="Variant.Text">
                                 Parts Disposition: 
                                 @switch(PrtSts.Pir.ScrapAt){
                                     case 3:
@@ -49,29 +49,29 @@
                             </MudField>
                             break;
                         case 2:
-                            <MudField Label="Status" DisableUnderLine="true" Variant="Variant.Text">PS Made by: @PrtSts.Responsible.DisplayName</MudField>
+                            <MudField Label="Status" Underline="false" Variant="Variant.Text">PS Made by: @PrtSts.Responsible.DisplayName</MudField>
                             break;
                         case 3:
-                            <MudField Label="Status" DisableUnderLine="true" Variant="Variant.Text">Parts shipment documentation Made by: @PrtSts.Responsible.DisplayName</MudField>
+                            <MudField Label="Status" Underline="false" Variant="Variant.Text">Parts shipment documentation Made by: @PrtSts.Responsible.DisplayName</MudField>
                             break;
                         case 4:
-                            <MudField Label="Status" DisableUnderLine="true" Variant="Variant.Text">Parts Moved to Reciving area</MudField>
+                            <MudField Label="Status" Underline="false" Variant="Variant.Text">Parts Moved to Reciving area</MudField>
                             break;
                         case 5:
-                            <MudField Label="Status" DisableUnderLine="true" Variant="Variant.Text">Parts have been packaged</MudField>
+                            <MudField Label="Status" Underline="false" Variant="Variant.Text">Parts have been packaged</MudField>
                             break;
                         case 6:
-                            <MudField Label="Status" DisableUnderLine="true" Variant="Variant.Text">Parts have been sent</MudField>
+                            <MudField Label="Status" Underline="false" Variant="Variant.Text">Parts have been sent</MudField>
                             break;
 
                     }
                 </MudItem>
                 <MudItem xs="4">
-                    <MudField Label="Date" DisableUnderLine="true" Variant="Variant.Text">@PrtSts.Date</MudField>
+                    <MudField Label="Date" Underline="false" Variant="Variant.Text">@PrtSts.Date</MudField>
                 </MudItem>
             </MudGrid>
             <br/>
-            <MudField DisableUnderLine="true" Variant="Variant.Text">Parts</MudField>
+            <MudField Underline="false" Variant="Variant.Text">Parts</MudField>
             <MudItem xs="12">
                 <MudTable Items="@PrtSts.Pir.Parts" Dense="true" Striped=true SortLabel="SortBy" Filter="new Func<Models.ReviewedParts,bool>(FilterFunc1)" Class="stnm">
                     <HeaderContent>
@@ -114,7 +114,7 @@
             </MudGrid>
 
             <br/>
-            <MudField DisableUnderLine="true" Variant="Variant.Text">Auxiliary Files</MudField>
+            <MudField Underline="false" Variant="Variant.Text">Auxiliary Files</MudField>
             <MudGrid>
                 <MudItem xs="12" Style="max-height: 250px; overflow-y: scroll;">
                     <tbody>
@@ -195,7 +195,7 @@
                                             <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
                                                 <MudButton @onclick="@(() => DownloadFile(file.FileUploadId, file?.FileName) )">
                                                     <MudItem>
-                                                        <MudChip Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
+                                                        <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
                                                     </MudItem>
                                                 </MudButton>
                                             </MudTooltip>
@@ -247,7 +247,7 @@ else
 
     private Models.PartStatusExtraPermits? perms;
 
-    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
     protected override async Task OnInitializedAsync()
     {

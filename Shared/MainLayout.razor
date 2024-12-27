@@ -29,6 +29,7 @@
 </style>
 
 <MudThemeProvider Theme="DigitalPIRTheme" />
+<MudPopoverProvider />
 <MudDialogProvider />
 <MudSnackbarProvider />
 
@@ -81,7 +82,7 @@
                 </MudMainContent>
             </MudLayout>
 
-            <MudDialog Style="border-radius: 20px" DisableSidePadding="true" IsVisible=visibleNoti Options="options"
+            <MudDialog Style="border-radius: 20px" Visible=visibleNoti Options="options"
                        ClassContent="pb-0 pt-0">
                 <TitleContent>
                     <div class="custom-dialog-title">
@@ -392,7 +393,7 @@
                 </DialogActions>
             </MudDialog>
 
-            <MudDialog Style="border-radius: 25px" DisableSidePadding="false" IsVisible="ConectionFailed" Options="dialogErrorNetworkOptions">
+            <MudDialog Style="border-radius: 25px" Visible="ConectionFailed" Options="dialogErrorNetworkOptions">
                 <DialogContent>
                     <MudContainer Style="max-height: 90vh; overflow-y: scroll">
                         <MudItem Class="mud-width-full d-flex flex-column flex-column justify-center" style="height:100%">
@@ -432,12 +433,11 @@
 @code {
     MudTheme DigitalPIRTheme = new MudTheme()
     {
-        Palette = new Palette()
+        PaletteLight = new PaletteLight()
         {
-                Info = "#045c72",
-                Background = "#f2f2f2"
-        },
-
+            Info = "#045c72",
+            Background = "#f2f2f2"
+        }
     };
 
     bool _drawerOpen = false;
@@ -474,7 +474,7 @@
     private Timer attendanceTimer;
     private Timer apiConnectionTimer;
 
-    private DialogOptions dialogErrorNetworkOptions = new() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Large, DisableBackdropClick = true, CloseButton = false };
+    private DialogOptions dialogErrorNetworkOptions = new() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Large, BackdropClick = false, CloseButton = false };
 
     protected async override Task OnInitializedAsync()
     {
@@ -830,7 +830,7 @@
         _drawerOpen = !_drawerOpen;
     }
 
-    DialogOptions options = new DialogOptions() { CloseOnEscapeKey = false, DisableBackdropClick = true};
+    DialogOptions options = new DialogOptions() { CloseOnEscapeKey = false, BackdropClick = false };
     private bool visibleNoti = false;
 
     async Task OpenDialog()

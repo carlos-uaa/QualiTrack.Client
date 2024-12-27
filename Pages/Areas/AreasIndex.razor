@@ -92,7 +92,7 @@ else
 
     private bool dataloaded = false;
 
-    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -109,7 +109,7 @@ else
         var dialog = DialogService.Show<AreasMassiveLoad>("Areas File Upload", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
 
-        DialogOptions LoadingOptions = new DialogOptions() { CloseOnEscapeKey = false, DisableBackdropClick = true, NoHeader = true };
+        DialogOptions LoadingOptions = new DialogOptions() { CloseOnEscapeKey = false, BackdropClick = false, NoHeader = true };
         dialog = DialogService.Show<LoadingDialog>("Loading", LoadingOptions);
 
         await LoadAreas();
@@ -174,7 +174,7 @@ else
 
     async Task OpenCreateDialog()
     {
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false };
         var dialog = DialogService.Show<AreasForm>("Create Area", closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadAreas();
@@ -186,7 +186,7 @@ else
         var parameters = new DialogParameters();
         parameters.Add("Area", area);
         parameters.Add("ActionFlag", true);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false };
         var dialog = DialogService.Show<AreasForm>("Update Area", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadAreas();

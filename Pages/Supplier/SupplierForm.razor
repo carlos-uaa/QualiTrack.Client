@@ -57,7 +57,7 @@
     [Parameter] public bool ActionFlag { get; set; } = false;
     [Parameter] public Models.Supplier supplier { get; set; } = new Models.Supplier();
 
-    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
     public ContactsForm contactsForm { get; set; }
 
@@ -221,7 +221,7 @@
         var dialog = await DialogService.ShowAsync<SupplierUserInfoDialog>(title, parameters, options);
         var result = await dialog.Result;
 
-        if (!result.Cancelled && result.Data is SupplierUserInfo supplierUser)
+        if (!result.Canceled && result.Data is SupplierUserInfo supplierUser)
         {
             switch (type)
             {
