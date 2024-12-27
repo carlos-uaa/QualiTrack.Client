@@ -17,7 +17,7 @@
 
 @if (dataloaded)
 {
-    <MudTable Items="@alertTimeLimits" Dense=true Striped=true SortLabel="Sort By" Filter="new Func<Models.AlertTimeLimits,bool>(FilterFunc1)" Class="styled-table">
+    <MudTable Items="@alertTimeLimits" Dense=true Striped=false SortLabel="Sort By" Filter="new Func<Models.AlertTimeLimits,bool>(FilterFunc1)" Class="styled-table">
         <ToolBarContent>
             <MudSpacer />
             <MudText Typo="Typo.h6">Alert Time Limits</MudText>
@@ -65,7 +65,7 @@
         </PagerContent>
     </MudTable>
 
-    <MudDialog IsVisible="visibleForForm" Options="closeOnEscapeKey">
+    <MudDialog Visible="visibleForForm" Options="closeOnEscapeKey">
         <DialogContent>
             <MudGrid>
                 <MudItem xs="12" Style="text-align: center"><MudText Typo="Typo.h6">@alertForForm.Concept</MudText></MudItem>
@@ -112,7 +112,7 @@ else
 
     private bool DisableSubmit = false;
 
-    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {

@@ -10,9 +10,9 @@
 
             <MudTextField T="string" Label="Description" @bind-Value="@Plant.Description" AdornmentColor="Color.Info" Error=requiredDescription />
 
-            <MudRadioGroup @bind-SelectedOption="@Plant.IsActive">
-                <MudRadio Option=true Color="Color.Info">Active</MudRadio>
-                <MudRadio Option=false Color="Color.Info">Inactive</MudRadio>
+            <MudRadioGroup T="bool" @bind-Value="@Plant.IsActive">
+                <MudRadio T="bool" Value=true Color="Color.Info">Active</MudRadio>
+                <MudRadio T="bool" Value=false Color="Color.Info">Inactive</MudRadio>
             </MudRadioGroup>
             <ValidationMessage For="@(() => Plant.Description)" />
         </DialogContent>
@@ -41,7 +41,7 @@
     [Parameter] public String Title { get; set; } = "Plant Information";
     [Parameter] public bool ActionFlag { get; set; } = false;
 
-    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
     private bool DisabledButton;
 

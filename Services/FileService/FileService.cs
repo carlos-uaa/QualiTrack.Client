@@ -32,7 +32,7 @@ namespace DigitalPIR.Client.Services.FileService
         public async Task DownloadFileEvidence(int idfile, string filename, int? search = null, string? rel = null) //rel can be a ctrl number or another related element
         {
             HttpResponseMessage? response;
-            DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+            DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
             response = await _http.GetAsync($"Files/Evidence/{idfile}?type={search}&&relation={rel}");
 
@@ -65,7 +65,7 @@ namespace DigitalPIR.Client.Services.FileService
 
         public async Task<FileUpload> UploadEvidences(MultipartFormDataContent? contentfiles, int pirId)
         {
-            DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+            DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
             try
             {
@@ -106,7 +106,7 @@ namespace DigitalPIR.Client.Services.FileService
 
         public async Task<FileUpload> UploadDocumentation(MultipartFormDataContent? contentfiles, int pirId)
         {
-            DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+            DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
             try
             {
@@ -147,7 +147,7 @@ namespace DigitalPIR.Client.Services.FileService
 
         public async Task<FileUpload> UploadSupplierDocumentation(MultipartFormDataContent? contentfiles, int pirId, int type)
         {
-            DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+            DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
             try
             {
@@ -188,7 +188,7 @@ namespace DigitalPIR.Client.Services.FileService
 
         public async Task<FileUpload> UploadRejectDocumentation(MultipartFormDataContent? contentfiles, int pirId)
         {
-            DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+            DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
             try
             {

@@ -85,7 +85,7 @@
                                             <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
                                                 <MudButton @onclick="@(() => DownloadFile(currentFile.FileUploadId, currentFile?.FileName) )" Style="text-transform:none; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; max-width:75%;">
                                                     <MudItem Style="max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                                        <MudChip Variant="Variant.Text" Icon="@Icons.Material.Filled.Download" Text="@currentFile?.FileName" Color="Color.Info"/>
+                                                        <MudChip T="string" Variant="Variant.Text" Icon="@Icons.Material.Filled.Download" Text="@currentFile?.FileName" Color="Color.Info" />
                                                     </MudItem>
                                                 </MudButton>
                                             </MudTooltip>

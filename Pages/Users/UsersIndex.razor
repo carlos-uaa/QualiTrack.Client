@@ -42,6 +42,10 @@
                 <MudTextField @bind-Value="searchString1" Placeholder="Search" Adornment="Adornment.Start"></MudTextField>
             }
             <MudSpacer />
+            @if(Logged.UserType.Position == 0)
+            {
+                <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.FolderDelete" IconColor="Color.Error" Href="/Users/InactiveUsers">Deleted Users</MudButton>
+            }
             @if(Logged.UserType.UserTypesPermits.Update)
             {
                 <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.AccountTree" IconColor="Color.Primary" Href="/Users/Organigram">Organizational Chart</MudButton>
@@ -110,7 +114,7 @@ else
     private Models.Users Logged;
     private Models.Permits perms;
 
-    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
     private const string empty = "";
     private const string noUT = "No User Type Assigned";
@@ -163,7 +167,7 @@ else
 
     async Task OpenCreateDialog()
     {
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true, DisableBackdropClick = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true, BackdropClick = false };
         var dialog = DialogService.Show<UserForm>("Create User", closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadUserResources();
@@ -176,7 +180,7 @@ else
         var parameters = new DialogParameters();
         parameters.Add("User", user);
         parameters.Add("ActionFlag", true);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true, DisableBackdropClick = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true, BackdropClick = false };
         var dialog = DialogService.Show<UserForm>("Update User", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadUserResources();
@@ -186,11 +190,11 @@ else
     async Task OpenFileDialog()
     {
         var parameters = new DialogParameters();
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false };
         var dialog = DialogService.Show<UploadUsers>("User File Upload", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
 
-        DialogOptions LoadingOptions = new DialogOptions() { CloseOnEscapeKey = false, DisableBackdropClick = true, NoHeader = true };
+        DialogOptions LoadingOptions = new DialogOptions() { CloseOnEscapeKey = false, BackdropClick = false, NoHeader = true };
         dialog = DialogService.Show<LoadingDialog>("Loading", LoadingOptions);
 
         await LoadUserResources();

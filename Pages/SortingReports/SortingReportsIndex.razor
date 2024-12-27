@@ -20,8 +20,8 @@
 
 @if (dataloaded)
 {
-    <MudTable Dense=true Striped=true SortLabel="Sort By" 
-        ServerData="@(new Func<TableState, Task<TableData<SortReport>>>(LoadReports))" Class="styled-table" @ref=MainTable>
+    <MudTable T="SortReport" Dense=true Striped=true SortLabel="Sort By" 
+        ServerData="LoadReports" Class="styled-table" @ref=MainTable>
         <ToolBarContent>
             <MudGrid>
                 <MudItem xs="12">
@@ -120,7 +120,7 @@
         </PagerContent>
     </MudTable>
 
-    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForRelate" Options="dialogOptions">
+    <MudDialog Visible="visibleForRelate" Options="dialogOptions">
         <TitleContent>
             <MudSpacer />
             <MudText Typo=Typo.h6 Align=Align.Center Color="Color.Info"><b>Make Relation</b></MudText>
@@ -128,9 +128,9 @@
         </TitleContent>
         <DialogContent>
             <MudText Align="Align.Center">Select The type of Relation</MudText>
-            <MudRadioGroup @bind-SelectedOption=typo Style="text-align: center">
-                <MudRadio Color=Color.Info Option="1" UnCheckedColor="Color.Default" Dense="true">PIR</MudRadio>
-                <MudRadio Color=Color.Info Option="2" UnCheckedColor="Color.Default" Dense="true">NG Ticket</MudRadio>
+            <MudRadioGroup T="int" @bind-Value=typo Style="text-align: center">
+                <MudRadio T="int" Color=Color.Info Value="1" UncheckedColor="Color.Default" Dense="true">PIR</MudRadio>
+                <MudRadio T="int" Color=Color.Info Value="2" UncheckedColor="Color.Default" Dense="true">NG Ticket</MudRadio>
             </MudRadioGroup>
             @if(typo == 1)
             {
@@ -250,7 +250,7 @@ else
         return false;
     }
 
-    async Task<TableData<SortReport>> LoadReports(TableState state)
+    async Task<TableData<SortReport>> LoadReports(TableState state, CancellationToken cancellationToken)
     {
         if (state.SortDirection == SortDirection.None)
         {
@@ -279,7 +279,7 @@ else
         NavManager.NavigateTo($"edit-sorting-report-form//{id}");
     }
 
-    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
     private async void LogicDelete(int id)
     {
@@ -329,7 +329,7 @@ else
         }
     }
 
-    private DialogOptions dialogOptions = new DialogOptions() { FullWidth = true, MaxWidth = MaxWidth.ExtraSmall, CloseButton = true };
+    private DialogOptions dialogOptions = new DialogOptions() { FullWidth = true, MaxWidth = MaxWidth.ExtraSmall, CloseButton = true, BackdropClick = false };
     private bool visibleForRelate = false;
 
     private async void MakeRelation(int id)

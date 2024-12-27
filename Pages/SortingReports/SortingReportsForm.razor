@@ -591,7 +591,7 @@
         }
     </MudGrid>
 
-    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForAdd" Options="options">
+    <MudDialog Visible="visibleForAdd" Options="options">
         <TitleContent>
             <MudGrid>
                 <MudIcon Class="mt-3 ml-3" Icon="@Icons.Material.Filled.ContentPasteSearch" Color="Color.Info"/>
@@ -804,13 +804,13 @@ else
         selectedSupp = true;
     }
 
-    private async void setArea() => reportEntry.AreaDetected = areas.FirstOrDefault(a => a.AreaID == areaId);
+    private void setArea() => reportEntry.AreaDetected = areas.FirstOrDefault(a => a.AreaID == areaId);
 
-    private async void setDefects() => reportEntry.PartDefect = defects.FirstOrDefault(a => a.DefectID == defectId).Description;
+    private void setDefects() => reportEntry.PartDefect = defects.FirstOrDefault(a => a.DefectID == defectId).Description;
 
-    private async void setUser() => sortReport.PQAStaff = users.FirstOrDefault(a => a.UserID == userId);
+    private void setUser() => sortReport.PQAStaff = users.FirstOrDefault(a => a.UserID == userId);
 
-    private async void setGroup() => sortReport.Group = groups.FirstOrDefault(a => a.GroupID == groupId);
+    private void setGroup() => sortReport.Group = groups.FirstOrDefault(a => a.GroupID == groupId);
 
     private async void setCompany()
     {
@@ -872,7 +872,7 @@ else
         reportEntry.TotalOk = reportEntry.MaterialOk + reportEntry.MaterialRW;
     }
 
-    private DialogOptions options = new DialogOptions() { FullWidth = true, MaxWidth = MaxWidth.Large, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { FullWidth = true, MaxWidth = MaxWidth.Large, CloseButton = true, BackdropClick = false };
     private bool visibleForAdd = false;
     private void newEntry()
     {
@@ -1141,7 +1141,7 @@ else
         var dialog = DialogService.Show<DefectsCategory.DefectsForm>("Create a Defect Category", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
 
-        if (!result.Cancelled)
+        if (!result.Canceled)
         {
             await getDefects();
             RelateDefect(defects.LastOrDefault());
@@ -1239,7 +1239,7 @@ else
                     var parameters = new DialogParameters();
                     parameters.Add("message", usermessage);
                     DialogOptions closeOnEscapeKey = new DialogOptions()
-                        { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, DisableBackdropClick = true, CloseButton = true };
+                        { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, BackdropClick = false, CloseButton = true };
 
                     var dialog = DialogService.Show<ConfirmationDialog>($"Warning", parameters, closeOnEscapeKey);
                     var dialogresult = await dialog.Result;

@@ -46,8 +46,8 @@
                 <MudTd scope="row">@context.Description</MudTd>
                 <MudTd>
                     <MudSwitch T="Boolean"
-                               Checked="@context.isPermited"
-                               CheckedChanged="(()=>UpdateState(context))"
+                               Value="@context.isPermited"
+                               ValueChanged="(()=>UpdateState(context))"
                                ThumbIcon="@(context.isPermited==true ? Icons.Material.Filled.Done : Icons.Material.Filled.Close)"
                                ThumbIconColor="@(context.isPermited == true ? Color.Success : Color.Error)" />
                 </MudTd>
@@ -88,7 +88,7 @@ else
     private Models.Users Logged;
     private Models.Permits perms;
 
-    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -168,7 +168,7 @@ else
         var parameters = new DialogParameters();
         parameters.Add("companies", companies);
         parameters.Add("suppliers", suppliers);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true};
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false };
         var dialog = DialogService.Show<UserTypeForm>("Create User Type", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadUserTypes();
@@ -181,7 +181,7 @@ else
         parameters.Add("ActionFlag", true);
         parameters.Add("companies", companies);
         parameters.Add("suppliers", suppliers);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false };
         var dialog = DialogService.Show<UserTypeForm>("Update User Type", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadUserTypes();

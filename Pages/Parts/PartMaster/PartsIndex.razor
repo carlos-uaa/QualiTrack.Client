@@ -19,12 +19,12 @@
 
 @if(dataloaded)
 {
-    <MudTable ServerData="@(new Func<TableState, Task<TableData<DataModels.PartMaster>>>(LoadParts))"
+    <MudTable T="DataModels.PartMaster" ServerData="LoadParts"
         Dense=true SortLabel="SortBy" Class="styled-table table-striped" @ref="table">
         <ToolBarContent>
             <br />
-            <MudGrid class="d-flex flex-column justify-center align-self-center">
-                <MudItem class="d-flex justify-center align-self-center ">
+            <MudGrid Class="d-flex flex-column justify-center align-self-center">
+                <MudItem Class="d-flex justify-center align-self-center ">
                     <MudText Typo="Typo.h6" Class="align-item-center center">Part Master</MudText>
                 </MudItem><MudSpacer />
                 <MudItem Class="d-flex">
@@ -115,7 +115,7 @@ else
     private Models.Users Logged;
     private Models.Permits perms;
 
-    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -160,7 +160,7 @@ else
 
     public async Task searchReset() => searchString1 = "";
 
-    async Task<TableData<DataModels.PartMaster>> LoadParts(TableState state)
+    async Task<TableData<DataModels.PartMaster>> LoadParts(TableState state, CancellationToken cancellationToken)
     {
         DTOs.PartPaginationDto response;
 
@@ -233,14 +233,14 @@ else
     {
         var parameters = new DialogParameters();
         parameters.Add("Pnumber", part.PartID);
-        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true };
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true, BackdropClick = false };
         var dialog = DialogService.Show<PartEdit>("Part Edit", parameters, options);
         var result = await dialog.Result;
     }
     private async Task NavToCreate()
     {
         var parameters = new DialogParameters();
-        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true };
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true, BackdropClick = false };
         var dialog = DialogService.Show<PartCreate>("Create Part", parameters, options);
         var result = await dialog.Result;
     }
@@ -249,7 +249,7 @@ else
     {
         var parameters = new DialogParameters();
         parameters.Add("Part", part);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, MaxWidth = MaxWidth.Small, FullWidth = true};
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, MaxWidth = MaxWidth.Small, FullWidth = true };
         var dialog = DialogService.Show<EditSQE>($"Update Engineer", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await table.ReloadServerData();
@@ -259,7 +259,7 @@ else
     {
         var parameters = new DialogParameters();
         parameters.Add("Part", part);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, MaxWidth = MaxWidth.Small, FullWidth = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, MaxWidth = MaxWidth.Small, FullWidth = true };
         var dialog = DialogService.Show<EditCOMPASStaff>("Update COMPAS Staff", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await table.ReloadServerData();
@@ -269,7 +269,7 @@ else
     {
         var parameters = new DialogParameters();
         parameters.Add("partID", part.PartID);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true, DisableBackdropClick = true, CloseButton = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true, BackdropClick = false, CloseButton = true };
         var dialog = DialogService.Show<FullPartInfo>("Full Part Information", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await table.ReloadServerData();
@@ -281,7 +281,7 @@ else
         {
             { "OnUploadCompleted", EventCallback.Factory.Create(this, OnUploadCompleted) }
         };
-        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true, DisableBackdropClick = true };
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true, BackdropClick = false };
         var dialog = DialogService.Show<PartMasterUpload>("Part Master Massive Load", parameters, options);
         var result = await dialog.Result;
     }

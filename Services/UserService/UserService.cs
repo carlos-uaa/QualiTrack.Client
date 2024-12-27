@@ -27,6 +27,16 @@ namespace DigitalPIR.Client.Services.UserService
         {
             return await _http.GetFromJsonAsync<List<Users>>("User");
         }
+        
+        public async Task<List<Users>?> GetUsersByPosition(int position)
+        {
+            return await _http.GetFromJsonAsync<List<Users>>($"User/GetUsersByPosition/{position}");
+        }
+
+        public async Task<List<Users>?> GetInactiveUsers()
+        {
+            return await _http.GetFromJsonAsync<List<Users>>("User/GetInactiveUsers");
+        }
 
         public async Task<List<Users>?> GetforNG(string search)
         {
@@ -102,13 +112,19 @@ namespace DigitalPIR.Client.Services.UserService
             return userRet;
         }
 
+        public async Task<bool> ReactivateUser(Users user)
+        {
+            var response = await _http.DeleteAsync($"User/ReactivateUser/{user.UserID}");
+            return response.IsSuccessStatusCode;
+        }
+
         public async Task<bool> DeleteUser(Users user)
         {
             var response = await _http.DeleteAsync($"User/{user.UserID}");
             return response.IsSuccessStatusCode;
         }
 
-		public async Task<bool> Hierarchy(string jsonString)
+        public async Task<bool> Hierarchy(string jsonString)
         {
             //jsonString = $"{{\"value\":{jsonString}}}";
 			var request = new HttpRequestMessage(new HttpMethod("PATCH"), "User");

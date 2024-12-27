@@ -80,17 +80,17 @@
                                 @*</tr>
                                 <tr>*@
                                 <MudItem xs="6">
-                                    <MudRadioGroup @bind-SelectedOption="@pir.Status">
+                                    <MudRadioGroup T="int" @bind-SelectedOption="@pir.Status">
                                         <MudGrid>
                                             <MudItem xs="12"><b>Status</b></MudItem>
                                             <MudItem xs="4">
-                                                <MudRadio Size="Size.Small" Color="Color.Info" Option=0>New</MudRadio>
+                                                <MudRadio T="int" Size="Size.Small" Color="Color.Info" Option=0>New</MudRadio>
                                             </MudItem>
                                             <MudItem xs="4">
-                                                <MudRadio Size="Size.Small" Color="Color.Info" Option=1>Continuation</MudRadio>
+                                                <MudRadio T="int" Size="Size.Small" Color="Color.Info" Option=1>Continuation</MudRadio>
                                             </MudItem>
                                             <MudItem xs="4">
-                                                <MudRadio Size="Size.Small" Color="Color.Info" Option=2>Recurrent</MudRadio>
+                                                <MudRadio T="int" Size="Size.Small" Color="Color.Info" Option=2>Recurrent</MudRadio>
                                             </MudItem>
                                         </MudGrid>
                                     </MudRadioGroup>
@@ -107,7 +107,7 @@
                                         <MudTextField Label="Previous PIR" @bind-Value="@pir.PreviousPIR" Error="PreviousPIRRequired"/>
                                         @if(!string.IsNullOrEmpty(pir.PreviousPIR))
                                         {
-                                            <MudChip>@pir.PreviousPIR</MudChip>
+                                            <MudChip T="string">@pir.PreviousPIR</MudChip>
                                         }
                                     }
                                 </MudItem>
@@ -242,7 +242,7 @@
                                     <MudGrid>
                                         <MudItem xs="10">
                                             <MudAutocomplete T="Models.DefectsCategory" Label="Write A Defect" @bind-Value="pir.Category"
-                                                             SearchFunc="@Search" ToStringFunc="@(e=> (e==null || e.DefectID == 0)?null : $"{e.Description} ({e.Code})")">
+                                                             SearchFunc="Search" ToStringFunc="@(e=> (e==null || e.DefectID == 0)?null : $"{e.Description} ({e.Code})")">
                                             </MudAutocomplete>
                                         </MudItem>
                                         <MudItem xs="2">
@@ -299,19 +299,18 @@
                             <MudItem xs="12"><b>Evidence Of Technical Analysis</b></MudItem>
                             <MudItem xs="3">
                                 <MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="UploadFiles">
-                                    <ButtonTemplate Context="fileContext">
+                                    <ActivatorContent>
                                         <MudButton HtmlTag="label"
                                            Variant="Variant.Filled"
                                            Color="Color.Info"
-                                           StartIcon="@Icons.Material.Filled.CloudUpload"
-                                           for="@fileContext">
+                                           StartIcon="@Icons.Material.Filled.CloudUpload">
                                                 <MudText>Evidence</MudText>
                                             </MudButton>
-                                        </ButtonTemplate>
+                                        </ActivatorContent>
                                     </MudFileUpload>
                                 </MudItem>
                                 <MudItem xs="9">
-                                    <MudList>
+                                    <MudList T="string">
                                     @*@if(pir.Resources!=null)
                                     {
                                         @foreach (var file in pir.Resources)
@@ -436,7 +435,7 @@
 
                         <br>
                         <br>
-                        <MudSwitch Color="Color.Info" @bind-Checked=includeColateralDamage>Include Colateral Damage</MudSwitch>
+                        <MudSwitch T="bool" Color="Color.Info" @bind-Checked=includeColateralDamage>Include Colateral Damage</MudSwitch>
 
                         @if (includeColateralDamage)
                         {
@@ -525,7 +524,7 @@
         </MudGrid>
     </EditForm>
 
-    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForCOMPASStaff" Options="closeOnEscapeKey">
+    <MudDialog Visible="visibleForCOMPASStaff" Options="closeOnEscapeKey">
         <DialogContent>
             <MudContainer>
                 <MudTextField Label="Name" Value="pir.Staff.DisplayName" ReadOnly=true/>
@@ -538,7 +537,7 @@
         </DialogActions>
     </MudDialog>
 
-    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForCompanyStaff" Options="closeOnEscapeKey">
+    <MudDialog Visible="visibleForCompanyStaff" Options="closeOnEscapeKey">
         <DialogContent>
             <MudContainer>
                 <MudTextField Label="Name" Value="pir.CompanyStaff.DisplayName" ReadOnly=true/>
@@ -551,7 +550,7 @@
         </DialogActions>
     </MudDialog>
     
-    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForCreateCompanyStaff" Options="closeOnEscapeKey2">
+    <MudDialog Visible="visibleForCreateCompanyStaff" Options="closeOnEscapeKey2">
         <DialogContent>
             <MudSelect T="int" @bind-Value="mcstaffID" Label="@mcStaffPosition" SelectedValuesChanged="setMotherCompanyStaff"
                        AdornmentIcon="@Icons.Material.Filled.Person" AdornmentColor="Color.Info">
@@ -570,7 +569,7 @@
         </DialogActions>
     </MudDialog>
 
-    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForSupplier" Options="closeOnEscapeKey">
+    <MudDialog Visible="visibleForSupplier" Options="closeOnEscapeKey">
         <DialogContent>
             <MudContainer Style="max-height: 75vh; overflow-y: scroll; width: 50vh">
                 <MudTextField Label="Suppler Name" Value="pir.Supplier.SupplierName" ReadOnly=true />
@@ -590,7 +589,7 @@
         </DialogActions>
     </MudDialog>
 
-    <MudDialog DisableSidePadding="false" @bind-IsVisible="visibleForRelate" Options="closeOnEscapeKey">
+    <MudDialog Visible="visibleForRelate" Options="closeOnEscapeKey">
         <DialogContent>
             <MudSelect T="int" @bind-Value="relationid" Label="Select COMPAS Staff" SelectedValuesChanged="setCOMPASStaff"
                    AdornmentIcon="@Icons.Material.Filled.Person" AdornmentColor="Color.Info">
@@ -912,7 +911,7 @@ else
     Notification notification = new Notification();
     PIR_ActionHistory actionHistory = new PIR_ActionHistory();
 
-    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
     private async Task confirmation()
     {
@@ -1721,8 +1720,8 @@ else
         pir.CompanyStaff = user.Where(u => u.UserID == mcstaffID).FirstOrDefault();
     }
 
-    private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
-    private DialogOptions closeOnEscapeKey2 = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth= MaxWidth.ExtraSmall, FullWidth=true};
+    private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false };
+    private DialogOptions closeOnEscapeKey2 = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth= MaxWidth.ExtraSmall, FullWidth=true, BackdropClick = false};
 
     private async Task<IEnumerable<string>> SearchDefects(string searchText)
     {
@@ -1733,7 +1732,7 @@ else
         return result.Select(d => d.Code);
     }
 
-    private async Task<IEnumerable<Models.DefectsCategory>> Search(string value)
+    private async Task<IEnumerable<Models.DefectsCategory>> Search(string value, CancellationToken cancellationToken)
     {
         if (string.IsNullOrEmpty(value))
             return defects;

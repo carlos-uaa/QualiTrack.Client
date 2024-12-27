@@ -15,13 +15,13 @@
                                InputClass="absolute mud-width-full mud-height-full overflow-hidden z-20"
                                InputStyle="opacity:0" Accept=".xls,.xlsx"
                 @ondragenter="@SetDragClass" @ondragleave="@ClearDragClass" @ondragend="@ClearDragClass">
-                    <ButtonTemplate Context="evidence">
+                    <ActivatorContent>
                         <MudPaper Height="300px" Outlined="true" Class="@DragClass">
                             <MudText Typo="Typo.h6">Drag and drop the users file here</MudText>
                             <MudGrid Class="d-flex justify-center flex-row align-content-center align-center">
                                 @if (Files != null)
                                 {
-                                    <MudItem style="text-align:center" Class="d-flex justify-center flex-column align-content-center align-center">
+                                    <MudItem Style="text-align:center" Class="d-flex justify-center flex-column align-content-center align-center">
                                         <MudText Typo="Typo.h6">@fileName.message</MudText>
                                         @if (fileName.ftype == "application/vnd.ms-excel" || fileName.ftype == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
                                         {
@@ -38,7 +38,7 @@
                                 }
                             </MudGrid>
                         </MudPaper>
-                    </ButtonTemplate>
+                    </ActivatorContent>
                 </MudFileUpload>
             </MudStack>
         </MudItem>
@@ -72,7 +72,7 @@
 @code {
     [CascadingParameter] MudDialogInstance MudDialog { get; set; }
 
-    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
     public IBrowserFile Files { get; set; }
 

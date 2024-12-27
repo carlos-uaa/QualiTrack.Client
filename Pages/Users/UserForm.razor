@@ -81,7 +81,7 @@ else
     [Parameter] public Models.Users user { get; set; } = new Models.Users();
     [Parameter] public List<Models.UserType> types { get; set; } = new List<Models.UserType>();
 
-    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
     private bool DisabledButton;
 

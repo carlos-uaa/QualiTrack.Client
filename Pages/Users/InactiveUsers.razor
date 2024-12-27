@@ -1,0 +1,228 @@
+﻿@page "/Users/InactiveUsers"
+@inject IUserService UserService
+@inject IDialogService DialogService
+@inject NavigationManager NavManager
+@inject ISnackbar Snackbar
+@inject ILocalStorageService LocalStorage
+@inject IJSRuntime JS
+@inject ILoadingDialogService LoadingDialogService
+
+<PageTitle>Digital PIR | Users</PageTitle>
+<MudBreadcrumbs Class="mb-10" Items="_links">
+    <ItemTemplate Context="item">
+        <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
+    </ItemTemplate>
+</MudBreadcrumbs>
+
+@if (dataloaded)
+{
+    <MudTable Items="@Users" Dense=true Striped=true SortLabel="Sort By" Filter="new Func<Models.Users,bool>(FilterFunc1)" Class="styled-table">
+        <ToolBarContent>
+            <MudItem xs="2">
+                <MudSelect T="string" Label="User types" Variant="Variant.Outlined" Margin="Margin.Dense" FullWidth=false
+                           AdornmentIcon="@Icons.Material.Filled.Groups" AdornmentColor="Color.Info" Placeholder="Select a User Type" Class="mt-3 ml-6"
+                           AnchorOrigin="Origin.BottomCenter" @bind-Value="userTypeFilter" SelectedValuesChanged="FilterByType">
+
+                    <MudSelectItem Value="@empty">All</MudSelectItem>
+                    <MudSelectItem Value=@noUT>No UserType</MudSelectItem>
+                    @foreach (var type in Types)
+                    {
+                        if (type.IsActive)
+                        {
+                            <MudSelectItem Value="type.Description">@type.Description</MudSelectItem>
+                        }
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudSpacer />
+            <MudToggleIconButton Class="mt-3" @bind-Toggled=@searchbar Icon="@Icons.Material.Filled.Search" Color="@Color.Default"
+                                 ToggledIcon="@Icons.Material.Filled.Search" ToggledColor="@Color.Info" />
+            @if (searchbar)
+            {
+                <MudTextField @bind-Value="searchString1" Placeholder="Search" Adornment="Adornment.Start"></MudTextField>
+            }
+            <MudSpacer />
+        </ToolBarContent>
+        <HeaderContent>
+            <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Users, object>(x=>x?.UserPrincipalName)"><b style="color: white">Principal Name</b></MudTableSortLabel></MudTh>
+            <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Users, object>(x=>x?.DisplayName)"><b style="color: white">Display Name</b></MudTableSortLabel></MudTh>
+            <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Users, object>(x=>x?.Email)"><b style="color: white">E-Mail</b></MudTableSortLabel></MudTh>
+            <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Users, object>(x=>x?.PhoneNumber)"><b style="color: white">Phone</b></MudTableSortLabel></MudTh>
+            <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Users, object>(x=>x?.JobTitle)"><b style="color: white">Job Title</b></MudTableSortLabel></MudTh>
+            <MudTh scope="col"><MudTableSortLabel Style="color: white" SortBy="new Func<Models.Users, object>(x=>x?.UserType is not null ? x?.UserType.Description : noUT)"><b style="color: white">User Type</b></MudTableSortLabel></MudTh>
+            <MudTh></MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd scope="row">@context.UserPrincipalName</MudTd>
+            <MudTd>@context.DisplayName</MudTd>
+            <MudTd>@context.Email</MudTd>
+            <MudTd>@context.PhoneNumber</MudTd>
+            <MudTd>@context.JobTitle</MudTd>
+            <MudTd>
+                @(context.UserType is not null ? context.UserType.Description : noUT)
+            </MudTd>
+            <MudTd>
+                <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
+                <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.RestoreFromTrash" Color="Color.Success" @onclick="@(() =>
+                        RestoreUser(context))"></MudIconButton>
+            </MudTd>
+        </RowTemplate>
+        <PagerContent>
+            <MudTablePager />
+        </PagerContent>
+    </MudTable>
+}
+else
+{
+    <MudProgressLinear Color="Color.Info" Indeterminate="true" Class="my-7" Striped="true" Size="Size.Large" />
+}
+
+@code {
+    public List<Models.Users> Users { get; set; }
+    public List<Models.Users> UsersAux { get; set; }
+    public List<Models.UserType> Types { get; set; }
+    public Models.Users ToUpdateUser { get; set; } = new Models.Users();
+
+    private Models.Users Logged;
+
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
+
+    private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
+    {
+        new BreadcrumbItem("Home", href: "#"),
+        new BreadcrumbItem("Administration", href: "/administration"),
+        new BreadcrumbItem("Users", href: "/Users"),
+        new BreadcrumbItem("Inactive Users", href: "/InactiveUsers", disabled: true)
+    };
+
+    private const string empty = "";
+    private const string noUT = "No User Type Assigned";
+    private string searchString1 = "";
+    private string userTypeFilter = "";
+
+    private bool dataloaded = false;
+    private bool searchbar = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
+
+        Logged = await LocalStorage.GetItemAsync<Models.Users>("User");
+
+        if (Logged.UserType.Position != 0)
+        {
+            Snackbar.Add("You do not have permition to see this page", Severity.Error);
+            await JS.InvokeVoidAsync("history.back");
+        }
+
+        await LoadUserResources();
+        dataloaded = true;
+    }
+
+    private async Task RestoreUser(Models.Users userToRestore)
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure you want to Restore the user \"{userToRestore.DisplayName}\"?");
+        parameters.Add("ButtonText", "Restore");
+        parameters.Add("Color", Color.Success);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Restore \"{userToRestore.DisplayName}\"", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            await ConfirmRestore(userToRestore);
+        }
+    }
+
+    private async Task ConfirmRestore(Models.Users userToRestore)
+    {
+        try
+        {
+            LoadingDialogService.Show("Saving Changes");
+
+            if (await UserService.ReactivateUser(userToRestore))
+            {
+                Users.Remove(userToRestore);
+                StateHasChanged();
+                Snackbar.Add("User Restored correctly", Severity.Success);
+            }
+            else
+                Snackbar.Add("Error Restoring the user", Severity.Error);
+        }
+        finally
+        {
+            LoadingDialogService.Hide();
+        }
+    }
+
+    private async Task OpenUpdateDialog(Models.Users user)
+    {
+        ToUpdateUser = user;
+        var parameters = new DialogParameters();
+        parameters.Add("User", user);
+        parameters.Add("ActionFlag", true);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true, BackdropClick = false };
+        var dialog = DialogService.Show<UserForm>("Update User", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+        await LoadUserResources();
+        FilterByType();
+    }
+
+    private async Task LoadUserResources()
+    {
+        UsersAux = await UserService.GetInactiveUsers();
+        Users = UsersAux;
+        Types = await UserService.GetUserTypes();
+    }
+
+    private bool FilterFunc1(Models.Users element) => FilterFunc(element, searchString1);
+
+    private bool FilterFunc(Models.Users element, string searchString)
+    {
+        if (string.IsNullOrWhiteSpace(searchString))
+            return true;
+        if (element.UserPrincipalName.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        if (element.DisplayName.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        if (element.Email != null)
+            if (element.Email.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+                return true;
+        if (element.PhoneNumber != null)
+            if (element.PhoneNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+                return true;
+        if (element.JobTitle != null)
+            if (element.JobTitle.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+                return true;
+        if (SolveType(element.UserType).Contains(searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+        return false;
+    }
+
+    private string SolveType(UserType type)
+    {
+        var type2 = type ?? new UserType { Description = "No User Type Assigned" };
+        return type2.Description;
+    }
+
+    private void FilterByType()
+    {
+        if (userTypeFilter == null || userTypeFilter == "")
+        {
+            Users = UsersAux;
+            return;
+        }
+
+        Users = UsersAux.Where(u => SolveType(u.UserType) == userTypeFilter).ToList();
+    }
+}

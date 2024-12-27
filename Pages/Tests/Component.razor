@@ -11,8 +11,7 @@
                     <MudButton HtmlTag="label"
                                Variant="Variant.Filled"
                                Color="Color.Info"
-                               StartIcon="@Icons.Material.Filled.CloudUpload"
-                               for="@fileContext">
+                               StartIcon="@Icons.Material.Filled.CloudUpload">
                         Evidence
                     </MudButton>
                 </ButtonTemplate>
@@ -22,7 +21,7 @@
             <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="https://localhost:7225/Resources/123asd/1602542768908.gif" Elevation="25" Class="rounded-lg" />
             @if (NewFiles != null || NewFiles.Count != 0)
             {
-                <MudList>
+                <MudList T="string">
                     @foreach (var item in NewFiles.Select((file, index) => new { index, file }))
                     {
                         @if(MediaUris != null || MediaUris.Count != 0)

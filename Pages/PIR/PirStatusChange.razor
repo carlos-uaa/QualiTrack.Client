@@ -8,16 +8,16 @@
 {
     <MudDialog>
         <DialogContent>
-            <MudRadioGroup @bind-SelectedOption="@status">
+            <MudRadioGroup T="bool" @bind-SelectedOption="@status">
                 <MudGrid>
                     <MudItem xs="4">
-                        <MudRadio Size="Size.Small" Color="Color.Info" Class="mt-3" Option=0>New</MudRadio>
+                        <MudRadio T="bool" Size="Size.Small" Color="Color.Info" Class="mt-3" Option=0>New</MudRadio>
                     </MudItem>
                     <MudItem xs="4">
-                        <MudRadio Size="Size.Small" Color="Color.Info" Class="mt-3" Option=1>Continuation</MudRadio>
+                        <MudRadio T="bool" Size="Size.Small" Color="Color.Info" Class="mt-3" Option=1>Continuation</MudRadio>
                     </MudItem>
                     <MudItem xs="4">
-                        <MudRadio Size="Size.Small" Color="Color.Info" Class="mt-3" Option=2>Recurrent</MudRadio>
+                        <MudRadio T="bool" Size="Size.Small" Color="Color.Info" Class="mt-3" Option=2>Recurrent</MudRadio>
                     </MudItem>
                 </MudGrid>
             </MudRadioGroup>
@@ -52,7 +52,7 @@
     [CascadingParameter] MudDialogInstance MudDialog { get; set; }
     [Parameter] public Models.PIR pir { get; set; } = new Models.PIR();
 
-    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, DisableBackdropClick = true, CloseButton = true };
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
     int status;
     bool Loaded;
