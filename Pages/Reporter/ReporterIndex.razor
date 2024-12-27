@@ -1,6 +1,9 @@
 ﻿@page "/Digital-PIR-Reporter-Index"
 @inject IReporterService ReporterService
 @inject IUserService UserService
+@inject ICompanyService CompanyService
+@inject ISupplierService SupplierService
+@inject IModelsService ModelService
 @using DigitalPIR.Client.DTOs.ReporterDTOs
 
 <PageTitle>Digital PIR | Home</PageTitle>
@@ -85,10 +88,16 @@
             </MudTabPanel>
             <MudTabPanel Icon="@Icons.Material.Filled.Person" Text="PIRs by User" OnClick="( () => LoadUsers())">
                 <MudCard Outlined=true Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 0 0 15px 15px; margin-bottom: 2rem;">
-                    <MudItem xs="12" sm="6" md="4">
-                        <MudAutocomplete T="Models.Users" Label="Search a user" Value="@User" SearchFunc="@SearchUsers"
-                            ResetValueOnEmptyText="true" ValueChanged="LoadUserPIRs" ToStringFunc="ToStringFunc" />
-                    </MudItem>
+                    <MudGrid Style="display: flex; flex-direction: row; align-items: center; justify-content: space-around; padding-bottom: 1rem;">
+                        <MudSpacer />
+                        <MudItem xs="4">
+                            <MudAutocomplete T="Models.Users" Label="Search a User" Value="@User" SearchFunc="@SearchUsers"
+                                             ResetValueOnEmptyText="true" ValueChanged="LoadUserPIRs" ToStringFunc="ToStringUserFunc" />
+                        </MudItem>
+                        <MudSpacer />
+                        <MudItem xs="4"><MudText>Charts For <b>@(User?.DisplayName ?? "No Selection")</b></MudText></MudItem>
+                        <MudSpacer />
+                    </MudGrid>
 
                     @if (UserSelected)
                     {
@@ -138,7 +147,7 @@
 
                         <MudDivider Style="background-color: #045c72; height: 3px" DividerType="DividerType.Middle" Class="my-6" />
 
-                        <MudText Typo="Typo.h4" Align="Align.Center"><b>PIR Defect</b></MudText>
+                        <MudText Typo="Typo.h4" Align="Align.Center"><b>User PIR Defect</b></MudText>
                         @if (loadedTabUserPIRs)
                         {
                             <MudChart ChartOptions="@(new() { ChartPalette = CustomColors })" LegendPosition="Position.Left" ChartType="ChartType.Pie" InputData="@DefectUserPIRsData" @bind-SelectedIndex="DefectUserPIRsIndex" InputLabels="@DefectUserPIRsLabels" Width="300px" Height="300px" />
@@ -160,16 +169,253 @@
                     }
                 </MudCard>
             </MudTabPanel>
-            <MudTabPanel Icon="@Icons.Material.Filled.Apartment" Text="PIRs by Company">
+            <MudTabPanel Icon="@Icons.Material.Filled.Apartment" Text="PIRs by Company" OnClick="( () => LoadCompanies())">
                 <MudCard Outlined=true Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 0 0 15px 15px; margin-bottom: 2rem;">
+                    <MudGrid Style="display: flex; flex-direction: row; align-items: center; justify-content: space-around; padding-bottom: 1rem;">
+                        <MudSpacer />
+                        <MudItem xs="4">
+                            <MudAutocomplete T="Models.Company" Label="Search a Company" Value="@Company" SearchFunc="@SearchCompanies"
+                                             ResetValueOnEmptyText="true" ValueChanged="LoadCompanyPIRs" ToStringFunc="ToStringCompanyFunc" />
+                        </MudItem>
+                        <MudSpacer />
+                        <MudItem xs="4"><MudText>Charts For <b>@(Company?.CompanyName ?? "No Selection")</b></MudText></MudItem>
+                        <MudSpacer />
+                    </MudGrid>
+
+                    @if (CompanySelected)
+                    {
+                        <MudText Typo="Typo.h4" Align="Align.Center"><b>Company PIRs Chart</b></MudText>
+                        @if (loadedTabCompanyPIRs)
+                        {
+                            <MudChart ChartOptions="@(new() { ChartPalette = CustomColors })" LegendPosition="Position.Right" ChartType="ChartType.Donut" Width="300px" Height="300px" InputData="@CompanyPIRsData" InputLabels="@CompanyPIRsLabels" @bind-SelectedIndex="CompanyPIRsIndex">
+                                <CustomGraphics>
+                                    <text class="donut-inner-text" x="47%" y="35%" dominant-baseline="middle" text-anchor="middle" fill="black" font-family="Helvetica" font-size="2">Total</text>
+                                    <text class="donut-inner-text" x="47%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="black" font-family="Helvetica" font-size="5">@CompanyPIRsData.Sum()</text>
+                                </CustomGraphics>
+                            </MudChart>
+                            <MudText Typo="Typo.h6">Quantity of Selected: @GetGeneralPIRsQuantity(CompanyPIRsIndex, CompanyPIRsData)</MudText>
+                        }
+                        else
+                        {
+                            <div style="display: flex; align-items: center; margin-left: 60px">
+                                <MudSkeleton Width="300px" Height="300px" SkeletonType="SkeletonType.Circle" Class="mt-5" />
+                                <div style="margin-left: 100px;">
+                                    <MudSkeleton Width="150px" Height="20px" />
+                                    <MudSkeleton Width="150px" Height="20px" Style="margin-top: 10px;" />
+                                    <MudSkeleton Width="150px" Height="20px" Style="margin-top: 10px;" />
+                                    <MudSkeleton Width="150px" Height="20px" Style="margin-top: 10px;" />
+                                    <MudSkeleton Width="150px" Height="20px" Style="margin-top: 10px;" />
+                                </div>
+                            </div>
+                        }
+
+                        <MudDivider Style="background-color: #045c72; height: 3px" DividerType="DividerType.Middle" Class="my-6" />
+
+                        <MudText Typo="Typo.h4" Align="Align.Center"><b>Open Company PIRs Chart</b></MudText>
+                        @if (loadedTabCompanyPIRs)
+                        {
+                            <MudChart ChartOptions="@(new() { ChartPalette = new[] { "#3bc268", "#f3ad43", "#f33d5c" } })" ChartType="ChartType.StackedBar" ChartSeries="@OpenCompanyPIRsSeries" @bind-SelectedIndex="OpenCompanyPIRsIndex" XAxisLabels="@OpenCompanyPIRsLabels" Width="100%" Height="350px"></MudChart>
+                        }
+                        else
+                        {
+                            <div style="display: flex; align-items: flex-end; margin-left: 60px;">
+                                <MudSkeleton Width="30px" Height="200px" Class="mt-2" Style="margin-right: 10px;" />
+                                <MudSkeleton Width="30px" Height="250px" Class="mt-2" Style="margin-right: 10px;" />
+                                <MudSkeleton Width="30px" Height="150px" Class="mt-2" Style="margin-right: 10px;" />
+                                <MudSkeleton Width="30px" Height="180px" Class="mt-2" Style="margin-right: 10px;" />
+                                <MudSkeleton Width="30px" Height="220px" Class="mt-2" Style="margin-right: 10px;" />
+                                <MudSkeleton Width="30px" Height="170px" Class="mt-2" />
+                            </div>
+                        }
+
+                        <MudDivider Style="background-color: #045c72; height: 3px" DividerType="DividerType.Middle" Class="my-6" />
+
+                        <MudText Typo="Typo.h4" Align="Align.Center"><b>Company PIR Defect</b></MudText>
+                        @if (loadedTabCompanyPIRs)
+                        {
+                            <MudChart ChartOptions="@(new() { ChartPalette = CustomColors })" LegendPosition="Position.Left" ChartType="ChartType.Pie" InputData="@DefectCompanyPIRsData" @bind-SelectedIndex="DefectCompanyPIRsIndex" InputLabels="@DefectCompanyPIRsLabels" Width="300px" Height="300px" />
+                            <MudText Typo="Typo.h6">Quantity of Selected: @GetGeneralPIRsQuantity(DefectCompanyPIRsIndex, DefectCompanyPIRsData)</MudText>
+                        }
+                        else
+                        {
+                            <div style="display: flex; align-items: center; margin-left: 60px">
+                                <MudSkeleton Width="300px" Height="300px" SkeletonType="SkeletonType.Circle" Class="mt-5" />
+                                <div style="margin-left: 100px;">
+                                    <MudSkeleton Width="150px" Height="20px" />
+                                    <MudSkeleton Width="150px" Height="20px" Style="margin-top: 10px;" />
+                                    <MudSkeleton Width="150px" Height="20px" Style="margin-top: 10px;" />
+                                    <MudSkeleton Width="150px" Height="20px" Style="margin-top: 10px;" />
+                                    <MudSkeleton Width="150px" Height="20px" Style="margin-top: 10px;" />
+                                </div>
+                            </div>
+                        }
+                    }
                 </MudCard>
             </MudTabPanel>
-            <MudTabPanel Icon="@Icons.Material.Filled.LocalShipping" Text="PIRs by Supplier">
+            <MudTabPanel Icon="@Icons.Material.Filled.LocalShipping" Text="PIRs by Supplier" OnClick="( () => LoadSuppliers())">
                 <MudCard Outlined=true Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 0 0 15px 15px; margin-bottom: 2rem;">
+                    <MudGrid Style="display: flex; flex-direction: row; align-items: center; justify-content: space-around; padding-bottom: 1rem;">
+                        <MudSpacer />
+                        <MudItem xs="4">
+                            <MudAutocomplete T="Models.Supplier" Label="Search a Supplier" Value="@Supplier" SearchFunc="@SearchSuppliers"
+                                             ResetValueOnEmptyText="true" ValueChanged="LoadSupplierPIRs" ToStringFunc="ToStringSupplierFunc" />
+                        </MudItem>
+                        <MudSpacer />
+                        <MudItem xs="4"><MudText>Charts For <b>@(Supplier?.SupplierName ?? "No Selection")</b></MudText></MudItem>
+                        <MudSpacer />
+                    </MudGrid>
+
+                    @if (SupplierSelected)
+                    {
+                        <MudText Typo="Typo.h4" Align="Align.Center"><b>Supplier PIRs Chart</b></MudText>
+                        @if (loadedTabSupplierPIRs)
+                        {
+                            <MudChart ChartOptions="@(new() { ChartPalette = CustomColors })" LegendPosition="Position.Right" ChartType="ChartType.Donut" Width="300px" Height="300px" InputData="@SupplierPIRsData" InputLabels="@SupplierPIRsLabels" @bind-SelectedIndex="SupplierPIRsIndex">
+                                <CustomGraphics>
+                                    <text class="donut-inner-text" x="47%" y="35%" dominant-baseline="middle" text-anchor="middle" fill="black" font-family="Helvetica" font-size="2">Total</text>
+                                    <text class="donut-inner-text" x="47%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="black" font-family="Helvetica" font-size="5">@SupplierPIRsData.Sum()</text>
+                                </CustomGraphics>
+                            </MudChart>
+                            <MudText Typo="Typo.h6">Quantity of Selected: @GetGeneralPIRsQuantity(SupplierPIRsIndex, SupplierPIRsData)</MudText>
+                        }
+                        else
+                        {
+                            <div style="display: flex; align-items: center; margin-left: 60px">
+                                <MudSkeleton Width="300px" Height="300px" SkeletonType="SkeletonType.Circle" Class="mt-5" />
+                                <div style="margin-left: 100px;">
+                                    <MudSkeleton Width="150px" Height="20px" />
+                                    <MudSkeleton Width="150px" Height="20px" Style="margin-top: 10px;" />
+                                    <MudSkeleton Width="150px" Height="20px" Style="margin-top: 10px;" />
+                                    <MudSkeleton Width="150px" Height="20px" Style="margin-top: 10px;" />
+                                    <MudSkeleton Width="150px" Height="20px" Style="margin-top: 10px;" />
+                                </div>
+                            </div>
+                        }
+
+                        <MudDivider Style="background-color: #045c72; height: 3px" DividerType="DividerType.Middle" Class="my-6" />
+
+                        <MudText Typo="Typo.h4" Align="Align.Center"><b>Open Supplier PIRs Chart</b></MudText>
+                        @if (loadedTabSupplierPIRs)
+                        {
+                            <MudChart ChartOptions="@(new() { ChartPalette = new[] { "#3bc268", "#f3ad43", "#f33d5c" } })" ChartType="ChartType.StackedBar" ChartSeries="@OpenSupplierPIRsSeries" @bind-SelectedIndex="OpenSupplierPIRsIndex" XAxisLabels="@OpenSupplierPIRsLabels" Width="100%" Height="350px"></MudChart>
+                        }
+                        else
+                        {
+                            <div style="display: flex; align-items: flex-end; margin-left: 60px;">
+                                <MudSkeleton Width="30px" Height="200px" Class="mt-2" Style="margin-right: 10px;" />
+                                <MudSkeleton Width="30px" Height="250px" Class="mt-2" Style="margin-right: 10px;" />
+                                <MudSkeleton Width="30px" Height="150px" Class="mt-2" Style="margin-right: 10px;" />
+                                <MudSkeleton Width="30px" Height="180px" Class="mt-2" Style="margin-right: 10px;" />
+                                <MudSkeleton Width="30px" Height="220px" Class="mt-2" Style="margin-right: 10px;" />
+                                <MudSkeleton Width="30px" Height="170px" Class="mt-2" />
+                            </div>
+                        }
+
+                        <MudDivider Style="background-color: #045c72; height: 3px" DividerType="DividerType.Middle" Class="my-6" />
+
+                        <MudText Typo="Typo.h4" Align="Align.Center"><b>Supplier PIR Defect</b></MudText>
+                        @if (loadedTabSupplierPIRs)
+                        {
+                            <MudChart ChartOptions="@(new() { ChartPalette = CustomColors })" LegendPosition="Position.Left" ChartType="ChartType.Pie" InputData="@DefectSupplierPIRsData" @bind-SelectedIndex="DefectSupplierPIRsIndex" InputLabels="@DefectSupplierPIRsLabels" Width="300px" Height="300px" />
+                            <MudText Typo="Typo.h6">Quantity of Selected: @GetGeneralPIRsQuantity(DefectSupplierPIRsIndex, DefectSupplierPIRsData)</MudText>
+                        }
+                        else
+                        {
+                            <div style="display: flex; align-items: center; margin-left: 60px">
+                                <MudSkeleton Width="300px" Height="300px" SkeletonType="SkeletonType.Circle" Class="mt-5" />
+                                <div style="margin-left: 100px;">
+                                    <MudSkeleton Width="150px" Height="20px" />
+                                    <MudSkeleton Width="150px" Height="20px" Style="margin-top: 10px;" />
+                                    <MudSkeleton Width="150px" Height="20px" Style="margin-top: 10px;" />
+                                    <MudSkeleton Width="150px" Height="20px" Style="margin-top: 10px;" />
+                                    <MudSkeleton Width="150px" Height="20px" Style="margin-top: 10px;" />
+                                </div>
+                            </div>
+                        }
+                    }
                 </MudCard>
             </MudTabPanel>
-            <MudTabPanel Icon="@Icons.Material.Filled.DirectionsCar" Text="PIRs by Model">
+            <MudTabPanel Icon="@Icons.Material.Filled.DirectionsCar" Text="PIRs by Model" OnClick="( () => LoadModels())">
                 <MudCard Outlined=true Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 0 0 15px 15px; margin-bottom: 2rem;">
+                    <MudGrid Style="display: flex; flex-direction: row; align-items: center; justify-content: space-around; padding-bottom: 1rem;">
+                        <MudSpacer />
+                        <MudItem xs="4">
+                            <MudAutocomplete T="Models.VehicleModel" Label="Search a Model" Value="@Model" SearchFunc="@SearchModels"
+                                             ResetValueOnEmptyText="true" ValueChanged="LoadModelPIRs" ToStringFunc="ToStringModelFunc" />
+                        </MudItem>
+                        <MudSpacer />
+                        <MudItem xs="4"><MudText>Charts For <b>@(Model?.Code ?? "No Selection")</b></MudText></MudItem>
+                        <MudSpacer />
+                    </MudGrid>
+
+                    @if (ModelSelected)
+                    {
+                        <MudText Typo="Typo.h4" Align="Align.Center"><b>Model PIRs Chart</b></MudText>
+                        @if (loadedTabModelPIRs)
+                        {
+                            <MudChart ChartOptions="@(new() { ChartPalette = CustomColors })" LegendPosition="Position.Right" ChartType="ChartType.Donut" Width="300px" Height="300px" InputData="@ModelPIRsData" InputLabels="@ModelPIRsLabels" @bind-SelectedIndex="ModelPIRsIndex">
+                                <CustomGraphics>
+                                    <text class="donut-inner-text" x="47%" y="35%" dominant-baseline="middle" text-anchor="middle" fill="black" font-family="Helvetica" font-size="2">Total</text>
+                                    <text class="donut-inner-text" x="47%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="black" font-family="Helvetica" font-size="5">@ModelPIRsData.Sum()</text>
+                                </CustomGraphics>
+                            </MudChart>
+                            <MudText Typo="Typo.h6">Quantity of Selected: @GetGeneralPIRsQuantity(ModelPIRsIndex, ModelPIRsData)</MudText>
+                        }
+                        else
+                        {
+                            <div style="display: flex; align-items: center; margin-left: 60px">
+                                <MudSkeleton Width="300px" Height="300px" SkeletonType="SkeletonType.Circle" Class="mt-5" />
+                                <div style="margin-left: 100px;">
+                                    <MudSkeleton Width="150px" Height="20px" />
+                                    <MudSkeleton Width="150px" Height="20px" Style="margin-top: 10px;" />
+                                    <MudSkeleton Width="150px" Height="20px" Style="margin-top: 10px;" />
+                                    <MudSkeleton Width="150px" Height="20px" Style="margin-top: 10px;" />
+                                    <MudSkeleton Width="150px" Height="20px" Style="margin-top: 10px;" />
+                                </div>
+                            </div>
+                        }
+
+                        <MudDivider Style="background-color: #045c72; height: 3px" DividerType="DividerType.Middle" Class="my-6" />
+
+                        <MudText Typo="Typo.h4" Align="Align.Center"><b>Open Model PIRs Chart</b></MudText>
+                        @if (loadedTabModelPIRs)
+                        {
+                            <MudChart ChartOptions="@(new() { ChartPalette = new[] { "#3bc268", "#f3ad43", "#f33d5c" } })" ChartType="ChartType.StackedBar" ChartSeries="@OpenModelPIRsSeries" @bind-SelectedIndex="OpenModelPIRsIndex" XAxisLabels="@OpenModelPIRsLabels" Width="100%" Height="350px"></MudChart>
+                        }
+                        else
+                        {
+                            <div style="display: flex; align-items: flex-end; margin-left: 60px;">
+                                <MudSkeleton Width="30px" Height="200px" Class="mt-2" Style="margin-right: 10px;" />
+                                <MudSkeleton Width="30px" Height="250px" Class="mt-2" Style="margin-right: 10px;" />
+                                <MudSkeleton Width="30px" Height="150px" Class="mt-2" Style="margin-right: 10px;" />
+                                <MudSkeleton Width="30px" Height="180px" Class="mt-2" Style="margin-right: 10px;" />
+                                <MudSkeleton Width="30px" Height="220px" Class="mt-2" Style="margin-right: 10px;" />
+                                <MudSkeleton Width="30px" Height="170px" Class="mt-2" />
+                            </div>
+                        }
+
+                        <MudDivider Style="background-color: #045c72; height: 3px" DividerType="DividerType.Middle" Class="my-6" />
+
+                        <MudText Typo="Typo.h4" Align="Align.Center"><b>Model PIR Defect</b></MudText>
+                        @if (loadedTabModelPIRs)
+                        {
+                            <MudChart ChartOptions="@(new() { ChartPalette = CustomColors })" LegendPosition="Position.Left" ChartType="ChartType.Pie" InputData="@DefectModelPIRsData" @bind-SelectedIndex="DefectModelPIRsIndex" InputLabels="@DefectModelPIRsLabels" Width="300px" Height="300px" />
+                            <MudText Typo="Typo.h6">Quantity of Selected: @GetGeneralPIRsQuantity(DefectModelPIRsIndex, DefectModelPIRsData)</MudText>
+                        }
+                        else
+                        {
+                            <div style="display: flex; align-items: center; margin-left: 60px">
+                                <MudSkeleton Width="300px" Height="300px" SkeletonType="SkeletonType.Circle" Class="mt-5" />
+                                <div style="margin-left: 100px;">
+                                    <MudSkeleton Width="150px" Height="20px" />
+                                    <MudSkeleton Width="150px" Height="20px" Style="margin-top: 10px;" />
+                                    <MudSkeleton Width="150px" Height="20px" Style="margin-top: 10px;" />
+                                    <MudSkeleton Width="150px" Height="20px" Style="margin-top: 10px;" />
+                                    <MudSkeleton Width="150px" Height="20px" Style="margin-top: 10px;" />
+                                </div>
+                            </div>
+                        }
+                    }
                 </MudCard>
             </MudTabPanel>
         </MudTabs>
@@ -324,9 +570,11 @@
         Users.AddRange(temporalUserList);
     }
 
-    private async Task LoadUserPIRs()
+    private async Task LoadUserPIRs(Models.Users user)
     {
-        loadedTabGeneralPIRs = false;
+        loadedTabUserPIRs = false;
+
+        User = user;
         UserSelected = true;
 
         //General PIRs Chart
@@ -374,5 +622,249 @@
         return Users.Where(x => x.DisplayName.Contains(value, StringComparison.InvariantCultureIgnoreCase));
     }
 
-    private string ToStringFunc(Models.Users user) { return user?.DisplayName ?? string.Empty; }
+    private string ToStringUserFunc(Models.Users user) { return user?.DisplayName ?? string.Empty; }
+
+    //Company PIRs Tab
+    private bool loadedTabCompanyPIRs = false;
+    private bool CompanySelected = false;
+
+    private List<Models.Company> Companies = new List<Models.Company>();
+    private Models.Company Company = new Models.Company();
+
+    private List<GeneralPIRsDto> CompanyPIRs = new List<GeneralPIRsDto>();
+    private double[] CompanyPIRsData;
+    private string[] CompanyPIRsLabels;
+    private int CompanyPIRsIndex = -1;
+
+    private List<GeneralPIRsDto> OpenCompanyPIRs = new List<GeneralPIRsDto>();
+    private double[] OpenCompanyPIRsData;
+    private string[] OpenCompanyPIRsLabels;
+    private List<MudBlazor.ChartSeries> OpenCompanyPIRsSeries;
+    private int OpenCompanyPIRsIndex = -1;
+
+    private double[] DefectCompanyPIRsData;
+    private string[] DefectCompanyPIRsLabels;
+    private int DefectCompanyPIRsIndex = -1;
+
+    private async Task LoadCompanies()
+    {
+        Companies = await CompanyService.GetCompanies();
+    }
+
+    private async Task LoadCompanyPIRs(Models.Company company)
+    {
+        loadedTabCompanyPIRs = false;
+
+        Company = company;
+        CompanySelected = true;
+
+        //General PIRs Chart
+        CompanyPIRs = await ReporterService.GetCompanyPIRs(Company.CompanyID);
+
+        var CompanyPIRsstatusGroups = CompanyPIRs.GroupBy(p => p.Status)
+                                  .Select(g => new { Status = g.Key, Count = g.Count() })
+                                  .ToList();
+
+        CompanyPIRsData = CompanyPIRsstatusGroups.Select(g => (double)g.Count).ToArray();
+        CompanyPIRsLabels = CompanyPIRsstatusGroups.Select(g => GetStatusLabel(g.Status)).ToArray();
+
+        //Open PIRs Chart
+        var OpenCompanyPIRsstatusGroups = CompanyPIRs.Where(p => p.Status != 11).GroupBy(p => p.Status)
+                                  .Select(g => new { Status = g.Key, Count = g.Count() })
+                                  .ToList();
+        var groupedByStatus = CompanyPIRs.Where(p => p.Status != 11).GroupBy(p => p.Status);
+
+        OpenCompanyPIRsLabels = OpenCompanyPIRsstatusGroups.Select(g => GetStatusLabel(g.Status)).ToArray();
+
+        var OnTime = groupedByStatus.Select(g => g.Count(p => p.TimeStatus == 1)).ToList();
+        var Expiring = groupedByStatus.Select(g => g.Count(p => p.TimeStatus == 2)).ToList();
+        var Overdue = groupedByStatus.Select(g => g.Count(p => p.TimeStatus == 3)).ToList();
+
+        OpenCompanyPIRsSeries = new List<MudBlazor.ChartSeries>
+        {
+            new MudBlazor.ChartSeries { Name = "On Time", Data = OnTime.Select(t => (double)t).ToArray() },
+            new MudBlazor.ChartSeries { Name = "Expiring", Data = Expiring.Select(t => (double)t).ToArray() },
+            new MudBlazor.ChartSeries { Name = "Overdue", Data = Overdue.Select(t => (double)t).ToArray() }
+        };
+
+        //Defects PIRs Chart
+        var DefectCompanyPIRsCategoryGroups = CompanyPIRs.GroupBy(p => p.Defect).Select(g => new { CategoryCode = g.Key, Count = g.Count() }).ToList();
+
+        DefectCompanyPIRsData = DefectCompanyPIRsCategoryGroups.Select(g => (double)g.Count).ToArray();
+        DefectCompanyPIRsLabels = DefectCompanyPIRsCategoryGroups.Select(g => g.CategoryCode).ToArray();
+
+        loadedTabCompanyPIRs = true;
+    }
+
+    private async Task<IEnumerable<Models.Company>> SearchCompanies(string value, CancellationToken token)
+    {
+        if (string.IsNullOrEmpty(value))
+            return Companies;
+        return Companies.Where(x => x.CompanyName.Contains(value, StringComparison.InvariantCultureIgnoreCase));
+    }
+
+    private string ToStringCompanyFunc(Models.Company company) { return company?.CompanyName ?? string.Empty; }
+
+    //Supplier PIRs Tab
+    private bool loadedTabSupplierPIRs = false;
+    private bool SupplierSelected = false;
+
+    private List<Models.Supplier> Suppliers = new List<Models.Supplier>();
+    private Models.Supplier Supplier = new Models.Supplier();
+
+    private List<GeneralPIRsDto> SupplierPIRs = new List<GeneralPIRsDto>();
+    private double[] SupplierPIRsData;
+    private string[] SupplierPIRsLabels;
+    private int SupplierPIRsIndex = -1;
+
+    private List<GeneralPIRsDto> OpenSupplierPIRs = new List<GeneralPIRsDto>();
+    private double[] OpenSupplierPIRsData;
+    private string[] OpenSupplierPIRsLabels;
+    private List<MudBlazor.ChartSeries> OpenSupplierPIRsSeries;
+    private int OpenSupplierPIRsIndex = -1;
+
+    private double[] DefectSupplierPIRsData;
+    private string[] DefectSupplierPIRsLabels;
+    private int DefectSupplierPIRsIndex = -1;
+
+    private async Task LoadSuppliers()
+    {
+        Suppliers = await SupplierService.GetSuppliers();
+    }
+
+    private async Task LoadSupplierPIRs(Models.Supplier supplier)
+    {
+        loadedTabSupplierPIRs = false;
+
+        Supplier = supplier;
+        SupplierSelected = true;
+
+        //General PIRs Chart
+        SupplierPIRs = await ReporterService.GetSupplierPIRs(Supplier.SupplierID);
+
+        var SupplierPIRsstatusGroups = SupplierPIRs.GroupBy(p => p.Status)
+                                  .Select(g => new { Status = g.Key, Count = g.Count() })
+                                  .ToList();
+
+        SupplierPIRsData = SupplierPIRsstatusGroups.Select(g => (double)g.Count).ToArray();
+        SupplierPIRsLabels = SupplierPIRsstatusGroups.Select(g => GetStatusLabel(g.Status)).ToArray();
+
+        //Open PIRs Chart
+        var OpenSupplierPIRsstatusGroups = SupplierPIRs.Where(p => p.Status != 11).GroupBy(p => p.Status)
+                                  .Select(g => new { Status = g.Key, Count = g.Count() })
+                                  .ToList();
+        var groupedByStatus = SupplierPIRs.Where(p => p.Status != 11).GroupBy(p => p.Status);
+
+        OpenSupplierPIRsLabels = OpenSupplierPIRsstatusGroups.Select(g => GetStatusLabel(g.Status)).ToArray();
+
+        var OnTime = groupedByStatus.Select(g => g.Count(p => p.TimeStatus == 1)).ToList();
+        var Expiring = groupedByStatus.Select(g => g.Count(p => p.TimeStatus == 2)).ToList();
+        var Overdue = groupedByStatus.Select(g => g.Count(p => p.TimeStatus == 3)).ToList();
+
+        OpenSupplierPIRsSeries = new List<MudBlazor.ChartSeries>
+        {
+            new MudBlazor.ChartSeries { Name = "On Time", Data = OnTime.Select(t => (double)t).ToArray() },
+            new MudBlazor.ChartSeries { Name = "Expiring", Data = Expiring.Select(t => (double)t).ToArray() },
+            new MudBlazor.ChartSeries { Name = "Overdue", Data = Overdue.Select(t => (double)t).ToArray() }
+        };
+
+        //Defects PIRs Chart
+        var DefectSupplierPIRsCategoryGroups = SupplierPIRs.GroupBy(p => p.Defect).Select(g => new { CategoryCode = g.Key, Count = g.Count() }).ToList();
+
+        DefectSupplierPIRsData = DefectSupplierPIRsCategoryGroups.Select(g => (double)g.Count).ToArray();
+        DefectSupplierPIRsLabels = DefectSupplierPIRsCategoryGroups.Select(g => g.CategoryCode).ToArray();
+
+        loadedTabSupplierPIRs = true;
+    }
+
+    private async Task<IEnumerable<Models.Supplier>> SearchSuppliers(string value, CancellationToken token)
+    {
+        if (string.IsNullOrEmpty(value))
+            return Suppliers;
+        return Suppliers.Where(x => x.SupplierName.Contains(value, StringComparison.InvariantCultureIgnoreCase));
+    }
+
+    private string ToStringSupplierFunc(Models.Supplier supplier) { return supplier?.SupplierName ?? string.Empty; }
+
+    //Model PIRs Tab
+    private bool loadedTabModelPIRs = false;
+    private bool ModelSelected = false;
+
+    private List<Models.VehicleModel> Models = new List<Models.VehicleModel>();
+    private Models.VehicleModel Model = new Models.VehicleModel();
+
+    private List<GeneralPIRsDto> ModelPIRs = new List<GeneralPIRsDto>();
+    private double[] ModelPIRsData;
+    private string[] ModelPIRsLabels;
+    private int ModelPIRsIndex = -1;
+
+    private List<GeneralPIRsDto> OpenModelPIRs = new List<GeneralPIRsDto>();
+    private double[] OpenModelPIRsData;
+    private string[] OpenModelPIRsLabels;
+    private List<MudBlazor.ChartSeries> OpenModelPIRsSeries;
+    private int OpenModelPIRsIndex = -1;
+
+    private double[] DefectModelPIRsData;
+    private string[] DefectModelPIRsLabels;
+    private int DefectModelPIRsIndex = -1;
+
+    private async Task LoadModels()
+    {
+        Models = await ModelService.GetModel();
+    }
+
+    private async Task LoadModelPIRs(Models.VehicleModel model)
+    {
+        loadedTabModelPIRs = false;
+
+        Model = model;
+        ModelSelected = true;
+
+        //General PIRs Chart
+        ModelPIRs = await ReporterService.GetModelPIRs(Model.ModelID);
+
+        var ModelPIRsstatusGroups = ModelPIRs.GroupBy(p => p.Status)
+                                  .Select(g => new { Status = g.Key, Count = g.Count() })
+                                  .ToList();
+
+        ModelPIRsData = ModelPIRsstatusGroups.Select(g => (double)g.Count).ToArray();
+        ModelPIRsLabels = ModelPIRsstatusGroups.Select(g => GetStatusLabel(g.Status)).ToArray();
+
+        //Open PIRs Chart
+        var OpenModelPIRsstatusGroups = ModelPIRs.Where(p => p.Status != 11).GroupBy(p => p.Status)
+                                  .Select(g => new { Status = g.Key, Count = g.Count() })
+                                  .ToList();
+        var groupedByStatus = ModelPIRs.Where(p => p.Status != 11).GroupBy(p => p.Status);
+
+        OpenModelPIRsLabels = OpenModelPIRsstatusGroups.Select(g => GetStatusLabel(g.Status)).ToArray();
+
+        var OnTime = groupedByStatus.Select(g => g.Count(p => p.TimeStatus == 1)).ToList();
+        var Expiring = groupedByStatus.Select(g => g.Count(p => p.TimeStatus == 2)).ToList();
+        var Overdue = groupedByStatus.Select(g => g.Count(p => p.TimeStatus == 3)).ToList();
+
+        OpenModelPIRsSeries = new List<MudBlazor.ChartSeries>
+        {
+            new MudBlazor.ChartSeries { Name = "On Time", Data = OnTime.Select(t => (double)t).ToArray() },
+            new MudBlazor.ChartSeries { Name = "Expiring", Data = Expiring.Select(t => (double)t).ToArray() },
+            new MudBlazor.ChartSeries { Name = "Overdue", Data = Overdue.Select(t => (double)t).ToArray() }
+        };
+
+        //Defects PIRs Chart
+        var DefectModelPIRsCategoryGroups = ModelPIRs.GroupBy(p => p.Defect).Select(g => new { CategoryCode = g.Key, Count = g.Count() }).ToList();
+
+        DefectModelPIRsData = DefectModelPIRsCategoryGroups.Select(g => (double)g.Count).ToArray();
+        DefectModelPIRsLabels = DefectModelPIRsCategoryGroups.Select(g => g.CategoryCode).ToArray();
+
+        loadedTabModelPIRs = true;
+    }
+
+    private async Task<IEnumerable<Models.VehicleModel>> SearchModels(string value, CancellationToken token)
+    {
+        if (string.IsNullOrEmpty(value))
+            return Models;
+        return Models.Where(x => x.Code.Contains(value, StringComparison.InvariantCultureIgnoreCase) || x.Description.Contains(value, StringComparison.InvariantCultureIgnoreCase));
+    }
+
+    private string ToStringModelFunc(Models.VehicleModel model) { return model?.Code ?? string.Empty; }
+}
 }

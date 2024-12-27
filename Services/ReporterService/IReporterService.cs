@@ -6,5 +6,8 @@ namespace DigitalPIR.Client.Services.ReporterService
     {
         Task<List<GeneralPIRsDto>> GetGeneralPIRs();
         Task<List<GeneralPIRsDto>> GetUserPIRs(int UserID);
+        Task<List<GeneralPIRsDto>> GetCompanyPIRs(int CompanyID);
+        Task<List<GeneralPIRsDto>> GetSupplierPIRs(int SupplierID);
+        Task<List<GeneralPIRsDto>> GetModelPIRs(int ModelID);
     }
 }

@@ -24,5 +24,20 @@ namespace DigitalPIR.Client.Services.ReporterService
         {
             return await _http.GetFromJsonAsync<List<GeneralPIRsDto>>($"/Reporter/GetUserPIRs/{UserID}");
         }
+        
+        public async Task<List<GeneralPIRsDto>> GetCompanyPIRs(int CompanyID)
+        {
+            return await _http.GetFromJsonAsync<List<GeneralPIRsDto>>($"/Reporter/GetCompanyPIRs/{CompanyID}");
+        }
+        
+        public async Task<List<GeneralPIRsDto>> GetSupplierPIRs(int SupplierID)
+        {
+            return await _http.GetFromJsonAsync<List<GeneralPIRsDto>>($"/Reporter/GetSupplierPIRs/{SupplierID}");
+        }
+
+        public async Task<List<GeneralPIRsDto>> GetModelPIRs(int ModelID)
+        {
+            return await _http.GetFromJsonAsync<List<GeneralPIRsDto>>($"/Reporter/GetModelPIRs/{ModelID}");
+        }
     }
 }
