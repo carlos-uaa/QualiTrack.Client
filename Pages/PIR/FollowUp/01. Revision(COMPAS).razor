@@ -1252,7 +1252,7 @@
 
     <MudDialog Visible="visibleForColateralDamages" Options="closeOnEscapeKey">
         <DialogContent>
-            <MudContainer>
+            <MudContainer Style="height: 60vh;">
                 <MudGrid>
                     <MudItem xs="6">
                         <BlazoredTypeahead SearchMethod="SearchPartsDamaged" @bind-Value="@colateralDamage.Part" placeholder="Search by Part Number" PreventDefault="true">
@@ -1524,6 +1524,7 @@ else
     public async void addEntry(Models.ReviewedParts reviewedPart)
     {
         exist = false;
+
         Models.ReviewedParts entry = new Models.ReviewedParts
         {
             PartInfo = reviewedPart.PartInfo,
@@ -1612,7 +1613,8 @@ else
         }
         else
             requiredPart = false;
-        if (reviewedPart.Tally.Inspected < (reviewedPart.Tally.Accepted + reviewedPart.Tally.Rejected + reviewedPart.Tally.Reworked_Scraped))
+
+        if (reviewedPart.Tally.Inspected != (reviewedPart.Tally.Accepted + reviewedPart.Tally.Rejected + reviewedPart.Tally.Reworked_Scraped))
         {
             invalid++;
             requiredInspected = true;
@@ -1620,6 +1622,7 @@ else
         }
         else
             requiredInspected = false;
+
         return invalid;
     }
 
@@ -2586,6 +2589,18 @@ else
     public async Task AddEntryDamage(Models.ColateralDamage damaged)
     {
         existPartDamaged = false;
+
+        if (damaged.Part == null || string.IsNullOrEmpty(damaged.Part.PartNumber))
+        {
+            Snackbar.Add("You need to select a valid Part", Severity.Warning);
+            return;
+        }
+
+        if(damaged.QuantityDamaged <= 0){
+            Snackbar.Add("The quantity need to be bigger than 0", Severity.Warning);
+            return;
+        }
+
         Models.ColateralDamage entry = new Models.ColateralDamage
             {
                 Part = damaged.Part,
@@ -2614,6 +2629,7 @@ else
         }
 
         colateralDamage = new Models.ColateralDamage();
+        CloseDamages();
     }
 
     public void editColateralDamage(Models.ColateralDamage dmgdPart)

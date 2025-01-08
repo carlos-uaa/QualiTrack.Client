@@ -1750,6 +1750,19 @@ else
     public async Task AddEntry(Models.ColateralDamage damaged)
     {
         exist = false;
+
+        if (damaged.Part == null || string.IsNullOrEmpty(damaged.Part.PartNumber))
+        {
+            Snackbar.Add("You need to select a valid Part", Severity.Warning);
+            return;
+        }
+
+        if (damaged.QuantityDamaged <= 0)
+        {
+            Snackbar.Add("The quantity need to be bigger than 0", Severity.Warning);
+            return;
+        }
+
         Models.ColateralDamage entry = new Models.ColateralDamage
         {
             Part = damaged.Part,
