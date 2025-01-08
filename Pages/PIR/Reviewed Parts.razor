@@ -241,7 +241,8 @@
         }
         else
             requiredPart = false;
-        if (reviewedPart.Tally.Inspected < (reviewedPart.Tally.Accepted + reviewedPart.Tally.Rejected + reviewedPart.Tally.Reworked_Scraped))
+
+        if (reviewedPart.Tally.Inspected != (reviewedPart.Tally.Accepted + reviewedPart.Tally.Rejected + reviewedPart.Tally.Reworked_Scraped))
         {
             invalid++;
             requiredInspected = true;
@@ -249,6 +250,7 @@
         }
         else
             requiredInspected = false;
+
         return invalid;
     }
 

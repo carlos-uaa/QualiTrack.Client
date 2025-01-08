@@ -840,7 +840,7 @@
 
         <MudDialog Visible="visibleForColateralDamages" Options="closeOnEscapeKey">
             <DialogContent>
-                <MudContainer>
+                <MudContainer Style="height: 60vh;">
                     <MudGrid>
                         <MudItem xs="6">
                         <BlazoredTypeahead SearchMethod="SearchPartsDamaged" @bind-Value="@colateralDamage.Part" placeholder="Search by Part Number" PreventDefault="true">
@@ -1398,6 +1398,14 @@ else
     public async void addEntry(Models.ReviewedParts reviewedPart)
     {
         exist = false;
+
+        reviewedPart.Tally = tally;
+        if (reviewedPart.Tally.Inspected != (reviewedPart.Tally.Accepted + reviewedPart.Tally.Rejected + reviewedPart.Tally.Reworked_Scraped))
+        {
+            SnackbarService.Add("Quantity of inspected don't match with all parts, verify yor quantities", Severity.Warning);
+            return;
+        }
+
         Models.ReviewedParts entry = new Models.ReviewedParts
         {
             PartInfo = reviewedPart.PartInfo,
@@ -1716,6 +1724,19 @@ else
     public async Task AddEntryDamage(Models.ColateralDamage damaged)
     {
         existPartDamaged = false;
+
+        if (damaged.Part == null || string.IsNullOrEmpty(damaged.Part.PartNumber))
+        {
+            SnackbarService.Add("You need to select a valid Part", Severity.Warning);
+            return;
+        }
+
+        if (damaged.QuantityDamaged <= 0)
+        {
+            SnackbarService.Add("The quantity need to be bigger than 0", Severity.Warning);
+            return;
+        }
+
         Models.ColateralDamage entry = new Models.ColateralDamage
         {
             Part = damaged.Part,
@@ -1744,6 +1765,7 @@ else
         }
         
         colateralDamage = new Models.ColateralDamage();
+        CloseDamages();
     }
 
     public void editColateralDamage(Models.ColateralDamage dmgdPart)

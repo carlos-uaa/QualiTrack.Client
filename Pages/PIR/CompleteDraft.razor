@@ -1639,6 +1639,14 @@ else
     public async void addEntry(Models.ReviewedParts reviewedPart)
     {
         exist = false;
+
+        reviewedPart.Tally = tally;
+        if (reviewedPart.Tally.Inspected != (reviewedPart.Tally.Accepted + reviewedPart.Tally.Rejected + reviewedPart.Tally.Reworked_Scraped))
+        {
+            SnackbarService.Add("Quantity of inspected don't match with all parts, verify yor quantities", Severity.Warning);
+            return;
+        }
+
         Models.ReviewedParts entry = new Models.ReviewedParts
                 {
                     PartInfo = reviewedPart.PartInfo,
