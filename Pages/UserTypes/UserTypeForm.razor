@@ -14,7 +14,7 @@
                 <br>
                 @if (ActionFlag)
                 {
-                    <MudSwitch T="bool" Label="Status" @bind-Checked="@type.isPermited" Color="Color.Info" /><br />
+                    <MudSwitch T="bool" Label="Status" @bind-Value="@type.isPermited" Color="Color.Info" /><br />
                 }
                 @if(!useTemplate)
                 {

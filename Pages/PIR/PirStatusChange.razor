@@ -8,16 +8,16 @@
 {
     <MudDialog>
         <DialogContent>
-            <MudRadioGroup T="bool" @bind-SelectedOption="@status">
+            <MudRadioGroup T="int" @bind-Value="@status">
                 <MudGrid>
                     <MudItem xs="4">
-                        <MudRadio T="bool" Size="Size.Small" Color="Color.Info" Class="mt-3" Option=0>New</MudRadio>
+                        <MudRadio T="int" Size="Size.Small" Color="Color.Info" Class="mt-3" Value=0>New</MudRadio>
                     </MudItem>
                     <MudItem xs="4">
-                        <MudRadio T="bool" Size="Size.Small" Color="Color.Info" Class="mt-3" Option=1>Continuation</MudRadio>
+                        <MudRadio T="int" Size="Size.Small" Color="Color.Info" Class="mt-3" Value=1>Continuation</MudRadio>
                     </MudItem>
                     <MudItem xs="4">
-                        <MudRadio T="bool" Size="Size.Small" Color="Color.Info" Class="mt-3" Option=2>Recurrent</MudRadio>
+                        <MudRadio T="int" Size="Size.Small" Color="Color.Info" Class="mt-3" Value=2>Recurrent</MudRadio>
                     </MudItem>
                 </MudGrid>
             </MudRadioGroup>
