@@ -24,7 +24,7 @@
                                 @for (int j = 0; j < 17; j++)
                                 {
                                     int copy = j;
-                                    <MudTd><MudItem Class="d-flex justify-center"><MudCheckBox T="bool" @bind-Checked="perms[copy,item.index]" Color="Color.Secondary" /></MudItem></MudTd>
+                                    <MudTd><MudItem Class="d-flex justify-center"><MudCheckBox T="int" @bind-Value="perms[copy,item.index]" Color="Color.Secondary" /></MudItem></MudTd>
                                 }
                             </MudTr>
                         }
@@ -32,41 +32,41 @@
                 </MudSimpleTable>
                 <MudCard Outlined=true Elevation="3" Style="padding: 1rem">
                     <MudContainer>
-                        <MudText Typo="Typo.h6">Pir Followup Permits</MudText><br />                
-                        <MudCheckBox T="bool" Label="Can send PIR to staff?" @bind-Checked="pirEx.CanSendToStaff" Color="Color.Secondary" />
-                        <br /> 
-                        <MudCheckBox T="bool" Label="Can analize PIR (Staff)?" @bind-Checked="pirEx.CanAnalyzeStaff" Color="Color.Secondary" />
+                        <MudText Typo="Typo.h6">Pir Followup Permits</MudText><br />
+                        <MudCheckBox T="bool" Label="Can send PIR to staff?" @bind-Value="pirEx.CanSendToStaff" Color="Color.Secondary" />
+                        <br />
+                        <MudCheckBox T="bool" Label="Can analize PIR (Staff)?" @bind-Value="pirEx.CanAnalyzeStaff" Color="Color.Secondary" />
                         <br />
 
-                        <MudCheckBox T="bool" Label="Can update parts tally?" @bind-Checked="pirEx.CanUpdateTally" Color="Color.Secondary" />
+                        <MudCheckBox T="bool" Label="Can update parts tally?" @bind-Value="pirEx.CanUpdateTally" Color="Color.Secondary" />
                         <br />
-                        <MudCheckBox T="bool" Label="Can analize PIR (Supplier)?" @bind-Checked="pirEx.CanAnalyzeSupplier" Color="Color.Secondary" />
+                        <MudCheckBox T="bool" Label="Can analize PIR (Supplier)?" @bind-Value="pirEx.CanAnalyzeSupplier" Color="Color.Secondary" />
                         <br />
-                        <MudCheckBox T="bool" Label="Can upload documentation files for parts being sent?" @bind-Checked="pirEx.CanUploadPartDocumentation" Color="Color.Secondary" />
+                        <MudCheckBox T="bool" Label="Can upload documentation files for parts being sent?" @bind-Value="pirEx.CanUploadPartDocumentation" Color="Color.Secondary" />
                         <br />
-                        <MudCheckBox T="bool" Label="Can Review the documentation?" @bind-Checked="pirEx.CanReviewDocumentation" Color="Color.Secondary" />
+                        <MudCheckBox T="bool" Label="Can Review the documentation?" @bind-Value="pirEx.CanReviewDocumentation" Color="Color.Secondary" />
                         <br />
-                        <MudCheckBox T="bool" Label="Can mark when parts are sent?" @bind-Checked="pirEx.CanMarkAsSendParts" Color="Color.Secondary" />
+                        <MudCheckBox T="bool" Label="Can mark when parts are sent?" @bind-Value="pirEx.CanMarkAsSendParts" Color="Color.Secondary" />
                         <br />
-                        <MudCheckBox T="bool" Label="Can change PIR Staff?" @bind-Checked="pirEx.CanChangeStaff" Color="Color.Secondary" />
+                        <MudCheckBox T="bool" Label="Can change PIR Staff?" @bind-Value="pirEx.CanChangeStaff" Color="Color.Secondary" />
                         <br />
                         @*
                             <MudCheckBox Label="Can analyze 8D Files?" LabelPosition="LabelPosition.Start" @bind-Checked="pirEx.CanAnalyze8DFiles" Color="Color.Secondary" />
                         *@
-                        <MudCheckBox T="bool" Label="Can mark the PIR as completed?" @bind-Checked="pirEx.CanMarkAsPirComplete" Color="Color.Secondary" />
+                        <MudCheckBox T="bool" Label="Can mark the PIR as completed?" @bind-Value="pirEx.CanMarkAsPirComplete" Color="Color.Secondary" />
 
                     </MudContainer>
                     <br/>
                     <MudDivider/>
                     <MudContainer>
                         <MudText Typo="Typo.h6">Part Status Extra Permits</MudText><br />
-                        <MudCheckBox T="bool" Label="Can mark when parts are moved to reciving area?" @bind-Checked="prStEx.CanMarkAsPartsMovedToReciving" Color="Color.Secondary" />
+                        <MudCheckBox T="bool" Label="Can mark when parts are moved to reciving area?" @bind-Value="prStEx.CanMarkAsPartsMovedToReciving" Color="Color.Secondary" />
                         <br />
-                        <MudCheckBox T="bool" Label="Can mark when parts are packed?" @bind-Checked="prStEx.CanMarkAsPartsPacked" Color="Color.Secondary" />
+                        <MudCheckBox T="bool" Label="Can mark when parts are packed?" @bind-Value="prStEx.CanMarkAsPartsPacked" Color="Color.Secondary" />
                         <br />
-                        <MudCheckBox T="bool" Label="Can upload part status files?" @bind-Checked="prStEx.CanUploadFiles" Color="Color.Secondary" />
+                        <MudCheckBox T="bool" Label="Can upload part status files?" @bind-Value="prStEx.CanUploadFiles" Color="Color.Secondary" />
                         <br />
-                        <MudCheckBox T="bool" Label="Can upload part(s) locations?" @bind-Checked="prStEx.CanFillLocation" Color="Color.Secondary" />
+                        <MudCheckBox T="bool" Label="Can upload part(s) locations?" @bind-Value="prStEx.CanFillLocation" Color="Color.Secondary" />
                         <br />
                     </MudContainer>
                     <br />
@@ -74,9 +74,9 @@
                     <MudContainer>
                         <MudText Typo="Typo.h6">Ng Tickets Extra Permits</MudText><br />
 
-                        <MudCheckBox T="bool" Label="Can judge an Ng Ticket?" @bind-Checked="ngEx.CanAnalyzeNgTickets" Color="Color.Secondary" />
+                        <MudCheckBox T="bool" Label="Can judge an Ng Ticket?" @bind-Value="ngEx.CanAnalyzeNgTickets" Color="Color.Secondary" />
                         <br />
-                        <MudCheckBox T="bool" Label="Can mark when parts are moved to Warehouse?" @bind-Checked="ngEx.CanMarkAsPartsMovedToWarehouse" Color="Color.Secondary" />
+                        <MudCheckBox T="bool" Label="Can mark when parts are moved to Warehouse?" @bind-Value="ngEx.CanMarkAsPartsMovedToWarehouse" Color="Color.Secondary" />
 
                     </MudContainer>
                 </MudCard>

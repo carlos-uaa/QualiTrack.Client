@@ -20,17 +20,17 @@
                     </MudRadioGroup>
                     <br />
                     <MudText>Flags</MudText>
-                    <MudSwitch T="bool" Label="Uses Aditional Part number" @bind-Checked="@Company.Flags.UsesAditionalPartNumber" Color="Color.Info" /><br />
-                    <MudSwitch T="bool" Label="Uses Shop" @bind-Checked="@Company.Flags.UsesShop" Color="Color.Info" /><br />
-                    <MudSwitch T="bool" Label="Uses Company Staff" @bind-Checked="@Company.Flags.UsesMotherCompanyStaff" Color="Color.Info" /><br />
+                    <MudSwitch T="bool" Label="Uses Aditional Part number" @bind-Value="@Company.Flags.UsesAditionalPartNumber" Color="Color.Info" /><br />
+                    <MudSwitch T="bool" Label="Uses Shop" @bind-Value="@Company.Flags.UsesShop" Color="Color.Info" /><br />
+                    <MudSwitch T="bool" Label="Uses Company Staff" @bind-Value="@Company.Flags.UsesMotherCompanyStaff" Color="Color.Info" /><br />
                     @if (Company.Flags.UsesMotherCompanyStaff)
                     {
                         <MudTextField Label="Select a name for the engineers" Margin="Margin.Dense" Variant="Variant.Text" @bind-Value="@Company.Flags.PositionName" Error=requiredMCStaffName />
 
                         <br />
                     }
-                    <MudSwitch T="bool" Label="Uses Reviewed Parts Order" @bind-Checked="@Company.Flags.UsesReviewdPartsOrder" Color="Color.Info" /><br />
-                    <MudSwitch T="bool" Label="Uses TRIM" @bind-Checked="@Company.Flags.UsesTRIM" Color="Color.Info" /><br />
+                    <MudSwitch T="bool" Label="Uses Reviewed Parts Order" @bind-Value="@Company.Flags.UsesReviewdPartsOrder" Color="Color.Info" /><br />
+                    <MudSwitch T="bool" Label="Uses TRIM" @bind-Value="@Company.Flags.UsesTRIM" Color="Color.Info" /><br />
                     <MudTextField Label="Part documentation process name" Margin="Margin.Dense" Variant="Variant.Text" @bind-Value="@Company.Flags.DocumentationName" Error=requiredDocumentationName /><br />
                     <MudSelect T="int?" Label="Alert time for the process" AdornmentColor="Color.Info" Variant="Variant.Text" Placeholder="Select an Alert time"
                     @bind-Value="@Company.Flags.AlertID" SelectedValuesChanged="setAlert" Error=requiredTimeForProcess>
