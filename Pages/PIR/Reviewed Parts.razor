@@ -26,15 +26,15 @@
                     </MudItem>
 
                     <MudItem xs="6">
-                            <MudTextField Label="@(ReviewedParts.Company.Flags.UsesTRIM ? "PDSN / RAN" : "PDSN / RAN / VIN")" @bind-Value="@rPart.PDSN_RAN_VIN" MaxLength=13 HelperText="Max lenght 13 Characters" Variant="Variant.Text" AdornmentColor="Color.Info" />
+                            <MudTextField Label="PDSN / RAN / VIN / TRIM" @bind-Value="@rPart.PDSN_RAN_VIN_TRIM" MaxLength=13 HelperText="Max lenght 13 Characters" Variant="Variant.Text" AdornmentColor="Color.Info" />
                     </MudItem>
 
-                    <MudItem xs="6">
+                    @* <MudItem xs="6">
                         @if (ReviewedParts.Company.Flags.UsesTRIM)
                         {
                             <MudTextField Label="VIN / TRIM" @bind-Value="@rPart.VIN_TRIM" Variant="Variant.Text" AdornmentColor="Color.Info" />
                         }
-                    </MudItem>
+                    </MudItem> *@
 
                     <MudItem xs="6">
                         @if (ReviewedParts.Company.Flags.UsesReviewdPartsOrder)
@@ -59,11 +59,11 @@
         <MudTable Items="@ReviewedParts.Parts" Dense=true Bordered=true>
             <HeaderContent>
                 <MudTh xs="2">PartNumber</MudTh>
-                @if (ReviewedParts.Company.Flags.UsesTRIM)
+                @* @if (ReviewedParts.Company.Flags.UsesTRIM)
                 {
                     <MudTh xs="2">VIN / TRIM</MudTh>
-                }
-                    <MudTh xs="2">@(ReviewedParts.Company.Flags.UsesTRIM ? "PDSN / RAN" : "PDSN / RAN / VIN")</MudTh>
+                } *@
+                    <MudTh xs="2">PDSN / RAN / VIN / TRIM</MudTh>
                 @if (ReviewedParts.Company.Flags.UsesReviewdPartsOrder)
                 {
                     <MudTd>Order</MudTd>
@@ -76,11 +76,11 @@
             </HeaderContent>
             <RowTemplate>
                 <MudTd>@context.PartInfo.PartNumber</MudTd>
-                @if (ReviewedParts.Company.Flags.UsesTRIM)
+                @* @if (ReviewedParts.Company.Flags.UsesTRIM)
                 {
                     <MudTd>@context.VIN_TRIM</MudTd>
-                }
-                <MudTd>@context.PDSN_RAN_VIN</MudTd>
+                } *@
+                    <MudTd>@context.PDSN_RAN_VIN_TRIM</MudTd>
                 @if (ReviewedParts.Company.Flags.UsesReviewdPartsOrder)
                 {
                     <MudTd>@context.Order</MudTd>
@@ -147,11 +147,11 @@
     {
         partid = revPart.PartInfo.PartID;
         rPart.PartInfo = revPart.PartInfo;
-        rPart.PDSN_RAN_VIN = revPart.PDSN_RAN_VIN;
-        if (ReviewedParts.Company.Flags.UsesTRIM)
-        {
-            rPart.VIN_TRIM = revPart.VIN_TRIM;
-        }
+        rPart.PDSN_RAN_VIN_TRIM = revPart.PDSN_RAN_VIN_TRIM;
+        // if (ReviewedParts.Company.Flags.UsesTRIM)
+        // {
+        //     rPart.VIN_TRIM = revPart.VIN_TRIM;
+        // }
         if (ReviewedParts.Company.Flags.UsesReviewdPartsOrder)
         {
             rPart.Order = revPart.Order;
@@ -170,8 +170,7 @@
         Models.ReviewedParts entry = new Models.ReviewedParts
         {
             PartInfo = reviewedPart.PartInfo,
-            VIN_TRIM = reviewedPart.VIN_TRIM,
-            PDSN_RAN_VIN = reviewedPart.PDSN_RAN_VIN,
+            PDSN_RAN_VIN_TRIM = reviewedPart.PDSN_RAN_VIN_TRIM,
             Tally = tally,
             Order = reviewedPart.Order,
         };

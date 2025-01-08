@@ -77,7 +77,7 @@
                     <HeaderContent>
                         <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.PartInfo.PartNumber)"><b style="color: white">Part Number</b></MudTableSortLabel></MudTh>
                         <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.PartInfo.PartDescription)"><b style="color: white">Part Name</b></MudTableSortLabel></MudTh>
-                        <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.PDSN_RAN_VIN)"><b style="color: white">PDSN/RAN/VIN</b></MudTableSortLabel></MudTh>
+                        <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.PDSN_RAN_VIN_TRIM)"><b style="color: white">PDSN/RAN/VIN/TRIM</b></MudTableSortLabel></MudTh>
                         <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.Tally.Inspected)"><b style="color: white">Inspected</b></MudTableSortLabel></MudTh>
                         <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.Tally.Reworked_Scraped)"><b style="color: white">Repair</b></MudTableSortLabel></MudTh>
                         <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.Tally.Rejected)"><b style="color: white">Scrap</b></MudTableSortLabel></MudTh>
@@ -86,7 +86,7 @@
                     <RowTemplate>
                         <MudTd>@context.PartInfo.PartNumber </MudTd>
                         <MudTd Style="overflow-x: scroll;">@context.PartInfo.PartDescription</MudTd>
-                        <MudTd>@context.PDSN_RAN_VIN</MudTd>
+                        <MudTd>@context.PDSN_RAN_VIN_TRIM</MudTd>
                         <MudTd>@context.Tally.Inspected</MudTd>
                         <MudTd>@context.Tally.Reworked_Scraped</MudTd>
                         <MudTd>@context.Tally.Rejected</MudTd>
@@ -413,9 +413,7 @@ else
             return true;
         if (element.PartInfo.PartNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase))
             return true;
-        if (element.PDSN_RAN_VIN.Contains(searchString, StringComparison.OrdinalIgnoreCase))
-            return true;
-        if (element.VIN_TRIM.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+        if (element.PDSN_RAN_VIN_TRIM.Contains(searchString, StringComparison.OrdinalIgnoreCase))
             return true;
         if ($"{element.Tally.Accepted}".Contains(searchString, StringComparison.OrdinalIgnoreCase))
             return true;

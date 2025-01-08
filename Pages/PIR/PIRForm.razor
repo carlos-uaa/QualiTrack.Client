@@ -80,17 +80,17 @@
                                 @*</tr>
                                 <tr>*@
                                 <MudItem xs="6">
-                                    <MudRadioGroup T="int" @bind-SelectedOption="@pir.Status">
+                                    <MudRadioGroup T="int" @bind-Value="@pir.Status">
                                         <MudGrid>
                                             <MudItem xs="12"><b>Status</b></MudItem>
                                             <MudItem xs="4">
-                                                <MudRadio T="int" Size="Size.Small" Color="Color.Info" Option=0>New</MudRadio>
+                                                <MudRadio T="int" Size="Size.Small" Color="Color.Info" Value=0>New</MudRadio>
                                             </MudItem>
                                             <MudItem xs="4">
-                                                <MudRadio T="int" Size="Size.Small" Color="Color.Info" Option=1>Continuation</MudRadio>
+                                                <MudRadio T="int" Size="Size.Small" Color="Color.Info" Value=1>Continuation</MudRadio>
                                             </MudItem>
                                             <MudItem xs="4">
-                                                <MudRadio T="int" Size="Size.Small" Color="Color.Info" Option=2>Recurrent</MudRadio>
+                                                <MudRadio T="int" Size="Size.Small" Color="Color.Info" Value=2>Recurrent</MudRadio>
                                             </MudItem>
                                         </MudGrid>
                                     </MudRadioGroup>
@@ -1094,8 +1094,7 @@ else
         {
             parts.Add(new {
                 PartID = item.PartInfo.PartID,
-                PDSN_RAN_VIN = item.PDSN_RAN_VIN,
-                VIN_TRIM = item.VIN_TRIM,
+                PDSN_RAN_VIN_TRIM = item.PDSN_RAN_VIN_TRIM,
                 Order = item.Order,
                 Tally = item.Tally
             });
@@ -1313,8 +1312,7 @@ else
         {
             parts.Add(new {
                 PartID = item.PartInfo.PartID,
-                PDSN_RAN_VIN = item.PDSN_RAN_VIN,
-                VIN_TRIM = item.VIN_TRIM,
+                PDSN_RAN_VIN_TRIM = item.PDSN_RAN_VIN_TRIM,
                 Order = item.Order,
                 Tally = item.Tally
             });

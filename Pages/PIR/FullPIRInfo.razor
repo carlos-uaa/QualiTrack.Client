@@ -349,11 +349,7 @@
                                 }
                                 <MudTh><b style="color: white">COMPAS Part Number</b></MudTh>
                                 <MudTh><b style="color: white">Part Name</b></MudTh>
-                                <MudTh><b style="color: white">@(company.Flags.UsesTRIM ? "PDSN/RAN" : "PDSN/RAN/VIN")</b></MudTh>
-                                @if (company.Flags.UsesTRIM)
-                                {
-                                    <MudTh><b style="color: white">VIN/TRIM</b></MudTh>
-                                }
+                                <MudTh><b style="color: white">PDSN/RAN/VIN/TRIM</b></MudTh>
                                 @if (company.Flags.UsesReviewdPartsOrder)
                                 {
                                     <MudTh><b style="color: white">Order</b></MudTh>
@@ -370,11 +366,7 @@
                                 }
                                 <MudTd>@context.PartInfo.PartNumber </MudTd>
                                 <MudTd>@context.PartInfo.PartDescription</MudTd>
-                                <MudTd>@context.PDSN_RAN_VIN</MudTd>
-                                @if (company.Flags.UsesTRIM)
-                                {
-                                    <MudTd>@context.VIN_TRIM</MudTd>
-                                }
+                                <MudTd>@context.PDSN_RAN_VIN_TRIM</MudTd>
                                 @if (company.Flags.UsesReviewdPartsOrder)
                                 {
                                     <MudTd>@context.Order</MudTd>
@@ -1216,9 +1208,7 @@ else
         }
         if (element.PartInfo.PartNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase))
             return true;
-        if (element.PDSN_RAN_VIN.Contains(searchString, StringComparison.OrdinalIgnoreCase))
-            return true;
-        if (element.VIN_TRIM.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+        if (element.PDSN_RAN_VIN_TRIM.Contains(searchString, StringComparison.OrdinalIgnoreCase))
             return true;
         if ($"{element.Tally.Accepted}".Contains(searchString, StringComparison.OrdinalIgnoreCase))
             return true;
