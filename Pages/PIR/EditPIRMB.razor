@@ -317,11 +317,11 @@
                                 }
                                     <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.PartInfo.PartNumber)"><b style="color: white">COMPAS Part Number</b></MudTableSortLabel></MudTh>
                                     <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.PartInfo.PartDescription)"><b style="color: white">Part Name</b></MudTableSortLabel></MudTh>
-                                <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.PDSN_RAN_VIN)"><b style="color: white">@(pir.Company.Flags.UsesTRIM ? "PDSN/RAN" : "PDSN/RAN/VIN")</b></MudTableSortLabel></MudTh>
-                                @if (company.Flags.UsesTRIM)
+                                    <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.PDSN_RAN_VIN_TRIM)"><b style="color: white">PDSN/RAN/VIN/TRIM</b></MudTableSortLabel></MudTh>
+                                @* @if (company.Flags.UsesTRIM)
                                 {
                                                 <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.VIN_TRIM)"><b style="color: white">VIN/TRIM</b></MudTableSortLabel></MudTh>
-                                }
+                                } *@
                                 @if (company.Flags.UsesReviewdPartsOrder)
                                 {
                                                 <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.Order)"><b style="color: white">Order</b></MudTableSortLabel></MudTh>
@@ -339,11 +339,11 @@
                                 }
                                     <MudTd>@context.PartInfo.PartNumber </MudTd>
                                     <MudTd>@context.PartInfo.PartDescription</MudTd>
-                                    <MudTd>@context.PDSN_RAN_VIN</MudTd>
-                                @if (company.Flags.UsesTRIM)
+                                    <MudTd>@context.PDSN_RAN_VIN_TRIM</MudTd>
+                                @* @if (company.Flags.UsesTRIM)
                                 {
                                                 <MudTd>@context.VIN_TRIM</MudTd>
-                                }
+                                } *@
                                 @if (company.Flags.UsesReviewdPartsOrder)
                                 {
                                                 <MudTd>@context.Order</MudTd>
@@ -750,15 +750,15 @@
                         </MudItem>
 
                         <MudItem xs="6">
-                        <MudTextField Label="@(pir.Company.Flags.UsesTRIM ? "PDSN/RAN" : "PDSN/RAN/VIN")" @bind-Value="@rPart.PDSN_RAN_VIN" MaxLength=13 HelperText="Max lenght 13 Characters" Variant="Variant.Text" AdornmentColor="Color.Info" />
+                        <MudTextField Label="PDSN/RAN/VIN/TRIM" @bind-Value="@rPart.PDSN_RAN_VIN_TRIM" MaxLength=13 HelperText="Max lenght 13 Characters" Variant="Variant.Text" AdornmentColor="Color.Info" />
                         </MudItem>
 
-                        <MudItem xs="6">
+                        @* <MudItem xs="6">
                         @if (company.Flags.UsesTRIM)
                         {
                                     <MudTextField Label="VIN / TRIM" @bind-Value="@rPart.VIN_TRIM" Variant="Variant.Text" AdornmentColor="Color.Info" />
                         }
-                        </MudItem>
+                        </MudItem> *@
 
                         <MudItem xs="6">
                         @if (company.Flags.UsesReviewdPartsOrder)
@@ -808,15 +808,15 @@
                     </MudItem>
 
                         <MudItem xs="6">
-                        <MudTextField Label="@(pir.Company.Flags.UsesTRIM ? "PDSN/RAN" : "PDSN/RAN/VIN")" @bind-Value="@rPart.PDSN_RAN_VIN" MaxLength=13 HelperText="Max lenght 13 Characters" Variant="Variant.Text" AdornmentColor="Color.Info" />
+                        <MudTextField Label="PDSN/RAN/VIN" @bind-Value="@rPart.PDSN_RAN_VIN_TRIM" MaxLength=13 HelperText="Max lenght 13 Characters" Variant="Variant.Text" AdornmentColor="Color.Info" />
                         </MudItem>
 
-                        <MudItem xs="6">
+                        @* <MudItem xs="6">
                         @if (company.Flags.UsesTRIM)
                         {
                                     <MudTextField Label="VIN / TRIM" @bind-Value="@rPart.VIN_TRIM" Variant="Variant.Text" AdornmentColor="Color.Info" />
                         }
-                        </MudItem>
+                        </MudItem> *@
 
                         <MudItem xs="6">
                         @if (company.Flags.UsesReviewdPartsOrder)
@@ -1160,8 +1160,7 @@ else
             parts.Add(new
             {
                 PartID = item.PartInfo.PartID,
-                PDSN_RAN_VIN = item.PDSN_RAN_VIN,
-                VIN_TRIM = item.VIN_TRIM,
+                PDSN_RAN_VIN_TRIM = item.PDSN_RAN_VIN_TRIM,
                 Order = item.Order,
                 Tally = item.Tally
             });
@@ -1360,9 +1359,7 @@ else
         }
         if (element.PartInfo.PartNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase))
             return true;
-        if (element.PDSN_RAN_VIN.Contains(searchString, StringComparison.OrdinalIgnoreCase))
-            return true;
-        if (element.VIN_TRIM.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+        if (element.PDSN_RAN_VIN_TRIM.Contains(searchString, StringComparison.OrdinalIgnoreCase))
             return true;
         if ($"{element.Tally.Accepted}".Contains(searchString, StringComparison.OrdinalIgnoreCase))
             return true;
@@ -1409,8 +1406,7 @@ else
         Models.ReviewedParts entry = new Models.ReviewedParts
         {
             PartInfo = reviewedPart.PartInfo,
-            VIN_TRIM = reviewedPart.VIN_TRIM,
-            PDSN_RAN_VIN = reviewedPart.PDSN_RAN_VIN,
+            PDSN_RAN_VIN_TRIM = reviewedPart.PDSN_RAN_VIN_TRIM,
             Tally = tally,
             Order = reviewedPart.Order,
         };
@@ -1466,11 +1462,7 @@ else
     {
         partid = revPart.PartInfo.PartID;
         rPart.PartInfo = revPart.PartInfo;
-        rPart.PDSN_RAN_VIN = revPart.PDSN_RAN_VIN;
-        if (company.Flags.UsesTRIM)
-        {
-            rPart.VIN_TRIM = revPart.VIN_TRIM;
-        }
+        rPart.PDSN_RAN_VIN_TRIM = revPart.PDSN_RAN_VIN_TRIM;
         if (company.Flags.UsesReviewdPartsOrder)
         {
             rPart.Order = revPart.Order;
