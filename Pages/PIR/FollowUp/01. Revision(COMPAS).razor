@@ -325,7 +325,7 @@
                                 }
                                     <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.PartInfo.PartNumber)"><b style="color: white">COMPAS Part Number</b></MudTableSortLabel></MudTh>
                                     <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.PartInfo.PartDescription)"><b style="color: white">Part Name</b></MudTableSortLabel></MudTh>
-                                    <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.PDSN_RAN_VIN_TRIM)"><b style="color: white">PDSN/RAN/VIN"</b></MudTableSortLabel></MudTh>
+                                    <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.PDSN_RAN_VIN_TRIM)"><b style="color: white">PDSN/RAN/VIN/TRIM</b></MudTableSortLabel></MudTh>
 @*                                 @if (company.Flags.UsesTRIM)
                                 {
                                                 <MudTh><MudTableSortLabel Style="color: white" SortBy="new Func<Models.ReviewedParts, object>(x=>x?.VIN_TRIM)"><b style="color: white">VIN/TRIM</b></MudTableSortLabel></MudTh>
@@ -1175,7 +1175,7 @@
                     </MudItem>
 
                     <MudItem xs="6">
-                        <MudTextField Label="PDSN/RAN/VIN" @bind-Value="@rPart.PDSN_RAN_VIN_TRIM" MaxLength=13 HelperText="Max lenght 13 Characters" Variant="Variant.Text" AdornmentColor="Color.Info" />
+                        <MudTextField Label="PDSN/RAN/VIN/TRIM" @bind-Value="@rPart.PDSN_RAN_VIN_TRIM" MaxLength=13 HelperText="Max lenght 13 Characters" Variant="Variant.Text" AdornmentColor="Color.Info" />
                     </MudItem>
 
                     @* <MudItem xs="6">
@@ -1220,7 +1220,7 @@
                     </MudItem>
 
                     <MudItem xs="6">
-                        <MudTextField Label="PDSN/RAN/VIN" @bind-Value="@rPart.PDSN_RAN_VIN_TRIM" MaxLength=13 HelperText="Max lenght 13 Characters" Variant="Variant.Text" AdornmentColor="Color.Info" />
+                        <MudTextField Label="PDSN/RAN/VIN/TRIM" @bind-Value="@rPart.PDSN_RAN_VIN_TRIM" MaxLength=13 HelperText="Max lenght 13 Characters" Variant="Variant.Text" AdornmentColor="Color.Info" />
                     </MudItem>
 
                     @* <MudItem xs="6">

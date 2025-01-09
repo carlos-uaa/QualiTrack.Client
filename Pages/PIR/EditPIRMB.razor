@@ -594,66 +594,66 @@
                                                         @switch (file.ftype)
                                                         {
                                                             case "application/pdf":
-                                                                <img src="Images/pdf.png" Height="25" Width="25" />
+                                                                <MudImage Src="Images/pdf.png" Height="25" Width="25" />
                                                                 break;
 
                                                             case "application/msword":
                                                                 // Para documentos Word con extensión .doc
-                                                                <img src="Images/doc.png" Height="25" Width="25" />
+                                                        <MudImage Src="Images/doc.png" Height="25" Width="25" />
 
                                                                 break;
 
                                                             case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
-                                                                <img src="Images/docx.png" Height="25" Width="25" />
+                                                        <MudImage Src="Images/docx.png" Height="25" Width="25" />
 
                                                                 // Para documentos Word con extensión .docx
                                                                 break;
 
                                                             case "application/vnd.ms-powerpoint":
-                                                                <img src="Images/ppt.png" Height="25" Width="25" />
+                                                                <MudImage Src="Images/ppt.png" Height="25" Width="25" />
                                                                 // Para presentaciones PowerPoint con extensión .ppt
                                                                 break;
 
                                                             case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
-                                                                <img src="Images/pptx.png" Height="25" Width="25" />
+                                                                <MudImage Src="Images/pptx.png" Height="25" Width="25" />
 
                                                                 // Para presentaciones PowerPoint con extensión .pptx
                                                                 break;
 
                                                             case "application/vnd.ms-excel":
                                                                 // Para hojas de cálculo Excel con extensión .xls
-                                                                <img src="Images/xls.png" Height="25" Width="25" />
+                                                                <MudImage Src="Images/xls.png" Height="25" Width="25" />
                                                                 break;
 
                                                             case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
                                                                 // Para hojas de cálculo Excel con extensión .xlsx
-                                                                <img src="Images/xlsx.png" Height="25" Width="25" />
+                                                                <MudImage Src="Images/xlsx.png" Height="25" Width="25" />
 
                                                                 break;
 
                                                             case "image/jpeg":
-                                                                <img src="Images/jpg.png" Height="25" Width="25" />
+                                                                <MudImage Src="Images/jpg.png" Height="25" Width="25" />
 
                                                                 // Para imágenes JPEG con extensión .jpg o .jpeg
                                                                 break;
 
                                                             case "image/png":
                                                                 // Para imágenes PNG con extensión .png
-                                                                <img src="Images/png.png" Height="25" Width="25" />
+                                                                <MudImage Src="Images/png.png" Height="25" Width="25" />
 
                                                                 break;
 
                                                             case "image/gif":
                                                                 // Para imágenes GIF con extensión .gif
-                                                                <img src="Images/gif.png" Height="25" Width="25" />
+                                                                <MudImage Src="Images/gif.png" Height="25" Width="25" />
                                                                 break;
 
                                                             case "application/vnd.ms-outlook":
-                                                                <img src="Images/msg.png" Height="25" Width="25" />
+                                                                <MudImage Src="Images/msg.png" Height="25" Width="25" />
                                                                 break;
 
                                                             default:
-                                                                <img src="Images/error.png" Height="25" Width="25" />
+                                                                <MudImage Src="Images/error.png" Height="25" Width="25" />
                                                                 break;
                                                         }
                                                     </MudItem>
@@ -677,7 +677,7 @@
                                     </ActivatorContent>
                                 </MudFileUpload>
                                 <MudToolBar DisableGutters="true" Class="gap-4">
-                                    <MudButton StartIcon="@Icons.Material.Filled.CloudUpload" OnClick="Upload" Disabled="@(upload)" Color="Color.Info" Variant="Variant.Filled">
+                                    <MudButton StartIcon="@Icons.Material.Filled.CloudUpload" OnClick="Upload" Disabled="upload" Color="Color.Info" Variant="Variant.Filled">
                                         @if (LoadingFlag)
                                         {
                                             <MudText>Loading</MudText>
@@ -808,7 +808,7 @@
                     </MudItem>
 
                         <MudItem xs="6">
-                        <MudTextField Label="PDSN/RAN/VIN" @bind-Value="@rPart.PDSN_RAN_VIN_TRIM" MaxLength=13 HelperText="Max lenght 13 Characters" Variant="Variant.Text" AdornmentColor="Color.Info" />
+                        <MudTextField Label="PDSN/RAN/VIN/TRIM" @bind-Value="@rPart.PDSN_RAN_VIN_TRIM" MaxLength=13 HelperText="Max lenght 13 Characters" Variant="Variant.Text" AdornmentColor="Color.Info" />
                         </MudItem>
 
                         @* <MudItem xs="6">
@@ -1253,15 +1253,13 @@ else
         if (await PirService.UpdatePIR(content))
         {
             SnackbarService.Add("The PIR was Updated Succesfully ", Severity.Success);
-            Models.PIR_ActionHistory action = new PIR_ActionHistory
-            {
-                Pir = pir,
-                EditedBy = { UserID = Logged.UserID },
-                Type = 0,
-                ActionType = 1,
-                Message = "",
-                Date = DateTime.Now
-            };
+            Models.PIR_ActionHistory action = new PIR_ActionHistory();
+            action.Pir = pir;
+            action.EditedBy = new Models.Users { UserID = Logged.UserID };
+            action.Type = 0;
+            action.ActionType = 1;
+            action.Message = "";
+            action.Date = DateTime.Now;
 
             if (!await PirService.CreateActionHistory(action))
                 SnackbarService.Add("Can't Update History action, please contact an admin", Severity.Warning);
@@ -1573,10 +1571,9 @@ else
                 Console.WriteLine($"Error reading file: {ex.Message}");
             }
         }
-        Console.WriteLine($"{fileNames2.Count}");
-
         upload = false;
 
+        StateHasChanged();
     }
 
     private async Task Clear()
@@ -1632,7 +1629,8 @@ else
         fileNames.Clear();
         fileNames2.Clear();
         pir = await PirService.GetPIRById(pirID);
-        upload = LoadingFlag = false;
+        upload = true;
+        LoadingFlag = false;
         StateHasChanged();
 
 

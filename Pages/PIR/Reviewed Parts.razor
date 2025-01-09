@@ -35,13 +35,14 @@
                             <MudTextField Label="VIN / TRIM" @bind-Value="@rPart.VIN_TRIM" Variant="Variant.Text" AdornmentColor="Color.Info" />
                         }
                     </MudItem> *@
-
-                    <MudItem xs="6">
-                        @if (ReviewedParts.Company.Flags.UsesReviewdPartsOrder)
-                        {
+                    @if (ReviewedParts.Company.Flags.UsesReviewdPartsOrder)
+                    {
+                        <MudItem xs="6">
                             <MudTextField Label="Order" @bind-Value="@rPart.Order" Variant="Variant.Text" AdornmentColor="Color.Info" />
-                        }
-                    </MudItem>
+                        </MudItem>
+                        <MudItem xs="6"></MudItem>
+                    }
+
 
                     <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Inspected" @bind-Value="@tally.Inspected" Variant="Variant.Text" Error=requiredInspected /></MudItem>
                     <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Repair" @bind-Value="@tally.Reworked_Scraped" Variant="Variant.Text" /></MudItem>
