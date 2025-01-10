@@ -1894,7 +1894,7 @@ else
 
             if (await FilesServices.UploadEvidences(AttachedContent, pir.PIRID) != null)
             {
-                Snackbar.Add($"{file.Name} Attached files to PIR {pir.PIRID}", Severity.Info);
+                Snackbar.Add($"{file.Name} Attached files to PIR {pir.ControlNumber}", Severity.Info);
             }
             else
             {
@@ -2490,7 +2490,7 @@ else
             {
                 Snackbar.Configuration.MaxDisplayedSnackbars = 10;
                 Snackbar.Configuration.PositionClass = Defaults.Classes.Position.BottomLeft;
-                Snackbar.Add($"{file.Name} Attached files to PIR {pirId}", Severity.Info);
+                Snackbar.Add($"{file.Name} Attached files to PIR {pir.ControlNumber}", Severity.Info);
             }
             else
             {
