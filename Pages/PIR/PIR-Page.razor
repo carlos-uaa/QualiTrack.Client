@@ -1563,7 +1563,7 @@ else
             return true;
         if (element.ControlNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase))
             return true;
-        if (Users.Where(u => u.UserID == element.MadeBy.UserID).FirstOrDefault().DisplayName.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+        if (Users.Where(u => u.UserID == element.Staff.UserID).FirstOrDefault().DisplayName.Contains(searchString, StringComparison.OrdinalIgnoreCase))
             return true;
         if (element.Date.Value.ToString("dd/MM/aa").Contains(searchString, StringComparison.OrdinalIgnoreCase))
             return true;
@@ -1574,10 +1574,6 @@ else
         if(element.Status != 3){
             if (element.Category.Code.Contains(searchString, StringComparison.OrdinalIgnoreCase))
                 return true;
-        }
-        if(element.Staff.DisplayName.Contains(searchString, StringComparison.OrdinalIgnoreCase))
-        {
-
         }
         foreach(var part in element.Parts)
         {
