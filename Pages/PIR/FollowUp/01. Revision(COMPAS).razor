@@ -22,6 +22,15 @@
     .required-field {
         border: 2px solid red !important;
     }
+
+    .custom-dialog-content .mud-dialog-content {
+        overflow: visible !important;
+    }
+
+    .custom-typeahead-results .blazored-typeahead__results {
+        max-height: 350px;
+        overflow-y: auto;
+    }
 </style>
 
 <PageTitle>Digital PIR | Revision</PageTitle>
@@ -1250,18 +1259,20 @@
         </DialogActions>
     </MudDialog>
 
-    <MudDialog Visible="visibleForColateralDamages" Options="closeOnEscapeKey">
+    <MudDialog Style="overflow: visible;" Class="custom-dialog-content" Visible="visibleForColateralDamages" Options="closeOnEscapeKey">
         <DialogContent>
-            <MudContainer Style="height: 60vh;">
+            <MudContainer>
                 <MudGrid>
-                    <MudItem xs="6">
-                        <BlazoredTypeahead SearchMethod="SearchPartsDamaged" @bind-Value="@colateralDamage.Part" placeholder="Search by Part Number" PreventDefault="true">
-                            <SelectedTemplate>@context.PartNumber</SelectedTemplate>
-                            <ResultTemplate>@context.PartNumber / @context.PartDescription</ResultTemplate>
-                            <NotFoundTemplate>
-                                Sorry, there weren't any search results.
-                            </NotFoundTemplate>
-                        </BlazoredTypeahead>
+                    <MudItem xs="6" Style="margin-top: 0.5rem;">
+                        <div class="custom-typeahead-results">
+                            <BlazoredTypeahead SearchMethod="SearchPartsDamaged" @bind-Value="@colateralDamage.Part" placeholder="Search by Part Number" PreventDefault="true">
+                                <SelectedTemplate>@context.PartNumber</SelectedTemplate>
+                                <ResultTemplate>@context.PartNumber / @context.PartDescription</ResultTemplate>
+                                <NotFoundTemplate>
+                                    Sorry, there weren't any search results.
+                                </NotFoundTemplate>
+                            </BlazoredTypeahead>
+                        </div>
                     </MudItem>
                     <MudItem xs="6"><MudNumericField AdornmentColor="Color.Info" Label="Quantity Damaged" @bind-Value="@colateralDamage.QuantityDamaged" Variant="Variant.Text" /></MudItem>
                 </MudGrid>
