@@ -29,6 +29,7 @@ using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Blazored.LocalStorage;
 using MudBlazor.Services;
 using DigitalPIR.Client.Services.PartStatusService;
+using Microsoft.AspNetCore.Http.Features;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
@@ -47,6 +48,10 @@ builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https:/
 //builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://ec2amaz-s74pd8m.compas-mexico.com:10017/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
 
 builder.Services.AddBlazoredLocalStorage();
+
+builder.Services.Configure<FormOptions>(options => {
+    options.MultipartBodyLengthLimit = 100 * 1024 * 1024; 
+});
 
 //builder.Services.AddMsalAuthentication(options =>
 //{
