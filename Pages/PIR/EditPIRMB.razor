@@ -24,6 +24,11 @@
         max-height: 350px;
         overflow-y: auto;
     }
+
+    .mud-file-upload input[type="file"] {
+        max-file-size: 100000000;
+    }
+
 </style>
 
 <PageTitle>Digital PIR | Edit PIR</PageTitle>
@@ -592,7 +597,7 @@
                             }
 
                             <MudStack Style="width: 100%">
-                                <MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="OnInputFileChanged" Hidden="false" Class="flex-1" InputClass="absolute mud-width-full mud-height-full overflow-hidden z-20" InputStyle="opacity:0"
+                        <MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="OnInputFileChanged" Hidden="false" Class="flex-1" InputClass="absolute mud-width-full mud-height-full overflow-hidden z-20 mud-file-upload" InputStyle="opacity:0"
                                            @ondragenter="@SetDragClass" @ondragleave="@ClearDragClass" @ondragend="@ClearDragClass">
                                     <ActivatorContent>
                                         <MudPaper Height="300px" Outlined="true" Class="@DragClass" Style=" box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
@@ -880,7 +885,7 @@ else
 }
 
 @code {
-        [Parameter] public int pirID { get; set; }
+    [Parameter] public int pirID { get; set; }
 
     //private List<Models.PIR> pirs { get; set; }
     //private List<Models.PartMaster> parts { get; set; }
@@ -1647,7 +1652,10 @@ else
 
         fileNames.Clear();
         fileNames2.Clear();
+        Models.PIR piraux = pir;
         pir = await PirService.GetPIRById(pirID);
+        piraux.Attachments = pir.Attachments;
+        pir = piraux;
         upload = true;
         LoadingFlag = false;
         StateHasChanged();
