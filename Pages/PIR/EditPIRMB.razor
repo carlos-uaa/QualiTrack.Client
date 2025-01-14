@@ -867,7 +867,7 @@ else
 }
 
 @code {
-    [Parameter] public int pirID { get; set; }
+        [Parameter] public int pirID { get; set; }
 
     //private List<Models.PIR> pirs { get; set; }
     //private List<Models.PartMaster> parts { get; set; }
@@ -1187,10 +1187,17 @@ else
         if (!includeColateralDamage)
             colDamage = "null";
 
-        pir.TotalTally.Accepted = Accepted;
-        pir.TotalTally.Rejected = Rejected;
-        pir.TotalTally.Reworked_Scraped = Reworked;
-        pir.TotalTally.Inspected = Inspected;
+        pir.TotalTally.Accepted = 0;
+        pir.TotalTally.Rejected = 0;
+        pir.TotalTally.Reworked_Scraped = 0;
+        pir.TotalTally.Inspected = 0;
+        foreach(var item in pir.Parts)
+        {
+            pir.TotalTally.Accepted += item.Tally.Accepted;
+            pir.TotalTally.Rejected += item.Tally.Rejected;
+            pir.TotalTally.Reworked_Scraped += item.Tally.Reworked_Scraped;
+            pir.TotalTally.Inspected += item.Tally.Inspected;
+        }
 
         if (pir.Status == 0)
             pir.PreviousPIR = null;
@@ -1224,13 +1231,12 @@ else
         content.Add(content: new StringContent(pir.Category.DefectID.ToString()), name: "pir.CategoryID");
         content.Add(content: new StringContent(pir.DefectDescription.ToString()), name: "pir.DefectDescription");
 
+        string oldFilesString = "";
         if (OldFilesId.Count > 0)
         {
-            foreach (var file in OldFilesId)
-            {
-                content.Add( content: new StringContent(file.ToString()), name: "pir.OldFileIDs" );
-            }
+            oldFilesString = string.Join(",", OldFilesId);
         }
+        content.Add( content: new StringContent(oldFilesString), name: "pir.OldFileIDs" );
 
         content.Add(content: new StringContent(pir.Area.ToString()), name: "pir.Area");
         content.Add(content: new StringContent(pir.ScrapAt.ToString()), name: "pir.ScrapAt");
