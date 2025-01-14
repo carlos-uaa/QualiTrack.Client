@@ -16,6 +16,17 @@
 @inject IDialogService DialogService
 @inject ILocalStorageService LocalStorage
 
+<style>
+    .custom-dialog-content .mud-dialog-content {
+        overflow: visible !important;
+    }
+
+    .custom-typeahead-results .blazored-typeahead__results {
+        max-height: 350px;
+        overflow-y: auto;
+    }
+</style>
+
 <PageTitle>Digital PIR | Edit Draft</PageTitle>
 <MudBreadcrumbs Class="mb-10" Items="_links">
     <ItemTemplate Context="item">
