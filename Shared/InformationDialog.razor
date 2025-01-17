@@ -3,7 +3,9 @@
         <MudText>@((MarkupString)ContentText)</MudText>
     </DialogContent>
     <DialogActions>
-        <MudButton Color="@Color" Variant="Variant.Filled" OnClick="Submit"><MudText>@ButtonText</MudText></MudButton>
+        <MudSpacer/>
+            <MudButton Color="@Color" Variant="Variant.Filled" OnClick="Submit"><MudText>@ButtonText</MudText></MudButton>
+        <MudSpacer />
     </DialogActions>
 </MudDialog>
 @code {

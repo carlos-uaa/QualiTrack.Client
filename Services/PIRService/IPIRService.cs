@@ -23,6 +23,7 @@ namespace DigitalPIR.Client.Services.PIRService
         Task<int> CreatePIR(MultipartFormDataContent request);
         Task<bool> UpdatePIR(MultipartFormDataContent request);
         Task<bool> LogicDeletePIR(PIR pir);
+        Task<bool> RestorePIR(PIR pir);
         Task<bool> DeletePIR(PIR pir);
         Task<bool> UpdateStatus(int id, int status, string? ctrl);
 

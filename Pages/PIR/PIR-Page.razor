@@ -545,6 +545,7 @@
                 <MudTd>@context.Date.Value.ToString("dd/MM/yyyy")</MudTd>
                 <MudTd>@followUp(context)</MudTd>
                 <MudTd>
+                    <MudIconButton Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.RestoreFromTrash" Size="Size.Small" Color="Color.Success" @onclick="@(() => RestorePIR(context))" />
                     <MudIconButton Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Info" Size="Size.Small" Color="Color.Warning" @onclick="()=>NavToPIR(context)">Full Info</MudIconButton>
                     @if (permition.Delete)
                     {
@@ -1124,6 +1125,46 @@ else
         await LoadData();
     }
 
+    async Task RestorePIR(Models.PIR pir)
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", $"Are you sure you want to restore the PIR {pir.ControlNumber}?");
+        parameters.Add("ButtonText", "Restore");
+        parameters.Add("Color", Color.Success);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>($"Restore PIR", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            try
+            {
+                await LoadingDialogService.Show("Restoring...");
+                await ConfirmRestore(pir);
+            }
+            finally
+            {
+                await LoadingDialogService.Hide();
+            }
+        }
+    }
+
+    private async Task ConfirmRestore(Models.PIR pir)
+    {
+        if (await PirService.RestorePIR(pir))
+        {
+            Snackbar.Add("The PIR was Restored Succesfully", Severity.Success);
+            ReloadTable();
+        }
+        else
+        {
+            Snackbar.Add("The PIR can't be restored, there was an error trying to restore the PIR", Severity.Error);
+        }
+
+        StateHasChanged();
+        await LoadData();
+    }
+
     private string followUp(Models.PIR context)
     {
         string text = "";
@@ -1346,7 +1387,7 @@ else
         var parameters = new DialogParameters();
         parameters.Add("pirId", pir.PIRID);
         parameters.Add("CtrlNmb",pir.ControlNumber);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = false };
         var dialog = DialogService.Show<_8D._8DMenu>("8D's", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
     }

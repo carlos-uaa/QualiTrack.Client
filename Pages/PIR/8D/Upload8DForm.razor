@@ -108,8 +108,8 @@
             </MudItem>
         </DialogContent>
         <DialogActions>
-            <MudButton Color="Color.Info" OnClick="@(() => UploadFiles())" ButtonType="ButtonType.Submit" Variant="Variant.Filled" Disabled=@DisabledButton>
-                @if (DisabledButton)
+            <MudButton Color="Color.Info" OnClick="@(() => UploadFiles())" ButtonType="ButtonType.Submit" Variant="Variant.Filled" Disabled=@(!DisabledButton)>
+                @if (LoadingButton)
                 {
                     <MudText>Loading</MudText>
                     <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
@@ -135,6 +135,7 @@ else
 
     public IBrowserFile Files { get; set; }
     private bool DisabledButton;
+    private bool LoadingButton;
     private bool Loaded = false;
 
     private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
@@ -179,7 +180,7 @@ else
 
     private async Task ConfirmUpload()
     {
-        DisabledButton = true;
+        DisabledButton = LoadingButton = true;
         using var content = new MultipartFormDataContent();
 
 
@@ -203,7 +204,7 @@ else
         if (await PirService.Upload8Ds(content))
         {
             Snackbar.Add("Uploaded Correctly", Severity.Success);
-            MudDialog.Close();
+
             Models.PIR_ActionHistory action = new PIR_ActionHistory();
             action.Pir = actualPIR;
             action.EditedBy = new Models.Users { UserID = LoggedUser.UserID };
@@ -214,6 +215,8 @@ else
                 action.ActionType = 19;
             else
                 action.ActionType = 20;
+
+            MudDialog.Close();
 
             if (!await PirService.CreateActionHistory(action))
                 Snackbar.Add("Can't Update History action, please contact an admin", Severity.Warning);
@@ -302,6 +305,8 @@ else
             };
 
             fileName = fileToDisplay;
+
+            DisabledButton = true;
 
             StateHasChanged();
         }

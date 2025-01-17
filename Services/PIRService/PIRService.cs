@@ -73,6 +73,12 @@ namespace DigitalPIR.Client.Services.PIRService
             return response.IsSuccessStatusCode;
         }
 
+        public async Task<bool> RestorePIR(PIR pir)
+        {
+            var response = await _http.DeleteAsync($"PIRs/Restore/{pir.PIRID}");
+            return response.IsSuccessStatusCode;
+        }
+
         public async Task<bool> DeletePIR(PIR pir)
         {
             var response = await _http.DeleteAsync($"PIRs/Remove/{pir.PIRID}");
