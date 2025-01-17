@@ -1346,7 +1346,7 @@ else
         var parameters = new DialogParameters();
         parameters.Add("pirId", pir.PIRID);
         parameters.Add("CtrlNmb",pir.ControlNumber);
-        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = false };
         var dialog = DialogService.Show<_8D._8DMenu>("8D's", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
     }
