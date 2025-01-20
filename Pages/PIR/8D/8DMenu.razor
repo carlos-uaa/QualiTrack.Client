@@ -5,10 +5,10 @@
 
 @if(Loaded){
     <!-- Specific 8D content dialog -->
-    <MudDialog Style="width: 800px;">
+    <MudDialog Style="width: 788px;">
         <DialogContent>
-            <MudGrid Style="padding: 0.5rem;">
-                <MudItem xs="6">
+            <MudGrid Style="padding: 0.5rem; display: flex; align-items: center; justify-content: space-around !important; min-width: 764px;">
+                <div style="width: 48%;">
                     <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                         <MudItem Style="margin: 0.5rem;">
                             <MudText Color="Color.Info"><b>Initial Upload</b></MudText>
@@ -16,7 +16,7 @@
                             {
                                 <MudGrid>
                                     <MudItem Class="d-flex justify-content-between align-content-center" Style="align-items: center;">
-                                        <MudPaper Style="padding: 0.3rem">
+                                        <MudPaper Style="padding: 0.3rem; display: flex; flex-direction: row; align-items: center; justify-content: center;" Elevation="0">
                                             <MudItem Style="text-align:center" Class="d-flex justify-center flex-column align-content-center align-center mt-5">
                                                 @switch (InitialUpload.ContentType)
                                                 {
@@ -102,8 +102,8 @@
                             }
                         </MudItem>
                     </MudCard>
-                </MudItem>
-                <MudItem xs="6">
+                </div>
+                <div style="width: 48%;">
                     <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                         <MudItem Style="margin: 0.5rem;">
                             <MudText Color="Color.Info"><b>Final Upload</b></MudText>
@@ -111,7 +111,7 @@
                             {
                                 <MudGrid>
                                     <MudItem Class="d-flex justify-content-between" Style="align-items: center;">
-                                        <MudPaper Style="padding: 0.3rem">
+                                        <MudPaper Style="padding: 0.3rem; display: flex; flex-direction: row; align-items: center; justify-content: center;" Elevation="0">
                                             <MudItem Style="text-align:center" Class="d-flex justify-center flex-column align-content-center align-center mt-5">
                                                 @switch (FinalUpload.ContentType)
                                                 {
@@ -197,7 +197,7 @@
                             }
                         </MudItem>
                     </MudCard>
-                </MudItem>
+                </div>
             </MudGrid>
         </DialogContent>
         <DialogActions>
