@@ -5,7 +5,7 @@
 
 @if(Loaded){
     <!-- Specific 8D content dialog -->
-    <MudDialog Style="width: 720px;">
+    <MudDialog Style="width: 800px;">
         <DialogContent>
             <MudGrid Style="padding: 0.5rem;">
                 <MudItem xs="6">
@@ -253,17 +253,8 @@ else
         pir = await PirService.Get8Ds(pirId);
         if (pir.Plan != null)
         {
-            switch (pir.Plan.status)
-            {
-                case 1: 
-                    InitialUpload = pir.Plan.InitialFile;
-                    message = "Initial Upload";
-                    break;
-                case 2: 
-                    FinalUpload = pir.Plan.FinalFile;
-                    message = "Final Upload";
-                    break;
-            }
+            InitialUpload = pir.Plan.InitialFile;
+            FinalUpload = pir.Plan.FinalFile;
         }
         else
         {
