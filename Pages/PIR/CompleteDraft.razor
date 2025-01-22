@@ -1838,8 +1838,12 @@ else
 
         fileNames.Clear();
         fileNames2.Clear();
+        Models.PIR piraux = pir;
         pir = await PirService.GetPIRById(pirID);
-        upload = LoadingFlag = false;
+        piraux.Attachments = pir.Attachments;
+        pir = piraux;
+        upload = true;
+        LoadingFlag = false;
         StateHasChanged();
 
     }

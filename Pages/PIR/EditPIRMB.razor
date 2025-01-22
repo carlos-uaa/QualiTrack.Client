@@ -461,13 +461,13 @@
                         <br />
                         <br />
 
-                <MudSwitch T="bool" Color="Color.Info" @bind-Value=includeColateralDamage>Include Colateral Damage</MudSwitch>
+                        <MudSwitch Style="width: 245px;" T="bool" Color="Color.Info" @bind-Value=includeColateralDamage>Include Colateral Damage</MudSwitch><MudSpacer/>
 
                         <br />
 
                         @if (includeColateralDamage)
                         {
-                            <MudItem xs="11" Style="text-align: center"><b style="color: #045c72;">Colateral Damages</b></MudItem>
+                            <MudItem xs="12" Style="text-align: center"><b style="color: #045c72;">Colateral Damages</b></MudItem>
                             <MudItem xs="12">
                                 <MudTable Style="box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px" Items="@pir.ColateralDamages" Dense=true Striped=true SortLabel="SortBy" Class="styled-table">
                                     <HeaderContent>
