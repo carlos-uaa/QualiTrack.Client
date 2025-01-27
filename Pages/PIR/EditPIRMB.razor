@@ -14,6 +14,7 @@
 @inject ISnackbar SnackbarService
 @inject IDialogService DialogService
 @inject ILocalStorageService LocalStorage
+@inject IDefectsCategoryService DefectsService
 
 <style>
     .custom-dialog-content .mud-dialog-content {
@@ -199,7 +200,7 @@
                                 <MudItem xs="6">
                                 <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                         <MudGrid>
-                                            <MudItem xs="12" Style="text-align: start"><b>Inspection Detail at Table Below</b></MudItem>
+                                            <MudItem xs="12" Style="text-align: start"><b style="color: #045c72;">Inspection Detail at Table Below</b></MudItem>
 
                                             <table class="styled-table ml-2 mt-3 pb-6">
 
@@ -228,27 +229,40 @@
                                 </MudItem>
                             <MudItem Class="mt-0" xs="6">
                             <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                                    <MudGrid Class="mt-1">
-                                            <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Concern</b></MudItem>
-                                    <MudItem xs="9"><MudTextField @bind-Value="@pir.DefectDescription" Lines="3" Variant="Variant.Text" Margin="Margin.Dense" /></MudItem>
-                                    <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Area Detected</b></MudItem>
-                                            <MudItem xs="9">
-                                                <MudSelect T="int" InputMode="InputMode.text" Variant="Variant.Text" AnchorOrigin="Origin.CenterCenter" @bind-Value="@areaId" SelectedValuesChanged="setArea">
-                                                    <MudSelectItem Disabled="true" Value="0">Select the Area</MudSelectItem>
-                                                    @if (areas != null)
-                                                    {
-                                                        @foreach (var type in areas)
-                                                        {
-                                                            if (type.IsActive)
-                                                            {
-                                                                <MudSelectItem Value="type.AreaID">@($"{type.Description}")</MudSelectItem>
-                                                            }
-                                                        }
-                                                    }
-                                                </MudSelect>
+                                <MudGrid Class="mt-1">
+                                    <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Defect</b></MudItem>
+                                    <MudItem xs="9">
+                                        <MudGrid>
+                                            <MudItem xs="10">
+                                                <MudAutocomplete T="Models.DefectsCategory" Label="Write A Defect" @bind-Value="pir.Category"
+                                                                    SearchFunc="Search" ToStringFunc="@(e=> (e==null || e.DefectID == 0)?null : $"{e.Description} ({e.Code})")">
+                                                </MudAutocomplete>
+                                            </MudItem>
+                                            <MudItem xs="2">
+                                                <MudIconButton Variant=Variant.Outlined Color="Color.Success" Icon="@Icons.Material.Filled.Add" OnClick="OpenMakeADefect" />
                                             </MudItem>
                                         </MudGrid>
-                                    </MudCard>
+                                    </MudItem>
+                                    <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Concern</b></MudItem>
+                                <MudItem xs="9"><MudTextField @bind-Value="@pir.DefectDescription" Lines="3" Variant="Variant.Text" Margin="Margin.Dense" /></MudItem>
+                                <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Area Detected</b></MudItem>
+                                    <MudItem xs="9">
+                                        <MudSelect T="int" InputMode="InputMode.text" Variant="Variant.Text" AnchorOrigin="Origin.CenterCenter" @bind-Value="@areaId" SelectedValuesChanged="setArea">
+                                            <MudSelectItem Disabled="true" Value="0">Select the Area</MudSelectItem>
+                                            @if (areas != null)
+                                            {
+                                                @foreach (var type in areas)
+                                                {
+                                                    if (type.IsActive)
+                                                    {
+                                                        <MudSelectItem Value="type.AreaID">@($"{type.Description}")</MudSelectItem>
+                                                    }
+                                                }
+                                            }
+                                        </MudSelect>
+                                    </MudItem>
+                                    </MudGrid>
+                                </MudCard>
                                 </MudItem>
                             </MudGrid>
                         </MudItem>
@@ -412,49 +426,49 @@
                                     </MudCard>
                                 </MudItem>
 
-                        <MudItem xs="6">
-                            <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                                <MudText Class="ml-3 mt-2"><b style="color: #045c72;">Scrap</b></MudText>
-                                <MudSpacer />
-                                @if (pir.ScrapAt > 2 && pir.ScrapAt < 10)
-                                {
-                                    @if (pir.ScrapAt == 3)
-                                    {
-                                        <MudChip T="string" Class="ml-3" Text="Return by truck" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
-                                    }
-                                    else if (pir.ScrapAt == 4)
-                                    {
-                                        <MudChip T="string" Class="ml-3" Text="Pick up by supplier" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
-                                    }
-                                    else if (pir.ScrapAt == 5)
-                                    {
-                                        <MudChip T="string" Class="ml-3" OnClick="OpenShippingInfoDialog" Text="Return by shipping account (expense of supplier)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
-                                    }
-                                    else if (pir.ScrapAt == 6)
-                                    {
-                                        <MudChip T="string" Class="ml-3" Text="Return by container (Overseas Only)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
-                                    }
-                                    else if (pir.ScrapAt == 7)
-                                    {
-                                        <MudChip T="string" Class="ml-3" Text="Scrap at COMPAS (Overseas/sub assy Only)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
-                                    }
-                                    else if (pir.ScrapAt == 8)
-                                    {
-                                        <MudChip T="string" Class="ml-3" Text="Return by dollies (Vesta Park Only)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
-                                    }
-                                    else if (pir.ScrapAt == 9)
-                                    {
-                                        <MudChip T="string" Class="ml-3" Text="By Airfreight (Expense of supplier)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
-                                    }
-                                }
-                                <MudDivider Orientation="Orientation.Horizontal" Class="my-1 mt-2" />
-                                <MudText Class="ml-3 mt-2"><b style="color: #045c72;">Transport Info</b></MudText>
-                                @if (pir.Transport != null)
-                                {
-                                    <MudChip T="string" Class="ml-3" OnClick="OpenTransportInfoDialog" Color="Color.Tertiary">See Info</MudChip>
-                                }
-                            </MudCard>
-                        </MudItem>
+                                <MudItem xs="6">
+                                    <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
+                                        <MudText Class="ml-3 mt-2"><b style="color: #045c72;">Scrap</b></MudText>
+                                        <MudSpacer />
+                                        @if (pir.ScrapAt > 2 && pir.ScrapAt < 10)
+                                        {
+                                            @if (pir.ScrapAt == 3)
+                                            {
+                                                <MudChip T="string" Class="ml-3" Text="Return by truck" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                            }
+                                            else if (pir.ScrapAt == 4)
+                                            {
+                                                <MudChip T="string" Class="ml-3" Text="Pick up by supplier" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                            }
+                                            else if (pir.ScrapAt == 5)
+                                            {
+                                                <MudChip T="string" Class="ml-3" OnClick="OpenShippingInfoDialog" Text="Return by shipping account (expense of supplier)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                            }
+                                            else if (pir.ScrapAt == 6)
+                                            {
+                                                <MudChip T="string" Class="ml-3" Text="Return by container (Overseas Only)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                            }
+                                            else if (pir.ScrapAt == 7)
+                                            {
+                                                <MudChip T="string" Class="ml-3" Text="Scrap at COMPAS (Overseas/sub assy Only)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                            }
+                                            else if (pir.ScrapAt == 8)
+                                            {
+                                                <MudChip T="string" Class="ml-3" Text="Return by dollies (Vesta Park Only)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                            }
+                                            else if (pir.ScrapAt == 9)
+                                            {
+                                                <MudChip T="string" Class="ml-3" Text="By Airfreight (Expense of supplier)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                            }
+                                        }
+                                        <MudDivider Orientation="Orientation.Horizontal" Class="my-1 mt-2" />
+                                        <MudText Class="ml-3 mt-2"><b style="color: #045c72;">Transport Info</b></MudText>
+                                        @if (pir.Transport != null)
+                                        {
+                                            <MudChip T="string" Class="ml-3" OnClick="OpenTransportInfoDialog" Color="Color.Tertiary">See Info</MudChip>
+                                        }
+                                    </MudCard>
+                                </MudItem>
                             </MudGrid>
                         </MudItem>
 
@@ -855,29 +869,29 @@
         </MudDialog>
 
     <MudDialog Style="overflow: visible;" Class="custom-dialog-content" Visible="visibleForColateralDamages" Options="closeOnEscapeKey">
-            <DialogContent>
-                <MudContainer>
-                    <MudGrid>
-                    <MudItem xs="6" Style="margin-top: 0.5rem;">
-                            <div class="custom-typeahead-results">
-                                <BlazoredTypeahead SearchMethod="SearchPartsDamaged" @bind-Value="@colateralDamage.Part" placeholder="Search by Part Number" PreventDefault="true">
-                                    <SelectedTemplate>@context.PartNumber</SelectedTemplate>
-                                    <ResultTemplate>@context.PartNumber / @context.PartDescription</ResultTemplate>
-                                    <NotFoundTemplate>
-                                        Sorry, there weren't any search results.
-                                    </NotFoundTemplate>
-                                </BlazoredTypeahead>
-                            </div>
-                    </MudItem>
-                        <MudItem xs="6"><MudNumericField AdornmentColor="Color.Info" Label="Quantity Damaged" @bind-Value="@colateralDamage.QuantityDamaged" Variant="Variant.Text" /></MudItem>
-                    </MudGrid>
-                </MudContainer>
-            </DialogContent>
-            <DialogActions>
-            <MudButton Color="Color.Info" OnClick="@(()=>AddEntryDamage(colateralDamage))" Variant="Variant.Filled"><MudText>Save</MudText></MudButton>
-                <MudButton Color="Color.Error" OnClick="CloseDamages" Variant="Variant.Outlined"><MudText>Cancel</MudText></MudButton>
-            </DialogActions>
-        </MudDialog>
+        <DialogContent>
+            <MudContainer>
+                <MudGrid>
+                <MudItem xs="6" Style="margin-top: 0.5rem;">
+                        <div class="custom-typeahead-results">
+                            <BlazoredTypeahead SearchMethod="SearchPartsDamaged" @bind-Value="@colateralDamage.Part" placeholder="Search by Part Number" PreventDefault="true">
+                                <SelectedTemplate>@context.PartNumber</SelectedTemplate>
+                                <ResultTemplate>@context.PartNumber / @context.PartDescription</ResultTemplate>
+                                <NotFoundTemplate>
+                                    Sorry, there weren't any search results.
+                                </NotFoundTemplate>
+                            </BlazoredTypeahead>
+                        </div>
+                </MudItem>
+                    <MudItem xs="6"><MudNumericField AdornmentColor="Color.Info" Label="Quantity Damaged" @bind-Value="@colateralDamage.QuantityDamaged" Variant="Variant.Text" /></MudItem>
+                </MudGrid>
+            </MudContainer>
+        </DialogContent>
+        <DialogActions>
+        <MudButton Color="Color.Info" OnClick="@(()=>AddEntryDamage(colateralDamage))" Variant="Variant.Filled"><MudText>Save</MudText></MudButton>
+            <MudButton Color="Color.Error" OnClick="CloseDamages" Variant="Variant.Outlined"><MudText>Cancel</MudText></MudButton>
+        </DialogActions>
+    </MudDialog>
 }
 else
 {
@@ -901,16 +915,19 @@ else
     private Models.Areas area = new Models.Areas();
     private Models.Users Logged = new Models.Users();
     public Models.ReviewedParts rPart { get; set; } = new Models.ReviewedParts();
+    private List<Models.DefectsCategory> defects { get; set; }
 
     public List<int> OldFilesId { get; set; } = new List<int>();
     //(name, contentType, b64)
     public Dictionary<string, (string, string)> MediaUris = new Dictionary<string, (string, string)>();
+    private Models.DefectsCategory defect = new Models.DefectsCategory();
 
     private int supplierID;
     private int modelId = 0;
     private Models.PIR previousPir;
     private int areaId = 0;
     private int partid = 0;
+    private int defectid = 0;
 
     private int Reworked;
     private int Accepted;
@@ -930,6 +947,7 @@ else
     };
 
     private bool PreviousPIRRequired = false;
+    private bool defectRequired = true;
     private bool dataLoaded = false;
     private bool visibleForParts = false;
     private bool visibleForPartsEdit = false;
@@ -965,6 +983,7 @@ else
         //suppliers = await SupplierService.GetSuppliers();
         models = await ModelService.GetModel();
         areas = await AreaService.GetAreas();
+        defects = await DefectsService.GetDefects();
 
         pir = await PirService.GetPIRById(pirID);
 
@@ -999,6 +1018,11 @@ else
         {
             area = areas.Where(c => c.Description == pir.Area).FirstOrDefault();
             areaId = area.AreaID;
+        }
+        if(pir.Category != null)
+        {
+            defect = defects.Where(d => d.DefectID == pir.Category.DefectID).FirstOrDefault();
+            defectid = defect.DefectID;
         }
         supplierID = supplier.SupplierID;
 
@@ -1118,6 +1142,14 @@ else
                     return;
                 }
             }
+
+        if (!(pir.Category != null))
+        {
+            defectRequired = false;
+            SnackbarService.Add($"The -Defect- field is empty. Please verify again", Severity.Warning);
+            DisabledButton = false;
+            return;
+        }
 
         using var content = new MultipartFormDataContent();
         foreach (var item in MediaUris)
@@ -1809,5 +1841,34 @@ else
     {
         var response = await PartService.GetParts(1, 20, null, null, search, null, company.CompanyID);
         return response.Parts;
+    }
+
+    private async Task<IEnumerable<Models.DefectsCategory>> Search(string value, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrEmpty(value))
+            return defects;
+        return defects.Where(d => d.Code.ToUpper().Contains(value.ToUpper()) || d.Description.ToUpper().Contains(value.ToUpper()));
+    }
+
+    private async void OpenMakeADefect()
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("Save", RelateDefect);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        var dialog = DialogService.Show<DefectsCategory.DefectsForm>("Create a Defect Category", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+    }
+
+    private void RelateDefect(Models.DefectsCategory defect)
+    {
+        defects.Add(defect);
+        StateHasChanged();
+
+        pir.Category = defect;
+        defectRequired = true;
+
+        defectid = defect.DefectID;
+
+        StateHasChanged();
     }
 }

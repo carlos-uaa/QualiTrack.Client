@@ -236,7 +236,7 @@
                             </MudItem>
 
                             <MudItem Class="pt-3 pb-5" xs="6">
-                            <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
+                            <MudCard Outlined=true Elevation="3" Style="padding: 1.7rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px; margin-top: 13px;">
                                     <MudGrid Class="mt-8 mb-7">
                                     <MudItem xs="2" Class="mt-3"><b style="color: #045c72;">Name: </b></MudItem>
                                         <MudItem xs="10">
@@ -293,9 +293,11 @@
                             <MudItem xs="6">
                             <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                     <MudGrid>
+                                    <MudItem Class="mt-2" xs="3"><b style="color: #045c72;">Defect</b></MudItem>
+                                    <MudItem xs="9"><MudTextField ReadOnly=true Value="@pir.Category.Description" Variant="Variant.Text" Margin="Margin.Dense" /></MudItem>
                                     <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Concern</b></MudItem>
                                     <MudItem xs="9"><MudTextField Lines="3" ReadOnly=true Value="@pir.DefectDescription" Variant="Variant.Text" Margin="Margin.Dense" /></MudItem>
-                                    <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Area Detected</b></MudItem>
+                                    <MudItem Class="mt-2" xs="3"><b style="color: #045c72;">Area Detected</b></MudItem>
                                     <MudItem xs="9"><MudTextField ReadOnly=true Value="@pir.Area" Variant="Variant.Text" Margin="Margin.Dense" /></MudItem>
                                     </MudGrid>
                                 </MudCard>
@@ -315,22 +317,20 @@
                             {
                                 @foreach (var file in pir.Resources)
                                 {
-                                <MudListItem T="string">
-                                        @switch (file.type)
-                                        {
-                                            case "img":
-                                                <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@($"{file.Uri}")" Elevation="25" Class="rounded-lg" />
-                                            break;
-                                            case "vdo":
-                                                <MudItem xs="4">
-                                                    <video width="400" height="200" controls>
-                                                        <source src="@($"{file.Uri}")">
-                                                        Your browser does not support the video tag.
-                                                    </video>
-                                                </MudItem>
-                                            break;
-                                        }
-                                    </MudListItem>
+                                    @switch (file.type)
+                                    {
+                                        case "img":
+                                            <MudItem xs="6"><MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@($"{file.Uri}")" Elevation="25" Class="rounded-lg" /></MudItem>
+                                        break;
+                                        case "vdo":
+                                            <MudItem xs="4">
+                                                <video width="400" height="200" controls>
+                                                    <source src="@($"{file.Uri}")">
+                                                    Your browser does not support the video tag.
+                                                </video>
+                                            </MudItem>
+                                        break;
+                                    }
                                 }
                             }
                         </MudGrid>

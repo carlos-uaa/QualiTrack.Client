@@ -28,7 +28,7 @@
 </style>
 
 <PageTitle>Digital PIR | Edit Draft</PageTitle>
-<MudBreadcrumbs Class="mb-10" Items="_links">
+<MudBreadcrumbs Class="mb-5" Items="_links">
     <ItemTemplate Context="item">
         <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
     </ItemTemplate>
@@ -46,7 +46,7 @@
                     </MudItem>
                     <br />
                     <MudItem xs="12">
-                        <MudCard Outlined=true Elevation="3" Style="padding: 1rem">
+                    <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                             <MudGrid>
                                 <MudItem xs="12">
                                     <MudGrid>
@@ -140,7 +140,7 @@
                     <MudItem xs="12">
                         <MudGrid>
                             <MudItem xs="6">
-                                <MudCard Outlined=true Elevation="3" Style="padding: 1rem">
+                            <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                     <MudGrid>
                                         <MudItem xs="2" Class="mt-6">
                                         <b style="color: #045c72;">Name: </b>
@@ -187,7 +187,7 @@
                             </MudItem>
 
                             <MudItem Class="pt-3 pb-5" xs="6">
-                                <MudCard Outlined=true Elevation="3" Style="padding: 1rem">
+                                <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                     <MudGrid Class="mt-8 mb-7">
                                         <MudItem xs="2" Class="mt-3"><b style="color: #045c72;">Name: </b></MudItem>
                                         <MudItem xs="10">
@@ -212,7 +212,7 @@
                     <MudItem xs="12">
                         <MudGrid>
                             <MudItem xs="6">
-                                <MudCard Outlined=true Elevation="3" Style="padding: 1rem">
+                                <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                     <MudGrid Class="mt-8 mb-5">
                                     <MudItem xs="12" Style="text-align: start"><b style="color: #045c72;">Inspection Detail at Table Below</b></MudItem>
 
@@ -242,25 +242,15 @@
                                 </MudCard>
                             </MudItem>
                             <MudItem Class="mt-0" xs="6">
-                                <MudCard Outlined=true Elevation="3" Style="padding: 1rem">
+                                <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                     <MudGrid Class="mt-1">
                                     <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Defect</b></MudItem>
                                         <MudItem xs="9">
                                             <MudGrid>
                                                 <MudItem xs="10">
-                                                    <MudSelect Error=!defectRequired HelperText="This field is required" HelperTextOnFocus=true T="int" InputMode="InputMode.text" Variant="Variant.Text" AnchorOrigin="Origin.CenterCenter" @bind-Value="@defectid" SelectedValuesChanged="setDefect">
-                                                        <MudSelectItem Disabled="true" Value="0">Select the Defect</MudSelectItem>
-                                                        @if (areas != null)
-                                                        {
-                                                            @foreach (var type in defects)
-                                                            {
-                                                                if (type.IsActive)
-                                                                {
-                                                                    <MudSelectItem Value="type.DefectID">@($"{type.Description}")</MudSelectItem>
-                                                                }
-                                                            }
-                                                        }
-                                                    </MudSelect>
+                                                    <MudAutocomplete T="Models.DefectsCategory" Label="Write A Defect" @bind-Value="pir.Category"
+                                                                     SearchFunc="Search" ToStringFunc="@(e=> (e==null || e.DefectID == 0)?null : $"{e.Description} ({e.Code})")">
+                                                    </MudAutocomplete>
                                                 </MudItem>
                                                 <MudItem xs="2">
                                                     <MudIconButton Variant=Variant.Outlined Color="Color.Success" Icon="@Icons.Material.Filled.Add" OnClick="OpenMakeADefect" />
@@ -433,7 +423,7 @@
                     <MudItem xs="12">
                         <MudGrid>
                             <MudItem xs="6">
-                                <MudCard Outlined=true Elevation="3" Style="padding: 1rem">
+                                <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                     <MudGrid>
                                         <MudItem xs="6"><b style="color: #045c72;">Concept</b></MudItem>
                                         <MudItem xs="6"><b style="color: #045c72;">Quantity</b></MudItem>
@@ -458,25 +448,47 @@
                             </MudItem>
 
                             <MudItem xs="6">
-                                <MudGrid>
-
-                                    @*<MudItem xs="6">
-                                <MudCard Outlined=true Elevation="3" Style="padding: 1rem">
-                                <label><b>PIR Judgement</b></label><br />
-                                <MudRadioGroup @bind-SelectedOption="@pir.Judgement">
-                                <MudRadio Color="Color.Info" Option="0">
-                                <MudChip Color="Color.Warning">Analysis</MudChip>
-                                </MudRadio>
-                                <MudRadio Color="Color.Info" Option="1">
-                                <MudChip Color="Color.Error">Rejected</MudChip>
-                                </MudRadio>
-                                <MudRadio Color="Color.Info" Option="2">
-                                <MudChip Color="Color.Success">Accepted</MudChip>
-                                </MudRadio>
-                                </MudRadioGroup>
+                                <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
+                                    <MudText Class="ml-3 mt-2"><b style="color: #045c72;">Scrap</b></MudText>
+                                    <MudSpacer />
+                                    @if (pir.ScrapAt > 2 && pir.ScrapAt < 10)
+                                    {
+                                        @if (pir.ScrapAt == 3)
+                                        {
+                                            <MudChip T="string" Class="ml-3" Text="Return by truck" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                        }
+                                        else if (pir.ScrapAt == 4)
+                                        {
+                                            <MudChip T="string" Class="ml-3" Text="Pick up by supplier" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                        }
+                                        else if (pir.ScrapAt == 5)
+                                        {
+                                            <MudChip T="string" Class="ml-3" OnClick="OpenShippingInfoDialog" Text="Return by shipping account (expense of supplier)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                        }
+                                        else if (pir.ScrapAt == 6)
+                                        {
+                                            <MudChip T="string" Class="ml-3" Text="Return by container (Overseas Only)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                        }
+                                        else if (pir.ScrapAt == 7)
+                                        {
+                                            <MudChip T="string" Class="ml-3" Text="Scrap at COMPAS (Overseas/sub assy Only)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                        }
+                                        else if (pir.ScrapAt == 8)
+                                        {
+                                            <MudChip T="string" Class="ml-3" Text="Return by dollies (Vesta Park Only)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                        }
+                                        else if (pir.ScrapAt == 9)
+                                        {
+                                            <MudChip T="string" Class="ml-3" Text="By Airfreight (Expense of supplier)" Variant="Variant.Outlined" Color="Color.Info"></MudChip>
+                                        }
+                                    }
+                                    <MudDivider Orientation="Orientation.Horizontal" Class="my-1 mt-2" />
+                                    <MudText Class="ml-3 mt-2"><b style="color: #045c72;">Transport Info</b></MudText>
+                                    @if (pir.Transport != null)
+                                    {
+                                        <MudChip T="string" Class="ml-3" OnClick="OpenTransportInfoDialog" Color="Color.Tertiary">See Info</MudChip>
+                                    }
                                 </MudCard>
-                                </MudItem>*@
-                                </MudGrid>
                             </MudItem>
                         </MudGrid>
                     </MudItem>
@@ -484,7 +496,42 @@
                     <br />
                     <br />
 
-                <MudItem xs="12" Style="text-align: center"><b style="color: #045c72;">Attached Files</b></MudItem>
+                    <MudSwitch Style="width: 245px;" T="bool" Color="Color.Info" @bind-Value=includeColateralDamage>Include Colateral Damage</MudSwitch><MudSpacer />
+
+                    <br />
+
+                    @if (includeColateralDamage)
+                    {
+                        <MudItem xs="12" Style="text-align: center"><b style="color: #045c72;">Colateral Damages</b></MudItem>
+                        <MudItem xs="12">
+                            <MudTable Style="box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px" Items="@pir.ColateralDamages" Dense=true Striped=true SortLabel="SortBy" Class="styled-table">
+                                <HeaderContent>
+                                    <MudTh><b style="color: white">Part Number</b></MudTh>
+                                    <MudTh><b style="color: white">Part Name</b></MudTh>
+                                    <MudTh><b style="color: white">Quantity Damanged</b></MudTh>
+                                    <MudTh><MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" Color="Color.Inherit" @onclick="@(() => OpenShowAddDamage())"></MudButton></MudTh>
+                                </HeaderContent>
+                                <RowTemplate Context="DamagedPart">
+                                    <MudTd>@DamagedPart.Part.PartNumber</MudTd>
+                                    <MudTd>@DamagedPart.Part.PartDescription</MudTd>
+                                    <MudTd>@DamagedPart.QuantityDamaged</MudTd>
+                                    <MudTd>
+                                        <MudGrid>
+                                            <MudItem xs="6">
+                                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="@(() => editColateralDamage(DamagedPart))"></MudIconButton>
+                                            </MudItem>
+                                            <MudItem xs="6">
+                                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => pir.ColateralDamages.Remove(DamagedPart))"></MudIconButton>
+                                            </MudItem>
+                                        </MudGrid>
+                                    </MudTd>
+                                </RowTemplate>
+                            </MudTable>
+                        </MudItem>
+                    }
+
+
+                <MudItem xs="12" Class="mt-3" Style="text-align: center"><b style="color: #045c72;">Attached Files</b></MudItem>
                     <MudItem xs="12">
                         @if (pir.Attachments.Count > 0)
                         {
@@ -847,6 +894,31 @@
             <MudButton Class="ml-3" Color="Color.Error" OnClick="Close" Variant="Variant.Outlined"><MudText>Cancel</MudText></MudButton>
         </DialogActions>
     </MudDialog>
+
+    <MudDialog Style="overflow: visible;" Class="custom-dialog-content" Visible="visibleForColateralDamages" Options="closeOnEscapeKey">
+        <DialogContent>
+            <MudContainer>
+                <MudGrid>
+                    <MudItem xs="6" Style="margin-top: 0.5rem;">
+                        <div class="custom-typeahead-results">
+                            <BlazoredTypeahead SearchMethod="SearchPartsDamaged" @bind-Value="@colateralDamage.Part" placeholder="Search by Part Number" PreventDefault="true">
+                                <SelectedTemplate>@context.PartNumber</SelectedTemplate>
+                                <ResultTemplate>@context.PartNumber / @context.PartDescription</ResultTemplate>
+                                <NotFoundTemplate>
+                                    Sorry, there weren't any search results.
+                                </NotFoundTemplate>
+                            </BlazoredTypeahead>
+                        </div>
+                    </MudItem>
+                    <MudItem xs="6"><MudNumericField AdornmentColor="Color.Info" Label="Quantity Damaged" @bind-Value="@colateralDamage.QuantityDamaged" Variant="Variant.Text" /></MudItem>
+                </MudGrid>
+            </MudContainer>
+        </DialogContent>
+        <DialogActions>
+            <MudButton Color="Color.Info" OnClick="@(()=>AddEntryDamage(colateralDamage))" Variant="Variant.Filled"><MudText>Save</MudText></MudButton>
+            <MudButton Color="Color.Error" OnClick="CloseDamages" Variant="Variant.Outlined"><MudText>Cancel</MudText></MudButton>
+        </DialogActions>
+    </MudDialog>
 }
 else
 {
@@ -906,6 +978,8 @@ else
     private bool defectRequired = true;
     private bool descriptionRequired = true;
 
+    private bool includeColateralDamage = false;
+
     private int Reworked;
     private int Accepted;
     private int Rejected;
@@ -957,6 +1031,10 @@ else
         user = await UserService.GetUsers();
 
         pir = await PirService.GetPIRById(pirID);
+
+        if (pir.ColateralDamages != null && pir.ColateralDamages.Count > 0)
+            includeColateralDamage = true;
+
         if (pir.Status == 0)
         {
             status = "New";
@@ -1166,6 +1244,25 @@ else
             });
         }
 
+        string colDamage = "";
+        List<object> partsDamaged = new List<object>();
+        if (pir.ColateralDamages != null && includeColateralDamage)
+        {
+            foreach (var item in pir.ColateralDamages)
+            {
+                partsDamaged.Add(new
+                {
+                    PartID = item.Part.PartID,
+                    QuantityDamaged = item.QuantityDamaged
+                });
+            }
+
+            colDamage = JsonSerializer.Serialize(partsDamaged);
+        }
+
+        if (!includeColateralDamage)
+            colDamage = "null";
+
         string year;
         string consecutive = "";
         string LastCN = "";
@@ -1193,10 +1290,17 @@ else
         }
 
 
-        pir.TotalTally.Accepted = Accepted;
-        pir.TotalTally.Rejected = Rejected;
-        pir.TotalTally.Reworked_Scraped = Reworked;
-        pir.TotalTally.Inspected = Inspected;
+        pir.TotalTally.Accepted = 0;
+        pir.TotalTally.Rejected = 0;
+        pir.TotalTally.Reworked_Scraped = 0;
+        pir.TotalTally.Inspected = 0;
+        foreach (var item in pir.Parts)
+        {
+            pir.TotalTally.Accepted += item.Tally.Accepted;
+            pir.TotalTally.Rejected += item.Tally.Rejected;
+            pir.TotalTally.Reworked_Scraped += item.Tally.Reworked_Scraped;
+            pir.TotalTally.Inspected += item.Tally.Inspected;
+        }
 
         //pir.PreviousPIR = "old";
         //pir.DefectDescription = "defect";
@@ -1232,6 +1336,7 @@ else
         }
         content.Add(content: new StringContent(pir.Supplier.SupplierID.ToString()), name: "pir.SupplierID");
         content.Add(content: new StringContent(rvdParts), name: "pir.PartsString");
+        content.Add(content: new StringContent(colDamage), name: "pir.ColateralDamageString");
         content.Add(content: new StringContent(pir.TotalTally.Inspected.ToString()), name: "pir.TotalTally.Inspected");
         content.Add(content: new StringContent(pir.TotalTally.Reworked_Scraped.ToString()), name: "pir.TotalTally.Reworked_Scraped");
         content.Add(content: new StringContent(pir.TotalTally.Rejected.ToString()), name: "pir.TotalTally.Rejected");
@@ -1427,10 +1532,36 @@ else
 
         rvdParts = JsonSerializer.Serialize(parts);
 
-        pir.TotalTally.Accepted = Accepted;
-        pir.TotalTally.Rejected = Rejected;
-        pir.TotalTally.Reworked_Scraped = Reworked;
-        pir.TotalTally.Inspected = Inspected;
+        string colDamage = "";
+        List<object> partsDamaged = new List<object>();
+        if (pir.ColateralDamages != null && includeColateralDamage)
+        {
+            foreach (var item in pir.ColateralDamages)
+            {
+                partsDamaged.Add(new
+                {
+                    PartID = item.Part.PartID,
+                    QuantityDamaged = item.QuantityDamaged
+                });
+            }
+
+            colDamage = JsonSerializer.Serialize(partsDamaged);
+        }
+
+        if (!includeColateralDamage)
+            colDamage = "null";
+
+        pir.TotalTally.Accepted = 0;
+        pir.TotalTally.Rejected = 0;
+        pir.TotalTally.Reworked_Scraped = 0;
+        pir.TotalTally.Inspected = 0;
+        foreach (var item in pir.Parts)
+        {
+            pir.TotalTally.Accepted += item.Tally.Accepted;
+            pir.TotalTally.Rejected += item.Tally.Rejected;
+            pir.TotalTally.Reworked_Scraped += item.Tally.Reworked_Scraped;
+            pir.TotalTally.Inspected += item.Tally.Inspected;
+        }
 
         if (pir.Status == 0)
             pir.PreviousPIR = null;
@@ -1454,6 +1585,7 @@ else
         content.Add(content: new StringContent(pir.CompanyStaff.UserID.ToString()), name: "pir.CompanyStaffUserID");
         content.Add(content: new StringContent(pir.Supplier.SupplierID.ToString()), name: "pir.SupplierID");
         content.Add(content: new StringContent(rvdParts), name: "pir.PartsString");
+        content.Add(content: new StringContent(colDamage), name: "pir.ColateralDamageString");
         content.Add(content: new StringContent(pir.TotalTally.Inspected.ToString()), name: "pir.TotalTally.Inspected");
         content.Add(content: new StringContent(pir.TotalTally.Reworked_Scraped.ToString()), name: "pir.TotalTally.Reworked_Scraped");
         content.Add(content: new StringContent(pir.TotalTally.Rejected.ToString()), name: "pir.TotalTally.Rejected");
@@ -1936,5 +2068,112 @@ else
         areaId = area.AreaID;
 
         StateHasChanged();
+    }
+
+    private async Task<IEnumerable<Models.DefectsCategory>> Search(string value, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrEmpty(value))
+            return defects;
+        return defects.Where(d => d.Code.ToUpper().Contains(value.ToUpper()) || d.Description.ToUpper().Contains(value.ToUpper()));
+    }
+
+    private void OpenTransportInfoDialog()
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("pirID", pirID);
+        parameters.Add("type", 2);
+        parameters.Add("title", "Transport Information");
+
+        DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, MaxWidth = MaxWidth.Small, FullWidth = true };
+
+        DialogService.ShowAsync<ShippingInformation>("Transport Information", parameters, options);
+    }
+
+    private void OpenShippingInfoDialog()
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("pirID", pirID);
+        parameters.Add("type", 1);
+        parameters.Add("title", "Shipping Information");
+
+        DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, MaxWidth = MaxWidth.Small, FullWidth = true };
+
+        DialogService.ShowAsync<ShippingInformation>("Shipping Information", parameters, options);
+    }
+
+    private bool existPartDamaged = false;
+    private Models.ColateralDamage colateralDamage = new ColateralDamage();
+
+    public async Task AddEntryDamage(Models.ColateralDamage damaged)
+    {
+        existPartDamaged = false;
+
+        if (damaged.Part == null || string.IsNullOrEmpty(damaged.Part.PartNumber))
+        {
+            SnackbarService.Add("You need to select a valid Part", Severity.Warning);
+            return;
+        }
+
+        if (damaged.QuantityDamaged <= 0)
+        {
+            SnackbarService.Add("The quantity need to be bigger than 0", Severity.Warning);
+            return;
+        }
+
+        Models.ColateralDamage entry = new Models.ColateralDamage
+        {
+            Part = damaged.Part,
+            QuantityDamaged = damaged.QuantityDamaged
+        };
+
+        if (pir.ColateralDamages.Count == 0)
+        {
+            pir.ColateralDamages.Add(entry);
+        }
+        else
+        {
+            foreach (var damage in pir.ColateralDamages)
+            {
+                if (damage.Part.PartID == entry.Part.PartID)
+                {
+                    SnackbarService.Add(@<h3><b>The Part -@entry.Part.PartNumber- was already added</b></h3>, Severity.Warning);
+                    existPartDamaged = true;
+                    break;
+                }
+            }
+            if (!existPartDamaged)
+            {
+                pir.ColateralDamages.Add(entry);
+            }
+        }
+        
+        colateralDamage = new Models.ColateralDamage();
+        CloseDamages();
+    }
+
+    public void editColateralDamage(Models.ColateralDamage dmgdPart)
+    {
+        colateralDamage.Part = dmgdPart.Part;
+        colateralDamage.QuantityDamaged = dmgdPart.QuantityDamaged;
+
+        pir.ColateralDamages.Remove(dmgdPart);
+
+        OpenShowAddDamage();
+    }
+
+    private bool visibleForColateralDamages = false;
+
+    private void OpenShowAddDamage() => visibleForColateralDamages = true;
+
+    void CloseDamages()
+    {
+        visibleForColateralDamages = false;
+        colateralDamage = new Models.ColateralDamage();
+    }
+
+    private async Task<IEnumerable<Models.PartMaster>> SearchPartsDamaged(string search)
+    {
+        var response = await PartService.GetParts(1, 20, null, null, search, null, company.CompanyID);
+        return response.Parts;
     }
 }

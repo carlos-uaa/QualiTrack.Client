@@ -16,7 +16,7 @@
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
 @inject IJSRuntime JS
-@inject ISnackbar Snackbar
+@inject IDefectsCategoryService DefectsService
 
 <style>
     .required-field {
@@ -200,9 +200,9 @@
                                 <MudItem xs="6">
                                 <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                         <MudGrid>
-                                            <MudItem xs="12" Style="text-align: start"><b>Inspection Detail at Table Below</b></MudItem>
+                                            <MudItem xs="12" Style="text-align: start"><b style="color: #045c72;">Inspection Detail at Table Below</b></MudItem>
 
-                                            <table class="styled-table mt-3 pb-6">
+                                            <table style="margin-left: 20px;" class="styled-table mt-3 pb-6">
 
                                                 <thead>
                                                     <tr>
@@ -230,9 +230,23 @@
                             <MudItem Class="mt-0" xs="6">
                             <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                     <MudGrid Class="mt-1">
-                                            <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Concern</b></MudItem>
+                                    <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Defect</b></MudItem>
+                                    <MudItem xs="9">
+                                        <MudGrid>
+                                            <MudItem xs="10">
+                                                <MudAutocomplete T="Models.DefectsCategory" Label="Write A Defect" @bind-Value="pir.Category"
+                                                                 SearchFunc="Search" ToStringFunc="@(e=> (e==null || e.DefectID == 0)?null : $"{e.Description} ({e.Code})")">
+                                                </MudAutocomplete>
+                                            </MudItem>
+                                            <MudItem xs="2">
+                                                <MudIconButton Variant=Variant.Outlined Color="Color.Success" Icon="@Icons.Material.Filled.Add" OnClick="OpenMakeADefect" />
+                                            </MudItem>
+                                        </MudGrid>
+                                    </MudItem>
+
+                                        <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Concern</b></MudItem>
                                         <MudItem xs="9"><MudTextField @bind-Value="@pir.DefectDescription" Lines="3" Variant="Variant.Text" Margin="Margin.Dense" /></MudItem>
-                                    <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Area Detected</b></MudItem>
+                                        <MudItem Class="mt-6" xs="3"><b style="color: #045c72;">Area Detected</b></MudItem>
                                             <MudItem xs="9">
                                                 <MudSelect T="int" InputMode="InputMode.text" Variant="Variant.Text" AnchorOrigin="Origin.CenterCenter" @bind-Value="@areaId" SelectedValuesChanged="setArea">
                                                     <MudSelectItem Disabled="true" Value="0">Select the Area</MudSelectItem>
@@ -1301,6 +1315,7 @@ else
     private Models.PartsTally tally { get; set; } = new Models.PartsTally();
     private Models.PartMaster firstPart { get; set; } = new Models.PartMaster();
     private Models.Supplier supplier = new Models.Supplier();
+    private List<Models.DefectsCategory> defects { get; set; }
 
     public string searchString1 = "";
     public string status = "";
@@ -1314,6 +1329,7 @@ else
     private bool visibleForPartsEdit = false;
     private bool exist;
 
+    private Models.DefectsCategory defect = new Models.DefectsCategory();
     private Models.PIR previousPir;
 
     private bool DisabledButton;
@@ -1322,6 +1338,7 @@ else
     private bool DisabledFinish;
     private bool LoadingFlag;
     private bool isUpdating;
+    private bool defectRequired = true;
 
     private bool includeColateralDamage = false;
 
@@ -1334,6 +1351,7 @@ else
     private int supplierID;    
     private int areaId = 0;
     private int partid = 0;
+    private int defectid = 0;
 
     private int Reworked;
     private int Accepted;
@@ -1382,6 +1400,7 @@ else
 
         models = await ModelService.GetModel();
         areas = await AreaService.GetAreas();
+        defects = await DefectsService.GetDefects();
 
         pir = await PirService.GetPIRById(pirId);
 
@@ -1416,6 +1435,11 @@ else
         {
             area = areas.Where(c => c.Description == pir.Area).FirstOrDefault();
             areaId = area.AreaID;
+        }
+        if (pir.Category != null)
+        {
+            defect = defects.Where(d => d.DefectID == pir.Category.DefectID).FirstOrDefault();
+            defectid = defect.DefectID;
         }
         supplierID = supplier.SupplierID;
 
@@ -1848,6 +1872,14 @@ else
         }
 
         pir.TotalTally = new PartsTally();
+
+        if (!(pir.Category != null))
+        {
+            defectRequired = false;
+            Snackbar.Add($"The -Defect- field is empty. Please verify again", Severity.Warning);
+            DisabledButton = false;
+            return;
+        }
 
         Inspected = 0;
         Reworked = 0;
@@ -2658,5 +2690,33 @@ else
         var response = await PartService.GetParts(1, 20, null, null, search, null, company.CompanyID);
         return response.Parts;
     }
-}
 
+    private async Task<IEnumerable<Models.DefectsCategory>> Search(string value, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrEmpty(value))
+            return defects;
+        return defects.Where(d => d.Code.ToUpper().Contains(value.ToUpper()) || d.Description.ToUpper().Contains(value.ToUpper()));
+    }
+
+    private async void OpenMakeADefect()
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("Save", RelateDefect);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        var dialog = DialogService.Show<DefectsCategory.DefectsForm>("Create a Defect Category", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+    }
+
+    private void RelateDefect(Models.DefectsCategory defect)
+    {
+        defects.Add(defect);
+        StateHasChanged();
+
+        pir.Category = defect;
+        defectRequired = true;
+
+        defectid = defect.DefectID;
+
+        StateHasChanged();
+    }
+}
