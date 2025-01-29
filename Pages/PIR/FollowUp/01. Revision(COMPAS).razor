@@ -12,6 +12,7 @@
 @inject ILocalStorageService LocalStorage
 @inject ILoadingDialogService LoadingDialogService
 @inject IPartsService PartService
+@inject IUserService UsersService
 @inject NavigationManager NavManager
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
@@ -1134,12 +1135,18 @@
         <DialogContent>
             <MudGrid>
                 <MudItem xs="12">
-                    <MudTextField Label="MadeBy" Value="@userLoged.DisplayName" Disabled=true />
-                    <MudTextField Label="Entry Date" Value="@notification.EntryDate.ToString("dd/MM/yyyy")" Disabled=true />
-                    <MudTextField Label="PIR" Value="@pir.ControlNumber" Disabled=true />
-                    <MudTextField Label="For" Value="@pir.MadeBy.DisplayName" Disabled=true />
+                    <MudTextField Class="mt-2" Label="MadeBy" Value="@userLoged.DisplayName" Disabled=true />
+                    <MudTextField Class="mt-2" Label="Entry Date" Value="@notification.EntryDate.ToString("dd/MM/yyyy")" Disabled=true />
+                    <MudTextField Class="mt-2" Label="PIR" Value="@pir.ControlNumber" Disabled=true />
 
-                    <MudTextField Variant="Variant.Text" Label="Message" Error=requiredMessage ErrorText="@error" @bind-Value=@notification.Message/>
+                    <MudTextField Class="mt-2" Variant="Variant.Text" Label="Message" Error=requiredMessage ErrorText="@error" @bind-Value=@notification.Message/>
+                    <MudSelect Class="mt-2" Error="requiredStaff" T="int?" ValueChanged="@(x => setNotificationStaff(x))" Label="Notificate to" OpenIcon="@Icons.Material.Filled.Person" AdornmentColor="Color.Secondary">
+                        <MudSelectItem Value="(int?)0" Disabled="true">Select a General</MudSelectItem>
+                        @foreach (Models.Users item in Generals)
+                        {
+                            <MudSelectItem Value="@((int?)item.UserID)">@item.DisplayName</MudSelectItem>
+                        }
+                    </MudSelect>
                 </MudItem>
             </MudGrid>
         </DialogContent>
@@ -1316,6 +1323,7 @@ else
     private Models.PartMaster firstPart { get; set; } = new Models.PartMaster();
     private Models.Supplier supplier = new Models.Supplier();
     private List<Models.DefectsCategory> defects { get; set; }
+    private List<Models.Users> Generals { get; set; }
 
     public string searchString1 = "";
     public string status = "";
@@ -1343,6 +1351,7 @@ else
     private bool includeColateralDamage = false;
 
     private bool requiredMessage = false;
+    private bool requiredStaff = false;
 
     private bool requiredPart = false;
     private bool requiredInspected = false;
@@ -1529,12 +1538,13 @@ else
 
     public async Task NotificateError()
     {
+        Generals = await UsersService.GetGenerals();
         DisabledButton = DisabledFirstReject = true;
         notification.EntryDate = DateTime.Now;
         notification.MadeBy = userLoged.DisplayName;
-        notification.NotificationType = "RejectedPIR";
+        notification.NotificationType = "Possible PIR Reject";
         notification.TargetRelation = pir.PIRID;
-        notification.StaffId = pir.MadeBy.UserID;
+        notification.StaffId = 0;
         visibleForNoti = true;
     }
 
@@ -1642,6 +1652,15 @@ else
         else
             requiredPart = false;
 
+        if (reviewedPart.Tally.Inspected == 0)
+        {
+            invalid++;
+            requiredInspected = true;
+            Snackbar.Add("Quantity of inspected can't be Zero, verify your quantities", Severity.Warning);
+        }
+        else
+            requiredPart = false;
+
         if (reviewedPart.Tally.Inspected != (reviewedPart.Tally.Accepted + reviewedPart.Tally.Rejected + reviewedPart.Tally.Reworked_Scraped))
         {
             invalid++;
@@ -1688,7 +1707,7 @@ else
     {
         DisabledReject = DisabledButton = true;
 
-        var validation2 = await NotiService.ValidateEmail(pir.MadeBy.Email, pir.MadeBy.DisplayName);
+        var validation2 = await NotiService.ValidateEmail(Generals.FirstOrDefault(g => g.UserID == notification.StaffId).Email, pir.MadeBy.DisplayName);
         string usermessage = string.Empty;
 
         if (!validation2.Item1)
@@ -1714,39 +1733,28 @@ else
             }
         }
 
-        if(await PirService.UpdateFollowStatus(pir.PIRID, 8, userLoged.UserID, pir.FollowUpStatus))
-            Snackbar.Add("Rejection finished succesfully", Severity.Success);
-        else
-        {
-            Snackbar.Add("An error ocurred rejecting the PIR", Severity.Success);
-            return;
-        }
-
-        await LoadingDialogService.Hide();
-        await LoadingDialogService.Show("Notifying...");
-
         if (await NotiService.CreateNotificationWMessage(notification) != null)
         {
-            Snackbar.Add($"Ticket creator notified", Severity.Info);
+            Snackbar.Add($"General notified", Severity.Success);
         }
         else
         {
-            Snackbar.Add($"Ticket creator could not be notified", Severity.Warning);
+            Snackbar.Add($"Posibly the General could not be notified", Severity.Warning);
         }
 
         visibleForNoti = false;
 
-        Models.PIR_ActionHistory action = new PIR_ActionHistory
-            {
-                Pir = pir,
-                EditedBy = new Models.Users { UserID = userLoged.UserID },
-                Type = 0,
-                ActionType = 2,
-                Message = "Rejected in COMPAS Revision",
-                Date = DateTime.Now
-            };
-        if (!await PirService.CreateActionHistory(action))
-            Snackbar.Add("Can't Update History action, please contact an admin", Severity.Warning);
+        // Models.PIR_ActionHistory action = new PIR_ActionHistory
+        //     {
+        //         Pir = pir,
+        //         EditedBy = new Models.Users { UserID = userLoged.UserID },
+        //         Type = 0,
+        //         ActionType = 2,
+        //         Message = "Rejected in COMPAS Revision",
+        //         Date = DateTime.Now
+        //     };
+        // if (!await PirService.CreateActionHistory(action))
+        //     Snackbar.Add("Can't Update History action, please contact an admin", Severity.Warning);
     }
 
     private async Task<bool> ValidateNotiMessage()
@@ -1757,6 +1765,12 @@ else
             Snackbar.Add("No reject message added, please enter a reason", Severity.Warning);
             return false;
         }
+        if (notification.StaffId == null || notification.StaffId == 0)
+        {
+            requiredStaff = true;
+            Snackbar.Add("Yo need to select a General", Severity.Warning);
+            return false;
+        }
         requiredMessage = false;
         return true;
     }
@@ -1765,7 +1779,8 @@ else
     private bool visibleForConfirmationChanges = false;
 
     private void setModel() => pir.Model = models.Where(m => m.ModelID == modelId).FirstOrDefault();
-    public void setArea() => pir.Area = areas.Where(m => m.AreaID == areaId).FirstOrDefault().Code;
+    private void setArea() => pir.Area = areas.Where(m => m.AreaID == areaId).FirstOrDefault().Code;
+    private void setNotificationStaff(int? selection) => notification.StaffId = selection;
 
     private void confirmation()
     {

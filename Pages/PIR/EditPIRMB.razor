@@ -1451,6 +1451,11 @@ else
         exist = false;
 
         reviewedPart.Tally = tally;
+        if (reviewedPart.Tally.Inspected == 0)
+        {
+            SnackbarService.Add("Quantity of inspected can't be Zero, verify your quantities", Severity.Warning);
+            return;
+        }
         if (reviewedPart.Tally.Inspected != (reviewedPart.Tally.Accepted + reviewedPart.Tally.Rejected + reviewedPart.Tally.Reworked_Scraped))
         {
             SnackbarService.Add("Quantity of inspected don't match with all parts, verify yor quantities", Severity.Warning);

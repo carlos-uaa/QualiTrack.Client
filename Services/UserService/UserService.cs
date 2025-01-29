@@ -37,6 +37,11 @@ namespace DigitalPIR.Client.Services.UserService
         {
             return await _http.GetFromJsonAsync<List<Users>>("User/GetInactiveUsers");
         }
+        
+        public async Task<List<Users>?> GetGenerals()
+        {
+            return await _http.GetFromJsonAsync<List<Users>>("User/GetGenerals");
+        }
 
         public async Task<List<Users>?> GetforNG(string search)
         {

@@ -199,6 +199,14 @@
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Size="Size.Small" IconColor="Color.Error" @onclick="@(() => DeletePIR(context))" @ontouchstart="@(() => DeletePIR(context))">Delete PIR</MudMenuItem>
                                 }
                             }
+                            else if(context.FollowUpStatus == 9){
+                                <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Info" Size="Size.Small" IconColor="Color.Warning" @onclick="()=>NavToPIR(context)" @ontouchstart="()=>NavToPIR(context)">Full Info</MudMenuItem>
+                                <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.History" Size="Size.Small" IconColor="Color.Default" @onclick="()=>OpenCreateDialog2(context)" @ontouchstart="()=>OpenCreateDialog2(context)">History</MudMenuItem>
+                                @if (permition.Deactivate)
+                                {
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Size="Size.Small" IconColor="Color.Error" @onclick="@(() => DeletePIR(context))" @ontouchstart="@(() => DeletePIR(context))">Delete PIR</MudMenuItem>
+                                }
+                            }
                             else
                             {
                                 <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Info" Size="Size.Small" IconColor="Color.Warning" @onclick="()=>NavToPIR(context)" @ontouchstart="()=>NavToPIR(context)">Full Info</MudMenuItem>
@@ -1267,6 +1275,7 @@ else
         else if((DateTime.Now - pir.LastMoveDate).TotalHours > times.OnTime && (DateTime.Now - pir.LastMoveDate).TotalHours <= times.Overdue)
         {
             hoursRemaining = (int)(times.OnTime - (DateTime.Now - pir.LastMoveDate).TotalHours);
+            hoursRemaining *= -1;
         }
         else
         {
