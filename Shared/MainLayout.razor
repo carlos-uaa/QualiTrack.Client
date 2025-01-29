@@ -112,7 +112,7 @@
                                     <MudCard Elevation="3" Class="mt-3" Style="max-height: 75vh; overflow-y: scroll; max-width: 800px; overflow-x: scroll; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                         <MudCardHeader>
                                             <CardHeaderContent>
-                                                <MudGrid Class="pr-4 pl-4 pt-2">
+                                                <MudGrid Class="pr-4 pl-8 pt-4">
                                                     <MudText Typo="Typo.h6"><b>@notification.NotificationType</b></MudText>
                                                     <MudSpacer />
                                                     <MudText Typo="Typo.h6" Color="Color.Info">@notification.EntryDate.ToString("dd/MM/yy")</MudText>
@@ -377,6 +377,62 @@
                                                     <MudIconButton Icon="@Icons.Material.Filled.Delete" Disabled=@disabled Color="Color.Error" @onclick="@(() => {disabled=true;Delete(notification, notification.NotificationType);})" />
                                                 </MudCardActions>
                                             }
+                                            else if (notification.NotificationType == "Possible PIR Reject")
+                                            {
+                                                var pir = pirs.FirstOrDefault(p => p.PIRID == notification.TargetRelation);
+                                                <MudCardContent>
+                                                    <MudText>
+                                                        The PIR @pir.ControlNumber was rejected by the Staff @notification.MadeBy <br/> 
+                                                        His reason is: @notification.Message  <br/>
+                                                        Please verify in the eye icon below to confirm or cancel the Rejection.
+                                                    </MudText>
+                                                </MudCardContent>
+                                                <MudCardActions>
+                                                    <MudSpacer />
+                                                    <MudSpacer />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Color="Color.Info" Title="See PIR Info" @onclick="@(() => ReviewPIRRejection(notification.TargetRelation))" />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read" Disabled=@disabled
+                                                    @onclick="@(() => {disabled=true;updateStatus(notification);})" />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Disabled=@disabled Color="Color.Error" Title="Delete Notification" @onclick="@(() => {disabled=true;Delete(notification, notification.NotificationType);})" />
+                                                </MudCardActions>
+                                            }
+                                            else if (notification.NotificationType == "PIR Rejection Denied")
+                                            {
+                                                var pir = pirs.FirstOrDefault(p => p.PIRID == notification.TargetRelation);
+                                                <MudCardContent>
+                                                    <MudText>
+                                                        The General @notification.MadeBy reviewed your PIR Rejection in the PIR @pir.ControlNumber  
+                                                        and concluded that the rejection is not valid. You must continue with the PIR flow.<br/> 
+                                                        His reason is: @notification.Message  <br/>
+                                                    </MudText>
+                                                </MudCardContent>
+                                                <MudCardActions>
+                                                    <MudSpacer />
+                                                    <MudSpacer />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Color="Color.Info" Title="See PIR Info" @onclick="@(() => SeePIRInfo(notification.TargetRelation))" />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read" Disabled=@disabled
+                                                    @onclick="@(() => {disabled=true;updateStatus(notification);})" />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Disabled=@disabled Color="Color.Error" Title="Delete Notification" @onclick="@(() => {disabled=true;Delete(notification, notification.NotificationType);})" />
+                                                </MudCardActions>
+                                            }
+                                            else if (notification.NotificationType == "PIR Rejection Confirmed")
+                                            {
+                                                var pir = pirs.FirstOrDefault(p => p.PIRID == notification.TargetRelation);
+                                                <MudCardContent>
+                                                    <MudText>
+                                                        The General @notification.MadeBy reviewed your PIR Rejection in the PIR @pir.ControlNumber  
+                                                        and concluded that the rejection is valid. The PIR was canceled & no more actions are needed for it.
+                                                    </MudText>
+                                                </MudCardContent>
+                                                <MudCardActions>
+                                                    <MudSpacer />
+                                                    <MudSpacer />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Color="Color.Info" Title="See PIR Info" @onclick="@(() => SeePIRInfo(notification.TargetRelation))" />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read" Disabled=@disabled
+                                                    @onclick="@(() => {disabled=true;updateStatus(notification);})" />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Disabled=@disabled Color="Color.Error" Title="Delete Notification" @onclick="@(() => {disabled=true;Delete(notification, notification.NotificationType);})" />
+                                                </MudCardActions>
+                                            }
                                         </MudCardContent>
                                     </MudCard>
                                 }
@@ -629,6 +685,12 @@
                     pirs.Add(await PirService.GetPIRById(noti.TargetRelation)); break;
                 case "StaffChanged":
                     pirs.Add(await PirService.GetPIRById(noti.TargetRelation)); break;
+                case "Possible PIR Reject":
+                    pirs.Add(await PirService.GetPIRById(noti.TargetRelation)); break;
+                case "PIR Rejection Denied":
+                    pirs.Add(await PirService.GetPIRById(noti.TargetRelation)); break;
+                case "PIR Rejection Confirmed":
+                    pirs.Add(await PirService.GetPIRById(noti.TargetRelation)); break;
             }
             if (noti.IsAccepted == false)
             {
@@ -777,6 +839,18 @@
     {
         Close();
         NavManager.NavigateTo($"pir-MotherCompany-Revision/{relation}");
+    }
+    
+    private async Task ReviewPIRRejection(int relation)
+    {
+        Close();
+        NavManager.NavigateTo($"pir-Reject-Revision/{relation}");
+    }
+
+    private async Task SeePIRInfo(int relation)
+    {
+        Close();
+        NavManager.NavigateTo($"pir-info/{relation}");
     }
 
     async Task Received(int relation, Models.Notification notification)
