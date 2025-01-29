@@ -43,8 +43,7 @@
                         <MudItem xs="6"></MudItem>
                     }
 
-
-                    <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Inspected" @bind-Value="@tally.Inspected" Variant="Variant.Text" Error=requiredInspected /></MudItem>
+                    <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Inspected" @bind-Value="@tally.Inspected" Variant="Variant.Text" Error=@(requiredInspected || requiredInspectedSum) /></MudItem>
                     <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Repair" @bind-Value="@tally.Reworked_Scraped" Variant="Variant.Text" /></MudItem>
                     <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Scrap" @bind-Value="@tally.Rejected" Variant="Variant.Text" /></MudItem>
                     <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Accepted" @bind-Value="@tally.Accepted" Variant="Variant.Text" /></MudItem>
@@ -229,6 +228,7 @@
 
     private bool requiredPart = false;
     private bool requiredInspected = false;
+    private bool requiredInspectedSum = false;
 
     private async Task<int> ValidateEntry(Models.ReviewedParts reviewedPart)
     {
@@ -242,14 +242,23 @@
         else
             requiredPart = false;
 
-        if (reviewedPart.Tally.Inspected != (reviewedPart.Tally.Accepted + reviewedPart.Tally.Rejected + reviewedPart.Tally.Reworked_Scraped))
+        if (reviewedPart.Tally.Inspected == 0)
         {
             invalid++;
             requiredInspected = true;
+            SnackbarService.Add("Quantity of inspected can't be Zero, verify your quantities", Severity.Warning);
+        }
+        else
+            requiredPart = false;
+
+        if (reviewedPart.Tally.Inspected != (reviewedPart.Tally.Accepted + reviewedPart.Tally.Rejected + reviewedPart.Tally.Reworked_Scraped))
+        {
+            invalid++;
+            requiredInspectedSum = true;
             SnackbarService.Add("Quantity of inspected don't match with all parts, verify yor quantities", Severity.Warning);
         }
         else
-            requiredInspected = false;
+            requiredInspectedSum = false;
 
         return invalid;
     }

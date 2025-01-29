@@ -1642,6 +1642,15 @@ else
         else
             requiredPart = false;
 
+        if (reviewedPart.Tally.Inspected == 0)
+        {
+            invalid++;
+            requiredInspected = true;
+            Snackbar.Add("Quantity of inspected can't be Zero, verify your quantities", Severity.Warning);
+        }
+        else
+            requiredPart = false;
+
         if (reviewedPart.Tally.Inspected != (reviewedPart.Tally.Accepted + reviewedPart.Tally.Rejected + reviewedPart.Tally.Reworked_Scraped))
         {
             invalid++;

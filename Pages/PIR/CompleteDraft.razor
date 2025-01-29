@@ -1780,6 +1780,11 @@ else
         exist = false;
 
         reviewedPart.Tally = tally;
+        if (reviewedPart.Tally.Inspected == 0)
+        {
+            SnackbarService.Add("Quantity of inspected can't be Zero, verify your quantities", Severity.Warning);
+            return;
+        }
         if (reviewedPart.Tally.Inspected != (reviewedPart.Tally.Accepted + reviewedPart.Tally.Rejected + reviewedPart.Tally.Reworked_Scraped))
         {
             SnackbarService.Add("Quantity of inspected don't match with all parts, verify yor quantities", Severity.Warning);
@@ -1787,12 +1792,12 @@ else
         }
 
         Models.ReviewedParts entry = new Models.ReviewedParts
-                {
-                    PartInfo = reviewedPart.PartInfo,
-                    PDSN_RAN_VIN_TRIM = reviewedPart.PDSN_RAN_VIN_TRIM,
-                    Tally = tally,
-                    Order = reviewedPart.Order,
-                };
+        {
+            PartInfo = reviewedPart.PartInfo,
+            PDSN_RAN_VIN_TRIM = reviewedPart.PDSN_RAN_VIN_TRIM,
+            Tally = tally,
+            Order = reviewedPart.Order,
+        };
 
         if (pir.Parts.Count == 0)
         {
