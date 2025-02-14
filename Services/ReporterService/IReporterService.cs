@@ -9,5 +9,8 @@ namespace DigitalPIR.Client.Services.ReporterService
         Task<List<GeneralPIRsDto>> GetCompanyPIRs(int CompanyID);
         Task<List<GeneralPIRsDto>> GetSupplierPIRs(int SupplierID);
         Task<List<GeneralPIRsDto>> GetModelPIRs(int ModelID);
+        Task<List<PIR>> GetAllPIRs();
+        Task<bool> GetExcelReport(string request);
+        Task<bool> GetExcelReportTest(List<int> request);
     }
 }

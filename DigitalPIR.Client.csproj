@@ -44,6 +44,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Shared\Components\" />
     <Folder Include="wwwroot\css\open-iconic\font\css\" />
   </ItemGroup>
 

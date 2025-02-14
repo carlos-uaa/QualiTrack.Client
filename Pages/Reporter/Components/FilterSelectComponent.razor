@@ -1,0 +1,54 @@
+﻿@using static DigitalPIR.Client.Pages.Reporter.ExcelReporter
+@using System.Text.RegularExpressions;
+
+<MudSelect Dense="true" Variant="Variant.Outlined" Label="@Label" T="string" @bind-SelectedValues="@SelectedValues"
+           MultiSelectionTextFunc="OnSelectedValuesChanged" MultiSelection="true">
+    <MudSelectItem Value="string.Empty">All</MudSelectItem>
+    @foreach (var item in Items)
+    {
+        <MudSelectItem Value="@item.Value">@item.Value</MudSelectItem>
+    }
+</MudSelect>
+
+@code {
+    [Parameter]
+    public IEnumerable<FilterItem> Items { get; set; }
+
+    [Parameter]
+    public IEnumerable<string> SelectedValues { get; set; } = new HashSet<string>();
+
+    [Parameter]
+    public string List { get; set; }
+
+    [Parameter]
+    public EventCallback<string> SelectedValuesChanged { get; set; }
+
+    private string Label { get; set; }
+
+    protected override void OnInitialized()
+    {
+        Label = AddSpacesToCamelCase(List);
+    }
+
+    public static string AddSpacesToCamelCase(string text)
+    {
+        if (text == "Date4D" || text == "Date8D")
+        {
+            return text.Insert(4, " ");
+        }
+
+        if (text.Length <= 3)
+        {
+            return text;
+        }
+
+        return Regex.Replace(text, "(\\B[A-Z])", " $1");
+    }
+
+    private string OnSelectedValuesChanged(IEnumerable<string> values)
+    {
+        string parameter = $"{List}" + "￡" + string.Join(",", values);
+        SelectedValuesChanged.InvokeAsync(parameter);
+        return $"{values.Count()} state{(values.Count() > 1 ? "s have" : " has")} been selected";
+    }
+}

@@ -246,5 +246,12 @@ namespace DigitalPIR.Client.Services.NotificationsService
                 return new Tuple<bool, string?>(false, $"The User {user} does not have a valid email");
             }
         }
+
+        public async Task<bool> GetExistRejectNotification(int pirID)
+        {
+            var response = await _http.GetAsync($"Notifications/GetExistRejectNotification/{pirID}");
+            bool valueResponse = await response.Content.ReadFromJsonAsync<bool>();
+            return valueResponse;
+        }
     }
 }

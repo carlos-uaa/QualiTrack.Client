@@ -1,0 +1,1053 @@
+﻿@page "/Reporter-Excel-Configutarion"
+@inject IReporterService ReporterService
+@inject ILoadingDialogService LoadingDialogService
+@inject ISnackbar SnackbarService
+@inject IDialogService DialogService
+@inject IAlertTimeLimitService ATLService
+@using DigitalPIR.Client.Pages.Reporter.Components;
+@using System.Text.Json
+
+<style>
+    :root {
+        --general-cell-width: 180px;
+        --bigger-cell-width: 300px;
+        --smaller-cell-width: 75px;
+        --color-info: #045c72;
+        --special-cell-width: 720px;
+    }
+
+    .GeneralCell {
+        min-width: var(--general-cell-width);
+        max-width: var(--general-cell-width);
+        width: var(--general-cell-width);
+        padding: 8px !important;
+        text-align: center;
+        background-color: var(--mud-palette-info) !important;
+        color: white !important;
+        border-left: 1px solid white;
+    }
+
+    .BiggerCell {
+        min-width: var(--bigger-cell-width);
+        max-width: var(--bigger-cell-width);
+        width: var(--bigger-cell-width);
+    }
+
+    .SmallerCell {
+        min-width: var(--smaller-cell-width);
+        max-width: var(--smaller-cell-width);
+        width: var(--smaller-cell-width);
+    }
+
+    .SpecialCell {
+        background-color: var(--mud-palette-info) !important;
+        min-width: var(--special-cell-width);
+        max-width: var(--special-cell-width);
+        width: var(--special-cell-width);
+    }
+
+    .GeneralRow {
+        text-align: center;
+        padding: 8px !important;
+    }
+
+    .GeneralSelect {
+        min-width: var(--general-cell-width);
+        max-width: var(--general-cell-width);
+        width: var(--general-cell-width);
+        padding: 8px !important;
+        border-bottom: none;
+    }
+
+    .BiggerSelect {
+        min-width: var(--bigger-cell-width);
+        max-width: var(--bigger-cell-width);
+        width: var(--bigger-cell-width);
+    }
+
+    .SmallerSelect {
+        min-width: var(--smaller-cell-width);
+        max-width: var(--smaller-cell-width);
+        width: var(--smaller-cell-width);
+    }
+
+    .SelectContainer {
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .ButtonLine {
+        margin: 10px 10px 0px 10px;
+        display: flex; 
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .ExportButton {
+        background-color: #217346 !important;
+        color: white;
+    }
+
+    .ResetButton {
+        background-color: #64B5F6 !important;
+        color: white;
+    }
+
+    .Hide-Icon .mud-icon-root {
+        width: 0em;
+        height: 0em;
+    }
+
+    .CustomCard{
+        padding: 1rem;
+        box-shadow: 10px 10px 5px rgb(218, 214, 213 );
+        border-radius: 0 0 15px 15px;
+        margin-bottom: 2rem;
+    }
+
+    .FilterCard {
+        display: flex;
+        flex-direction: row;
+        overflow-y: hidden;
+        overflow-x: scroll;
+        margin-bottom: 1rem;
+    }
+
+    .custom-snackbar {
+        background-color: #64B5F6 !important;
+        color: white !important;
+    }
+</style>
+
+<PageTitle>Digital PIR | Home</PageTitle>
+<MudBreadcrumbs Items="_links">
+    <ItemTemplate Context="item">
+        <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
+    </ItemTemplate>
+</MudBreadcrumbs>
+
+<MudCard Class="CustomCard">
+    <div class="FilterCard">
+        @foreach(var item in FilterList.AllFilters)
+        {
+            var propertyName = GetPropertyName(FilterList, item);
+        
+            <MudTd Class="GeneralSelect">
+                <FilterSelectComponent Items="item" SelectedValues="@GetSelectedValue(item)" List="@propertyName" SelectedValuesChanged="OnFilterSelected" />
+            </MudTd>
+        }
+    </div>
+</MudCard>
+
+<MudCard Class="CustomCard">
+    <MudTable Items="@CurrentPIRList" Striped="true" Dense="true" FixedHeader="true" FixedFooter="true" Height="65vh" HorizontalScrollbar="true" CustomHeader="true">
+        <HeaderContent>
+            <MudTHeadRow>
+                <MudTh colspan="14"></MudTh>
+
+                <MudTh colspan="4" Class="GeneralCell SpecialCell">Revision (COMPAS)</MudTh>
+
+                <MudTh colspan="4" Class="GeneralCell SpecialCell">Supplier Revision</MudTh>
+
+                <MudTh colspan="4" Class="GeneralCell SpecialCell">Creation of Documentation</MudTh>
+
+                <MudTh colspan="4" Class="GeneralCell SpecialCell">Documentation Review</MudTh>
+
+                <MudTh colspan="4" Class="GeneralCell SpecialCell">Ready to Send Parts</MudTh>
+
+                <MudTh colspan="4" Class="GeneralCell SpecialCell">Parts Sent</MudTh>
+
+                <MudTh colspan="4" Class="GeneralCell SpecialCell">Ready to Close</MudTh>
+
+                <MudTh Class="GeneralCell">PIR Closed</MudTh>
+            </MudTHeadRow> 
+            <MudTHeadRow>
+                <MudTh Class="GeneralCell">PIR</MudTh>
+                <MudTh Class="GeneralCell">Elaboration Date</MudTh>
+                <MudTh Class="GeneralCell">Made By</MudTh>
+                <MudTh Class="GeneralCell">Area</MudTh>
+                <MudTh Class="GeneralCell">Part Number</MudTh>
+                <MudTh Class="GeneralCell">Part Name</MudTh>
+                <MudTh Class="GeneralCell BiggerCell">Defect</MudTh>
+                <MudTh Class="GeneralCell">Supplier</MudTh>
+                <MudTh Class="GeneralCell SmallerCell">Inspected</MudTh>
+                <MudTh Class="GeneralCell SmallerCell">Reworked</MudTh>
+                <MudTh Class="GeneralCell SmallerCell">NG</MudTh>
+                <MudTh Class="GeneralCell">Staff</MudTh>
+                <MudTh Class="GeneralCell">4D Date</MudTh>
+                <MudTh Class="GeneralCell">8D Date</MudTh>
+
+                <MudTh Class="GeneralCell">Start Date</MudTh>
+                <MudTh Class="GeneralCell">End Date</MudTh>
+                <MudTh Class="GeneralCell">Stage Timp</MudTh>
+                <MudTh Class="GeneralCell">Time Out</MudTh>
+
+                <MudTh Class="GeneralCell">Start Date</MudTh>
+                <MudTh Class="GeneralCell">End Date</MudTh>
+                <MudTh Class="GeneralCell">Stage Timp</MudTh>
+                <MudTh Class="GeneralCell">Time Out</MudTh>
+
+                <MudTh Class="GeneralCell">Start Date</MudTh>
+                <MudTh Class="GeneralCell">End Date</MudTh>
+                <MudTh Class="GeneralCell">Stage Timp</MudTh>
+                <MudTh Class="GeneralCell">Time Out</MudTh>
+
+                <MudTh Class="GeneralCell">Start Date</MudTh>
+                <MudTh Class="GeneralCell">End Date</MudTh>
+                <MudTh Class="GeneralCell">Stage Timp</MudTh>
+                <MudTh Class="GeneralCell">Time Out</MudTh>
+
+                <MudTh Class="GeneralCell">Start Date</MudTh>
+                <MudTh Class="GeneralCell">End Date</MudTh>
+                <MudTh Class="GeneralCell">Stage Timp</MudTh>
+                <MudTh Class="GeneralCell">Time Out</MudTh>
+
+                <MudTh Class="GeneralCell">Start Date</MudTh>
+                <MudTh Class="GeneralCell">End Date</MudTh>
+                <MudTh Class="GeneralCell">Stage Timp</MudTh>
+                <MudTh Class="GeneralCell">Time Out</MudTh>
+
+                <MudTh Class="GeneralCell">Start Date</MudTh>
+                <MudTh Class="GeneralCell">End Date</MudTh>
+                <MudTh Class="GeneralCell">Stage Timp</MudTh>
+                <MudTh Class="GeneralCell">Time Out</MudTh>
+
+                <MudTh Class="GeneralCell">Closed Date</MudTh>
+            </MudTHeadRow>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd Class="GeneralRow" DataLabel="PIR">@context.ControlNumber</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="Elaboration Date">@FormatDate(context.Date)</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="Made By">@context.MadeBy.DisplayName</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="Area">@context.Area</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="Part Number">@context.Parts.FirstOrDefault().PartInfo.PartNumber</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="Part Name">@context.Parts.FirstOrDefault().PartInfo.PartDescription</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="Defect">@context.Category.Code - @context.Category.Description</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="Supplier">@context.Supplier.SupplierName</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="Inspected">@context.TotalTally.Inspected</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="Reworked">@context.TotalTally.Reworked_Scraped</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="NG">@context.TotalTally.Rejected</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="Staff">@context.Staff.DisplayName</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="4D Date">
+                @if (context.Q3 != null && context.Q3.Count > 0)
+                {
+                    @FormatDate(context.Q3.FirstOrDefault().UploadDate)
+                }
+                else
+                {
+                    <text>No 4D attached</text>
+                }
+            </MudTd>
+            <MudTd Class="GeneralRow" DataLabel="8D Date">
+                @if (context.Plan != null && context.Plan.InitialFile != null)
+                {
+                    @FormatDate(context.Plan.InitialFile.UploadDate)
+                }
+                else
+                {
+                    <text>No 8D attached</text>
+                }
+            </MudTd>
+            @* Revision (COMPAS) *@
+            <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 7, context)</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="End Date">@(context.FollowUpStatus == 7 ? "-" : GetStatusDate(false, 7, context))</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="Stage Timp">@GetStatusTime(7, context)</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="Time Out">@GetTimeOut(7, context)</MudTd>
+            @* Revision Supplier *@
+            <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 3, context)</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="End Date">@(context.FollowUpStatus == 3 ? "-" : GetStatusDate(false, 3, context))</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="Stage Timp">@GetStatusTime(3, context)</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="Time Out">@GetTimeOut(3, context)</MudTd>
+            @* Creation of Doc *@
+            <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 2, context)</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="End Date">@(context.FollowUpStatus == 2 ? "-" : GetStatusDate(false, 2, context))</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="Stage Timp">@GetStatusTime(2, context)</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="Time Out">@GetTimeOut(2, context)</MudTd>
+            @* Doc Review *@
+            <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 10, context)</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="End Date">@(context.FollowUpStatus == 10 ? "-" : GetStatusDate(false, 10, context))</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="Stage Timp">@GetStatusTime(10, context)</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="Time Out">@GetTimeOut(10, context)</MudTd>
+            @* Ready to send Parts *@
+            <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 4, context)</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="End Date">@(context.FollowUpStatus == 4 ? "-" : GetStatusDate(false, 4, context))</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="Stage Timp">@GetStatusTime(4, context)</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="Time Out">@GetTimeOut(4, context)</MudTd>
+            @* Parts Sent *@
+            <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 5, context)</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="End Date">@(context.FollowUpStatus == 5 ? "-" : GetStatusDate(false, 5, context))</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="Stage Timp">@GetStatusTime(5, context)</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="Time Out">@GetTimeOut(5, context)</MudTd>
+            @* Ready to Close *@
+            <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 6, context)</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="End Date">@(context.FollowUpStatus == 6 ? "-" : GetStatusDate(false, 6, context))</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="Stage Timp">@GetStatusTime(6, context)</MudTd>
+            <MudTd Class="GeneralRow" DataLabel="Time Out">@GetTimeOut(6, context)</MudTd>
+            @* Closed *@
+            <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 11, context)</MudTd>
+        </RowTemplate>
+        <PagerContent>
+            <MudTablePager PageSizeOptions="new int[]{50, 100}" />
+        </PagerContent>
+    </MudTable>
+
+    <div class="ButtonLine">
+        <div>
+            <MudButton Variant="Variant.Filled" Class="ExportButton" Disabled="disabledButton" OnClick="ExportExcel">Export excel</MudButton>
+            <MudButton Variant="Variant.Filled" Class="ResetButton ml-2" Disabled="disabledButton" OnClick="ResetFilters">Reset Filters</MudButton>
+        </div>
+        <MudButton Variant="Variant.Outlined" Color="Color.Error" Disabled="false" Href="#">Cancel</MudButton>
+    </div>
+</MudCard>
+
+@code {
+    private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
+    {
+        new BreadcrumbItem("Home", href: "#"),
+        new BreadcrumbItem("Reporter", href: "/Digital-PIR-Reporter-Index"),
+        new BreadcrumbItem("Reporter Custom", href: "/excel", disabled: true),
+    };
+
+    private List<Models.AlertTimeLimits> AlertTimes = new List<Models.AlertTimeLimits>();
+    private List<Models.PIR> PIRs = new List<Models.PIR>();
+    private List<Models.PIR> CurrentPIRList = new List<Models.PIR>();
+    private Filters FilterList = new Filters();
+    private DialogOptions ConfirmDialogOptions = new DialogOptions() { CloseOnEscapeKey = false, BackdropClick = false, CloseButton = false };
+
+    private bool disabledButton = false;
+
+    protected async override Task OnInitializedAsync()
+    {
+        try
+        {
+            await LoadingDialogService.Show("Loading Data...");
+            await LoadData();
+        }
+        finally
+        {
+            await LoadingDialogService.Hide();
+        }
+    }
+
+    private async Task LoadData()
+    {
+        try
+        {
+            PIRs = await ReporterService.GetAllPIRs();
+            CurrentPIRList = PIRs;
+
+            AlertTimes = await ATLService.GetAlertLimitTimes();
+
+            foreach (var item in PIRs)
+            {
+                FilterList.AddToFilter(FilterList.PIR, item.ControlNumber);
+                FilterList.AddToFilter(FilterList.ElaborationDate, item.Date.Value.ToString("dd/MM/yyyy"));
+                FilterList.AddToFilter(FilterList.MadeBy, item.MadeBy.DisplayName);
+                FilterList.AddToFilter(FilterList.Area, item.Area);
+                FilterList.AddToFilter(FilterList.PartNumber, item.Parts.FirstOrDefault()?.PartInfo.PartNumber);
+                FilterList.AddToFilter(FilterList.PartName, item.Parts.FirstOrDefault()?.PartInfo.PartDescription);
+                FilterList.AddToFilter(FilterList.Defect, item.Category.Description);
+                FilterList.AddToFilter(FilterList.Supplier, item.Supplier.SupplierName);
+                FilterList.AddToFilter(FilterList.Inspected, item.TotalTally.Inspected.ToString());
+                FilterList.AddToFilter(FilterList.Reworked, item.TotalTally.Reworked_Scraped.ToString());
+                FilterList.AddToFilter(FilterList.NG, item.TotalTally.Rejected.ToString());
+                FilterList.AddToFilter(FilterList.Staff, item.Staff.DisplayName);
+                if(item.Q3 != null && item.Q3.Count > 0)
+                {
+                    FilterList.AddToFilter(FilterList.Date4D, item.Q3.FirstOrDefault().UploadDate.ToString("dd/MM/yyyy"));
+                }
+                if(item.Plan != null && item.Plan.InitialFile != null)
+                {
+                    FilterList.AddToFilter(FilterList.Date8D, item.Plan.InitialFile.UploadDate.ToString("dd/MM/yyyy"));
+                }
+
+                if(item.FollowUpLogs == null)
+                {
+                    item.FollowUpLogs = new List<PIRFollowUpLogs>();
+                }
+
+                //Revision COMPAS
+                Models.PIRFollowUpLogs followUp = item.FollowUpLogs.LastOrDefault(s => s.FollowUpStatus == 7);
+                if (followUp != null)
+                {
+                    if (followUp.InitialDate != null)
+                        FilterList.AddToFilter(FilterList.StartDateRevision, followUp.InitialDate.ToString("dd/MM/yyyy"));
+                    if (followUp.EndDate != null)
+                        FilterList.AddToFilter(FilterList.EndDateRevision, followUp.EndDate.Value.ToString("dd/MM/yyyy"));
+                }
+                FilterList.AddToFilter(FilterList.StageTimpRevision, GetStatusTime(7, item).ToString());
+                FilterList.AddToFilter(FilterList.TimeOutRevision, GetTimeOut(7, item));
+
+                //Revision Supplier
+                followUp = item.FollowUpLogs.LastOrDefault(s => s.FollowUpStatus == 3);
+                if (followUp != null)
+                {
+                    if (followUp.InitialDate != null)
+                        FilterList.AddToFilter(FilterList.StartDateSupplier, followUp.InitialDate.ToString("dd/MM/yyyy"));
+                    if (followUp.EndDate != null)
+                        FilterList.AddToFilter(FilterList.EndDateSupplier, followUp.EndDate.Value.ToString("dd/MM/yyyy"));
+                }
+                FilterList.AddToFilter(FilterList.StageTimpSupplier, GetStatusTime(3, item).ToString());
+                FilterList.AddToFilter(FilterList.TimeOutSupplier, GetTimeOut(3, item));
+
+                //Creation of Documentation
+                followUp = item.FollowUpLogs.LastOrDefault(s => s.FollowUpStatus == 2);
+                if (followUp != null)
+                {
+                    if (followUp.InitialDate != null)
+                        FilterList.AddToFilter(FilterList.StartDateDocumentation, followUp.InitialDate.ToString("dd/MM/yyyy"));
+                    if (followUp.EndDate != null)
+                        FilterList.AddToFilter(FilterList.EndDateDocumentation, followUp.EndDate.Value.ToString("dd/MM/yyyy"));
+                }
+                FilterList.AddToFilter(FilterList.StageTimpDocumentation, GetStatusTime(2, item).ToString());
+                FilterList.AddToFilter(FilterList.TimeOutDocumentation, GetTimeOut(2, item));
+
+                //Documentation Review
+                followUp = item.FollowUpLogs.LastOrDefault(s => s.FollowUpStatus == 10);
+                if (followUp != null)
+                {
+                    if (followUp.InitialDate != null)
+                        FilterList.AddToFilter(FilterList.StartDateDocReview, followUp.InitialDate.ToString("dd/MM/yyyy"));
+                    if (followUp.EndDate != null)
+                        FilterList.AddToFilter(FilterList.EndDateDocReview, followUp.EndDate.Value.ToString("dd/MM/yyyy"));
+                }
+                FilterList.AddToFilter(FilterList.StageTimpDocReview, GetStatusTime(10, item).ToString());
+                FilterList.AddToFilter(FilterList.TimeOutDocReview, GetTimeOut(10, item));
+
+                //Ready to send Parts
+                followUp = item.FollowUpLogs.LastOrDefault(s => s.FollowUpStatus == 4);
+                if (followUp != null)
+                {
+                    if (followUp.InitialDate != null)
+                        FilterList.AddToFilter(FilterList.StartDateReadyToSend, followUp.InitialDate.ToString("dd/MM/yyyy"));
+                    if (followUp.EndDate != null)
+                        FilterList.AddToFilter(FilterList.EndDateReadyToSend, followUp.EndDate.Value.ToString("dd/MM/yyyy"));
+                }
+                FilterList.AddToFilter(FilterList.StageTimpReadyToSend, GetStatusTime(4, item).ToString());
+                FilterList.AddToFilter(FilterList.TimeOutReadyToSend, GetTimeOut(4, item));
+
+                //Parts Sent
+                followUp = item.FollowUpLogs.LastOrDefault(s => s.FollowUpStatus == 5);
+                if (followUp != null)
+                {
+                    if (followUp.InitialDate != null)
+                        FilterList.AddToFilter(FilterList.StartDatePartsSent, followUp.InitialDate.ToString("dd/MM/yyyy"));
+                    if (followUp.EndDate != null)
+                        FilterList.AddToFilter(FilterList.EndDatePartsSent, followUp.EndDate.Value.ToString("dd/MM/yyyy"));
+                }
+                FilterList.AddToFilter(FilterList.StageTimpPartsSent, GetStatusTime(5, item).ToString());
+                FilterList.AddToFilter(FilterList.TimeOutPartsSent, GetTimeOut(5, item));
+
+                //Ready to Close
+                followUp = item.FollowUpLogs.LastOrDefault(s => s.FollowUpStatus == 6);
+                if (followUp != null)
+                {
+                    if (followUp.InitialDate != null)
+                        FilterList.AddToFilter(FilterList.StartDateReadyToClose, followUp.InitialDate.ToString("dd/MM/yyyy"));
+                    if (followUp.EndDate != null)
+                        FilterList.AddToFilter(FilterList.EndDateReadyToClose, followUp.EndDate.Value.ToString("dd/MM/yyyy"));
+                }
+                FilterList.AddToFilter(FilterList.StageTimpReadyToClose, GetStatusTime(6, item).ToString());
+                FilterList.AddToFilter(FilterList.TimeOutReadyToClose, GetTimeOut(6, item));
+
+                //Closed
+                followUp = item.FollowUpLogs.LastOrDefault(s => s.FollowUpStatus == 11);
+                if (followUp != null && followUp.InitialDate != null)
+                {
+                    FilterList.AddToFilter(FilterList.ClosedDate, followUp.InitialDate.ToString("dd/MM/yyyy"));
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            // Manejar el error, por ejemplo, mostrar un mensaje al usuario
+            Console.Error.WriteLine($"Error loading data: {ex.Message}");
+        }
+    }
+
+    private void OnFilterSelected(string selectedValue)
+    {
+        string[] parameters = selectedValue.Split("￡");
+        var property = typeof(Filters).GetProperty(parameters[0]);
+
+        if (property != null)
+        {
+            // Obtener el valor de la propiedad (que es una List<FilterItem>)
+            var filterList = property.GetValue(FilterList) as List<FilterItem>;
+
+            if (filterList != null)
+            {
+                // Si no hay valores seleccionados (string.Empty), desmarcamos todos
+                if (string.IsNullOrEmpty(parameters[1]))
+                {
+                    foreach (var item in filterList)
+                    {
+                        item.isSelected = false;
+                    }
+                }
+                else
+                {
+                    // Separar los valores seleccionados (ya que ahora pueden ser múltiples)
+                    var selectedValues = parameters[1].Split(',').ToList();
+
+                    // Desmarcar todos los elementos antes de aplicar la selección
+                    foreach (var item in filterList)
+                    {
+                        item.isSelected = false;
+                    }
+
+                    // Marcar solo los elementos que están en la lista de seleccionados
+                    foreach (var selectedValueItem in selectedValues)
+                    {
+                        var selectedItem = filterList.FirstOrDefault(f => f.Value == selectedValueItem);
+                        if (selectedItem != null)
+                        {
+                            selectedItem.isSelected = true;
+                        }
+                    }
+                }
+
+                ApplyFilters();
+            }
+            else
+            {
+                Console.WriteLine($"La propiedad '{parameters[0]}' no es una lista válida.");
+            }
+        }
+    }
+
+    private IEnumerable<string> GetSelectedValue(List<FilterItem> filterList)
+    {
+        // Obtener todos los elementos que tienen isSelected como true
+        var selectedItems = filterList.Where(x => x.isSelected).Select(x => x.Value).ToList();
+
+        // Si no hay elementos seleccionados, devolver una lista con un valor vacío
+        if (selectedItems.Count == 0)
+        {
+            selectedItems.Add(string.Empty);
+        }
+
+        return selectedItems;
+    }
+
+    private string GetPropertyName(Filters filters, List<FilterItem> list)
+    {
+        var property = typeof(Filters)
+            .GetProperties()
+            .FirstOrDefault(p => ReferenceEquals(p.GetValue(filters), list));
+
+        return property?.Name ?? "Unknown";
+    }
+
+    private void ResetFilters()
+    {
+        foreach (var item in FilterList.AllFilters.SelectMany(list => list))
+        {
+            item.isSelected = false;
+        }
+        SnackbarService.Add("Filters cleaned...", Severity.Info, config =>
+        {
+            config.SnackbarVariant = Variant.Outlined;
+        });
+
+        CurrentPIRList = PIRs;
+
+        StateHasChanged();
+    }
+
+    private void ApplyFilters()
+    {
+        var query = PIRs.AsQueryable();
+
+        if (FilterList.PIR.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.PIR.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(p.ControlNumber));
+        }
+        if (FilterList.ElaborationDate.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.ElaborationDate.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(p.Date.Value.ToString("dd/MM/yyyy")));
+        }
+        if (FilterList.MadeBy.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.MadeBy.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(p.MadeBy.DisplayName));
+        }
+        if (FilterList.Area.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.Area.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(p.Area));
+        }
+        if (FilterList.PartNumber.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.PartNumber.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => p.Parts.Any(part => selectedValues.Contains(part.PartInfo.PartNumber)));
+        }
+        if (FilterList.PartName.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.PartName.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => p.Parts.Any(part => selectedValues.Contains(part.PartInfo.PartDescription)));
+        }
+        if (FilterList.Defect.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.Defect.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(p.Category.Description));
+        }
+        if (FilterList.Supplier.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.Supplier.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(p.Supplier.SupplierName));
+        }
+        if (FilterList.Inspected.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.Inspected.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(p.TotalTally.Inspected.ToString()));
+        }
+        if (FilterList.Reworked.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.Reworked.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(p.TotalTally.Reworked_Scraped.ToString()));
+        }
+        if (FilterList.NG.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.NG.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(p.TotalTally.Rejected.ToString()));
+        }
+        if (FilterList.Staff.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.Staff.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(p.Staff.DisplayName));
+        }
+        if(FilterList.Date4D.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.Date4D.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => p.Q3 != null && p.Q3.Count > 0 && selectedValues.Contains(FormatDate(p.Q3.FirstOrDefault().UploadDate)));
+        }
+        if(FilterList.Date8D.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.Date8D.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => p.Plan != null && p.Plan.InitialFile != null && selectedValues.Contains(FormatDate(p.Plan.InitialFile.UploadDate)));
+        }
+
+        //Revision COMPAS
+        if (FilterList.StartDateRevision.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.StartDateRevision.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetStatusDate(true, 7, p)));
+        }
+        if (FilterList.EndDateRevision.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.EndDateRevision.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetStatusDate(false, 7, p)));
+        }
+        if (FilterList.StageTimpRevision.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.StageTimpRevision.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetStatusTime(7, p)));
+        }
+        if (FilterList.TimeOutRevision.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.TimeOutRevision.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetTimeOut(7, p)));
+        }
+
+        //Revision Supplier
+        if (FilterList.StartDateSupplier.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.StartDateSupplier.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetStatusDate(true, 3, p)));
+        }
+        if (FilterList.EndDateSupplier.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.EndDateSupplier.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetStatusDate(false, 3, p)));
+        }
+        if (FilterList.StageTimpSupplier.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.StageTimpSupplier.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetStatusTime(3, p)));
+        }
+        if (FilterList.TimeOutSupplier.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.TimeOutSupplier.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetTimeOut(3, p)));
+        }
+
+        //Creation of Documentation
+        if (FilterList.StartDateDocumentation.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.StartDateDocumentation.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetStatusDate(true, 2, p)));
+        }
+        if (FilterList.EndDateDocumentation.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.EndDateDocumentation.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetStatusDate(false, 2, p)));
+        }
+        if (FilterList.StageTimpDocumentation.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.StageTimpDocumentation.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetStatusTime(2, p)));
+        }
+        if (FilterList.TimeOutDocumentation.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.TimeOutDocumentation.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetTimeOut(2, p)));
+        }
+
+        //Documentation Review
+        if (FilterList.StartDateDocReview.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.StartDateDocReview.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetStatusDate(true, 10, p)));
+        }
+        if (FilterList.EndDateDocReview.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.EndDateDocReview.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetStatusDate(false, 10, p)));
+        }
+        if (FilterList.StageTimpDocReview.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.StageTimpDocReview.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetStatusTime(10, p)));
+        }
+        if (FilterList.TimeOutDocReview.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.TimeOutDocReview.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetTimeOut(10, p)));
+        }
+
+        //Ready To Send Parts
+        if (FilterList.StartDateReadyToSend.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.StartDateReadyToSend.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetStatusDate(true, 4, p)));
+        }
+        if (FilterList.EndDateReadyToSend.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.EndDateReadyToSend.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetStatusDate(false, 4, p)));
+        }
+        if (FilterList.StageTimpReadyToSend.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.StageTimpReadyToSend.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetStatusTime(4, p)));
+        }
+        if (FilterList.TimeOutReadyToSend.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.TimeOutReadyToSend.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetTimeOut(4, p)));
+        }
+
+        //Parts Sent
+        if (FilterList.StartDatePartsSent.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.StartDatePartsSent.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetStatusDate(true, 5, p)));
+        }
+        if (FilterList.EndDatePartsSent.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.EndDatePartsSent.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetStatusDate(false, 5, p)));
+        }
+        if (FilterList.StageTimpPartsSent.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.StageTimpPartsSent.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetStatusTime(5, p)));
+        }
+        if (FilterList.TimeOutPartsSent.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.TimeOutPartsSent.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetTimeOut(5, p)));
+        }
+
+        //Ready To Close
+        if (FilterList.StartDateReadyToClose.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.StartDateReadyToClose.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetStatusDate(true, 6, p)));
+        }
+        if (FilterList.EndDateReadyToClose.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.EndDateReadyToClose.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetStatusDate(false, 6, p)));
+        }
+        if (FilterList.StageTimpReadyToClose.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.StageTimpReadyToClose.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetStatusTime(6, p)));
+        }
+        if (FilterList.TimeOutReadyToClose.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.TimeOutReadyToClose.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetTimeOut(6, p)));
+        }
+
+        //Closed
+        if (FilterList.ClosedDate.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.ClosedDate.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetStatusDate(true, 11, p)));
+        }
+
+        CurrentPIRList = query.ToList();
+    }
+
+
+    private async Task ExportExcel()
+    {
+        disabledButton = true;
+
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", "Do you really want to export the excel with the current filters applied?");
+        parameters.Add("ButtonText", "Export");
+        parameters.Add("Color", Color.Success);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>("Confirm Excel Data", parameters, ConfirmDialogOptions);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            try
+            {
+                await LoadingDialogService.Show("Exporting Excel File...");
+                await ConfirmExportExcel();
+            }
+            finally
+            {
+                await LoadingDialogService.Hide();
+                disabledButton = false;
+            }
+        }
+    }
+
+    private async Task ConfirmExportExcel()
+    {
+        // var filterResult = new Dictionary<string, List<string>>();
+
+        // foreach (var filter in FilterList.AllFilters)
+        // {
+        //     var property = GetPropertyName(FilterList, filter);
+
+        //     var selectedItems = filter.Where(f => f.isSelected).Select(f => f.Value).ToList();
+        //     filterResult[property] = selectedItems.Any() ? selectedItems : new List<string>();
+        // }
+
+        // string jsonResult = JsonSerializer.Serialize(filterResult, new JsonSerializerOptions());
+        // Console.WriteLine(jsonResult);
+
+        // if (await ReporterService.GetExcelReport(jsonResult))
+        List<int> PIRIDList = CurrentPIRList.Select(item => item.PIRID).ToList();
+        if (await ReporterService.GetExcelReportTest(PIRIDList))
+        {
+            SnackbarService.Add("Excel file exported successfully...", Severity.Success, config =>
+            {
+                config.SnackbarVariant = Variant.Filled;
+            });
+        }
+        else
+        {
+            SnackbarService.Add("Error exporting Excel file...", Severity.Error, config =>
+            {
+                config.SnackbarVariant = Variant.Filled;
+            });
+        }
+    }
+
+    public string FormatDate(DateTime? date)
+    {
+        return date.HasValue ? date.Value.ToString("dd/MM/yyyy") : "Date not setted";
+    }
+
+    private string GetStatusDate(bool isStart, int status, Models.PIR pir)
+    {
+        DateTime? date = null;
+        if(pir.FollowUpLogs != null)
+        {
+            if(pir.FollowUpLogs.Any(s => s.FollowUpStatus == status))
+            {
+                var FollowUp = pir.FollowUpLogs.LastOrDefault(s => s.FollowUpStatus == status);
+                date = isStart ? FollowUp.InitialDate : FollowUp.EndDate;
+            }
+        }
+
+        return FormatDate(date);
+    }
+
+    private string GetStatusTime(int status, Models.PIR pir)
+    {
+        int? time = null;
+        time = TimeStatus(status, pir);
+
+        if (time == null)
+            return "Error";
+        else if(time == 0)
+            return "N/A";
+        else
+            return time.ToString() + " Hrs";
+    }
+
+    private int? TimeStatus(int status, Models.PIR pir)
+    {
+        int? time= 0;
+        switch (status)
+        {
+            case 2: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == pir.Company.Flags.AlertID).OnTime; break;
+            case 3:
+                if (pir.Supplier.CountryCode.IndexOf("Mex") > -1)
+                    time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 3).OnTime;
+                else
+                    time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 4).OnTime;
+                break;
+            case 4:
+                switch (pir.ScrapAt)
+                {
+                    case 3: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 16).OnTime; break;
+                    case 4: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 17).OnTime; break;
+                    case 5: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 18).OnTime; break;
+                    case 6: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 19).OnTime; break;
+                    case 7: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 20).OnTime; break;
+                    case 8: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 21).OnTime; break;
+                    case 9: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 22).OnTime; break;
+                }
+                break;
+            case 5: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 23).OnTime; break;
+            case 6: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 23).OnTime; break;
+            case 7: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 2).OnTime; break;
+            case 10: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 24).OnTime; break;
+        }
+
+        return time;
+    }
+
+    private string GetTimeOut(int status, Models.PIR pir)
+    {
+        int? time = null;
+        time = TimeStatus(status, pir);
+
+        if (time == null)
+            return "";
+        else if (time == 0)
+            return "N/A";
+
+        int duration = 0;
+        string result = string.Empty;
+        try
+        {
+            if (pir.FollowUpLogs == null)
+                return "Not Registered";
+
+            var FollowUp = pir.FollowUpLogs.LastOrDefault(s => s.FollowUpStatus == status);
+            if(FollowUp == null)
+                return "Not Registered";
+
+            if (pir.FollowUpStatus == status)
+                return "-";
+
+            duration = (int)(FollowUp.EndDate.Value - FollowUp.InitialDate).TotalHours;
+            if (time == null)
+                return "Error";
+
+            duration = duration - (int)time;
+
+            int days = duration / 24;
+
+            if (days < 0)
+                return "N/A";
+
+            result = $"{days} Days";
+
+            return result;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex);
+            return result;
+        }
+    }
+
+    public class Filters
+    {
+        public List<FilterItem> PIR { get; set; } = new List<FilterItem>();
+        public List<FilterItem> ElaborationDate { get; set; } = new List<FilterItem>();
+        public List<FilterItem> MadeBy { get; set; } = new List<FilterItem>();
+        public List<FilterItem> Area { get; set; } = new List<FilterItem>();
+        public List<FilterItem> PartNumber { get; set; } = new List<FilterItem>();
+        public List<FilterItem> PartName { get; set; } = new List<FilterItem>();
+        public List<FilterItem> Defect { get; set; } = new List<FilterItem>();
+        public List<FilterItem> Supplier { get; set; } = new List<FilterItem>();
+        public List<FilterItem> Inspected { get; set; } = new List<FilterItem>();
+        public List<FilterItem> Reworked { get; set; } = new List<FilterItem>();
+        public List<FilterItem> NG { get; set; } = new List<FilterItem>();
+        public List<FilterItem> Staff { get; set; } = new List<FilterItem>();
+        public List<FilterItem> Date4D { get; set; } = new List<FilterItem>();
+        public List<FilterItem> Date8D { get; set; } = new List<FilterItem>();
+
+        public List<FilterItem> StartDateRevision { get; set; } = new List<FilterItem>();
+        public List<FilterItem> EndDateRevision { get; set; } = new List<FilterItem>();
+        public List<FilterItem> StageTimpRevision { get; set; } = new List<FilterItem>();
+        public List<FilterItem> TimeOutRevision { get; set; } = new List<FilterItem>();
+
+        public List<FilterItem> StartDateSupplier { get; set; } = new List<FilterItem>();
+        public List<FilterItem> EndDateSupplier { get; set; } = new List<FilterItem>();
+        public List<FilterItem> StageTimpSupplier { get; set; } = new List<FilterItem>();
+        public List<FilterItem> TimeOutSupplier { get; set; } = new List<FilterItem>();
+
+        public List<FilterItem> StartDateDocumentation { get; set; } = new List<FilterItem>();
+        public List<FilterItem> EndDateDocumentation { get; set; } = new List<FilterItem>();
+        public List<FilterItem> StageTimpDocumentation { get; set; } = new List<FilterItem>();
+        public List<FilterItem> TimeOutDocumentation { get; set; } = new List<FilterItem>();
+
+        public List<FilterItem> StartDateDocReview { get; set; } = new List<FilterItem>();
+        public List<FilterItem> EndDateDocReview { get; set; } = new List<FilterItem>();
+        public List<FilterItem> StageTimpDocReview { get; set; } = new List<FilterItem>();
+        public List<FilterItem> TimeOutDocReview { get; set; } = new List<FilterItem>();
+
+        public List<FilterItem> StartDateReadyToSend { get; set; } = new List<FilterItem>();
+        public List<FilterItem> EndDateReadyToSend { get; set; } = new List<FilterItem>();
+        public List<FilterItem> StageTimpReadyToSend { get; set; } = new List<FilterItem>();
+        public List<FilterItem> TimeOutReadyToSend { get; set; } = new List<FilterItem>();
+
+        public List<FilterItem> StartDatePartsSent { get; set; } = new List<FilterItem>();
+        public List<FilterItem> EndDatePartsSent { get; set; } = new List<FilterItem>();
+        public List<FilterItem> StageTimpPartsSent { get; set; } = new List<FilterItem>();
+        public List<FilterItem> TimeOutPartsSent { get; set; } = new List<FilterItem>();
+
+        public List<FilterItem> StartDateReadyToClose { get; set; } = new List<FilterItem>();
+        public List<FilterItem> EndDateReadyToClose { get; set; } = new List<FilterItem>();
+        public List<FilterItem> StageTimpReadyToClose { get; set; } = new List<FilterItem>();
+        public List<FilterItem> TimeOutReadyToClose { get; set; } = new List<FilterItem>();
+
+        public List<FilterItem> ClosedDate { get; set; } = new List<FilterItem>();
+
+        public List<List<FilterItem>> AllFilters => new List<List<FilterItem>>
+        {
+            PIR, ElaborationDate, MadeBy, Area, PartNumber, PartName, Defect, Supplier, Inspected, Reworked,
+            NG, Staff, Date4D, Date8D, StartDateRevision, EndDateRevision, StageTimpRevision, TimeOutRevision,
+            StartDateSupplier, EndDateSupplier, StageTimpSupplier, TimeOutSupplier, StartDateDocumentation, EndDateDocumentation,
+            StageTimpDocumentation, TimeOutDocumentation, StartDateDocReview, EndDateDocReview, StageTimpDocReview, TimeOutDocReview,
+            StartDateReadyToSend, EndDateReadyToSend, StageTimpReadyToSend, TimeOutReadyToSend, StartDatePartsSent, EndDatePartsSent,
+            StageTimpPartsSent, TimeOutPartsSent, StartDateReadyToClose, EndDateReadyToClose, StageTimpReadyToClose, TimeOutReadyToClose,
+            ClosedDate
+        };
+
+        public void AddToFilter(List<FilterItem> filterList, string filter)
+        {
+            if (!filterList.Any(f => f.Value == filter))
+            {
+                filterList.Add(new FilterItem { Value = filter, isSelected = false });
+            }
+        }
+    }
+
+    public class FilterItem
+    {
+        public string Value { get; set; }
+        public bool isSelected { get; set; }
+    }
+}
