@@ -14,5 +14,6 @@
         Task<Tuple<bool, string?>> ValidateEmail(string? email, string user);
         Task<int> ValidateMany(int? position = null, int? type = null);
         Task<bool> GetExistRejectNotification(int pirID);
+        Task<bool> DeleteSpecificNotifications(string type, int pirID);
     }
 }

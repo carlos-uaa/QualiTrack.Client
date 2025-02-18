@@ -248,9 +248,12 @@
                                         <MudItem xs="9">
                                             <MudGrid>
                                                 <MudItem xs="10">
-                                                    <MudAutocomplete T="Models.DefectsCategory" Label="Write A Defect" @bind-Value="pir.Category"
-                                                                     SearchFunc="Search" ToStringFunc="@(e=> (e==null || e.DefectID == 0)?null : $"{e.Description} ({e.Code})")">
-                                                    </MudAutocomplete>
+                                                    <MudTooltip ShowOnHover="true" Text="@(pir.Category != null ? $"{pir.Category.Description} ({pir.Category.Code})" : string.Empty)"
+                                                                Color="Color.Info" Placement="Placement.Bottom" Arrow="true">
+                                                        <MudAutocomplete T="Models.DefectsCategory" Label="Write A Defect" @bind-Value="pir.Category" Lines="4" Variant="Variant.Outlined"
+                                                                         SearchFunc="Search" ToStringFunc="@(e => e == null || e.DefectID == 0 ? null : $"{e.Description} ({e.Code})")">
+                                                        </MudAutocomplete>
+                                                    </MudTooltip>
                                                 </MudItem>
                                                 <MudItem xs="2">
                                                     <MudIconButton Variant=Variant.Outlined Color="Color.Success" Icon="@Icons.Material.Filled.Add" OnClick="OpenMakeADefect" />
@@ -1742,6 +1745,15 @@ else
     //public void setSupplier() => pir.Supplier = suppliers.Where(s => s.SupplierID == supplierID).FirstOrDefault();
     public void setModel(){
         pir.Model = models.Where(m => m.ModelID == modelId).FirstOrDefault();
+        string[] cn = pir.ControlNumber.Split("_");
+        if (pir.Model.Code.Contains("P71A") && pir.Model.Code.Contains("N71A"))
+        {
+            pir.ControlNumber = "P" + "I" + pir.Date.Value.ToString("yyMM") + "_" + cn[1];
+        }
+        else
+        {
+            pir.ControlNumber = "P" + pir.Model.Code.FirstOrDefault() + pir.Date.Value.ToString("yyMM") + "_" + cn[1];
+        }
         modelRequired = true;
     }
     //public void setPIR() => pir.PreviousPIR = pirs.Where(m => m.PIRID == previousPirID).FirstOrDefault().ControlNumber;

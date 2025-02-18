@@ -1254,6 +1254,7 @@ else
                 }
                 finally
                 {
+                    await NotiService.DeleteSpecificNotifications("Possible PIR Reject", pirId);
                     await LoadingDialogService.Hide();
                 }
             }
@@ -1288,7 +1289,7 @@ else
         parameters.Add("ContentText", $"Are you sure you want to confirm the rejection in the PIR {pir.ControlNumber}?");
         parameters.Add("ButtonText", "Confirm");
         parameters.Add("Color", Color.Success);
-        
+
         var dialog = await DialogService.ShowAsync<Confirmation>($"Confirm PIR Rejection", parameters, options);
         var result = await dialog.Result;
 
@@ -1302,6 +1303,7 @@ else
             }
             finally
             {
+                await NotiService.DeleteSpecificNotifications("Possible PIR Reject", pirId);
                 await LoadingDialogService.Hide();
             }
         }
