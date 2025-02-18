@@ -234,9 +234,12 @@
                                     <MudItem xs="9">
                                         <MudGrid>
                                             <MudItem xs="10">
-                                                <MudAutocomplete T="Models.DefectsCategory" Label="Write A Defect" @bind-Value="pir.Category"
-                                                                    SearchFunc="Search" ToStringFunc="@(e=> (e==null || e.DefectID == 0)?null : $"{e.Description} ({e.Code})")">
-                                                </MudAutocomplete>
+                                                <MudTooltip ShowOnHover="true" Text="@($"{pir.Category.Description} ({pir.Category.Code})")"
+                                                            Color="Color.Info" Placement="Placement.Bottom" Arrow="true">
+                                                    <MudAutocomplete T="Models.DefectsCategory" Label="Write A Defect" @bind-Value="pir.Category" Lines="4" Variant="Variant.Outlined"
+                                                                     SearchFunc="Search" ToStringFunc="@(e=> (e==null || e.DefectID == 0)?null : $"{e.Description} ({e.Code})")">
+                                                    </MudAutocomplete>
+                                                </MudTooltip>
                                             </MudItem>
                                             <MudItem xs="2">
                                                 <MudIconButton Variant=Variant.Outlined Color="Color.Success" Icon="@Icons.Material.Filled.Add" OnClick="OpenMakeADefect" />

@@ -32,6 +32,12 @@
         max-height: 350px;
         overflow-y: auto;
     }
+
+    .autocomplete-input {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: 
+    }
 </style>
 
 <PageTitle>Digital PIR | Revision</PageTitle>
@@ -235,11 +241,14 @@
                                     <MudItem xs="9">
                                         <MudGrid>
                                             <MudItem xs="10">
-                                                <MudAutocomplete T="Models.DefectsCategory" Label="Write A Defect" @bind-Value="pir.Category"
-                                                                 SearchFunc="Search" ToStringFunc="@(e=> (e==null || e.DefectID == 0)?null : $"{e.Description} ({e.Code})")">
-                                                </MudAutocomplete>
+                                                <MudTooltip ShowOnHover="true" Text="@($"{pir.Category.Description} ({pir.Category.Code})")"
+                                                                Color="Color.Info" Placement="Placement.Bottom" Arrow="true">
+                                                    <MudAutocomplete T="Models.DefectsCategory" Label="Write A Defect" @bind-Value="pir.Category" Lines="4" Variant="Variant.Outlined"
+                                                                     SearchFunc="Search" ToStringFunc="@(e=> (e==null || e.DefectID == 0)?null : $"{e.Description} ({e.Code})")">
+                                                    </MudAutocomplete>
+                                                </MudTooltip>
                                             </MudItem>
-                                            <MudItem xs="2">
+                                            <MudItem xs="2" Class="mt-4">
                                                 <MudIconButton Variant=Variant.Outlined Color="Color.Success" Icon="@Icons.Material.Filled.Add" OnClick="OpenMakeADefect" />
                                             </MudItem>
                                         </MudGrid>
@@ -2137,14 +2146,15 @@ else
 
             DisabledButton = DisabledFinish = true;
             Models.PIR_ActionHistory action = new PIR_ActionHistory
-                {
-                    Pir = pir,
-                    EditedBy = new Models.Users { UserID = userLoged.UserID },
-                    Type = 0,
-                    ActionType = 2,
-                    Message = "Success COMPAS Revision",
-                    Date = DateTime.Now
-                };
+            {
+                Pir = pir,
+                EditedBy = new Models.Users { UserID = userLoged.UserID },
+                Type = 0,
+                ActionType = 2,
+                Message = "Success COMPAS Revision",
+                Date = DateTime.Now
+            };
+
             notification.EntryDate = DateTime.Now;
             notification.MadeBy = userLoged.DisplayName;
             notification.NotificationType = "ForRevisionMC";

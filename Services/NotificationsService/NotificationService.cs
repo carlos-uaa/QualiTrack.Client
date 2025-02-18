@@ -253,5 +253,42 @@ namespace DigitalPIR.Client.Services.NotificationsService
             bool valueResponse = await response.Content.ReadFromJsonAsync<bool>();
             return valueResponse;
         }
+
+        public async Task<bool> DeleteSpecificNotifications(string type, int pirID)
+        {
+            try
+            {
+                var response = await _http.PutAsync($"Notifications/DeleteSpecificNotifications?type={Uri.EscapeDataString(type)}&relation={pirID}", null);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    snackbar.Add("Notifications deleted successfully!", Severity.Success);
+                    return true;
+                }
+                else if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+                {
+                    var error = await response.Content.ReadAsStringAsync();
+                    snackbar.Add($"Bad Request: {error}", Severity.Error);
+                    return false;
+                }
+                else if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                {
+                    var error = await response.Content.ReadAsStringAsync();
+                    snackbar.Add($"Not Found: {error}", Severity.Warning);
+                    return false;
+                }
+                else
+                {
+                    var error = await response.Content.ReadAsStringAsync();
+                    snackbar.Add($"Error: {response.StatusCode}, Message: {error}", Severity.Error);
+                    return false;
+                }
+            }
+            catch (Exception ex)
+            {
+                snackbar.Add($"Exception: {ex.Message}", Severity.Error);
+                return false;
+            }
+        }
     }
 }
