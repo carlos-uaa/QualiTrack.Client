@@ -61,17 +61,23 @@
                                         <label><b style="color: #045c72;">Status</b></label>
                                     </MudItem>
                                     <MudItem xs="3">
-                                        <MudChip T="string" Color="Color.Warning" Variant="Variant.Filled">@status</MudChip>
-                                        <b>
-                                            @if (pir.Status == 1)
-                                            {
-                                                <text>Previous PIR @pir.PreviousPIR</text>
-                                            }
-                                            else if (pir.Status == 2)
-                                            {
-                                                <text>Previous PIR @pir.PreviousPIR</text>
-                                            }
-                                        </b>
+                                        @switch (pir.Status)
+                                        {
+                                            case 0:
+                                                <MudChip T="string" Color="Color.Success" Variant="Variant.Filled">@status</MudChip>
+                                                break;
+                                            case 1:
+                                                <MudChip T="string" Color="Color.Warning" Variant="Variant.Filled">@status</MudChip>
+                                                break;
+                                            case 2:
+                                                <MudChip T="string" Color="Color.Error" Variant="Variant.Filled">@status</MudChip>
+                                                break;
+                                        }
+                                        <br />
+                                        @if (pir.Status == 1 || pir.Status == 2)
+                                        {
+                                            <MudTextField Label="Previous PIR" @bind-Value="@pir.PreviousPIR" Disabled="true" />
+                                        }
                                     </MudItem>
                                 </MudGrid>
                             </MudItem>

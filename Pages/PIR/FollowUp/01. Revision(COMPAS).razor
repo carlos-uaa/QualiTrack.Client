@@ -113,11 +113,7 @@
                                                             Sorry, there weren't any search results.
                                                         </NotFoundTemplate>
                                                     </BlazoredTypeahead>*@
-                                                <MudTextField Label="Previous PIR" @bind-Value="@pir.PreviousPIR" Error="requiredPreviousPIR" />
-                                                    @if(!string.IsNullOrEmpty(pir.PreviousPIR))
-                                                    {
-                                                        <MudChip T="string">@pir.PreviousPIR</MudChip>
-                                                    }
+                                                    <MudTextField Label="Previous PIR" @bind-Value="@pir.PreviousPIR" Error="requiredPreviousPIR" />
                                                 }
                                                 </b>  
                                             </MudItem>
