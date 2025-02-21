@@ -509,10 +509,10 @@
 
                                 @if (pir.Attachments.Count > 0)
                                 {
-                                    <MudItem xs="4">
-                                        <MudGrid>
-                                            @foreach (var evidence in pir.Attachments)
-                                            {
+                                    @foreach (var evidence in pir.Attachments)
+                                    {
+                                        <MudItem xs="4">
+                                            <MudGrid>
                                                 <MudItem xs="1" Style="text-align:center" Class="d-flex mt-2">
                                                     @switch (evidence?.ContentType)
                                                     {
@@ -589,9 +589,9 @@
                                                         </MudButton>
                                                     </MudTooltip>
                                                 </MudItem>
-                                            }
-                                        </MudGrid>
-                                    </MudItem>
+                                            </MudGrid>
+                                        </MudItem>
+                                    }
                                 }
                                 else
                                 {
@@ -687,7 +687,7 @@
                                                         </MudItem>
                                                         <MudItem xs="11">
                                                             <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Right" Arrow="true" ShowOnFocus="true">
-                                                                <MudButton @onclick="@(() => DownloadDocumentationFile(file.FileUploadId, file?.FileName) )">
+                                                                <MudButton @onclick="@(() => DownloadSupplierDocumentation(file.FileUploadId, file?.FileName, 5, "RANWarranty") )">
                                                                     <MudItem>
                                                                         <MudChip Class="ellipsis" T="string" Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
                                                                     </MudItem>
@@ -778,7 +778,7 @@
                                                         </MudItem>
                                                         <MudItem xs="11" Style="overflow: hidden;">
                                                             <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Right" Arrow="true" ShowOnFocus="true">
-                                                                <MudButton @onclick="@(() => DownloadDocumentationFile(file.FileUploadId, file?.FileName) )">
+                                                                <MudButton @onclick="@(() => DownloadSupplierDocumentation(file.FileUploadId, file?.FileName, 5, "Q3") )">
                                                                     <MudItem>
                                                                         <MudChip Class="ellipsis" T="string" Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
                                                                     </MudItem>
@@ -867,7 +867,7 @@
                                                     </MudItem>
                                                     <MudItem xs="11" Style="overflow: hidden;">
                                                         <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Right" Arrow="true" ShowOnFocus="true">
-                                                            <MudButton @onclick="@(() => DownloadDocumentationFile(pir.Plan.InitialFile.FileUploadId, pir.Plan.InitialFile?.FileName) )">
+                                                            <MudButton @onclick="@(() => DownloadSupplierDocumentation(pir.Plan.InitialFile.FileUploadId, pir.Plan.InitialFile?.FileName, 1) )">
                                                                 <MudItem>
                                                                     <MudChip Class="ellipsis" T="string" Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@pir.Plan.InitialFile?.FileName" Color="Color.Info" />
                                                                 </MudItem>
@@ -958,7 +958,7 @@
                                                         </MudItem>
                                                         <MudItem xs="11">
                                                             <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Right" Arrow="true" ShowOnFocus="true">
-                                                                <MudButton @onclick="@(() => DownloadDocumentationFile(file.FileUploadId, file?.FileName) )">
+                                                                <MudButton @onclick="@(() => DownloadFile(file.FileUploadId, file?.FileName) )">
                                                                     <MudItem>
                                                                         <MudChip Class="ellipsis" T="string" Size="Size.Small" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@file?.FileName" Color="Color.Info" />
                                                                     </MudItem>
@@ -981,12 +981,12 @@
                                 <MudItem xs="12" Style="text-align: center"><MudText Typo="Typo.h5"><b style="color: #045c72;">Shipping Documentation</b></MudText></MudItem>
                                 @if (pir.Documentation.Count > 0)
                                 {
-                                    <MudItem xs="4">
-                                        <tbody>
-                                            <tr>
-                                                <td class="d-flex" style="flex-direction: row; flex-wrap: wrap; justify-content: flex-start;">
-                                                    @foreach (var file in pir.Documentation)
-                                                    {
+                                    @foreach (var file in pir.Documentation)
+                                    {
+                                        <MudItem xs="4">
+                                            <tbody>
+                                                <tr>
+                                                    <td class="d-flex" style="flex-direction: row; flex-wrap: wrap; justify-content: flex-start;">
                                                         <MudItem xs="1" Style="text-align:center" Class="d-flex mt-2">
                                                             @switch (file?.ContentType)
                                                             {
@@ -1063,11 +1063,11 @@
                                                                 </MudButton>
                                                             </MudTooltip>
                                                         </MudItem>
-                                                    }
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </MudItem>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </MudItem>
+                                    }
                                 }
                                 else
                                 {
@@ -1397,6 +1397,12 @@ else
             await FilesServices.DownloadFileEvidence(fileId, filename);
         }
     }
+
+    private async Task DownloadSupplierDocumentation(int fileId, string filename, int? type = null, string? file = null)
+    {
+        await FilesServices.DownloadFileEvidence(fileId, filename, type, $"{file}\\{pir.ControlNumber}");
+    }
+
     private async Task DownloadDocumentationFile(int fileId, string filename)
     {
         await FilesServices.DownloadFileEvidence(fileId, filename, 4, $"{pir.Company.Flags.DocumentationName}\\{pir.ControlNumber}");
