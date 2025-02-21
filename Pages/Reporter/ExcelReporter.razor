@@ -243,9 +243,20 @@
                 }
             </MudTd>
             <MudTd Class="GeneralRow" DataLabel="8D Date">
-                @if (context.Plan != null && context.Plan.InitialFile != null)
+                @if (context.Plan != null)
                 {
-                    @FormatDate(context.Plan.InitialFile.UploadDate)
+                    @if (context.Plan.FinalFile != null)
+                    {
+                        @FormatDate(context.Plan.FinalFile.UploadDate)
+                    }
+                    else if(context.Plan.InitialFile != null)
+                    {
+                        @FormatDate(context.Plan.InitialFile.UploadDate)
+                    }
+                    else
+                    {
+                        <text>No 8D attached</text>
+                    }
                 }
                 else
                 {
@@ -360,9 +371,16 @@
                 {
                     FilterList.AddToFilter(FilterList.Date4D, item.Q3.FirstOrDefault().UploadDate.ToString("dd/MM/yyyy"));
                 }
-                if(item.Plan != null && item.Plan.InitialFile != null)
+                if(item.Plan != null)
                 {
-                    FilterList.AddToFilter(FilterList.Date8D, item.Plan.InitialFile.UploadDate.ToString("dd/MM/yyyy"));
+                    if (item.Plan.FinalFile != null)
+                    {
+                        FilterList.AddToFilter(FilterList.Date8D, item.Plan.FinalFile.UploadDate.ToString("dd/MM/yyyy"));
+                    }
+                    else if (item.Plan.InitialFile != null)
+                    {
+                        FilterList.AddToFilter(FilterList.Date8D, item.Plan.InitialFile.UploadDate.ToString("dd/MM/yyyy"));
+                    }
                 }
 
                 if(item.FollowUpLogs == null)
@@ -628,10 +646,12 @@
             var selectedValues = FilterList.Date4D.Where(f => f.isSelected).Select(f => f.Value).ToList();
             query = query.Where(p => p.Q3 != null && p.Q3.Count > 0 && selectedValues.Contains(FormatDate(p.Q3.FirstOrDefault().UploadDate)));
         }
-        if(FilterList.Date8D.Any(f => f.isSelected))
+        if (FilterList.Date8D.Any(f => f.isSelected))
         {
             var selectedValues = FilterList.Date8D.Where(f => f.isSelected).Select(f => f.Value).ToList();
-            query = query.Where(p => p.Plan != null && p.Plan.InitialFile != null && selectedValues.Contains(FormatDate(p.Plan.InitialFile.UploadDate)));
+            query = query.Where(p => p.Plan != null &&
+                                    ((p.Plan.FinalFile != null && selectedValues.Contains(FormatDate(p.Plan.FinalFile.UploadDate))) ||
+                                     (p.Plan.FinalFile == null && p.Plan.InitialFile != null && selectedValues.Contains(FormatDate(p.Plan.InitialFile.UploadDate)))));
         }
 
         //Revision COMPAS

@@ -1570,6 +1570,12 @@ else
 
     public async void addEntry(Models.ReviewedParts reviewedPart)
     {
+        if (pir.Parts.Count >= 15)
+        {
+            Snackbar.Add("You can't add more than 15 parts", Severity.Warning);
+            return;
+        }
+
         exist = false;
 
         Models.ReviewedParts entry = new Models.ReviewedParts
