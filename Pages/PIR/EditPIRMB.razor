@@ -107,10 +107,6 @@
                                                         </NotFoundTemplate>
                                                     </BlazoredTypeahead>*@
                                                     <MudTextField Label="Previous PIR" @bind-Value="@pir.PreviousPIR" Error="PreviousPIRRequired"/>
-                                                    @if(!string.IsNullOrEmpty(pir.PreviousPIR))
-                                                    {
-                                                        <MudChip T="string">@pir.PreviousPIR</MudChip>
-                                                    }
                                                 }
                                                 </b>  
                                             </MudItem>

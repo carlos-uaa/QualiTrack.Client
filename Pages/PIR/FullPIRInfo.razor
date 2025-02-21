@@ -79,29 +79,24 @@
                                                 <MudItem Class="mt-5" xs="4">
                                                     <label><b style="color: #045c72;">Status</b></label>
                                                 </MudItem>
-                                            <MudItem Class="mt-3" xs="8">
-                                                @switch (pir.Status)
-                                                {
-                                                    case 0:
-                                                        <MudChip  T="string" Color="Color.Success" Variant="Variant.Filled">@status</MudChip>
-                                                        break;
-                                                    case 1:
-                                                        <MudChip  T="string" Color="Color.Warning" Variant="Variant.Filled">@status</MudChip>
-                                                        break;
-                                                    case 2:
-                                                        <MudChip  T="string" Color="Color.Error" Variant="Variant.Filled">@status</MudChip>
-                                                        break;
-                                                }
-                                                <b>
-                                                    @if (pir.Status == 1)
+                                                <MudItem Class="mt-3" xs="8">
+                                                    @switch (pir.Status)
                                                     {
-                                                        <text>Previous PIR @pir.PreviousPIR</text>
+                                                        case 0:
+                                                            <MudChip  T="string" Color="Color.Success" Variant="Variant.Filled">@status</MudChip>
+                                                            break;
+                                                        case 1:
+                                                            <MudChip  T="string" Color="Color.Warning" Variant="Variant.Filled">@status</MudChip>
+                                                            break;
+                                                        case 2:
+                                                            <MudChip  T="string" Color="Color.Error" Variant="Variant.Filled">@status</MudChip>
+                                                            break;
                                                     }
-                                                    else if (pir.Status == 2)
+                                                    <br/>
+                                                    @if (pir.Status == 1 ||pir.Status ==2)
                                                     {
-                                                        <text>Previous PIR @pir.PreviousPIR</text>
+                                                        <MudTextField Label="Previous PIR" @bind-Value="@pir.PreviousPIR" Disabled="true" />
                                                     }
-                                                </b>
                                                 </MudItem>
                                             </MudGrid>
                                         </MudItem>

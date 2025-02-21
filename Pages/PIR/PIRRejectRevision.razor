@@ -86,16 +86,11 @@
                                                         <MudChip T="string" Color="Color.Error" Variant="Variant.Filled">@status</MudChip>
                                                         break;
                                                 }
-                                                <b>
-                                                    @if (pir.Status == 1)
-                                                    {
-                                                        <text>Previous PIR @pir.PreviousPIR</text>
-                                                    }
-                                                    else if (pir.Status == 2)
-                                                    {
-                                                        <text>Previous PIR @pir.PreviousPIR</text>
-                                                    }
-                                                </b>
+                                                <br />
+                                                @if (pir.Status == 1 ||pir.Status ==2)
+                                                {
+                                                    <MudTextField Label="Previous PIR" @bind-Value="@pir.PreviousPIR" Disabled="true" />
+                                                }
                                             </MudItem>
                                         </MudGrid>
                                     </MudItem>
