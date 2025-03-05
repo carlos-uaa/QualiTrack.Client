@@ -1,12 +1,17 @@
 ﻿@using static DigitalPIR.Client.Pages.Reporter.ExcelReporter
 @using System.Text.RegularExpressions;
 
-<MudSelect Dense="true" Variant="Variant.Outlined" Label="@Label" T="string" @bind-SelectedValues="@SelectedValues"
-           MultiSelectionTextFunc="OnSelectedValuesChanged" MultiSelection="true">
+<MudTextField Label="Filter" @bind-Value=Search Variant="Variant.Outlined" AdornmentIcon="@Icons.Material.Filled.FilterAlt" Adornment="Adornment.End"/>
+
+<MudSelect Dense="true" Variant="Variant.Outlined" Label="@Label" T="string" @bind-SelectedValues="@SelectedValues" MultiSelectionTextFunc="OnSelectedValuesChanged"
+           MultiSelection="true" Adornment="Adornment.Start" AdornmentIcon="@GetAdornmentIcon()" AdornmentColor="Color.Info">
     <MudSelectItem Value="string.Empty">All</MudSelectItem>
     @foreach (var item in Items)
     {
-        <MudSelectItem Value="@item.Value">@item.Value</MudSelectItem>
+        if(item.Value.ToUpper().Contains(Search.ToUpper()))
+        {
+            <MudSelectItem Value="@item.Value">@item.Value</MudSelectItem>
+        }
     }
 </MudSelect>
 
@@ -24,10 +29,24 @@
     public EventCallback<string> SelectedValuesChanged { get; set; }
 
     private string Label { get; set; }
+    private string Search { get; set; } = "";
+    private string FilteredClass = "";
 
     protected override void OnInitialized()
     {
         Label = AddSpacesToCamelCase(List);
+    }
+
+    private string GetAdornmentIcon()
+    {
+        if (SelectedValues != null && SelectedValues.FirstOrDefault() != string.Empty)
+        {
+            return Icons.Material.Filled.CheckBox;
+        }
+        else
+        {
+            return Icons.Material.Filled.IndeterminateCheckBox;
+        }
     }
 
     public static string AddSpacesToCamelCase(string text)
@@ -49,6 +68,6 @@
     {
         string parameter = $"{List}" + "￡" + string.Join(",", values);
         SelectedValuesChanged.InvokeAsync(parameter);
-        return $"{values.Count()} state{(values.Count() > 1 ? "s have" : " has")} been selected";
+        return $"{values.Count()} option{(values.Count() > 1 ? "s" : "")} selected";
     }
 }

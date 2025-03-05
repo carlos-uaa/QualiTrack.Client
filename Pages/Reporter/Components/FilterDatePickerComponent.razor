@@ -1,0 +1,170 @@
+﻿@inject ISnackbar Snackbar
+@using static DigitalPIR.Client.Pages.Reporter.ExcelReporter
+@using System.Text.RegularExpressions;
+
+<MudSelect Dense="true" Variant="Variant.Outlined" Label="@Label" T="string" AdornmentIcon="@Icons.Material.Filled.FilterAlt" Adornment="Adornment.End">
+    @foreach (var item in SelectedValues)
+    {
+        <MudSelectItem Value="@item" Disabled=true>@item</MudSelectItem>
+    }
+</MudSelect>
+
+<div style="height:42%; width:99%; display:flex; flex-direction:row; justify-content:center; align-items:center; margin:7px 0px 0px 2px; border-radius:5px">
+    <MudButton Variant="Variant.Outlined" OnClick="OpenDialog" StartIcon="@GetAdornmentIcon()" IconColor="Color.Info" IconSize="Size.Large"
+            Style="width:100%; height:100%; border-color:#adadad; justify-content:start;">Filter Dates</MudButton>
+</div>
+
+<MudDialog Visible="dialogVisible" Options="options">
+    <TitleContent>
+        <MudText Typo="Typo.h6"><b>Add Dates to filter</b></MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudGrid Style="display:flex; flex-direction:row; justify-content: space-evenly !important; width:100%; padding:1rem;">
+            <MudItem xs="12"><MudAlert Severity="Severity.Info">Add dates individualy or select Date Range to include in the filter</MudAlert></MudItem>
+            <MudItem xs="5">
+                <MudDatePicker PickerVariant="PickerVariant.Static" Date="filterDate" OpenTo="OpenTo.Year" Color="Color.Info" Elevation="6" DateChanged="@(args => filterDate = args)"
+                               AdornmentColor="Color.Info" Variant="Variant.Outlined">
+                    <PickerActions>
+                        <MudButton Color="Color.Info" OnClick="OnDateChanged">Add</MudButton>
+                    </PickerActions>
+                </MudDatePicker>
+            </MudItem>
+            <MudItem xs="7">
+                <MudGrid Style="display:flex; flex-direction:column;">
+                    <MudItem Style="height: 130px;">
+                        <MudDateRangePicker Label="Select a date range" Margin="Margin.Dense" Color="Color.Info" Elevation="12" AdornmentColor="Color.Info"
+                                            @bind-DateRange="_dateRange" />
+                        <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="AddDates">Add Range Selected</MudButton>
+                    </MudItem>
+                    <MudItem Style="height: 378px; width: 100%; margin-left: 20px;">
+                        <MudGrid Style="height: 100%; border: 1px dashed #333; overflow-y: scroll;">
+                            @foreach(var date in FilteringDates)
+                            {
+                                <MudItem xs="4"><MudChip T="string" Variant="Variant.Text" Color="Color.Info" OnClose="@(() => QuitDate(date))">@date</MudChip></MudItem>
+                            }
+                        </MudGrid>
+                    </MudItem>
+                </MudGrid>
+            </MudItem>
+        </MudGrid>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Close">Cancel</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="ApplyFilter">Filter</MudButton>
+    </DialogActions>
+</MudDialog> 
+
+@code {
+    [Parameter]
+    public string List { get; set; }
+    [Parameter]
+    public EventCallback<string> SelectedDateChanged { get; set; }
+    [Parameter]
+    public IEnumerable<string> SelectedValues { get; set; } = new HashSet<string>();
+
+    private MudDateRangePicker _picker;
+
+    private string Label { get; set; }
+    private string Text { get; set; } = "Dates Selected";
+
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
+    private bool dialogVisible = false;
+
+    private DateRange _dateRange { get; set; } = new DateRange(DateTime.Now.AddDays(-7), DateTime.Now);
+    private DateTime? filterDate = null;
+
+    private List<string> FilteringDates = new List<string>();
+
+    protected override void OnInitialized()
+    {
+        Label = AddSpacesToCamelCase(List);
+    }
+
+    public static string AddSpacesToCamelCase(string text)
+    {
+        if (text == "Date4D" || text == "Date8D")
+        {
+            return text.Insert(4, " ");
+        }
+
+        if (text.Length <= 3)
+        {
+            return text;
+        }
+
+        return Regex.Replace(text, "(\\B[A-Z])", " $1");
+    }
+
+    private string GetAdornmentIcon()
+    {
+        if (SelectedValues != null && SelectedValues.FirstOrDefault() != string.Empty)
+        {
+            return Icons.Material.Filled.CheckBox;
+        }
+        else
+        {
+            return Icons.Material.Filled.IndeterminateCheckBox;
+        }
+    }
+
+    private void QuitDate(string date)
+    {
+        FilteringDates.Remove(date);
+        Snackbar.Add($"Date {date} removed", Severity.Success);
+    }
+
+    private void OpenDialog()
+    {
+        dialogVisible = true;
+        parameter = $"{List}￡";
+    }
+
+    private void Close()
+    {
+        dialogVisible = false;
+        parameter = $"{List}￡";
+    }
+
+    private string parameter = "";
+
+    private void AddDates()
+    {
+        if (_dateRange.Start.HasValue && _dateRange.End.HasValue)
+        {
+            for (DateTime date = _dateRange.Start.Value; date <= _dateRange.End.Value; date = date.AddDays(1))
+            {
+                var formattedDate = date.ToString("dd/MM/yyyy");
+                if (!FilteringDates.Contains(formattedDate))
+                {
+                    parameter += "," + formattedDate;
+                    FilteringDates.Add(formattedDate);
+                }
+            }
+            Snackbar.Add("Dates added", Severity.Info);
+        }
+    }
+
+    private void OnDateChanged()
+    {
+        if (filterDate.HasValue)
+        {
+            var formattedDate = filterDate.Value.ToString("dd/MM/yyyy");
+            if (!FilteringDates.Contains(formattedDate))
+            {
+                parameter += "," + formattedDate;
+                FilteringDates.Add(formattedDate);
+                Snackbar.Add($"Date {formattedDate} added", Severity.Info);
+            }
+            else
+            {
+                Snackbar.Add($"Date {formattedDate} already added", Severity.Warning);
+            }
+        }
+    }
+
+    private void ApplyFilter()
+    {
+        SelectedDateChanged.InvokeAsync(parameter);
+        Close();
+    }
+}

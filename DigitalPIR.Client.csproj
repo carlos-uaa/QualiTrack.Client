@@ -48,4 +48,10 @@
     <Folder Include="wwwroot\css\open-iconic\font\css\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Update="Pages\Reporter\Components\FilterDatePickerComponent.razor">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+    </Content>
+  </ItemGroup>
+
 </Project>

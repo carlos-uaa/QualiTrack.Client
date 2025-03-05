@@ -147,12 +147,28 @@ namespace DigitalPIR.Client.Services.PIRService
 
         public async Task<PirPaginationDto> GetPIRsByUser(int id, int page, int size, int StsFilter, int? sortOrder, string? sortLabel, int? FollowSts = null, string? filter = null, DateTime? start = null, DateTime? end = null)
         {
-            return await _http.GetFromJsonAsync<PirPaginationDto>($"PIRs/ToUser/{id}?page={page}&&entries={size}&&StsFilter={StsFilter}&&sortO={sortOrder}&&sortL={sortLabel}&&FollowSts={FollowSts}&&filter={filter}&&start={start}&&end={end}");
+            string? initialdDate = null;
+            if (start.HasValue)
+                initialdDate = start.Value.ToString("MM/dd/yyyy");
+
+            string? enddDate = null;
+            if (end.HasValue)
+                enddDate = end.Value.ToString("MM/dd/yyyy");
+
+            return await _http.GetFromJsonAsync<PirPaginationDto>($"PIRs/ToUser/{id}?page={page}&&entries={size}&&StsFilter={StsFilter}&&sortO={sortOrder}&&sortL={sortLabel}&&FollowSts={FollowSts}&&filter={filter}&&start={initialdDate}&&end={enddDate}");
         }
 
         public async Task<PirPaginationDto> GetInactivePIRs(int page, int size, int StsFilter, int? sortOrder, string? sortLabel, string? filter = null, DateTime? start = null, DateTime? end = null)
         {
-            return await _http.GetFromJsonAsync<PirPaginationDto>($"PIRs/Inactives?page={page}&&entries={size}&&StsFilter={StsFilter}&&sortO={sortOrder}&&sortL={sortLabel}&&filter={filter}&&start={start}&&end={end}");
+            string? initialdDate = null;
+            if (start.HasValue)
+                initialdDate = start.Value.ToString("MM/dd/yyyy");
+
+            string? enddDate = null;
+            if (end.HasValue)
+                enddDate = end.Value.ToString("MM/dd/yyyy");
+
+            return await _http.GetFromJsonAsync<PirPaginationDto>($"PIRs/Inactives?page={page}&&entries={size}&&StsFilter={StsFilter}&&sortO={sortOrder}&&sortL={sortLabel}&&filter={filter}&&start={initialdDate}&&end={enddDate}");
         }
 
         public async Task<string> GetQR(int pirId)
