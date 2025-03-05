@@ -369,7 +369,7 @@
                 FilterList.AddToFilter(FilterList.Staff, item.Staff.DisplayName);
                 if(item.Q3 != null && item.Q3.Count > 0)
                 {
-                    FilterList.AddToFilter(FilterList.Date4D, item.Q3.FirstOrDefault().UploadDate.ToString("dd/MM/yyyy"));
+                    FilterList.AddToFilter(FilterList.Date4D, item.Q3.FirstOrDefault().UploadDate.ToString("dd/MM/yyyy"), "Date");
                 }
                 if(item.Plan != null)
                 {
