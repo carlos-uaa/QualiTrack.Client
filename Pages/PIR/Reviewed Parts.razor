@@ -169,6 +169,9 @@
         if(ReviewedParts.Parts.Count >= 15)
         {
             SnackbarService.Add("You can't add more than 15 parts", Severity.Warning);
+            partid = 0;
+            rPart = new Models.ReviewedParts();
+            tally = new Models.PartsTally();
             return;
         }
 
