@@ -1189,7 +1189,16 @@ else
             case 8: text="Returned"; break;
             case 9: text="Cancelled"; break;
             case 10: text="Documentation Review"; break;
-            case 11: text="PIR Closed"; break;
+            case 11:
+                switch (context.CloseType)
+                {
+                    case 0: text = "PIR Closed / No close type"; break;
+                    case 1: text = "PIR Closed / NTF (Not trouble found)"; break;
+                    case 2: text = "PIR Closed / Root cause confirmed"; break;
+                    case 3: text = "PIR Closed / Not supplier concern"; break;
+                    case 4: text = "PIR Closed / Internal"; break;
+                }
+                break;
         }
         return text;
     }

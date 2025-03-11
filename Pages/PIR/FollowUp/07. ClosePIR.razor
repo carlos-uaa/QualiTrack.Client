@@ -975,14 +975,25 @@
 
     <MudDialog Visible="visibleForConfirmation" Options="closeOnEscapeKey">
         <TitleContent>
-            <MudText Typo="Typo.h6">Cose PIR</MudText>
+            <MudText Typo="Typo.h6">Close PIR</MudText>
         </TitleContent>
         <DialogContent>
-            <MudText>Are you sure you want to close definitely the PIR?</MudText>
+            <MudGrid Style="display:flex; flex-direction:column; align-items: center; justify-content: center; width: 450px;">
+                <MudItem xs="12"><MudText>Are you sure you want to close definitely the PIR?</MudText></MudItem>
+                <MudItem xs="12">
+                    <MudSelect T="int" @bind-Value=@pir.CloseType Style="width: 240px;">
+                        <MudSelectItem Value="0" Disabled="true"> Select a Close Type option... </MudSelectItem>
+                        <MudSelectItem Value="1">NTF (Not trouble found)</MudSelectItem>
+                        <MudSelectItem Value="2">Root cause confirmed</MudSelectItem>
+                        <MudSelectItem Value="3">Not supplier concern</MudSelectItem>
+                        <MudSelectItem Value="4">Internal</MudSelectItem>
+                    </MudSelect>
+                </MudItem>
+            </MudGrid>
         </DialogContent>
         <DialogActions>
             <MudButton OnClick="Close"><MudText>Cancel</MudText></MudButton>
-            <MudButton Color="Color.Info" Variant="Variant.Filled" OnClick="RevisionFinished" Disabled=@DisabledButton>
+            <MudButton Color="Color.Info" Variant="Variant.Filled" OnClick="RevisionFinished" Disabled=@(DisabledButton || pir.CloseType == 0)>
                 @if (DisabledButton)
                 {
                     <MudText>Loading</MudText>
@@ -990,7 +1001,7 @@
                 }
                 else
                 {
-                    <MudText>Close PIR</MudText>
+                    <MudText>Confirm</MudText>
                 }
             </MudButton>
         </DialogActions>
@@ -1135,7 +1146,7 @@
                 Message = $"PIR process closed",
                 Date = DateTime.Now
             };
-        if (await PirService.UpdateFollowStatus(pir.PIRID, 11, userLoged.UserID, pir.FollowUpStatus))
+        if (await PirService.UpdateFollowStatus(pir.PIRID, 11, userLoged.UserID, pir.FollowUpStatus, pir.CloseType))
         {
             await PirService.CreateActionHistory(action);
             Snackbar.Add("The PIR was correctly Closed ", Severity.Success);

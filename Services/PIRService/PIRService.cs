@@ -210,14 +210,15 @@ namespace DigitalPIR.Client.Services.PIRService
             return response.IsSuccessStatusCode;
         }
 
-        public async Task<bool> UpdateFollowStatus(int id, int status, int UserID, int actualStatus)
+        public async Task<bool> UpdateFollowStatus(int id, int status, int UserID, int actualStatus, int closeType = 0)
         {
             var parameters = new
             {
                 PIRID = id,
                 state = status,
                 UserID = UserID,
-                actualStatus = actualStatus
+                actualStatus = actualStatus,
+                closeType = closeType
             };
             var json = JsonSerializer.Serialize(parameters);
             var content = new StringContent(json, Encoding.UTF8, "application/json");
