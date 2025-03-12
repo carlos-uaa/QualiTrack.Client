@@ -33,8 +33,9 @@
                 <MudGrid Style="display:flex; flex-direction:column;">
                     <MudItem Style="height: 130px;">
                         <MudDateRangePicker Label="Select a date range" Margin="Margin.Dense" Color="Color.Info" Elevation="12" AdornmentColor="Color.Info"
-                                            @bind-DateRange="_dateRange" />
-                        <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="AddDates">Add Range Selected</MudButton>
+                                            @bind-DateRange="_dateRange"/>
+                        <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="AddDates" Style="margin-top: 5px;">Add Range Selected</MudButton>
+                        <MudButton Variant="Variant.Filled" Style="background-color: #64B5F6 !important; color: white; margin-top: 5px; margin-left: 190px" OnClick="ClearDates">Clear Dates</MudButton>
                     </MudItem>
                     <MudItem Style="height: 378px; width: 100%; margin-left: 20px;">
                         <MudGrid Style="height: 100%; border: 1px dashed #333; overflow-y: scroll;">
@@ -61,6 +62,8 @@
     public EventCallback<string> SelectedDateChanged { get; set; }
     [Parameter]
     public IEnumerable<string> SelectedValues { get; set; } = new HashSet<string>();
+    [Parameter]
+    public List<Models.PIR> CurrentPIRList { get; set; } = new List<Models.PIR>();
 
     private MudDateRangePicker _picker;
 
@@ -113,19 +116,240 @@
         Snackbar.Add($"Date {date} removed", Severity.Success);
     }
 
+    private string parameter = "";
+
     private void OpenDialog()
     {
         dialogVisible = true;
-        parameter = $"{List}￡";
+        SetCurrentDates();
     }
 
     private void Close()
     {
         dialogVisible = false;
-        parameter = $"{List}￡";
+        parameter = "";
+        FilteringDates = new List<string>();
     }
 
-    private string parameter = "";
+    private void SetCurrentDates()
+    {
+        parameter = $"{List}￡";
+        string pirProperty = "";
+        int followUp = 0;
+        bool isInitial = false;
+
+        // Aquí puedes agregar más casos según lo necesites
+        switch (List)
+        {
+            case "ElaborationDate":
+                pirProperty = "Date";
+                break;
+
+            case "Date4D":
+                pirProperty = "Q3";
+                break;
+
+            case "Date8D":
+                pirProperty = "Plan";
+                break;
+
+            // Caso para Revision (FollowUpLogs con FollowUpStatus 7)
+            case "StartDateRevision":
+                pirProperty = "FollowUpLogs"; // Lista FollowUpLogs
+                followUp = 7;
+                isInitial = true;
+                break;
+            case "EndDateRevision":
+                pirProperty = "FollowUpLogs"; // Lista FollowUpLogs
+                followUp = 7;
+                isInitial = false;
+                break;
+
+            // Caso para Revision Supplier (FollowUpLogs con FollowUpStatus 3)
+            case "StartDateSupplier":
+                pirProperty = "FollowUpLogs"; // Lista FollowUpLogs
+                followUp = 3;
+                isInitial = true;
+                break;
+            case "EndDateSupplier":
+                pirProperty = "FollowUpLogs"; // Lista FollowUpLogs
+                followUp = 3;
+                isInitial = false;
+                break;
+
+            // Caso para Creation of Documentation (FollowUpLogs con FollowUpStatus 2)
+            case "StartDateDocumentation":
+                pirProperty = "FollowUpLogs"; // Lista FollowUpLogs
+                followUp = 2;
+                isInitial = true;
+                break;
+            case "EndDateDocumentation":
+                pirProperty = "FollowUpLogs"; // Lista FollowUpLogs
+                followUp = 2;
+                isInitial = false;
+                break;
+
+            // Caso para Documentation Review (FollowUpLogs con FollowUpStatus 10)
+            case "StartDateDocReview":
+                pirProperty = "FollowUpLogs"; // Lista FollowUpLogs
+                followUp = 10;
+                isInitial = true;
+                break;
+            case "EndDateDocReview":
+                pirProperty = "FollowUpLogs"; // Lista FollowUpLogs
+                followUp = 10;
+                isInitial = false;
+                break;
+
+            // Caso para Ready to send Parts (FollowUpLogs con FollowUpStatus 4)
+            case "StartDateReadyToSend":
+                pirProperty = "FollowUpLogs"; // Lista FollowUpLogs
+                followUp = 4;
+                isInitial = true;
+                break;
+            case "EndDateReadyToSend":
+                pirProperty = "FollowUpLogs"; // Lista FollowUpLogs
+                followUp = 4;
+                isInitial = false;
+                break;
+
+            // Caso para Parts Sent (FollowUpLogs con FollowUpStatus 5)
+            case "StartDatePartsSent":
+                pirProperty = "FollowUpLogs"; // Lista FollowUpLogs
+                followUp = 5;
+                isInitial = true;
+                break;
+            case "EndDatePartsSent":
+                pirProperty = "FollowUpLogs"; // Lista FollowUpLogs
+                followUp = 5;
+                isInitial = false;
+                break;
+
+            // Caso para Ready to Close (FollowUpLogs con FollowUpStatus 6)
+            case "StartDateReadyToClose":
+                pirProperty = "FollowUpLogs"; // Lista FollowUpLogs
+                followUp = 6;
+                isInitial = true;
+                break;
+            case "EndDateReadyToClose":
+                pirProperty = "FollowUpLogs"; // Lista FollowUpLogs
+                followUp = 6;
+                isInitial = false;
+                break;
+
+            // Caso para Closed (FollowUpLogs con FollowUpStatus 11)
+            case "ClosedDate":
+                pirProperty = "FollowUpLogs"; // Lista FollowUpLogs
+                followUp = 11;
+                isInitial = true;
+                break;
+        }
+
+        if (CurrentPIRList != null && CurrentPIRList.Count > 0)
+        {
+            foreach (var pir in CurrentPIRList)
+            {
+                // Primer caso: Acceder a una propiedad simple como Date
+                if (pirProperty == "Date")
+                {
+                    var property = pir.GetType().GetProperty(pirProperty);
+                    if (property != null)
+                    {
+                        var value = property.GetValue(pir) as DateTime?;
+                        if (value.HasValue)
+                        {
+                            var formattedDate = value.Value.ToString("dd/MM/yyyy");
+                            if (!FilteringDates.Contains(formattedDate))
+                                FilteringDates.Add(formattedDate);
+                        }
+                    }
+                }
+
+                // Segundo caso: Acceder a una lista y luego obtener un valor dentro de esa lista
+                else if (pirProperty == "Q3")
+                {
+                    var property = pir.GetType().GetProperty(pirProperty);
+                    if (property != null)
+                    {
+                        var q3List = property.GetValue(pir) as List<FileUpload>;
+                        if (q3List != null && q3List.Any())
+                        {
+                            var firstFile = q3List.FirstOrDefault();
+                            if (firstFile != null)
+                            {
+                                var uploadDate = firstFile.UploadDate; // Suponiendo que UploadDate es un DateTime?
+                                var formattedDate = uploadDate.ToString("dd/MM/yyyy");
+                                if (!FilteringDates.Contains(formattedDate))
+                                    FilteringDates.Add(formattedDate);
+                            }
+                        }
+                    }
+                }
+                else if (pirProperty == "Plan")
+                {
+                    var property = pir.GetType().GetProperty(pirProperty);
+                    if (property != null)
+                    {
+                        var plan = property.GetValue(pir) as _8D;
+                        if (plan != null)
+                        {
+                            if (plan.FinalFile != null)
+                            {
+                                var uploadDate = plan.FinalFile.UploadDate;
+                                var formattedDate = uploadDate.ToString("dd/MM/yyyy");
+                                if (!FilteringDates.Contains(formattedDate))
+                                    FilteringDates.Add(formattedDate);
+                            }
+                            else if (plan.InitialFile != null)
+                            {
+                                var uploadDate = plan.InitialFile.UploadDate;
+                                var formattedDate = uploadDate.ToString("dd/MM/yyyy");
+                                if (!FilteringDates.Contains(formattedDate))
+                                    FilteringDates.Add(formattedDate);
+                            }
+                        }
+                    }
+                }
+                else if(pirProperty == "FollowUpLogs")
+                {
+                    var property = pir.GetType().GetProperty(pirProperty);
+
+                    if (property != null)
+                    {
+                        var followUpLogs = property.GetValue(pir) as List<PIRFollowUpLogs>;
+                        if (followUpLogs != null)
+                        {
+                            PIRFollowUpLogs followUpLog = followUpLogs.LastOrDefault(s => s.FollowUpStatus == followUp);
+                            if (followUpLog != null)
+                            {
+                                if (followUpLog.InitialDate != null)
+                                {
+                                    if (isInitial)
+                                    {
+                                        var formattedDate = followUpLog.InitialDate.ToString("dd/MM/yyyy");
+                                        if (!FilteringDates.Contains(formattedDate))
+                                            FilteringDates.Add(formattedDate);
+                                    }
+                                    else
+                                    {
+                                        var formattedDate = followUpLog.EndDate.Value.ToString("dd/MM/yyyy");
+                                        if (!FilteringDates.Contains(formattedDate))
+                                            FilteringDates.Add(formattedDate);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private void ClearDates()
+    {
+        FilteringDates = new List<string>();
+        Snackbar.Add($"Dates cleaned", Severity.Info);
+    }
 
     private void AddDates()
     {
@@ -136,7 +360,6 @@
                 var formattedDate = date.ToString("dd/MM/yyyy");
                 if (!FilteringDates.Contains(formattedDate))
                 {
-                    parameter += "," + formattedDate;
                     FilteringDates.Add(formattedDate);
                 }
             }
@@ -151,7 +374,6 @@
             var formattedDate = filterDate.Value.ToString("dd/MM/yyyy");
             if (!FilteringDates.Contains(formattedDate))
             {
-                parameter += "," + formattedDate;
                 FilteringDates.Add(formattedDate);
                 Snackbar.Add($"Date {formattedDate} added", Severity.Info);
             }
@@ -164,6 +386,10 @@
 
     private void ApplyFilter()
     {
+        foreach(var date in FilteringDates)
+        {
+            parameter += "," + date;
+        }
         SelectedDateChanged.InvokeAsync(parameter);
         Close();
     }

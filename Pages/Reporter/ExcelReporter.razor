@@ -130,197 +130,200 @@
     </ItemTemplate>
 </MudBreadcrumbs>
 
-<MudCard Class="CustomCard">
-    <div class="FilterCard">
-        @foreach(var item in FilterList.AllFilters)
-        {
-            var propertyName = GetPropertyName(FilterList, item);
-        
-            <MudTd Class="BiggerSelect">
-                @if(propertyName.Contains("Date"))
-                {
-                    <FilterDatePickerComponent SelectedValues="@GetSelectedValue(item)" List="@propertyName" SelectedDateChanged="OnFilterSelectedDate" />
-                }
-                else
-                {
-                    <FilterSelectComponent Items="item" SelectedValues="@GetSelectedValue(item)" List="@propertyName" SelectedValuesChanged="OnFilterSelectedText" />
-                }
-            </MudTd>
-        }
-    </div>
-</MudCard>
+@if (dataloaded)
+{
+    <MudCard Class="CustomCard">
+        <div class="FilterCard">
+            @foreach (var item in FilterList.AllFilters)
+            {
+                var propertyName = GetPropertyName(FilterList, item);
 
-<MudCard Class="CustomCard">
-    <MudTable Items="@CurrentPIRList" Striped="true" Dense="true" FixedHeader="true" FixedFooter="true" Height="65vh" HorizontalScrollbar="true" CustomHeader="true">
-        <HeaderContent>
-            <MudTHeadRow>
-                <MudTh colspan="14"></MudTh>
-
-                <MudTh colspan="4" Class="GeneralCell SpecialCell">Revision (COMPAS)</MudTh>
-
-                <MudTh colspan="4" Class="GeneralCell SpecialCell">Supplier Revision</MudTh>
-
-                <MudTh colspan="4" Class="GeneralCell SpecialCell">Creation of Documentation</MudTh>
-
-                <MudTh colspan="4" Class="GeneralCell SpecialCell">Documentation Review</MudTh>
-
-                <MudTh colspan="4" Class="GeneralCell SpecialCell">Ready to Send Parts</MudTh>
-
-                <MudTh colspan="4" Class="GeneralCell SpecialCell">Parts Sent</MudTh>
-
-                <MudTh colspan="4" Class="GeneralCell SpecialCell">Ready to Close</MudTh>
-
-                <MudTh Class="GeneralCell">PIR Closed</MudTh>
-            </MudTHeadRow> 
-            <MudTHeadRow>
-                <MudTh Class="GeneralCell">PIR</MudTh>
-                <MudTh Class="GeneralCell">Elaboration Date</MudTh>
-                <MudTh Class="GeneralCell">Made By</MudTh>
-                <MudTh Class="GeneralCell">Area</MudTh>
-                <MudTh Class="GeneralCell">Part Number</MudTh>
-                <MudTh Class="GeneralCell">Part Name</MudTh>
-                <MudTh Class="GeneralCell BiggerCell">Defect</MudTh>
-                <MudTh Class="GeneralCell">Supplier</MudTh>
-                <MudTh Class="GeneralCell SmallerCell">Inspected</MudTh>
-                <MudTh Class="GeneralCell SmallerCell">Reworked</MudTh>
-                <MudTh Class="GeneralCell SmallerCell">NG</MudTh>
-                <MudTh Class="GeneralCell">Staff</MudTh>
-                <MudTh Class="GeneralCell">4D Date</MudTh>
-                <MudTh Class="GeneralCell">8D Date</MudTh>
-
-                <MudTh Class="GeneralCell">Start Date</MudTh>
-                <MudTh Class="GeneralCell">End Date</MudTh>
-                <MudTh Class="GeneralCell">Stage Time</MudTh>
-                <MudTh Class="GeneralCell">Time Out</MudTh>
-
-                <MudTh Class="GeneralCell">Start Date</MudTh>
-                <MudTh Class="GeneralCell">End Date</MudTh>
-                <MudTh Class="GeneralCell">Stage Time</MudTh>
-                <MudTh Class="GeneralCell">Time Out</MudTh>
-
-                <MudTh Class="GeneralCell">Start Date</MudTh>
-                <MudTh Class="GeneralCell">End Date</MudTh>
-                <MudTh Class="GeneralCell">Stage Time</MudTh>
-                <MudTh Class="GeneralCell">Time Out</MudTh>
-
-                <MudTh Class="GeneralCell">Start Date</MudTh>
-                <MudTh Class="GeneralCell">End Date</MudTh>
-                <MudTh Class="GeneralCell">Stage Time</MudTh>
-                <MudTh Class="GeneralCell">Time Out</MudTh>
-
-                <MudTh Class="GeneralCell">Start Date</MudTh>
-                <MudTh Class="GeneralCell">End Date</MudTh>
-                <MudTh Class="GeneralCell">Stage Time</MudTh>
-                <MudTh Class="GeneralCell">Time Out</MudTh>
-
-                <MudTh Class="GeneralCell">Start Date</MudTh>
-                <MudTh Class="GeneralCell">End Date</MudTh>
-                <MudTh Class="GeneralCell">Stage Time</MudTh>
-                <MudTh Class="GeneralCell">Time Out</MudTh>
-
-                <MudTh Class="GeneralCell">Start Date</MudTh>
-                <MudTh Class="GeneralCell">End Date</MudTh>
-                <MudTh Class="GeneralCell">Stage Time</MudTh>
-                <MudTh Class="GeneralCell">Time Out</MudTh>
-
-                <MudTh Class="GeneralCell">Closed Date</MudTh>
-            </MudTHeadRow>
-        </HeaderContent>
-        <RowTemplate>
-            <MudTd Class="GeneralRow" DataLabel="PIR">@context.ControlNumber</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="Elaboration Date">@FormatDate(context.Date)</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="Made By">@context.MadeBy.DisplayName</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="Area">@context.Area</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="Part Number">@context.Parts.FirstOrDefault().PartInfo.PartNumber</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="Part Name">@context.Parts.FirstOrDefault().PartInfo.PartDescription</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="Defect">@context.Category.Code - @context.Category.Description</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="Supplier">@context.Supplier.SupplierName</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="Inspected">@context.TotalTally.Inspected</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="Reworked">@context.TotalTally.Reworked_Scraped</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="NG">@context.TotalTally.Rejected</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="Staff">@context.Staff.DisplayName</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="4D Date">
-                @if (context.Q3 != null && context.Q3.Count > 0)
-                {
-                    @FormatDate(context.Q3.FirstOrDefault().UploadDate)
-                }
-                else
-                {
-                    <text>No 4D attached</text>
-                }
-            </MudTd>
-            <MudTd Class="GeneralRow" DataLabel="8D Date">
-                @if (context.Plan != null)
-                {
-                    @if (context.Plan.FinalFile != null)
+                <MudTd Class="BiggerSelect">
+                    @if (propertyName.Contains("Date"))
                     {
-                        @FormatDate(context.Plan.FinalFile.UploadDate)
+                        <FilterDatePickerComponent CurrentPIRList="@CurrentPIRList" SelectedValues="@GetSelectedValue(item)" List="@propertyName" SelectedDateChanged="OnFilterSelectedDate" />
                     }
-                    else if(context.Plan.InitialFile != null)
+                    else
                     {
-                        @FormatDate(context.Plan.InitialFile.UploadDate)
+                        <FilterSelectComponent Items="item" AlertTimes="AlertTimes" CurrentPIRList="@CurrentPIRList" SelectedValues="@GetSelectedValue(item)" List="@propertyName" SelectedValuesChanged="OnFilterSelectedText" />
+                    }
+                </MudTd>
+            }
+        </div>
+    </MudCard>
+
+    <MudCard Class="CustomCard">
+        <MudTable Items="@CurrentPIRList" Striped="true" Dense="true" FixedHeader="true" FixedFooter="true" Height="65vh" HorizontalScrollbar="true" CustomHeader="true">
+            <HeaderContent>
+                <MudTHeadRow>
+                    <MudTh colspan="14"></MudTh>
+
+                    <MudTh colspan="4" Class="GeneralCell SpecialCell">Revision (COMPAS)</MudTh>
+
+                    <MudTh colspan="4" Class="GeneralCell SpecialCell">Supplier Revision</MudTh>
+
+                    <MudTh colspan="4" Class="GeneralCell SpecialCell">Creation of Documentation</MudTh>
+
+                    <MudTh colspan="4" Class="GeneralCell SpecialCell">Documentation Review</MudTh>
+
+                    <MudTh colspan="4" Class="GeneralCell SpecialCell">Ready to Send Parts</MudTh>
+
+                    <MudTh colspan="4" Class="GeneralCell SpecialCell">Parts Sent</MudTh>
+
+                    <MudTh colspan="4" Class="GeneralCell SpecialCell">Ready to Close</MudTh>
+
+                    <MudTh Class="GeneralCell">PIR Closed</MudTh>
+                </MudTHeadRow>
+                <MudTHeadRow>
+                    <MudTh Class="GeneralCell">PIR</MudTh>
+                    <MudTh Class="GeneralCell">Elaboration Date</MudTh>
+                    <MudTh Class="GeneralCell">Made By</MudTh>
+                    <MudTh Class="GeneralCell">Area</MudTh>
+                    <MudTh Class="GeneralCell">Part Number</MudTh>
+                    <MudTh Class="GeneralCell">Part Name</MudTh>
+                    <MudTh Class="GeneralCell BiggerCell">Defect</MudTh>
+                    <MudTh Class="GeneralCell">Supplier</MudTh>
+                    <MudTh Class="GeneralCell SmallerCell">Inspected</MudTh>
+                    <MudTh Class="GeneralCell SmallerCell">Reworked</MudTh>
+                    <MudTh Class="GeneralCell SmallerCell">NG</MudTh>
+                    <MudTh Class="GeneralCell">Staff</MudTh>
+                    <MudTh Class="GeneralCell">4D Date</MudTh>
+                    <MudTh Class="GeneralCell">8D Date</MudTh>
+
+                    <MudTh Class="GeneralCell">Start Date</MudTh>
+                    <MudTh Class="GeneralCell">End Date</MudTh>
+                    <MudTh Class="GeneralCell">Stage Time</MudTh>
+                    <MudTh Class="GeneralCell">Time Out</MudTh>
+
+                    <MudTh Class="GeneralCell">Start Date</MudTh>
+                    <MudTh Class="GeneralCell">End Date</MudTh>
+                    <MudTh Class="GeneralCell">Stage Time</MudTh>
+                    <MudTh Class="GeneralCell">Time Out</MudTh>
+
+                    <MudTh Class="GeneralCell">Start Date</MudTh>
+                    <MudTh Class="GeneralCell">End Date</MudTh>
+                    <MudTh Class="GeneralCell">Stage Time</MudTh>
+                    <MudTh Class="GeneralCell">Time Out</MudTh>
+
+                    <MudTh Class="GeneralCell">Start Date</MudTh>
+                    <MudTh Class="GeneralCell">End Date</MudTh>
+                    <MudTh Class="GeneralCell">Stage Time</MudTh>
+                    <MudTh Class="GeneralCell">Time Out</MudTh>
+
+                    <MudTh Class="GeneralCell">Start Date</MudTh>
+                    <MudTh Class="GeneralCell">End Date</MudTh>
+                    <MudTh Class="GeneralCell">Stage Time</MudTh>
+                    <MudTh Class="GeneralCell">Time Out</MudTh>
+
+                    <MudTh Class="GeneralCell">Start Date</MudTh>
+                    <MudTh Class="GeneralCell">End Date</MudTh>
+                    <MudTh Class="GeneralCell">Stage Time</MudTh>
+                    <MudTh Class="GeneralCell">Time Out</MudTh>
+
+                    <MudTh Class="GeneralCell">Start Date</MudTh>
+                    <MudTh Class="GeneralCell">End Date</MudTh>
+                    <MudTh Class="GeneralCell">Stage Time</MudTh>
+                    <MudTh Class="GeneralCell">Time Out</MudTh>
+
+                    <MudTh Class="GeneralCell">Closed Date</MudTh>
+                </MudTHeadRow>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd Class="GeneralRow" DataLabel="PIR">@context.ControlNumber</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="Elaboration Date">@FormatDate(context.Date)</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="Made By">@context.MadeBy.DisplayName</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="Area">@context.Area</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="Part Number">@context.Parts.FirstOrDefault().PartInfo.PartNumber</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="Part Name">@context.Parts.FirstOrDefault().PartInfo.PartDescription</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="Defect">@context.Category.Code - @context.Category.Description</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="Supplier">@context.Supplier.SupplierName</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="Inspected">@context.TotalTally.Inspected</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="Reworked">@context.TotalTally.Reworked_Scraped</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="NG">@context.TotalTally.Rejected</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="Staff">@context.Staff.DisplayName</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="4D Date">
+                    @if (context.Q3 != null && context.Q3.Count > 0)
+                    {
+                        @FormatDate(context.Q3.FirstOrDefault().UploadDate)
+                    }
+                    else
+                    {
+                        <text>No 4D attached</text>
+                    }
+                </MudTd>
+                <MudTd Class="GeneralRow" DataLabel="8D Date">
+                    @if (context.Plan != null)
+                    {
+                        @if (context.Plan.FinalFile != null)
+                        {
+                            @FormatDate(context.Plan.FinalFile.UploadDate)
+                        }
+                        else if (context.Plan.InitialFile != null)
+                        {
+                            @FormatDate(context.Plan.InitialFile.UploadDate)
+                        }
+                        else
+                        {
+                            <text>No 8D attached</text>
+                        }
                     }
                     else
                     {
                         <text>No 8D attached</text>
                     }
-                }
-                else
-                {
-                    <text>No 8D attached</text>
-                }
-            </MudTd>
-            @* Revision (COMPAS) *@
-            <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 7, context)</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="End Date">@(context.FollowUpStatus == 7 ? "-" : GetStatusDate(false, 7, context))</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="Stage Time">@GetStatusTime(7, context)</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="Time Out">@GetTimeOut(7, context)</MudTd>
-            @* Revision Supplier *@
-            <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 3, context)</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="End Date">@(context.FollowUpStatus == 3 ? "-" : GetStatusDate(false, 3, context))</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="Stage Time">@GetStatusTime(3, context)</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="Time Out">@GetTimeOut(3, context)</MudTd>
-            @* Creation of Doc *@
-            <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 2, context)</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="End Date">@(context.FollowUpStatus == 2 ? "-" : GetStatusDate(false, 2, context))</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="Stage Time">@GetStatusTime(2, context)</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="Time Out">@GetTimeOut(2, context)</MudTd>
-            @* Doc Review *@
-            <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 10, context)</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="End Date">@(context.FollowUpStatus == 10 ? "-" : GetStatusDate(false, 10, context))</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="Stage Time">@GetStatusTime(10, context)</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="Time Out">@GetTimeOut(10, context)</MudTd>
-            @* Ready to send Parts *@
-            <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 4, context)</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="End Date">@(context.FollowUpStatus == 4 ? "-" : GetStatusDate(false, 4, context))</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="Stage Time">@GetStatusTime(4, context)</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="Time Out">@GetTimeOut(4, context)</MudTd>
-            @* Parts Sent *@
-            <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 5, context)</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="End Date">@(context.FollowUpStatus == 5 ? "-" : GetStatusDate(false, 5, context))</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="Stage Time">@GetStatusTime(5, context)</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="Time Out">@GetTimeOut(5, context)</MudTd>
-            @* Ready to Close *@
-            <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 6, context)</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="End Date">@(context.FollowUpStatus == 6 ? "-" : GetStatusDate(false, 6, context))</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="Stage Time">@GetStatusTime(6, context)</MudTd>
-            <MudTd Class="GeneralRow" DataLabel="Time Out">@GetTimeOut(6, context)</MudTd>
-            @* Closed *@
-            <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 11, context)</MudTd>
-        </RowTemplate>
-        <PagerContent>
-            <MudTablePager PageSizeOptions="new int[]{50, 100}" />
-        </PagerContent>
-    </MudTable>
+                </MudTd>
+                @* Revision (COMPAS) *@
+                <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 7, context)</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="End Date">@(context.FollowUpStatus == 7 ? "-" : GetStatusDate(false, 7, context))</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="Stage Time">@GetStatusTime(7, context)</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="Time Out">@GetTimeOut(7, context)</MudTd>
+                @* Revision Supplier *@
+                <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 3, context)</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="End Date">@(context.FollowUpStatus == 3 ? "-" : GetStatusDate(false, 3, context))</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="Stage Time">@GetStatusTime(3, context)</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="Time Out">@GetTimeOut(3, context)</MudTd>
+                @* Creation of Doc *@
+                <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 2, context)</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="End Date">@(context.FollowUpStatus == 2 ? "-" : GetStatusDate(false, 2, context))</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="Stage Time">@GetStatusTime(2, context)</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="Time Out">@GetTimeOut(2, context)</MudTd>
+                @* Doc Review *@
+                <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 10, context)</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="End Date">@(context.FollowUpStatus == 10 ? "-" : GetStatusDate(false, 10, context))</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="Stage Time">@GetStatusTime(10, context)</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="Time Out">@GetTimeOut(10, context)</MudTd>
+                @* Ready to send Parts *@
+                <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 4, context)</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="End Date">@(context.FollowUpStatus == 4 ? "-" : GetStatusDate(false, 4, context))</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="Stage Time">@GetStatusTime(4, context)</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="Time Out">@GetTimeOut(4, context)</MudTd>
+                @* Parts Sent *@
+                <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 5, context)</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="End Date">@(context.FollowUpStatus == 5 ? "-" : GetStatusDate(false, 5, context))</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="Stage Time">@GetStatusTime(5, context)</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="Time Out">@GetTimeOut(5, context)</MudTd>
+                @* Ready to Close *@
+                <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 6, context)</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="End Date">@(context.FollowUpStatus == 6 ? "-" : GetStatusDate(false, 6, context))</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="Stage Time">@GetStatusTime(6, context)</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="Time Out">@GetTimeOut(6, context)</MudTd>
+                @* Closed *@
+                <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 11, context)</MudTd>
+            </RowTemplate>
+            <PagerContent>
+                <MudTablePager PageSizeOptions="new int[]{50, 100}" />
+            </PagerContent>
+        </MudTable>
 
-    <div class="ButtonLine">
-        <div>
-            <MudButton Variant="Variant.Filled" Class="ExportButton" Disabled="disabledButton" OnClick="ExportExcel">Export excel</MudButton>
-            <MudButton Variant="Variant.Filled" Class="ResetButton ml-2" Disabled="disabledButton" OnClick="ResetFilters">Reset Filters</MudButton>
+        <div class="ButtonLine">
+            <div>
+                <MudButton Variant="Variant.Filled" Class="ExportButton" Disabled="disabledButton" OnClick="ExportExcel">Export excel</MudButton>
+                <MudButton Variant="Variant.Filled" Class="ResetButton ml-2" Disabled="disabledButton" OnClick="ResetFilters">Reset Filters</MudButton>
+            </div>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" Disabled="false" Href="#">Cancel</MudButton>
         </div>
-        <MudButton Variant="Variant.Outlined" Color="Color.Error" Disabled="false" Href="#">Cancel</MudButton>
-    </div>
-</MudCard>
+    </MudCard>
+}
 
 @code {
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
@@ -337,17 +340,20 @@
     private DialogOptions ConfirmDialogOptions = new DialogOptions() { CloseOnEscapeKey = false, BackdropClick = false, CloseButton = false };
 
     private bool disabledButton = false;
+    private bool dataloaded = false;
 
     protected async override Task OnInitializedAsync()
     {
         try
         {
+            dataloaded = false;
             await LoadingDialogService.Show("Loading Data...");
             await LoadData();
         }
         finally
         {
             await LoadingDialogService.Hide();
+            dataloaded = true;
         }
     }
 
@@ -485,6 +491,8 @@
                 {
                     FilterList.AddToFilter(FilterList.ClosedDate, followUp.InitialDate.ToString("dd/MM/yyyy"));
                 }
+
+                StateHasChanged();
             }
         }
         catch (Exception ex)
@@ -872,6 +880,7 @@
         }
 
         CurrentPIRList = query.ToList();
+        StateHasChanged();
     }
 
 
@@ -955,7 +964,7 @@
         return FormatDate(date);
     }
 
-    private string GetStatusTime(int status, Models.PIR pir)
+    public string GetStatusTime(int status, Models.PIR pir)
     {
         int? time = null;
         time = TimeStatus(status, pir);

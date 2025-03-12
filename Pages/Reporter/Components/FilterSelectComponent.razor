@@ -4,9 +4,9 @@
 <MudTextField Label="Filter" @bind-Value=Search Variant="Variant.Outlined" AdornmentIcon="@Icons.Material.Filled.FilterAlt" Adornment="Adornment.End"/>
 
 <MudSelect Dense="true" Variant="Variant.Outlined" Label="@Label" T="string" @bind-SelectedValues="@SelectedValues" MultiSelectionTextFunc="OnSelectedValuesChanged"
-           MultiSelection="true" Adornment="Adornment.Start" AdornmentIcon="@GetAdornmentIcon()" AdornmentColor="Color.Info">
+           MultiSelection="true" Adornment="Adornment.Start" AdornmentIcon="@GetAdornmentIcon()" AdornmentColor="Color.Info" OnAdornmentClick="ApplyFilters">
     <MudSelectItem Value="string.Empty">All</MudSelectItem>
-    @foreach (var item in Items)
+    @foreach (var item in FilteringItems)
     {
         if(item.Value.ToUpper().Contains(Search.ToUpper()))
         {
@@ -18,23 +18,439 @@
 @code {
     [Parameter]
     public IEnumerable<FilterItem> Items { get; set; }
-
     [Parameter]
     public IEnumerable<string> SelectedValues { get; set; } = new HashSet<string>();
-
     [Parameter]
     public string List { get; set; }
-
     [Parameter]
     public EventCallback<string> SelectedValuesChanged { get; set; }
+    [Parameter]
+    public List<Models.PIR> CurrentPIRList { get; set; } = new List<Models.PIR>();
+    [Parameter]
+    public List<Models.AlertTimeLimits> AlertTimes { get; set; } = new List<Models.AlertTimeLimits>();
 
     private string Label { get; set; }
     private string Search { get; set; } = "";
     private string FilteredClass = "";
+    private List<FilterItem> FilteringItems = new List<FilterItem>();
 
     protected override void OnInitialized()
     {
+        JoinItems();
         Label = AddSpacesToCamelCase(List);
+    }
+
+    protected override void OnParametersSet()
+    {
+        FilteringItems = new List<FilterItem>();
+        JoinItems();
+        StateHasChanged();
+    }
+
+    private void JoinItems()
+    {
+        string propertyName = "";
+        int followUp = 0;
+        bool isStageTime = false;
+
+        switch (List)
+        {
+            case "PIR": propertyName = "ControlNumber"; break;
+            case "MadeBy": propertyName = "MadeBy"; break;
+            case "Area": propertyName = "Area"; break;
+            case "PartNumber": propertyName = "Parts"; break;
+            case "PartName": propertyName = "Parts"; break;
+            case "Defect": propertyName = "Category"; break;
+            case "Supplier": propertyName = "Supplier"; break;
+            case "Inspected": propertyName = "TotalTally"; break;
+            case "Reworked": propertyName = "TotalTally"; break;
+            case "NG": propertyName = "TotalTally"; break;
+            case "Staff": propertyName = "Staff"; break;
+
+            case "StageTimeRevision":
+                propertyName = "FollowUpLogs";
+                followUp = 7;
+                isStageTime = true;
+                break;
+            case "TimeOutRevision":
+                propertyName = "FollowUpLogs";
+                followUp = 7;
+                isStageTime = false;
+                break;
+
+            case "StageTimeSupplier":
+                propertyName = "FollowUpLogs";
+                followUp = 3;
+                isStageTime = true;
+                break;
+            case "TimeOutSupplier":
+                propertyName = "FollowUpLogs";
+                followUp = 3;
+                isStageTime = false;
+                break;
+
+            case "StageTimeDocumentation":
+                propertyName = "FollowUpLogs";
+                followUp = 2;
+                isStageTime = true;
+                break;
+            case "TimeOutDocumentation":
+                propertyName = "FollowUpLogs";
+                followUp = 2;
+                isStageTime = false;
+                break;
+
+            case "StageTimeDocReview":
+                propertyName = "FollowUpLogs";
+                followUp = 10;
+                isStageTime = true;
+                break;
+            case "TimeOutDocReview":
+                propertyName = "FollowUpLogs";
+                followUp = 10;
+                isStageTime = false;
+                break;
+
+            case "StageTimeReadyToSend":
+                propertyName = "FollowUpLogs";
+                followUp = 4;
+                isStageTime = true;
+                break;
+            case "TimeOutReadyToSend":
+                propertyName = "FollowUpLogs";
+                followUp = 4;
+                isStageTime = false;
+                break;
+
+            case "StageTimeReadyToClose":
+                propertyName = "FollowUpLogs";
+                followUp = 6;
+                isStageTime = true;
+                break;
+            case "TimeOutReadyToClose":
+                propertyName = "FollowUpLogs";
+                followUp = 6;
+                isStageTime = false;
+                break;
+        }
+
+        if (CurrentPIRList != null && CurrentPIRList.Count > 0)
+        {
+            foreach (var pir in CurrentPIRList)
+            {
+                var property = pir.GetType().GetProperty(propertyName);
+                // Primer caso: Acceder a una propiedad simple como Date
+                if (propertyName == "ControlNumber")
+                {
+                    if (property != null)
+                    {
+                        if(property.GetValue(pir) != null)
+                        {
+                            var controlNumber = property.GetValue(pir).ToString();
+                            FilterItem filterItem = Items.FirstOrDefault(s => s.Value == controlNumber);
+                            if(filterItem != null)
+                            {
+                                if(!FilteringItems.Contains(filterItem))
+                                    FilteringItems.Add(filterItem);
+                            }
+                        }
+                    }
+                }
+                else if (propertyName == "MadeBy")
+                {
+                    if (property != null)
+                    {
+                        if (property.GetValue(pir) != null)
+                        {
+                            var madeby = property.GetValue(pir) as Models.Users;
+                            if (madeby != null)
+                            {
+                                FilterItem filterItem = Items.FirstOrDefault(s => s.Value == madeby.DisplayName);
+                                if (filterItem != null)
+                                {
+                                    if (!FilteringItems.Contains(filterItem))
+                                        FilteringItems.Add(filterItem);
+                                }
+                            }
+                        }
+                    }
+                }
+                else if (propertyName == "Area")
+                {
+                    if (property != null)
+                    {
+                        if (property.GetValue(pir) != null)
+                        {
+                            var area = property.GetValue(pir).ToString();
+                            FilterItem filterItem = Items.FirstOrDefault(s => s.Value == area);
+                            if (filterItem != null)
+                            {
+                                if (!FilteringItems.Contains(filterItem))
+                                    FilteringItems.Add(filterItem);
+                            }
+                        }
+                    }
+                }
+                else if (propertyName == "Parts")
+                {
+                    if (property != null)
+                    {
+                        if (property.GetValue(pir) != null)
+                        {
+                            var parts = property.GetValue(pir) as List<Models.ReviewedParts>;
+                            if (parts != null && parts.Count > 0)
+                            {
+                                if(List == "PartNumber")
+                                {
+                                    FilterItem filterItem = Items.FirstOrDefault(s => s.Value == parts.FirstOrDefault().PartInfo.PartNumber);
+                                    if (filterItem != null)
+                                    {
+                                        if (!FilteringItems.Contains(filterItem))
+                                            FilteringItems.Add(filterItem);
+                                    }
+                                }
+                                else if (List == "PartName")
+                                {
+                                    FilterItem filterItem = Items.FirstOrDefault(s => s.Value == parts.FirstOrDefault().PartInfo.PartDescription);
+                                    if (filterItem != null)
+                                    {
+                                        if (!FilteringItems.Contains(filterItem))
+                                            FilteringItems.Add(filterItem);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                else if (propertyName == "Category")
+                {
+                    if (property != null)
+                    {
+                        if (property.GetValue(pir) != null)
+                        {
+                            var category = property.GetValue(pir) as Models.DefectsCategory;
+                            if (category != null)
+                            {
+                                FilterItem filterItem = Items.FirstOrDefault(s => s.Value == category.Description);
+                                if (filterItem != null)
+                                {
+                                    if (!FilteringItems.Contains(filterItem))
+                                        FilteringItems.Add(filterItem);
+                                }
+                            }
+                        }
+                    }
+                }
+                else if (propertyName == "Supplier")
+                {
+                    if (property != null)
+                    {
+                        if (property.GetValue(pir) != null)
+                        {
+                            var supplier = property.GetValue(pir) as Models.Supplier;
+                            if (supplier != null)
+                            {
+                                FilterItem filterItem = Items.FirstOrDefault(s => s.Value == supplier.SupplierName);
+                                if (filterItem != null)
+                                {
+                                    if (!FilteringItems.Contains(filterItem))
+                                        FilteringItems.Add(filterItem);
+                                }
+                            }
+                        }
+                    }
+                }
+                else if (propertyName == "TotalTally")
+                {
+                    if (property != null)
+                    {
+                        if (property.GetValue(pir) != null)
+                        {
+                            var tally = property.GetValue(pir) as Models.PartsTally;
+                            if (tally != null)
+                            {
+                                if(List == "Inspected")
+                                {
+                                    FilterItem filterItem = Items.FirstOrDefault(s => s.Value == tally.Inspected.ToString());
+                                    if (filterItem != null)
+                                    {
+                                        if (!FilteringItems.Contains(filterItem))
+                                            FilteringItems.Add(filterItem);
+                                    }
+                                }
+                                else if (List == "Reworked")
+                                {
+                                    FilterItem filterItem = Items.FirstOrDefault(s => s.Value == tally.Reworked_Scraped.ToString());
+                                    if (filterItem != null)
+                                    {
+                                        if (!FilteringItems.Contains(filterItem))
+                                            FilteringItems.Add(filterItem);
+                                    }
+                                }
+                                else if (List == "NG")
+                                {
+                                    FilterItem filterItem = Items.FirstOrDefault(s => s.Value == tally.Rejected.ToString());
+                                    if (filterItem != null)
+                                    {
+                                        if (!FilteringItems.Contains(filterItem))
+                                            FilteringItems.Add(filterItem);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                else if (propertyName == "Staff")
+                {
+                    if (property != null)
+                    {
+                        if (property.GetValue(pir) != null)
+                        {
+                            var staff = property.GetValue(pir) as Models.Users;
+                            if (staff != null)
+                            {
+                                FilterItem filterItem = Items.FirstOrDefault(s => s.Value == staff.DisplayName);
+                                if (filterItem != null)
+                                {
+                                    if (!FilteringItems.Contains(filterItem))
+                                        FilteringItems.Add(filterItem);
+                                }
+                            }
+                        }
+                    }
+                }
+                else if (propertyName == "FollowUpLogs")
+                {
+                    if (isStageTime)
+                    {
+                        string stageTime = GetStatusTime(followUp, pir);
+                        FilterItem filterItem = Items.FirstOrDefault(s => s.Value == stageTime);
+                        if (filterItem != null)
+                        {
+                            if (!FilteringItems.Contains(filterItem))
+                                FilteringItems.Add(filterItem);
+                        }
+                    }
+                    else
+                    {
+                        string timeOut = GetTimeOut(followUp, pir);
+                        FilterItem filterItem = Items.FirstOrDefault(s => s.Value == timeOut);
+                        if (filterItem != null)
+                        {
+                            if (!FilteringItems.Contains(filterItem))
+                                FilteringItems.Add(filterItem);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    public string GetStatusTime(int status, Models.PIR pir)
+    {
+        int? time = null;
+        time = TimeStatus(status, pir);
+
+        if (time == null)
+            return "Error";
+        else if (time == 0)
+            return "-";
+        else
+        {
+            int days = (int)time / 24;
+            return days.ToString() + " Days";
+        }
+    }
+
+    private string GetTimeOut(int status, Models.PIR pir)
+    {
+        int? time = null;
+        time = TimeStatus(status, pir);
+
+        if (time == null)
+            return "";
+        else if (time == 0)
+            return "-";
+
+        int duration = 0;
+        string result = string.Empty;
+        try
+        {
+            if (pir.FollowUpLogs == null)
+                return "Not Registered";
+
+            var FollowUp = pir.FollowUpLogs.LastOrDefault(s => s.FollowUpStatus == status);
+            if (FollowUp == null)
+                return "Not Registered";
+
+            if (pir.FollowUpStatus == status)
+            {
+                duration = (int)(DateTime.Now - FollowUp.InitialDate).TotalHours;
+                duration = duration - (int)time;
+
+                int actualDays = duration / 24;
+
+                if (actualDays < 0)
+                    return "-";
+
+                result = $"{actualDays} Days";
+
+                return result;
+            }
+
+            duration = (int)(FollowUp.EndDate.Value - FollowUp.InitialDate).TotalHours;
+            if (time == null)
+                return "Error";
+
+            duration = duration - (int)time;
+
+            int days = duration / 24;
+
+            if (days < 0)
+                return "-";
+
+            result = $"{days} Days";
+
+            return result;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex);
+            return result;
+        }
+    }
+
+    private int? TimeStatus(int status, Models.PIR pir)
+    {
+        int? time = 0;
+        switch (status)
+        {
+            case 2: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == pir.Company.Flags.AlertID).OnTime; break;
+            case 3:
+                if (pir.Supplier.CountryCode.IndexOf("Mex") > -1)
+                    time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 3).OnTime;
+                else
+                    time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 4).OnTime;
+                break;
+            case 4:
+                switch (pir.ScrapAt)
+                {
+                    case 3: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 16).OnTime; break;
+                    case 4: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 17).OnTime; break;
+                    case 5: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 18).OnTime; break;
+                    case 6: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 19).OnTime; break;
+                    case 7: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 20).OnTime; break;
+                    case 8: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 21).OnTime; break;
+                    case 9: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 22).OnTime; break;
+                }
+                break;
+            case 5: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 23).OnTime; break;
+            case 6: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 23).OnTime; break;
+            case 7: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 2).OnTime; break;
+            case 10: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 24).OnTime; break;
+        }
+
+        return time;
     }
 
     private string GetAdornmentIcon()
@@ -51,11 +467,6 @@
 
     public static string AddSpacesToCamelCase(string text)
     {
-        if (text == "Date4D" || text == "Date8D")
-        {
-            return text.Insert(4, " ");
-        }
-
         if (text.Length <= 3)
         {
             return text;
@@ -64,10 +475,17 @@
         return Regex.Replace(text, "(\\B[A-Z])", " $1");
     }
 
+    private string parameter = "";
+
     private string OnSelectedValuesChanged(IEnumerable<string> values)
     {
-        string parameter = $"{List}" + "￡" + string.Join(",", values);
-        SelectedValuesChanged.InvokeAsync(parameter);
+        parameter = $"{List}" + "￡" + string.Join(",", values);
         return $"{values.Count()} option{(values.Count() > 1 ? "s" : "")} selected";
+    }
+
+    private void ApplyFilters()
+    {
+        SelectedValuesChanged.InvokeAsync(parameter);
+        StateHasChanged();
     }
 }
