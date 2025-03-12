@@ -23,7 +23,7 @@
             <MudItem xs="12"><MudAlert Severity="Severity.Info">Add dates individualy or select Date Range to include in the filter</MudAlert></MudItem>
             <MudItem xs="5">
                 <MudDatePicker PickerVariant="PickerVariant.Static" Date="filterDate" OpenTo="OpenTo.Year" Color="Color.Info" Elevation="6" DateChanged="@(args => filterDate = args)"
-                               AdornmentColor="Color.Info" Variant="Variant.Outlined">
+                               AdornmentColor="Color.Info" Variant="Variant.Outlined" IsDateDisabledFunc="@((DateTime dt) => !DatesList.Contains(dt))">
                     <PickerActions>
                         <MudButton Color="Color.Info" OnClick="OnDateChanged">Add</MudButton>
                     </PickerActions>
@@ -33,7 +33,7 @@
                 <MudGrid Style="display:flex; flex-direction:column;">
                     <MudItem Style="height: 130px;">
                         <MudDateRangePicker Label="Select a date range" Margin="Margin.Dense" Color="Color.Info" Elevation="12" AdornmentColor="Color.Info"
-                                            @bind-DateRange="_dateRange"/>
+                                            @bind-DateRange="_dateRange" IsDateDisabledFunc="@((DateTime dt) => !DatesList.Contains(dt))" />
                         <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="AddDates" Style="margin-top: 5px;">Add Range Selected</MudButton>
                         <MudButton Variant="Variant.Filled" Style="background-color: #64B5F6 !important; color: white; margin-top: 5px; margin-left: 190px" OnClick="ClearDates">Clear Dates</MudButton>
                     </MudItem>
@@ -77,6 +77,7 @@
     private DateTime? filterDate = null;
 
     private List<string> FilteringDates = new List<string>();
+    private List<DateTime> DatesList = new List<DateTime>();
 
     protected override void OnInitialized()
     {
@@ -261,6 +262,8 @@
                             var formattedDate = value.Value.ToString("dd/MM/yyyy");
                             if (!FilteringDates.Contains(formattedDate))
                                 FilteringDates.Add(formattedDate);
+                            if (!DatesList.Contains(value.Value))
+                                DatesList.Add(value.Value);
                         }
                     }
                 }
@@ -281,6 +284,8 @@
                                 var formattedDate = uploadDate.ToString("dd/MM/yyyy");
                                 if (!FilteringDates.Contains(formattedDate))
                                     FilteringDates.Add(formattedDate);
+                                if (!DatesList.Contains(uploadDate))
+                                    DatesList.Add(uploadDate);
                             }
                         }
                     }
@@ -299,6 +304,8 @@
                                 var formattedDate = uploadDate.ToString("dd/MM/yyyy");
                                 if (!FilteringDates.Contains(formattedDate))
                                     FilteringDates.Add(formattedDate);
+                                if (!DatesList.Contains(uploadDate))
+                                    DatesList.Add(uploadDate);
                             }
                             else if (plan.InitialFile != null)
                             {
@@ -306,6 +313,8 @@
                                 var formattedDate = uploadDate.ToString("dd/MM/yyyy");
                                 if (!FilteringDates.Contains(formattedDate))
                                     FilteringDates.Add(formattedDate);
+                                if (!DatesList.Contains(uploadDate))
+                                    DatesList.Add(uploadDate);
                             }
                         }
                     }
