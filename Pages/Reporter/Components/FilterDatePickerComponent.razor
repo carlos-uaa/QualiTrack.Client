@@ -34,8 +34,11 @@
                     <MudItem Style="height: 130px;">
                         <MudDateRangePicker Label="Select a date range" Margin="Margin.Dense" Color="Color.Info" Elevation="12" AdornmentColor="Color.Info"
                                             @bind-DateRange="_dateRange" IsDateDisabledFunc="@((DateTime dt) => !DatesList.Contains(dt))" />
-                        <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="AddDates" Style="margin-top: 5px;">Add Range Selected</MudButton>
-                        <MudButton Variant="Variant.Filled" Style="background-color: #64B5F6 !important; color: white; margin-top: 5px; margin-left: 190px" OnClick="ClearDates">Clear Dates</MudButton>
+                        <div style="display:flex; flex-direction:row;">
+                            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="AddDates" Style="margin-top: 5px;">Add Range Selected</MudButton>
+                            <MudSpacer />
+                            <MudButton Variant="Variant.Filled" Style="background-color: #64B5F6 !important; color: white; margin-top: 5px;" OnClick="ClearDates">Clear Dates</MudButton>
+                        </div>
                     </MudItem>
                     <MudItem Style="height: 378px; width: 100%; margin-left: 20px;">
                         <MudGrid Style="height: 100%; border: 1px dashed #333; overflow-y: scroll;">
