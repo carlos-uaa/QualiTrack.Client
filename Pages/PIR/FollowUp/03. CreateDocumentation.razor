@@ -990,7 +990,7 @@
                 <MudItem xs="12" Style="max-height: 380px;">
                     <MudStack Style="width: 100%">
                         <MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="OnInputFileChanged" Hidden="false" Class="flex-1" InputClass="absolute mud-width-full mud-height-full overflow-hidden z-20" InputStyle="opacity:0"
-                        @ondragenter="@SetDragClass" @ondragleave="@ClearDragClass" @ondragend="@ClearDragClass">
+                                       @ondragenter="@SetDragClass" @ondragleave="@ClearDragClass" @ondragend="@ClearDragClass" MaxFileSize="524288000">
                             <ActivatorContent>
                                 <MudPaper Height="300px" Outlined="true" Class="@DragClass">
                                     <MudText Typo="Typo.h6">Drag and drop evidence files here or click</MudText>
@@ -1485,7 +1485,7 @@ else
             try
             {
                 var buffer = new byte[file.Size];
-                await file.OpenReadStream().ReadAsync(buffer);
+                await file.OpenReadStream(500 * 1024 * 1024).ReadAsync(buffer);
 
                 var fileToDisplay = new FileToDisplay
                     {
@@ -1505,11 +1505,10 @@ else
             catch (Exception ex)
             {
                 Console.WriteLine($"Error reading file: {ex.Message}");
+                Snackbar.Add($"Error reading file: {ex.Message}", Severity.Error);
             }
         }
-
         upload = false;
-
     }
 
     private async Task Clear()
