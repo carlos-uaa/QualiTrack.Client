@@ -293,7 +293,7 @@ else
         try
         {
             var buffer = new byte[Files.Size];
-            await Files.OpenReadStream().ReadAsync(buffer);
+            await Files.OpenReadStream(500 * 1024 * 1024).ReadAsync(buffer);
 
             var fileToDisplay = new FileToDisplay
             {

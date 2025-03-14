@@ -2,6 +2,12 @@
 @using static DigitalPIR.Client.Pages.Reporter.ExcelReporter
 @using System.Text.RegularExpressions;
 
+<style>
+    .SpecialDays{
+        color: rgba(0,200,83,1) !important
+    }
+</style>
+
 <MudSelect Dense="true" Variant="Variant.Outlined" Label="@Label" T="string" AdornmentIcon="@Icons.Material.Filled.FilterAlt" Adornment="Adornment.End">
     @foreach (var item in SelectedValues)
     {
@@ -33,7 +39,8 @@
                 <MudGrid Style="display:flex; flex-direction:column;">
                     <MudItem Style="height: 130px;">
                         <MudDateRangePicker Label="Select a date range" Margin="Margin.Dense" Color="Color.Info" Elevation="12" AdornmentColor="Color.Info"
-                                            @bind-DateRange="_dateRange" IsDateDisabledFunc="@((DateTime dt) => !DatesList.Contains(dt))" />
+                                            @bind-DateRange="_dateRange" AdditionalDateClassesFunc="@((DateTime dt) => DatesList.Contains(dt) ? "SpecialDays" : "")"
+                                            PlaceholderStart="Start Date" PlaceholderEnd="End Date" />
                         <div style="display:flex; flex-direction:row;">
                             <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="AddDates" Style="margin-top: 5px;">Add Range Selected</MudButton>
                             <MudSpacer />
