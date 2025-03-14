@@ -2613,7 +2613,7 @@ else
             try
             {
                 // Limitar el tamaño máximo de archivo permitido
-                var maxFileSize = 1024 * 1024 * 15; // 15 MB
+                var maxFileSize = 500 * 1024 * 1024;
                 var buffer = new byte[file.Size];
                 await file.OpenReadStream(maxAllowedSize: maxFileSize).ReadAsync(buffer);
 
