@@ -83,7 +83,7 @@
     private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
     private bool dialogVisible = false;
 
-    private DateRange _dateRange { get; set; } = new DateRange(DateTime.Now.AddDays(-7), DateTime.Now);
+    private DateRange _dateRange { get; set; } = new DateRange();
     private DateTime? filterDate = null;
 
     private List<string> FilteringDates = new List<string>();
@@ -383,6 +383,7 @@
                 }
             }
             Snackbar.Add("Dates added", Severity.Info);
+            _dateRange = new DateRange();
         }
     }
 

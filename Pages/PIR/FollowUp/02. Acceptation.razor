@@ -2342,24 +2342,33 @@ else
 
     private async void RemoveEvidence(int fileUploadId, int type)
     {
-        var response = await PirService.RemoveSupplierDocumentation(pir.PIRID, fileUploadId, type);
-        Console.WriteLine(fileUploadId);
-        if (response)
+        try
         {
-            Snackbar.Clear();
-            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-            Snackbar.Add($"File removed", Severity.Info);
-            int? temporalScrap = pir.ScrapAt;
-            pir = await PirService.GetPIRById(pir.PIRID);
-            pir.ScrapAt = temporalScrap;
-            StateHasChanged();
+            await LoadingDialogService.Show("Removing...");
+            var response = await PirService.RemoveSupplierDocumentation(pir.PIRID, fileUploadId, type);
+            Console.WriteLine(fileUploadId);
+            if (response)
+            {
+                Snackbar.Clear();
+                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+                int? temporalScrap = pir.ScrapAt;
+                pir = await PirService.GetPIRById(pir.PIRID);
+                pir.ScrapAt = temporalScrap;
+                StateHasChanged();
+                Snackbar.Add($"File removed", Severity.Info);
+            }
+            else
+            {
+                Snackbar.Clear();
+                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+                Snackbar.Add($"Failed to remove the file", Severity.Error);
+            }
         }
-        else
+        finally
         {
-            Snackbar.Clear();
-            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
-            Snackbar.Add($"Failed to remove the file", Severity.Error);
+            await LoadingDialogService.Hide();
         }
+        
     }
 
     public class ShippingInfo
