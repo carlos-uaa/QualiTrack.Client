@@ -292,7 +292,7 @@ namespace DigitalPIR.Client.Services.PIRService
 
         public async Task<bool> RemoveSupplierDocumentation(int pirId, int fileUploadId, int type)
         {
-            var response = await _http.PostAsJsonAsync($"PIRs/{pirId}/supplierdocumentation/remove?type={type}", fileUploadId);
+            var response = await _http.PostAsJsonAsync($"PIRs/{pirId}/supplierdocumentation/remove/{type}", fileUploadId);
 
             if (response.StatusCode == System.Net.HttpStatusCode.OK)
             {
