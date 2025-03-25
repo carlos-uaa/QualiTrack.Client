@@ -250,6 +250,9 @@
                                 @if (permition.Update && (context.FollowUpStatus == 8 || context.FollowUpStatus == 0))
                                 {
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Flag" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>OpenCreateDialog(context)" @ontouchstart="()=>OpenCreateDialog(context)">Change Status</MudMenuItem>
+                                }
+                                @if ((permition.Update && (context.FollowUpStatus == 8 || context.FollowUpStatus == 0)) || (LoggedUser.UserType.Position == 0 && context.FollowUpStatus != 11))
+                                {
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" IconColor="Color.Info" @onclick="()=>NavToUpdate(context)" @ontouchstart="()=>NavToUpdate(context)">Edit PIR</MudMenuItem>
                                 }
                                 @if (LoggedUser.UserType.Position == 0 && context.FollowUpStatus == 3)
