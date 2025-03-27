@@ -10,6 +10,15 @@
 @inject IDialogService DialogService
 @inject ILocalStorageService LocalStorage
 
+<style>
+    .ellipsis {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        max-width: 300px;
+    }
+</style>
+
 <PageTitle>Digital PIR | Revision</PageTitle>
 <MudBreadcrumbs Class="mb-10" Items="_links">
     <ItemTemplate Context="item">
