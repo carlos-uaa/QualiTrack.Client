@@ -13,6 +13,15 @@
 @inject IPartStatusService PartStatus
 @inject IJSRuntime JS
 
+<style>
+    .ellipsis {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        max-width: 300px;
+    }
+</style>
+
 <PageTitle>Digital PIR | Send Parts</PageTitle>
 <MudBreadcrumbs Items="_links">
     <ItemTemplate Context="item">
