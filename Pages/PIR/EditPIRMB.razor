@@ -34,7 +34,8 @@
         overflow: hidden;
         white-space: nowrap;
         text-overflow: ellipsis;
-        max-width: 300px;
+        max-width: 220px;
+        position: relative;
     }
 
 </style>
@@ -526,9 +527,9 @@
                                     @foreach (var evidence in pir.Attachments)
                                     {
                                         <MudItem xs="3">
-                                    <MudPaper Class="mr-5 mt-5" Style=" box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
+                                            <MudPaper Class="mr-5 mt-5" Style="min-width: 250px; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                                 <MudItem Style="text-align:end !important">
-                                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" @onclick="(() => RemoveEvidence(evidence.FileUploadId))"></MudIconButton>
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" @onclick="(() => RemoveEvidence(evidence.FileUploadId))"></MudIconButton>
                                                 </MudItem>
                                                 <MudItem style="text-align:center" Class="d-flex justify-center flex-column align-content-center align-center">
 
@@ -597,10 +598,10 @@
                                                             <img src="Images/error.png" Height="70" Width="70" />
                                                             break;
                                                     }
-                                                    <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
-                                                        <MudButton @onclick="@(() => DownloadFile(evidence.FileUploadId, evidence?.FileName) )" Style="text-transform:none; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; max-width:75%;">
-                                                            <MudItem Style="max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                                                <MudChip T="string" Variant="Variant.Text" Style="cursor:pointer" Icon="@Icons.Material.Filled.Download" Text="@evidence?.FileName" Color="Color.Info" />
+                                                    <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Right" Arrow="true" ShowOnFocus="true">
+                                                        <MudButton @onclick="@(() => DownloadFile(evidence.FileUploadId, evidence?.FileName) )">
+                                                            <MudItem>
+                                                                <MudChip Class="ellipsis" T="string" Variant="Variant.Text" Style="cursor:pointer; width: 90%;" Icon="@Icons.Material.Filled.Download" Text="@evidence?.FileName" Color="Color.Info" />
                                                             </MudItem>
                                                         </MudButton>
                                                     </MudTooltip>
