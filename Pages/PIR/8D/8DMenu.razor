@@ -2,21 +2,32 @@
 @inject IFileService FilesServices
 @inject ISnackbar Snackbar
 @inject IDialogService DialogService
+@inject ILocalStorageService LocalStorage
+@inject ISnackbar SnackbarService
+@inject NavigationManager NavManager
+
+<style>
+    .ellipsis {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        max-width: 400px;
+        position: relative;
+    }
+</style>
 
 @if(Loaded){
     <!-- Specific 8D content dialog -->
     <MudDialog Style="width: 1008px;">
         <DialogContent>
             <MudGrid Style="padding: 0.5rem; display: flex; align-items: center; justify-content: space-around !important; min-width: 900px;">
-                <div style="width: 48%;">
-                    <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px; min-width: 430px;">
+                <div style="width: 48%; min-width: 430px; max-width: 500px;">
+                    <MudCard Outlined=true Elevation="3" Style="padding: 1rem; margin: 1rem 0px; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px; min-width: 430px;">
                         <MudItem Style="margin: 0.5rem;">
                             <MudText Color="Color.Info"><b>Initial Upload</b></MudText>
                             @if (InitialUpload != null)
                             {
                                 <MudGrid>
-                                    <MudItem Class="d-flex justify-content-between align-content-center" Style="align-items: center;">
-                                        <MudPaper Style="padding: 0.3rem; display: flex; flex-direction: row; align-items: center; justify-content: center;" Elevation="0">
                                             <MudItem Style="text-align:center" Class="d-flex justify-center flex-column align-content-center align-center mt-5">
                                                 @switch (InitialUpload.ContentType)
                                                 {
@@ -86,14 +97,12 @@
                                                 <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
                                                     <MudButton @onclick="@(() => DownloadFile(InitialUpload.FileUploadId, InitialUpload?.FileName) )" Style="text-transform:none; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; max-width:75%;">
                                                         <MudItem Style="max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                                            <MudChip T="string" Variant="Variant.Text" Icon="@Icons.Material.Filled.Download" Text="@InitialUpload?.FileName" Color="Color.Info" />
+                                                            <MudChip Class="ellipsis" T="string" Variant="Variant.Text" Icon="@Icons.Material.Filled.Download" Text="@InitialUpload?.FileName" Color="Color.Info" />
                                                         </MudItem>
                                                     </MudButton>
                                                 </MudTooltip>
 
                                             </MudItem>
-                                        </MudPaper>
-                                    </MudItem>
                                 </MudGrid>
                             }
                             else
@@ -103,15 +112,13 @@
                         </MudItem>
                     </MudCard>
                 </div>
-                <div style="width: 48%;">
-                    <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
+                <div style="width: 48%; min-width: 430px; max-width: 500px;">
+                    <MudCard Outlined=true Elevation="3" Style="padding: 1rem; margin: 1rem 0px; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                         <MudItem Style="margin: 0.5rem;">
                             <MudText Color="Color.Info"><b>Final Upload</b></MudText>
                             @if (FinalUpload != null)
                             {
                                 <MudGrid>
-                                    <MudItem Class="d-flex justify-content-between" Style="align-items: center;">
-                                        <MudPaper Style="padding: 0.3rem; display: flex; flex-direction: row; align-items: center; justify-content: center;" Elevation="0">
                                             <MudItem Style="text-align:center" Class="d-flex justify-center flex-column align-content-center align-center mt-5">
                                                 @switch (FinalUpload.ContentType)
                                                 {
@@ -181,14 +188,12 @@
                                                 <MudTooltip Text="Download" Color="Color.Info" Placement="Placement.Bottom" Arrow="true" ShowOnFocus="true">
                                                     <MudButton @onclick="@(() => DownloadFile(FinalUpload.FileUploadId, FinalUpload?.FileName) )" Style="text-transform:none; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; max-width:75%;">
                                                         <MudItem Style="max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                                            <MudChip T="string" Variant="Variant.Text" Icon="@Icons.Material.Filled.Download" Text="@FinalUpload?.FileName" Color="Color.Info" />
+                                                            <MudChip Class="ellipsis" T="string" Variant="Variant.Text" Icon="@Icons.Material.Filled.Download" Text="@FinalUpload?.FileName" Color="Color.Info" />
                                                         </MudItem>
                                                     </MudButton>
                                                 </MudTooltip>
 
                                             </MudItem>
-                                        </MudPaper>
-                                    </MudItem>
                                 </MudGrid>
                             }
                             else
@@ -201,7 +206,7 @@
             </MudGrid>
         </DialogContent>
         <DialogActions>
-            @if (pir.Plan.InitialFile != null || pir.Plan.FinalFile != null)
+            @if ((pir.Plan.InitialFile != null || pir.Plan.FinalFile != null) && pir.FollowUpStatus != 11)
             {
                 <MudButton Color="Color.Info" OnClick="@(() => OpenFileDialog(false))" ButtonType="ButtonType.Submit" Variant="Variant.Filled"><MudText>Modify Current File</MudText></MudButton>
             }
@@ -219,6 +224,10 @@
                        }
                     </MudText>
                 </MudButton>
+            }
+            @if(pir.FollowUpStatus == 11 && Logged.UserType.Position == 0)
+            {
+                <MudButton Color="Color.Info" OnClick="@(() => OpenFileDialog(false))" ButtonType="ButtonType.Submit" Variant="Variant.Filled"><MudText>Modify Last File</MudText></MudButton>
             }
             <MudButton Variant="Variant.Outlined" Color="Color.Error" @onclick="()=> Cancel()"><MudText>Close</MudText></MudButton>
         </DialogActions>
@@ -241,6 +250,7 @@ else
     public DataModels.FileUpload? FinalUpload { get; set; }
 
     public DataModels.PIR pir { get; set; }
+    private Models.Users Logged = new Models.Users();
 
     protected override async Task OnInitializedAsync()
     {
@@ -250,6 +260,14 @@ else
 
     private async Task LoadData()
     {
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            SnackbarService.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
+
+        Logged = await LocalStorage.GetItemAsync<Models.Users>("User");
+
         pir = await PirService.Get8Ds(pirId);
         if (pir.Plan != null)
         {
