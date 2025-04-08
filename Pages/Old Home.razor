@@ -1,4 +1,4 @@
-﻿ @page "/alternative-home"
+﻿@page "/alternative-home"
 @using System.Text.RegularExpressions
 @using System.ComponentModel.DataAnnotations
 @using DigitalPIR.Client.DataModels
@@ -59,6 +59,33 @@
                         <MudItem style="text-align:center">
                             <img src="Images/ngtickets.png" Height="100" Width="100" />
                             <MudText Color="Color.Info">Ng Tickets</MudText>
+                        </MudItem>
+                    </MudButton>
+                </MudPaper>
+            </MudItem>
+        }
+
+        @if (user.UserType.ReportPermits != null && user.UserType.ReportPermits.View)
+        {
+            <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
+                <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
+                    <MudButton Href="Sorting-Reports-Index" FullWidth=true Class="d-flex justify-center">
+                        <MudItem style="text-align:center">
+                            <img src="Images/sortReport.png" Height="100" Width="100" />
+                            <MudText Color="Color.Info">Sorting Reports</MudText>
+                        </MudItem>
+                    </MudButton>
+                </MudPaper>
+            </MudItem>
+        }
+        @if (user.UserType.Position == 0)
+        {
+            <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
+                <MudPaper Style="width: 100%; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
+                    <MudButton Href="Digital-PIR-Reporter-Index" FullWidth=true Class="d-flex justify-center">
+                        <MudItem style="text-align:center">
+                            <img src="Images/Reporter.png" Height="100" Width="100" />
+                            <MudText Color="Color.Info">Reporter</MudText>
                         </MudItem>
                     </MudButton>
                 </MudPaper>

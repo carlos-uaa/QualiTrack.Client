@@ -185,13 +185,13 @@
 }
 else
 {
-    <PageTitle>Digital PIR | Login</PageTitle>
+    @* <PageTitle>Digital PIR | Login</PageTitle>
     <MudBreadcrumbs Class="mb-5" Items="_login">
         <ItemTemplate Context="item">
             <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
         </ItemTemplate>
-    </MudBreadcrumbs>
-    <EditForm Model="_userLogin" OnValidSubmit="Login">
+    </MudBreadcrumbs> *@
+    @* <EditForm Model="_userLogin" OnValidSubmit="Login">
         <DataAnnotationsValidator />
         <MudGrid Justify="Justify.Center" Style="margin-bottom: 70px">
             <MudSimpleTable Style="overflow-x: auto; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px" Bordered=true Outlined=false Elevation="0">
@@ -228,7 +228,8 @@ else
                 </tbody>
             </MudSimpleTable>
         </MudGrid>
-    </EditForm>
+    </EditForm> *@
+    <LoginDisplay></LoginDisplay>
 }
 
 <MudDialog @bind-IsVisible="visibleText" Options="dialogTextOptions">
