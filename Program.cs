@@ -39,13 +39,13 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 //builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://localhost:7225/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
 
 //Testing
-builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://10.91.117.12:10204/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
+//builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://10.91.117.12:10204/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
 
 //Prod
 //builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://10.91.117.12:10203/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
 
 //Proveedores
-//builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://ec2amaz-s74pd8m.compas-mexico.com:10017/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
+builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://ec2amaz-s74pd8m.compas-mexico.com:10017/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
 
 builder.Services.AddBlazoredLocalStorage();
 
@@ -53,13 +53,13 @@ builder.Services.Configure<FormOptions>(options => {
     options.MultipartBodyLengthLimit = 100 * 1024 * 1024; 
 });
 
-//builder.Services.AddMsalAuthentication(options =>
-//{
-//    builder.Configuration.Bind("AzureAd", options.ProviderOptions.Authentication);
-//    options.ProviderOptions.DefaultAccessTokenScopes
-//        .Add("https://graph.microsoft.com/User.Read");
-//    //options.ProviderOptions.LoginMode = "redirect";
-//});
+builder.Services.AddMsalAuthentication(options =>
+{
+    builder.Configuration.Bind("AzureAd", options.ProviderOptions.Authentication);
+    options.ProviderOptions.DefaultAccessTokenScopes
+        .Add("https://graph.microsoft.com/User.Read");
+    //options.ProviderOptions.LoginMode = "redirect";
+});
 
 builder.Services.AddMudServices();
 builder.Services.AddScoped<IDefectsCategoryService, DefectsCategoryService>();
