@@ -229,7 +229,8 @@ else
             </MudSimpleTable>
         </MudGrid>
     </EditForm> *@
-    <LoginDisplay></LoginDisplay>
+    @* <LoginDisplay></LoginDisplay> *@
+    <MudButton OnClick="HardcodeUser">I already Hardcode a User</MudButton>
 }
 
 <MudDialog @bind-IsVisible="visibleText" Options="dialogTextOptions">
@@ -280,14 +281,14 @@ else
     protected async override Task OnInitializedAsync()
     {
         _login = new List<BreadcrumbItem>
-            {
-                new BreadcrumbItem("Login", href: "#", disabled: true)
-            };
+        {
+            new BreadcrumbItem("Login", href: "#", disabled: true)
+        };
 
         _links = new List<BreadcrumbItem>
-            {
-                new BreadcrumbItem("Home", href: "#", disabled: true)
-            };
+        {
+            new BreadcrumbItem("Home", href: "#", disabled: true)
+        };
 
         logged = await HasPropertyAsync();
         if (logged)
@@ -296,6 +297,11 @@ else
             await GetUserAsync();
             StateHasChanged();
         }
+    }
+
+    private void HardcodeUser()
+    {
+        NavManager.NavigateTo("/", true);
     }
 
     private async Task<bool> HasPropertyAsync()
