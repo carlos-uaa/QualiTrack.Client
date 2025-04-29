@@ -191,9 +191,10 @@ else
             <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
         </ItemTemplate>
     </MudBreadcrumbs> *@
-    @* <EditForm Model="_userLogin" OnValidSubmit="Login">
+    @* <MudImage Src="Images/LoginBackground.jpg" ObjectFit="ObjectFit.Cover" Style="height: 100vh; width: 100vw; position: absolute; z-index: -1; left: -10px; top: -20px;"/>
+    <EditForm Model="_userLogin" OnValidSubmit="Login">
         <DataAnnotationsValidator />
-        <MudGrid Justify="Justify.Center" Style="margin-bottom: 70px">
+        <MudGrid Justify="Justify.Center" Style="margin-bottom: 70px" Class="mt-5">
             <MudSimpleTable Style="overflow-x: auto; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px" Bordered=true Outlined=false Elevation="0">
                 <tbody>
                     <tr>
@@ -229,8 +230,8 @@ else
             </MudSimpleTable>
         </MudGrid>
     </EditForm> *@
-    @* <LoginDisplay></LoginDisplay> *@
-    <MudButton OnClick="HardcodeUser">I already Hardcode a User</MudButton>
+    @*<LoginDisplay></LoginDisplay>*@    
+@* <MudButton OnClick="HardcodeUser">I already Hardcode a User</MudButton> *@
 }
 
 <MudDialog @bind-IsVisible="visibleText" Options="dialogTextOptions">

@@ -22,6 +22,7 @@ global using DigitalPIR.Client.Services.LoginService;
 global using DigitalPIR.Client.Services.SortReportsService;
 global using DigitalPIR.Client.Services.GroupsService;
 global using DigitalPIR.Client.Services.ReporterService;
+global using DigitalPIR.Client.Services.ExternalFileService;
 global using DigitalPIR.Client.Services.SharedServices.LoadingDialogService;
 
 using Microsoft.AspNetCore.Components.Web;
@@ -30,6 +31,11 @@ using Blazored.LocalStorage;
 using MudBlazor.Services;
 using DigitalPIR.Client.Services.PartStatusService;
 using Microsoft.AspNetCore.Http.Features;
+using System.Linq;
+using System.Text.Json;
+using DigitalPIR.Client.Data_Models;
+using static System.Net.WebRequestMethods;
+using Microsoft.Extensions.DependencyInjection;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
@@ -45,7 +51,27 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 //builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://10.91.117.12:10203/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
 
 //Proveedores
-builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://ec2amaz-s74pd8m.compas-mexico.com:10017/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
+//builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://ec2amaz-s74pd8m.compas-mexico.com:10017/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
+//builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("http://localhost:10017/"), Timeout = TimeSpan.FromMilliseconds(Timeout.Infinite) });
+
+var http = new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) };
+var stream = await http.GetStreamAsync("appsettings.json");
+
+var config = new ConfigurationBuilder()
+    .AddJsonStream(stream)
+    .Build();
+
+builder.Configuration.AddConfiguration(config); // esto extiende el actual
+
+// Puedes leer tus valores así:
+var apiBaseUrl = builder.Configuration.GetValue<string>("Environment:ExternalApiBaseUrl");
+
+// Registrar HttpClient con la URL base
+builder.Services.AddScoped(sp => new HttpClient
+{  
+    BaseAddress = new Uri(apiBaseUrl!),
+    Timeout = Timeout.InfiniteTimeSpan
+});
 
 builder.Services.AddBlazoredLocalStorage();
 
@@ -86,6 +112,7 @@ builder.Services.AddScoped<ISortReportsService, SortReportsService>();
 builder.Services.AddScoped<IGroupsService, GroupService>();
 builder.Services.AddScoped<IReporterService, ReporterService>();
 builder.Services.AddScoped<ILoadingDialogService, LoadingDialogService>();
+builder.Services.AddScoped<IExternalFileService, ExternalFileService>();
 
 await builder.Build().RunAsync();
 

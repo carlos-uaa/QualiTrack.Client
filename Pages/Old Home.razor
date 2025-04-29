@@ -11,7 +11,20 @@
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
 
+<style>
+    .Background{
+        width: 100%;
+        height: 100%;
+        position: absolute;
+    }
 
+    .Background img{
+            width: 100%;
+            height: 100%;
+    }
+</style>
+
+<div class="Background"><img Src="Images/LoginBackground.jpg"  Class="Background"/></div>
 @if (logged)
 {
     <PageTitle>Digital PIR | Home</PageTitle>
