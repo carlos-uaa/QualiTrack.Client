@@ -33,48 +33,51 @@
 <MudDialogProvider />
 <MudSnackbarProvider />
 
-<AuthorizeView>
+@* <AuthorizeView>
     <NotAuthorized>
         <LoginView/>
     </NotAuthorized>
-    <Authorized>
+    <Authorized> *@
         @if (dataloaded)
         {
             <MudLayout>
-                <MudAppBar Elevation="0" Style="background-color: #7f7f7f">
-                    @if (logged)
-                    {
-                        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" />
-                    }
-                    <MudSpacer />
-                    @if (!_drawerOpen)
-                    {
-                        <MudText Typo="Typo.h6" Color="Color.Inherit"><b>Digital PIR</b></MudText>
+                @if (logged)
+                {
+                    <MudAppBar Elevation="0" Style="background-color: #7f7f7f">
+                        @if (logged)
+                        {
+                            <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" />
+                        }
                         <MudSpacer />
-                    }
-                    @if (logged)
-                    {
-                        <MudMenu Class="mr-10" StartIcon="@Icons.Material.Filled.Person" Dense=true Label="@user.DisplayName" Color="Color.Inherit" Style="color:white" AnchorOrigin="Origin.BottomCenter" TransformOrigin="Origin.TopCenter">
-                            <MudMenuItem Icon="@Icons.Material.Filled.Logout" IconColor="Color.Error" @onclick="BeginLogout" @ontouchstart="BeginLogout">
-                                Log out
-                            </MudMenuItem>
-                        </MudMenu>
-                        <MudBadge Visible=@(Notifications.Where(n => n.IsAccepted == false).Count() != 0) Content="@Notifications.Where(n => n.IsAccepted == false).Count()" Color="Color.Info" Overlap="true" Class="mx-6 my-4">
-                            <MudIconButton Color="Color.Inherit" Edge="Edge.End" Icon="@Icons.Material.Filled.CircleNotifications" OnClick="OpenDialog" />
-                        </MudBadge>
-                    }
+                        @if (!_drawerOpen)
+                        {
+                            <MudText Typo="Typo.h6" Color="Color.Inherit"><b>Digital PIR</b></MudText>
+                            <MudSpacer />
+                        }
+                        @if (logged)
+                        {
+                            <MudMenu Class="mr-10" StartIcon="@Icons.Material.Filled.Person" Dense=true Label="@user.DisplayName" Color="Color.Inherit" Style="color:white" AnchorOrigin="Origin.BottomCenter" TransformOrigin="Origin.TopCenter">
+                                <MudMenuItem Icon="@Icons.Material.Filled.Logout" IconColor="Color.Error" @onclick="BeginLogout" @ontouchstart="BeginLogout">
+                                    Log out
+                                </MudMenuItem>
+                            </MudMenu>
+                            <MudBadge Visible=@(Notifications.Where(n => n.IsAccepted == false).Count() != 0) Content="@Notifications.Where(n => n.IsAccepted == false).Count()" Color="Color.Info" Overlap="true" Class="mx-6 my-4">
+                                <MudIconButton Color="Color.Inherit" Edge="Edge.End" Icon="@Icons.Material.Filled.CircleNotifications" OnClick="OpenDialog" />
+                            </MudBadge>
+                        }
 
-                    <MudImage Src="/images/icon_compas.png" Width="40" Height="40" Elevation="25" Class="ml-3" />
-                </MudAppBar>
-                <MudDrawer @bind-Open="_drawerOpen" Elevation="3">
-                    <MudDrawerHeader Class="sidebar">
-                        <MudText Typo="Typo.h6"><b>Digital PIR</b></MudText>
-                    </MudDrawerHeader>
-                    @if (logged)
-                    {
-                        <NavMenu user="@user" />
-                    }
-                </MudDrawer>
+                        <MudImage Src="/images/icon_compas.png" Width="40" Height="40" Elevation="25" Class="ml-3" />
+                    </MudAppBar>
+                    <MudDrawer @bind-Open="_drawerOpen" Elevation="3">
+                        <MudDrawerHeader Class="sidebar">
+                            <MudText Typo="Typo.h6"><b>Digital PIR</b></MudText>
+                        </MudDrawerHeader>
+                        @if (logged)
+                        {
+                            <NavMenu user="@user" />
+                        }
+                    </MudDrawer>
+                }
                 <MudMainContent>
                     <MudContainer Class="mt-2 px-8" MaxWidth="MaxWidth.False">
                         @Body
@@ -351,7 +354,7 @@
                                             var pir = pirs.FirstOrDefault(p => p.PIRID == notification.TargetRelation);
                                                 <MudCardContent>
                                                     <MudText>
-                                                        You was assigned to supply as the new Staff in the PIR @pir.ControlNumber
+                                                        You were assigned to supply as the new Staff in the PIR @pir.ControlNumber
                                                     </MudText>
                                                 </MudCardContent>
                                                 <MudCardActions>
@@ -383,7 +386,7 @@
                                                 <MudCardContent>
                                                     <MudText>
                                                         The PIR @pir.ControlNumber was rejected by the Staff @notification.MadeBy <br/> 
-                                                        His reason is: @notification.Message  <br/>
+                                                        His reason was: @notification.Message  <br/>
                                                         Please verify in the eye icon below to confirm or cancel the Rejection.
                                                     </MudText>
                                                 </MudCardContent>
@@ -403,7 +406,7 @@
                                                     <MudText>
                                                         The General @notification.MadeBy reviewed your PIR Rejection in the PIR @pir.ControlNumber  
                                                         and concluded that the rejection is not valid. You must continue with the PIR flow.<br/> 
-                                                        His reason is: @notification.Message  <br/>
+                                                        His reason was: @notification.Message  <br/>
                                                     </MudText>
                                                 </MudCardContent>
                                                 <MudCardActions>
@@ -482,8 +485,8 @@
                 </DialogContent>
             </MudDialog>
         }
-    </Authorized>
-</AuthorizeView>
+   @*  </Authorized>
+</AuthorizeView> *@
 
 @code {
     MudTheme DigitalPIRTheme = new MudTheme()

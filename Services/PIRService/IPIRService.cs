@@ -26,7 +26,7 @@ namespace DigitalPIR.Client.Services.PIRService
         Task<bool> RestorePIR(PIR pir);
         Task<bool> DeletePIR(PIR pir);
         Task<bool> UpdateStatus(int id, int status, string? ctrl);
-
+        Task<bool> UpdateScrapType(int id, int scrap, int userID);
         Task<bool> AddShippingInfo(OverseasSupplierInformation request, int pirID);
         Task<bool> AddTransportInfo(Transport request, int pirID);
         Task<bool> UpdateFollowStatus(int id, int status, int UserID, int actualStatus, int closeType = 0);

@@ -79,13 +79,13 @@ builder.Services.Configure<FormOptions>(options => {
     options.MultipartBodyLengthLimit = 100 * 1024 * 1024; 
 });
 
-builder.Services.AddMsalAuthentication(options =>
-{
-    builder.Configuration.Bind("AzureAd", options.ProviderOptions.Authentication);
-    options.ProviderOptions.DefaultAccessTokenScopes
-        .Add("https://graph.microsoft.com/User.Read");
-    //options.ProviderOptions.LoginMode = "redirect";
-});
+//builder.Services.AddMsalAuthentication(options =>
+//{
+//    builder.Configuration.Bind("AzureAd", options.ProviderOptions.Authentication);
+//    options.ProviderOptions.DefaultAccessTokenScopes
+//        .Add("https://graph.microsoft.com/User.Read");
+//    //options.ProviderOptions.LoginMode = "redirect";
+//});
 
 builder.Services.AddMudServices();
 builder.Services.AddScoped<IDefectsCategoryService, DefectsCategoryService>();

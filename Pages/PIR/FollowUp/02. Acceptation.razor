@@ -1522,6 +1522,7 @@ else
     public string error = "You need to insert a description of the error";
     public bool dataLoaded = false;
     public bool scrap = false;
+    public int? lastScrap = null;
     public bool visibleForNoti = false;
     public bool visibleUploadDocumentation = false;
     public bool visibleFileLoad = false;
@@ -1574,6 +1575,8 @@ else
         }
 
         pir = await PirService.GetPIRById(pirId);
+
+        lastScrap = pir.ScrapAt;
 
         if (pir.ColateralDamages != null && pir.ColateralDamages.Count > 0)
             includeColateralDamage = true;
@@ -1652,7 +1655,37 @@ else
         Clear();
     }
 
-    public void OpenLoadDocumentation() => visibleUploadDocumentation = true;
+    public async Task OpenLoadDocumentation()
+    {
+        if(pir.ScrapAt != lastScrap){
+            var parameters = new DialogParameters();
+            parameters.Add("ContentText", $"Are you sure you want to confirm the Scrap Type & continue with the Load Documents step? {pir.ControlNumber}?");
+            parameters.Add("ButtonText", "Continue");
+            parameters.Add("Color", Color.Success);
+
+            var dialog = await DialogService.ShowAsync<Confirmation>($"Confirm Scrap Type", parameters, options);
+            var result = await dialog.Result;
+
+            if (!result.Canceled)
+            {
+                try
+                {
+                    await LoadingDialogService.Show("Saving Scrap...");
+                    await PirService.UpdateScrapType(pir.PIRID, (int)pir.ScrapAt, userLoged.UserID);
+                }
+                finally
+                {
+                    await LoadingDialogService.Hide();
+                }
+            }
+            else
+            {
+                return;
+            }
+        }
+
+        visibleUploadDocumentation = true;
+    }
 
     private bool visibleForConfirmation = false;
 
