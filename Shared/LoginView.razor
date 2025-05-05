@@ -75,6 +75,19 @@
         // Get the current authentication state
         var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
 
+        var user = authState.User;
+
+        var userInfo = new
+        {
+            IsAuthenticated = user.Identity?.IsAuthenticated,
+            Name = user.Identity?.Name,
+            Claims = user.Claims.Select(c => new { c.Type, c.Value })
+        };
+
+        string authStateJson = JsonSerializer.Serialize(userInfo, new JsonSerializerOptions { WriteIndented = true });
+
+        Console.WriteLine(authStateJson);
+
         await LocalStorage.ClearAsync();
 
         await RegisterOnMemory(authState);
