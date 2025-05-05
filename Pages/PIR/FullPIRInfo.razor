@@ -10,6 +10,8 @@
 @inject ILocalStorageService LocalStorage
 @inject ILoadingDialogService LoadingDialogService
 @inject IDialogService DialogService
+@inject IConfiguration Configuration
+@inject IExternalFileService ExternalFileService
 
 <style>
     .vertical-divider {
@@ -1026,7 +1028,6 @@ else
         new BreadcrumbItem("Current PIR", href: "pir-info/{pirID:int}", disabled: true)
     };
 
-
     protected override async Task OnInitializedAsync()
     {
         await LoadData();
@@ -1050,6 +1051,31 @@ else
         }
 
         pir = await PirService.GetPIRById(pirId);
+
+        bool isSupplierFlag = Configuration.GetValue<bool>("Environment:IsSupplierTarget");
+
+        if (isSupplierFlag)
+        {
+            foreach (var resource in pir.Resources)
+            {
+                if(resource.type != null && resource.type != "vdo")
+                {
+                    var stream = await ExternalFileService.GetEvidenceStreamAsync(resource.Uri);
+
+                    if (stream != null)
+                    {
+                        using var ms = new MemoryStream();
+                        await stream.CopyToAsync(ms);
+                        var bytes = ms.ToArray();
+                        var base64 = Convert.ToBase64String(bytes);
+
+                        var mimeType = resource.Uri.EndsWith(".png") ? "image/png" : "image/jpeg";
+
+                        resource.Uri = $"data:{mimeType};base64,{base64}";
+                    }
+                }
+            }
+        }
 
         if (pir.ColateralDamages != null && pir.ColateralDamages.Count > 0)
             includeColateralDamage = true;
