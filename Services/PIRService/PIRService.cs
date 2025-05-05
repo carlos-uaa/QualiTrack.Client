@@ -211,6 +211,14 @@ namespace DigitalPIR.Client.Services.PIRService
             return response.IsSuccessStatusCode;
         }
 
+        public async Task<bool> UpdateScrapType(int id, int scrap, int userID)
+        {
+            var content = new StringContent($"{{\"PIRID\":{id},\"Scrap\":{scrap},\"UserID\":\"{userID}\"}}", Encoding.UTF8, "application/json");
+            var response = await _http.PatchAsync("PIRs/UpdateScrapType", content);
+
+            return response.IsSuccessStatusCode;
+        }
+
         public async Task<bool> UpdateFollowStatus(int id, int status, int UserID, int actualStatus, int closeType = 0)
         {
             var parameters = new
