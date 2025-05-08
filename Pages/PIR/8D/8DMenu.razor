@@ -205,11 +205,11 @@
             </MudGrid>
         </DialogContent>
         <DialogActions>
-            @if ((pir.Plan.InitialFile != null || pir.Plan.FinalFile != null) && pir.FollowUpStatus != 11)
+            @if (pir.Plan.InitialFile != null && pir.Plan.FinalFile == null)
             {
                 <MudButton Color="Color.Info" OnClick="@(() => OpenFileDialog(false))" ButtonType="ButtonType.Submit" Variant="Variant.Filled"><MudText>Modify Current File</MudText></MudButton>
             }
-            else if (pir.FollowUpStatus == 11 && Logged.UserType.Position == 0)
+            else if (pir.Plan.FinalFile != null && Logged.UserType.Position == 0)
             {
                 <MudButton Color="Color.Info" OnClick="@(() => OpenFileDialog(false))" ButtonType="ButtonType.Submit" Variant="Variant.Filled"><MudText>Modify Last File</MudText></MudButton>
             }
