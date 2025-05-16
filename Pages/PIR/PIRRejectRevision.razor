@@ -12,6 +12,8 @@
 @inject IDialogService DialogService
 @inject INotificationService NotiService
 @inject IAlertTimeLimitService AlertService
+@inject IExternalFileService ExternalFileService
+@inject IConfiguration Configuration
 
 <style>
     .vertical-divider {
@@ -1054,6 +1056,7 @@ else
     public bool dataLoaded = false;
     public bool scrap = false;
     public bool includeColateralDamage = false;
+    public bool isSupplierFlag = false;
 
     public List<Models.AlertTimeLimits> timeLimits { get; set; }
 
@@ -1089,6 +1092,31 @@ else
         }
 
         pir = await PirService.GetPIRById(pirId);
+
+        isSupplierFlag = Configuration.GetValue<bool>("Environment:IsSupplierTarget");
+
+        if (isSupplierFlag)
+        {
+            foreach (var resource in pir.Resources)
+            {
+                if (resource.type != null && resource.type != "vdo")
+                {
+                    var stream = await ExternalFileService.GetEvidenceStreamAsync(resource.Uri);
+
+                    if (stream != null)
+                    {
+                        using var ms = new MemoryStream();
+                        await stream.CopyToAsync(ms);
+                        var bytes = ms.ToArray();
+                        var base64 = Convert.ToBase64String(bytes);
+
+                        var mimeType = resource.Uri.EndsWith(".png") ? "image/png" : "image/jpeg";
+
+                        resource.Uri = $"data:{mimeType};base64,{base64}";
+                    }
+                }
+            }
+        }
 
         if (pir.ColateralDamages != null && pir.ColateralDamages.Count > 0)
             includeColateralDamage = true;
@@ -1306,24 +1334,45 @@ else
 
     private async Task DownloadFile(int fileId, string filename)
     {
-        if (pir.Ticket != null && (pir.Ticket.File4M.FileUploadId == fileId || pir.Ticket.Attachments.FirstOrDefault(p => p.FileUploadId == fileId) != null))
+        if (isSupplierFlag)
         {
-            await FilesServices.DownloadFileEvidence(fileId, filename, 3, pir.Ticket.ControlNumber);
+            await ExternalFileService.DownloadFile(fileId, pir.PIRID);
         }
         else
         {
-            await FilesServices.DownloadFileEvidence(fileId, filename);
+            if (pir.Ticket != null && (pir.Ticket.File4M.FileUploadId == fileId || pir.Ticket.Attachments.FirstOrDefault(p => p.FileUploadId == fileId) != null))
+            {
+                await FilesServices.DownloadFileEvidence(fileId, filename, 3, pir.Ticket.ControlNumber);
+            }
+            else
+            {
+                await FilesServices.DownloadFileEvidence(fileId, filename);
+            }
         }
     }
 
     private async Task DownloadSupplierDocumentation(int fileId, string filename, int? type = null, string? file = null)
     {
-        await FilesServices.DownloadFileEvidence(fileId, filename, type, $"{file}\\{pir.ControlNumber}");
+        if (isSupplierFlag)
+        {
+            await ExternalFileService.DownloadFile(fileId, pir.PIRID);
+        }
+        else
+        {
+            await FilesServices.DownloadFileEvidence(fileId, filename, type, $"{file}\\{pir.ControlNumber}");
+        }
     }
 
     private async Task DownloadDocumentationFile(int fileId, string filename)
     {
-        await FilesServices.DownloadFileEvidence(fileId, filename, 4, $"{pir.Company.Flags.DocumentationName}\\{pir.ControlNumber}");
+        if (isSupplierFlag)
+        {
+            await ExternalFileService.DownloadFile(fileId, pir.PIRID);
+        }
+        else
+        {
+            await FilesServices.DownloadFileEvidence(fileId, filename, 4, $"{pir.Company.Flags.DocumentationName}\\{pir.ControlNumber}");
+        }
     }
 
     private void OpenShippingInfoDialog()
