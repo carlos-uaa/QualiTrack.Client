@@ -12,6 +12,8 @@
 @inject ILocalStorageService LocalStorage
 @inject IDialogService DialogService
 @inject IPartStatusService PartStatus
+@inject IExternalFileService ExternalFileService
+@inject IConfiguration Configuration
 @inject ILoadingDialogService LoadingDialogService
 
 <style>
@@ -1526,6 +1528,7 @@ else
     public bool visibleForNoti = false;
     public bool visibleUploadDocumentation = false;
     public bool visibleFileLoad = false;
+    bool isSupplierFlag = false;
 
     public bool requiredRejectReason = false;
 
@@ -1575,6 +1578,31 @@ else
         }
 
         pir = await PirService.GetPIRById(pirId);
+
+        isSupplierFlag = Configuration.GetValue<bool>("Environment:IsSupplierTarget");
+
+        if (isSupplierFlag)
+        {
+            foreach (var resource in pir.Resources)
+            {
+                if (resource.type != null && resource.type != "vdo")
+                {
+                    var stream = await ExternalFileService.GetEvidenceStreamAsync(resource.Uri);
+
+                    if (stream != null)
+                    {
+                        using var ms = new MemoryStream();
+                        await stream.CopyToAsync(ms);
+                        var bytes = ms.ToArray();
+                        var base64 = Convert.ToBase64String(bytes);
+
+                        var mimeType = resource.Uri.EndsWith(".png") ? "image/png" : "image/jpeg";
+
+                        resource.Uri = $"data:{mimeType};base64,{base64}";
+                    }
+                }
+            }
+        }
 
         lastScrap = pir.ScrapAt;
 
@@ -2092,24 +2120,45 @@ else
 
     private async Task DownloadFile(int fileId, string filename)
     {
-        if (pir.Ticket != null && (pir.Ticket.File4M != null || pir.Ticket.Attachments != null) && (pir.Ticket.File4M.FileUploadId == fileId || pir.Ticket.Attachments.FirstOrDefault(p => p.FileUploadId == fileId) != null))
+        if(isSupplierFlag)
         {
-            await FilesServices.DownloadFileEvidence(fileId, filename, 3, pir.Ticket.ControlNumber);
+            await ExternalFileService.DownloadFile(fileId, pir.PIRID);
         }
         else
         {
-            await FilesServices.DownloadFileEvidence(fileId, filename);            
+            if (pir.Ticket != null && (pir.Ticket.File4M.FileUploadId == fileId || pir.Ticket.Attachments.FirstOrDefault(p => p.FileUploadId == fileId) != null))
+            {
+                await FilesServices.DownloadFileEvidence(fileId, filename, 3, pir.Ticket.ControlNumber);
+            }
+            else
+            {
+                await FilesServices.DownloadFileEvidence(fileId, filename);
+            }
         }
     }
 
     private async Task DownloadSupplierDocumentation(int fileId, string filename, int? type = null, string? file = null)
     {
-        await FilesServices.DownloadFileEvidence(fileId, filename, type, $"{file}\\{pir.ControlNumber}");
+        if (isSupplierFlag)
+        {
+            await ExternalFileService.DownloadFile(fileId, pir.PIRID);
+        }
+        else
+        {
+            await FilesServices.DownloadFileEvidence(fileId, filename, type, $"{file}\\{pir.ControlNumber}");
+        }
     }
 
     private async Task DownloadDocumentationFile(int fileId, string filename)
     {
-        await FilesServices.DownloadFileEvidence(fileId, filename, 4, pir.Company.Flags.DocumentationName);
+        if(isSupplierFlag)
+        {
+            await ExternalFileService.DownloadFile(fileId, pir.PIRID);
+        }
+        else
+        {
+            await FilesServices.DownloadFileEvidence(fileId, filename, 4, $"{pir.Company.Flags.DocumentationName}\\{pir.ControlNumber}");
+        }
     }
 
     private bool ValidateFedexAccount(string value)
@@ -2235,15 +2284,31 @@ else
 
             FileUpload? result = null;
 
-            switch (type)
+            if(isSupplierFlag)
             {
-                case 1: 
-                    result = await FilesServices.UploadSupplierDocumentation(content, pir.PIRID, 1); break;
-                case 2: 
-                    result = await FilesServices.UploadSupplierDocumentation(content, pir.PIRID, 2); break;
-                case 3: 
-                    result = await FilesServices.UploadSupplierDocumentation(content, pir.PIRID ,3); break;
+                switch (type)
+                {
+                    case 1: 
+                        result = await ExternalFileService.UploadFromExternal(content, pir.PIRID, 1); break;
+                    case 2: 
+                        result = await ExternalFileService.UploadFromExternal(content, pir.PIRID, 2); break;
+                    case 3: 
+                        result = await ExternalFileService.UploadFromExternal(content, pir.PIRID ,3); break;
 
+                }
+            }
+            else
+            {
+                switch (type)
+                {
+                    case 1: 
+                        result = await FilesServices.UploadSupplierDocumentation(content, pir.PIRID, 1); break;
+                    case 2: 
+                        result = await FilesServices.UploadSupplierDocumentation(content, pir.PIRID, 2); break;
+                    case 3: 
+                        result = await FilesServices.UploadSupplierDocumentation(content, pir.PIRID ,3); break;
+
+                }
             }
 
             if (result is not null)
