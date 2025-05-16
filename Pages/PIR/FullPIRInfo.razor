@@ -1020,6 +1020,7 @@ else
     public bool dataLoaded = false;
     public bool scrap = false;
     public bool includeColateralDamage = false;
+    public bool isSupplierFlag = false;
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -1052,7 +1053,7 @@ else
 
         pir = await PirService.GetPIRById(pirId);
 
-        bool isSupplierFlag = Configuration.GetValue<bool>("Environment:IsSupplierTarget");
+        isSupplierFlag = Configuration.GetValue<bool>("Environment:IsSupplierTarget");
 
         if (isSupplierFlag)
         {
@@ -1182,24 +1183,45 @@ else
 
     private async Task DownloadFile(int fileId, string filename)
     {
-        if (pir.Ticket != null && (pir.Ticket.File4M.FileUploadId == fileId || pir.Ticket.Attachments.FirstOrDefault(p => p.FileUploadId == fileId) != null))
+        if(isSupplierFlag)
         {
-            await FilesServices.DownloadFileEvidence(fileId, filename, 3, pir.Ticket.ControlNumber);
+            await ExternalFileService.DownloadFile(fileId, pir.PIRID);
         }
         else
         {
-            await FilesServices.DownloadFileEvidence(fileId, filename);            
+            if (pir.Ticket != null && (pir.Ticket.File4M.FileUploadId == fileId || pir.Ticket.Attachments.FirstOrDefault(p => p.FileUploadId == fileId) != null))
+            {
+                await FilesServices.DownloadFileEvidence(fileId, filename, 3, pir.Ticket.ControlNumber);
+            }
+            else
+            {
+                await FilesServices.DownloadFileEvidence(fileId, filename);
+            }
         }
     }
 
     private async Task DownloadSupplierDocumentation(int fileId, string filename, int? type = null, string? file = null)
     {
-        await FilesServices.DownloadFileEvidence(fileId, filename, type, $"{file}\\{pir.ControlNumber}");
+        if (isSupplierFlag)
+        {
+            await ExternalFileService.DownloadFile(fileId, pir.PIRID);
+        }
+        else
+        {
+            await FilesServices.DownloadFileEvidence(fileId, filename, type, $"{file}\\{pir.ControlNumber}");
+        }
     }
 
     private async Task DownloadDocumentationFile(int fileId, string filename)
     {
-        await FilesServices.DownloadFileEvidence(fileId, filename, 4, $"{pir.Company.Flags.DocumentationName}\\{pir.ControlNumber}");
+        if(isSupplierFlag)
+        {
+            await ExternalFileService.DownloadFile(fileId, pir.PIRID);
+        }
+        else
+        {
+            await FilesServices.DownloadFileEvidence(fileId, filename, 4, $"{pir.Company.Flags.DocumentationName}\\{pir.ControlNumber}");
+        }
     }
 
     private void OpenShippingInfoDialog()

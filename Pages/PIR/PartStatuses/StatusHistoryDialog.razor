@@ -3,6 +3,8 @@
 @inject IDialogService DialogService
 @inject ILoadingDialogService LoadingDialogService
 @inject IPartStatusService PartStatusService
+@inject IExternalFileService ExternalFileService
+@inject IConfiguration Configuration
 
 @if (dataLoaded)
 {
@@ -187,6 +189,7 @@
     public List<Entry> PartStatuses { get; set; } = new List<Entry>();
 
     private bool dataLoaded = false;
+    private bool isSupplierFlag = false;
 
     private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
@@ -199,6 +202,9 @@
     public async Task LoadData()
     {
         var PS = await PartStatusService.getPirPartStatuses(pirId);
+
+        isSupplierFlag = Configuration.GetValue<bool>("Environment:IsSupplierTarget");
+
         foreach(var p in PS)
         {
             PartStatuses.Add( new Entry { Status = p });
@@ -221,7 +227,14 @@
 
     private async Task DownloadFile(int fileId, string filename)
     {
-        await FilesServices.DownloadFileEvidence(fileId, filename, 2, CtrlNmbr);
+        if (isSupplierFlag)
+        {
+            await ExternalFileService.DownloadFile(fileId, pirId);
+        }
+        else
+        {
+            await FilesServices.DownloadFileEvidence(fileId, filename, 2, CtrlNmbr);
+        }
     }
 
     private async void RemoveFile(int fileUploadId, PartStatus sts)

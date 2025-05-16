@@ -1,13 +1,20 @@
 ﻿
+using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.JSInterop;
+using System.Net.Http.Headers;
+using System.Text.Json;
+
 namespace DigitalPIR.Client.Services.ExternalFileService
 {
     public class ExternalFileService : IExternalFileService
     {
         private readonly HttpClient _httpClient;
+        private readonly IJSRuntime _js;
 
-        public ExternalFileService(HttpClient httpClient)
+        public ExternalFileService(HttpClient httpClient, IJSRuntime js)
         {
             _httpClient = httpClient;
+            _js = js;
         }
 
         public async Task<Stream?> GetEvidenceStreamAsync(string path)
@@ -46,6 +53,67 @@ namespace DigitalPIR.Client.Services.ExternalFileService
             var contentType = response.Content.Headers.ContentType?.MediaType ?? "application/octet-stream";
 
             return (content, contentType);
+        }
+
+        public async Task DownloadFile(int fileId, int pirId)
+        {
+            var response = await _httpClient.GetAsync($"ExternalCalls/DownloadFile?fileId={fileId}&pirId={pirId}");
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new Exception("Error al descargar el archivo.");
+            }
+
+            var fileName = GetFileNameFromHeaders(response) ?? "archivo";
+
+            using var stream = await response.Content.ReadAsStreamAsync();
+            using var streamRef = new DotNetStreamReference(stream);
+
+            await _js.InvokeVoidAsync("downloadFileFromStream", fileName, streamRef);
+        }
+
+        private string? GetFileNameFromHeaders(HttpResponseMessage response)
+        {
+            if (response.Content.Headers.ContentDisposition != null)
+                return response.Content.Headers.ContentDisposition.FileName?.Trim('"');
+
+            if (response.Content.Headers.TryGetValues("Content-Disposition", out var values))
+            {
+                var header = values.FirstOrDefault();
+                if (header != null && header.Contains("filename="))
+                {
+                    var parts = header.Split("filename=");
+                    return parts.Length > 1 ? parts[1].Trim('"') : null;
+                }
+            }
+            return null;
+        }
+
+        public async Task<FileUpload> UploadFromExternal(MultipartFormDataContent file, int pirId, int type)
+        {
+            string url = $"ExternalCalls/UploadFromExternal?pirId={pirId}&type={type}";
+
+            var response = await _httpClient.PostAsync(url, file);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new HttpRequestException("Error al subir el archivo al servidor externo.");
+            }
+
+            var responseContent = await response.Content.ReadAsStringAsync();
+
+            try
+            {
+                var result = JsonSerializer.Deserialize<FileUpload>(responseContent, new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                });
+
+                return result ?? throw new Exception("La respuesta no contiene un objeto FileUpload válido.");
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error al deserializar la respuesta del servidor: {ex.Message}");
+            }
         }
     }
 }
