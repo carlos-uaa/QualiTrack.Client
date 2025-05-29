@@ -128,139 +128,148 @@
         border-radius: 0 0 10px 10px;
     }
 
+    .watermark-background {
+        background-image: url('/images/PQA-background.png');
+        background-repeat: repeat;
+        background-size: 300px; /* Tamaño de cada repetición */
+        height: 100vh;
+    }
+
 </style>
 
 @if (logged)
 {
-    <PageTitle>Digital PIR | Home</PageTitle>
-    <MudBreadcrumbs Items="_links">
-        <ItemTemplate Context="item">
-            <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
-        </ItemTemplate>
-    </MudBreadcrumbs>
+    <div class="watermark-background">
+        <PageTitle>Digital PIR | Home</PageTitle>
+        <MudBreadcrumbs Items="_links">
+            <ItemTemplate Context="item">
+                <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
+            </ItemTemplate>
+        </MudBreadcrumbs>
 
-    <MudGrid>
-        @if (user != null && user.UserType != null)
-        {
-            @if (CheckAdministrationPermits())
+        <MudGrid>
+            @if (user != null && user.UserType != null)
             {
-                <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
-                    <MudPaper Class="menu-card">
-                        <MudItem Class="pa-2 header">
-                            <MudChip T="string" Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">ADMON</MudChip>
-                            <MudText><b>Administration</b></MudText>
-                            <MudImage Src="Images/configurations.png" Height="25" Width="25" />
-                        </MudItem>
-                        <MudItem Class="content">
-                            <MudText Class="px-4 pt-4">
-                                 You will be able to manage the administration modules
-                                 for the functionality of the system.
-                            </MudText>
-                        </MudItem>
-                        <MudItem Class="pa-3 footer">
-                            <MudButton Href="administration" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
-                        </MudItem>
-                    </MudPaper>
-                </MudItem>
-            }
+                @if (CheckAdministrationPermits())
+                {
+                    <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
+                        <MudPaper Class="menu-card">
+                            <MudItem Class="pa-2 header">
+                                <MudChip T="string" Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">ADMON</MudChip>
+                                <MudText><b>Administration</b></MudText>
+                                <MudImage Src="Images/configurations.png" Height="25" Width="25" />
+                            </MudItem>
+                            <MudItem Class="content">
+                                <MudText Class="px-4 pt-4">
+                                    You will be able to manage the administration modules
+                                    for the functionality of the system.
+                                </MudText>
+                            </MudItem>
+                            <MudItem Class="pa-3 footer">
+                                <MudButton Href="administration" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
+                            </MudItem>
+                        </MudPaper>
+                    </MudItem>
+                }
 
-            @if (user.UserType.PirPermits != null && user.UserType.PirPermits.View)
-            {
-                <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
-                    <MudPaper Class="menu-card">
-                        <MudItem Class="pa-2 header">
-                            <MudChip T="string" Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">PIR</MudChip>
-                            <MudText><b>PIRs</b></MudText>
-                            <MudImage Src="Images/PIRdoc.png" Height="25" Width="25" />
-                        </MudItem>
-                        <MudItem Class="content">
-                            <MudText Class="px-4 pt-4">
-                                This module allows you make all the PIR
-                                actions like Create, Update, Delete and multiple
-                                functions for the PIR process and managment.
-                            </MudText>
-                        </MudItem>
-                        <MudItem Class="pa-3 footer">
-                            <MudButton Href="pir-page" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
-                            <MudButton OnClick="NavToCreate" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
-                        </MudItem>
-                    </MudPaper>
-                </MudItem>
-            }
+                @if (user.UserType.PirPermits != null && user.UserType.PirPermits.View)
+                {
+                    <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
+                        <MudPaper Class="menu-card">
+                            <MudItem Class="pa-2 header">
+                                <MudChip T="string" Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">PIR</MudChip>
+                                <MudText><b>PIRs</b></MudText>
+                                <MudImage Src="Images/PIRdoc.png" Height="25" Width="25" />
+                            </MudItem>
+                            <MudItem Class="content">
+                                <MudText Class="px-4 pt-4">
+                                    This module allows you make all the PIR
+                                    actions like Create, Update, Delete and multiple
+                                    functions for the PIR process and managment.
+                                </MudText>
+                            </MudItem>
+                            <MudItem Class="pa-3 footer">
+                                <MudButton Href="pir-page" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
+                                <MudButton OnClick="NavToCreate" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                            </MudItem>
+                        </MudPaper>
+                    </MudItem>
+                }
 
-            @if (user.UserType.NgTicketsPermits != null && user.UserType.NgTicketsPermits.View)
-            {
-                <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
-                    <MudPaper Class="menu-card">
-                        <MudItem Class="pa-2 header">
-                            <MudChip T="string" Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">NG-T</MudChip>
-                            <MudText><b>NG Tickets</b></MudText>
-                            <MudImage Src="Images/ngtickets.png" Height="25" Width="25" />
-                        </MudItem>
-                        <MudItem Class="content">
-                            <MudText Class="px-4 pt-4">
-                                This module allows you to manage the Ng Tickets.
-                                You will be able to create, update, delete, manage
-                                the status and create a PIR with the NG Ticket information.
-                            </MudText>
-                        </MudItem>
-                        <MudItem Class="pa-3 footer">
-                            <MudButton Href="NgTickets" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
-                            <MudButton OnClick="OpenCreateTicket" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
-                        </MudItem>
-                    </MudPaper>
-                </MudItem>
+                @if (user.UserType.NgTicketsPermits != null && user.UserType.NgTicketsPermits.View)
+                {
+                    <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
+                        <MudPaper Class="menu-card">
+                            <MudItem Class="pa-2 header">
+                                <MudChip T="string" Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">NG-T</MudChip>
+                                <MudText><b>NG Tickets</b></MudText>
+                                <MudImage Src="Images/ngtickets.png" Height="25" Width="25" />
+                            </MudItem>
+                            <MudItem Class="content">
+                                <MudText Class="px-4 pt-4">
+                                    This module allows you to manage the Ng Tickets.
+                                    You will be able to create, update, delete, manage
+                                    the status and create a PIR with the NG Ticket information.
+                                </MudText>
+                            </MudItem>
+                            <MudItem Class="pa-3 footer">
+                                <MudButton Href="NgTickets" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
+                                <MudButton OnClick="OpenCreateTicket" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                            </MudItem>
+                        </MudPaper>
+                    </MudItem>
 
+                }
+                @if (user.UserType.ReportPermits != null && user.UserType.ReportPermits.View)
+                {
+                    <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
+                        <MudPaper Class="menu-card">
+                            <MudItem Class="pa-2 header">
+                                <MudChip T="string" Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">SR</MudChip>
+                                <MudText><b>Sorting Reports</b></MudText>
+                                <MudImage Src="Images/sortReport.png" Height="25" Width="25" />
+                            </MudItem>
+                            <MudItem Class="content">
+                                <MudText Class="px-4 pt-4">
+                                    This module allows you to manage the sorting reports.
+                                    You will be able to create, update, delete and relate
+                                    it to a PIR or NG Ticket.
+                                </MudText>
+                            </MudItem>
+                            <MudItem Class="pa-3 footer">
+                                <MudButton Href="Sorting-Reports-Index" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
+                                <MudButton Href="Sorting-report-form" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                            </MudItem>
+                        </MudPaper>
+                    </MudItem>
+                }
+                @if (user.UserType.Position == 0)
+                {
+                    <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
+                        <MudPaper Class="menu-card">
+                            <MudItem Class="pa-2 header">
+                                <MudChip T="string" Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">DPR</MudChip>
+                                <MudText><b>Digital PIR Reporter</b></MudText>
+                                <MudImage Src="Images/Reporter.png" Height="25" Width="25" />
+                            </MudItem>
+                            <MudItem Class="content">
+                                <MudText Class="px-4 pt-4">
+                                    This module allows you to see charts for monitoring.
+                                    You will be able to analyze information related to PIR,
+                                    NG Tickets & Sorting Reports. Also you can configure information
+                                    to get a Log of personalized PIRs content.
+                                </MudText>
+                            </MudItem>
+                            <MudItem Class="pa-3 footer">
+                                <MudButton Href="Digital-PIR-Reporter-Index" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Dashboard</MudButton>
+                                <MudButton Href="Reporter-Excel-Configutarion" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Excel Reporter</MudButton>
+                            </MudItem>
+                        </MudPaper>
+                    </MudItem>
+                }
             }
-            @if (user.UserType.ReportPermits != null && user.UserType.ReportPermits.View)
-            {
-                <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
-                    <MudPaper Class="menu-card">
-                        <MudItem Class="pa-2 header">
-                            <MudChip T="string" Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">SR</MudChip>
-                            <MudText><b>Sorting Reports</b></MudText>
-                            <MudImage Src="Images/sortReport.png" Height="25" Width="25" />
-                        </MudItem>
-                        <MudItem Class="content">
-                            <MudText Class="px-4 pt-4">
-                                This module allows you to manage the sorting reports. 
-                                You will be able to create, update, delete and relate
-                                it to a PIR or NG Ticket.
-                            </MudText>
-                        </MudItem>
-                        <MudItem Class="pa-3 footer">
-                            <MudButton Href="Sorting-Reports-Index" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
-                            <MudButton Href="Sorting-report-form" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
-                        </MudItem>
-                    </MudPaper>
-                </MudItem>
-            }
-            @if (user.UserType.Position == 0)
-            {
-                <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
-                    <MudPaper Class="menu-card">
-                        <MudItem Class="pa-2 header">
-                            <MudChip T="string" Color="Color.Dark" Style="background-color: #6c757d" Variant="Variant.Filled" Size="Size.Small">DPR</MudChip>
-                            <MudText><b>Digital PIR Reporter</b></MudText>
-                            <MudImage Src="Images/Reporter.png" Height="25" Width="25" />
-                        </MudItem>
-                        <MudItem Class="content">
-                            <MudText Class="px-4 pt-4">
-                                This module allows you to see charts for monitoring.
-                                You will be able to analyze information related to PIR, 
-                                NG Tickets & Sorting Reports. Also you can configure information
-                                to get a Log of personalized PIRs content.
-                            </MudText>
-                        </MudItem>
-                        <MudItem Class="pa-3 footer">
-                            <MudButton Href="Digital-PIR-Reporter-Index" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Dashboard</MudButton>
-                            <MudButton Href="Reporter-Excel-Configutarion" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Excel Reporter</MudButton>
-                        </MudItem>
-                    </MudPaper>
-                </MudItem>
-            }
-        }
-    </MudGrid>
+        </MudGrid>
+    </div>
 }
 else
 {
