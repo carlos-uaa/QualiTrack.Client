@@ -1,15 +1,15 @@
-﻿@* <CascadingAuthenticationState> *@
+﻿<CascadingAuthenticationState>
     <Router AppAssembly="@typeof(App).Assembly">
         <Found Context="routeData">
-            <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)"></RouteView>
-            @* <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" >
+            @* <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)"></RouteView> *@
+            <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" >
                 <NotAuthorized>
                     Log Into Your Azure Active Directory Account
                 </NotAuthorized>
                 <Authorizing>
                     Loggin in...
                 </Authorizing>
-            </AuthorizeRouteView> *@
+            </AuthorizeRouteView>
             <FocusOnNavigate RouteData="@routeData" Selector="h1" />
         </Found>
         <NotFound>
@@ -19,7 +19,7 @@
             </LayoutView>
         </NotFound>
     </Router>
-@* </CascadingAuthenticationState>*@
+</CascadingAuthenticationState>
 <security>
     <requestFiltering>
         <requestLimits maxAllowedContentLength="50964857600" />
