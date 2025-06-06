@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.JSInterop;
 using System.Net.Http.Headers;
+using System.Text;
 using System.Text.Json;
 
 namespace DigitalPIR.Client.Services.ExternalFileService
@@ -19,12 +20,14 @@ namespace DigitalPIR.Client.Services.ExternalFileService
 
         public async Task<Stream?> GetEvidenceStreamAsync(string path)
         {
-            var form = new MultipartFormDataContent
+            var parameters = new Dictionary<string, string>
             {
-                { new StringContent(path), "path" }
+                { "path", path }
             };
 
-            var response = await _httpClient.PostAsync("ExternalCalls/PirEvidenceExternal", form);
+            var content = new FormUrlEncodedContent(parameters);
+
+            var response = await _httpClient.PostAsync("ExternalCalls/PirEvidenceExternal", content);
 
             if (response.IsSuccessStatusCode)
             {
@@ -32,6 +35,7 @@ namespace DigitalPIR.Client.Services.ExternalFileService
             }
 
             return null;
+
         }
 
         public async Task<(byte[] content, string contentType)> GetFileAsync(string dir, string name)
