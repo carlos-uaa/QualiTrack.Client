@@ -1059,20 +1059,29 @@ else
         {
             foreach (var resource in pir.Resources)
             {
-                if(resource.type != null && resource.type != "vdo")
+                if(resource.type != null /* && resource.type != "vdo" */)
                 {
-                    var stream = await ExternalFileService.GetEvidenceStreamAsync(resource.Uri);
-
-                    if (stream != null)
+                    try
                     {
-                        using var ms = new MemoryStream();
-                        await stream.CopyToAsync(ms);
-                        var bytes = ms.ToArray();
-                        var base64 = Convert.ToBase64String(bytes);
+                        Console.WriteLine("Uri: " + resource.Uri);
+                        var stream = await ExternalFileService.GetEvidenceStreamAsync(resource.Uri);
 
-                        var mimeType = resource.Uri.EndsWith(".png") ? "image/png" : "image/jpeg";
+                        if (stream != null)
+                        {
+                            using var ms = new MemoryStream();
+                            await stream.CopyToAsync(ms);
+                            var bytes = ms.ToArray();
+                            var base64 = Convert.ToBase64String(bytes);
 
-                        resource.Uri = $"data:{mimeType};base64,{base64}";
+                            var mimeType = resource.Uri.EndsWith(".png") ? "image/png" : "image/jpeg";
+
+                            resource.Uri = $"data:{mimeType};base64,{base64}";
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error processing resource {resource.Name}: {ex.Message}");
+                        resource.Uri = null; // Set to null if there's an error
                     }
                 }
             }
@@ -1101,23 +1110,23 @@ else
 
         pirLocInfo = await PirService.GetLocalizationInformation(pirId);
 
-        for(int i = 0; i<pir.Resources.Count;i++)
-        {
-            string name = pir.Resources.ElementAt(i).Name;
-            string b64Uri=string.Empty;
-            if(pir.Ticket != null && pir.Resources.ElementAt(i) == pir.Ticket.Evidence)
-            {
-                b64Uri = await FilesServices.RecoverImage(pir.Ticket.TicketID, 1, name);
-            }
-            else
-            {
-                b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
-            }
-            if (!string.IsNullOrEmpty(b64Uri))
-            {
-                pir.Resources.ElementAt(i).Uri = b64Uri;
-            }
-        }
+        // for(int i = 0; i<pir.Resources.Count;i++)
+        // {
+        //     string name = pir.Resources.ElementAt(i).Name;
+        //     string b64Uri=string.Empty;
+        //     if(pir.Ticket != null && pir.Resources.ElementAt(i) == pir.Ticket.Evidence)
+        //     {
+        //         b64Uri = await FilesServices.RecoverImage(pir.Ticket.TicketID, 1, name);
+        //     }
+        //     else
+        //     {
+        //         b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
+        //     }
+        //     if (!string.IsNullOrEmpty(b64Uri))
+        //     {
+        //         pir.Resources.ElementAt(i).Uri = b64Uri;
+        //     }
+        // }
 
     }
 
