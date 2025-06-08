@@ -7,6 +7,6 @@ namespace DigitalPIR.Client.Services.ExternalFileService
         Task<Stream?> GetEvidenceStreamAsync(string path);
         Task<(byte[] content, string contentType)> GetFileAsync(string dir, string name);
         Task DownloadFile(int fileId, int pirId);
-        Task<FileUpload> UploadFromExternal(MultipartFormDataContent file, int pirId, int type);
+        Task<FileUpload> UploadFromExternal(MultipartFormDataContent content, int pirId, int type);
     }
 }
