@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.JSInterop;
+using System;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
@@ -92,11 +93,11 @@ namespace DigitalPIR.Client.Services.ExternalFileService
             return null;
         }
 
-        public async Task<FileUpload> UploadFromExternal(MultipartFormDataContent file, int pirId, int type)
+        public async Task<FileUpload> UploadFromExternal(MultipartFormDataContent content, int pirId, int type)
         {
             string url = $"ExternalCalls/UploadFromExternal?pirId={pirId}&type={type}";
 
-            var response = await _httpClient.PostAsync(url, file);
+            var response = await _httpClient.PostAsync(url, content);
 
             if (!response.IsSuccessStatusCode)
             {
@@ -105,19 +106,13 @@ namespace DigitalPIR.Client.Services.ExternalFileService
 
             var responseContent = await response.Content.ReadAsStringAsync();
 
-            try
+            var result = JsonSerializer.Deserialize<FileUpload>(responseContent, new JsonSerializerOptions
             {
-                var result = JsonSerializer.Deserialize<FileUpload>(responseContent, new JsonSerializerOptions
-                {
-                    PropertyNameCaseInsensitive = true
-                });
+                PropertyNameCaseInsensitive = true
+            });
 
-                return result ?? throw new Exception("La respuesta no contiene un objeto FileUpload válido.");
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"Error al deserializar la respuesta del servidor: {ex.Message}");
-            }
+            return result!;
         }
+
     }
 }
