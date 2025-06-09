@@ -918,6 +918,7 @@
     {
         await LogOut();
         Navigation.NavigateTo("/", true);
+        
     }
 
     private async Task LogOut()
@@ -925,7 +926,7 @@
         if (await HasPropertyAsync())
         {
             await js.InvokeAsync<string>("localStorage.removeItem", "User");
-
+            await js.InvokeVoidAsync("sessionStorage.clear");
         }
 
         user.DisplayName = "Log in";
