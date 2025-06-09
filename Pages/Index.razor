@@ -10,6 +10,7 @@
 @inject NavigationManager NavManager
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
+@inject IConfiguration Configuration
 
 <style>
     .fullscreen-background {
@@ -279,57 +280,60 @@ else
             <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
         </ItemTemplate>
     </MudBreadcrumbs> *@
-    <MudImage Src="Images/LoginBackground.jpg" ObjectFit="ObjectFit.Cover" Class="fullscreen-background" />
+    @if(!isSupplierFlag)
+    {
+        <MudImage Src="Images/LoginBackground.jpg" ObjectFit="ObjectFit.Cover" Class="fullscreen-background" />
 
-    <div class="login-content">
-        <div class="left-content">
-            <div class="top-content">
-                <MudImage Src="Images/LogoOficial.PNG" Alt="Logo image" Style="height: 200px; min-width: 525px; left: -10px;" Fluid=true Class="align-center justify-center"> </MudImage>
+        <div class="login-content">
+            <div class="left-content">
+                <div class="top-content">
+                    <MudImage Src="Images/LogoOficial.PNG" Alt="Logo image" Style="height: 200px; min-width: 525px; left: -10px;" Fluid=true Class="align-center justify-center"> </MudImage>
+                </div>
+                <div class="bottom-content">
+                    <EditForm Model="_userLogin" OnValidSubmit="Login">
+                        <DataAnnotationsValidator />
+                        <MudGrid Justify="Justify.Center" Class="mt-5">
+                            <MudSimpleTable Style="overflow-x: auto; border-radius: 15px; background-color: transparent !important; width: 550px" Bordered=true Outlined=false Elevation="0">
+                                <tbody>
+                                    <tr>
+                                        <td style="text-align:center">
+                                            <MudItem Style="text-align:center">
+                                                <MudImage Src="Images/UserIcon.png" Alt="Logo image" Style="max-height: 95px" Fluid=true Class="align-center justify-center"> </MudImage>
+                                            </MudItem>
+                                            <MudTextField @bind-Value="_userLogin.Username" Class="white-icon mt-5 pl-10 pr-10" Label=Username Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Filled.Person" OnAdornmentClick="OpenDeleteDialog"></MudTextField>
+                                            <ValidationMessage For="@(() => _userLogin.Username)" style="color: red; font-size: 12px" />
+                                            <MudTextField @bind-Value="_userLogin.Password" Class="white-icon mt-5 pl-10 pr-10" Label=Password Variant="Variant.Outlined" Margin="Margin.Dense" InputType="@PasswordInput" Adornment="Adornment.End" AdornmentIcon="@PasswordInputIcon" OnAdornmentClick="ButtonTestclick" AdornmentAriaLabel="Show Password"></MudTextField>
+                                            <ValidationMessage For="@(() => _userLogin.Password)" style="color: red; font-size: 12px" />
+                                            <div style="width: 90%; display:flex; flex-direction:row; align-items: start; justify-content: end;">
+                                                <MudButton Disabled="@_processing" Class="mt-10 mb-10 custom-login-button" Variant="Variant.Filled" ButtonType="ButtonType.Submit" EndIcon="@Icons.Material.Filled.Login">
+                                                    @if (_processing)
+                                                    {
+                                                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                                                        <MudText Class="ms-2">Authenticating</MudText>
+                                                    }
+                                                    else
+                                                    {
+                                                        <MudText>LOG IN</MudText>
+                                                    }
+                                                </MudButton>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </MudSimpleTable>
+                        </MudGrid>
+                    </EditForm>
+                </div>
             </div>
-            <div class="bottom-content">
-                <EditForm Model="_userLogin" OnValidSubmit="Login">
-                    <DataAnnotationsValidator />
-                    <MudGrid Justify="Justify.Center" Class="mt-5">
-                        <MudSimpleTable Style="overflow-x: auto; border-radius: 15px; background-color: transparent !important; width: 550px" Bordered=true Outlined=false Elevation="0">
-                            <tbody>
-                                <tr>
-                                    <td style="text-align:center">
-                                        <MudItem Style="text-align:center">
-                                            <MudImage Src="Images/UserIcon.png" Alt="Logo image" Style="max-height: 95px" Fluid=true Class="align-center justify-center"> </MudImage>
-                                        </MudItem>
-                                        <MudTextField @bind-Value="_userLogin.Username" Class="white-icon mt-5 pl-10 pr-10" Label=Username Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Filled.Person" OnAdornmentClick="OpenDeleteDialog"></MudTextField>
-                                        <ValidationMessage For="@(() => _userLogin.Username)" style="color: red; font-size: 12px" />
-                                        <MudTextField @bind-Value="_userLogin.Password" Class="white-icon mt-5 pl-10 pr-10" Label=Password Variant="Variant.Outlined" Margin="Margin.Dense" InputType="@PasswordInput" Adornment="Adornment.End" AdornmentIcon="@PasswordInputIcon" OnAdornmentClick="ButtonTestclick" AdornmentAriaLabel="Show Password"></MudTextField>
-                                        <ValidationMessage For="@(() => _userLogin.Password)" style="color: red; font-size: 12px" />
-                                        <div style="width: 90%; display:flex; flex-direction:row; align-items: start; justify-content: end;">
-                                            <MudButton Disabled="@_processing" Class="mt-10 mb-10 custom-login-button" Variant="Variant.Filled" ButtonType="ButtonType.Submit" EndIcon="@Icons.Material.Filled.Login">
-                                                @if (_processing)
-                                                {
-                                                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
-                                                    <MudText Class="ms-2">Authenticating</MudText>
-                                                }
-                                                else
-                                                {
-                                                    <MudText>LOG IN</MudText>
-                                                }
-                                            </MudButton>
-                                        </div>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </MudSimpleTable>
-                    </MudGrid>
-                </EditForm>
+
+            <div class="right-content">
+                <div class="top-content"></div>
+                <div class="mid-content"><MudText Style="color: #92d050" Typo="Typo.h1"><b>DIGITAL PIR</b></MudText></div>
+                <div class="bottom-content"><MudImage Src="Images/PQA.png" Alt="PQA" Style="max-height: 100px" Fluid=true Class="align-center justify-end"> </MudImage></div>
             </div>
         </div>
+    }
 
-        <div class="right-content">
-            <div class="top-content"></div>
-            <div class="mid-content"><MudText Style="color: #92d050" Typo="Typo.h1"><b>DIGITAL PIR</b></MudText></div>
-            <div class="bottom-content"><MudImage Src="Images/PQA.png" Alt="PQA" Style="max-height: 100px" Fluid=true Class="align-center justify-end"> </MudImage></div>
-        </div>
-    </div>
-    
     @* <EditForm Model="_userLogin" OnValidSubmit="Login">
         <DataAnnotationsValidator />
         <MudGrid Justify="Justify.Center" Style="margin-bottom: 70px" Class="mt-5">
@@ -395,6 +399,7 @@ else
     private bool _processing = false;
     public string username;
     public string password;
+    public bool isSupplierFlag = false;
 
     //User
     private string json = string.Empty;
@@ -429,10 +434,11 @@ else
             new BreadcrumbItem("Home", href: "#", disabled: true)
         };
 
+        isSupplierFlag = Configuration.GetValue<bool>("Environment:IsSupplierTarget");
+
         logged = await HasPropertyAsync();
         if (logged)
         {
-
             await GetUserAsync();
             StateHasChanged();
         }
