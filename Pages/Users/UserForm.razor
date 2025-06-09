@@ -143,8 +143,9 @@ else
         {
             LoadingDialogService.Show("Saving Changes");
 
-            if (!ActionFlag && !user.UserPrincipalName.EndsWith("@compasdcpcs.local"))
-                user.UserPrincipalName = user.UserPrincipalName + "@compasdcpcs.local";
+            if(user.ID == null)
+                if (!ActionFlag && !user.UserPrincipalName.EndsWith("@compasdcpcs.local"))
+                    user.UserPrincipalName = user.UserPrincipalName + "@compasdcpcs.local";
 
             var userDto = new DTOs.UserDto { UserID = user.UserID, DisplayName = user.DisplayName, Email = user.Email, ID = user.ID, JobTitle = user.JobTitle, PhoneNumber = user.PhoneNumber, UserPrincipalName = user.UserPrincipalName, UserTypeID = user.UserType.UserTypeID, Superior = user.Superiror != null ? user.Superiror.UserID : null, IsActive = true };
             DisabledButton = true;
