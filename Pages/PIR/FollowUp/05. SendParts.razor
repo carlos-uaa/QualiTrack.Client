@@ -239,7 +239,7 @@
                                         case "vdo":
                                             <MudItem xs="4">
                                                 <video width="400" height="200" controls>
-                                                    <source src="@($"{file.Uri}")">
+                                                    <source src="@($"{url}?path={file.Uri}")">
                                                     Your browser does not support the video tag.
                                                 </video>
                                             </MudItem>
@@ -985,6 +985,8 @@
     public bool visibleForNoti = false;
     public bool includeColateralDamage = false;
     public bool isSupplierFlag = false;
+    public string apiBase = "";
+    public string url = "";
 
     private Models.Users Logged;
     private bool DisabledButton;
@@ -1022,25 +1024,52 @@
         pir = await PirService.GetPIRById(pirId);
 
         isSupplierFlag = Configuration.GetValue<bool>("Environment:IsSupplierTarget");
+        apiBase = Configuration.GetValue<string>("Environment:ExternalApiBaseUrl");
+        url = Path.Combine(apiBase, "ExternalCalls/PirVideoExternal");
 
         if (isSupplierFlag)
         {
             foreach (var resource in pir.Resources)
             {
-                if (resource.type != null && resource.type != "vdo")
+                if (resource.type != null)
                 {
-                    var stream = await ExternalFileService.GetEvidenceStreamAsync(resource.Uri);
-
-                    if (stream != null)
+                    if (resource.type != "vdo")
                     {
-                        using var ms = new MemoryStream();
-                        await stream.CopyToAsync(ms);
-                        var bytes = ms.ToArray();
-                        var base64 = Convert.ToBase64String(bytes);
+                        try
+                        {
+                            Console.WriteLine("Uri Image: " + resource.Uri);
+                            var stream = await ExternalFileService.GetEvidenceStreamAsync(resource.Uri);
 
-                        var mimeType = resource.Uri.EndsWith(".png") ? "image/png" : "image/jpeg";
+                            if (stream != null)
+                            {
+                                using var ms = new MemoryStream();
+                                await stream.CopyToAsync(ms);
+                                var bytes = ms.ToArray();
+                                var base64 = Convert.ToBase64String(bytes);
 
-                        resource.Uri = $"data:{mimeType};base64,{base64}";
+                                var mimeType = resource.Uri.EndsWith(".png") ? "image/png" : "image/jpeg";
+
+                                resource.Uri = $"data:{mimeType};base64,{base64}";
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"Error processing resource {resource.Name}: {ex.Message}");
+                            resource.Uri = null;
+                        }
+                    }
+                    else
+                    {
+                        string fullPath = resource.Uri;
+                        string resourceFolder = "Resources";
+
+                        int index = fullPath.IndexOf(resourceFolder, StringComparison.OrdinalIgnoreCase);
+
+                        if (index != -1)
+                        {
+                            string relativePath = fullPath.Substring(index + resourceFolder.Length).TrimStart('\\', '/');
+                            resource.Uri = relativePath;
+                        }
                     }
                 }
             }
