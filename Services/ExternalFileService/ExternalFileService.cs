@@ -39,6 +39,21 @@ namespace DigitalPIR.Client.Services.ExternalFileService
 
         }
 
+        public async Task<Stream?> GetVideoStreamAsync(string path)
+        {
+            var requestUri = $"ExternalCalls/PirVideoExternal?path={Uri.EscapeDataString(path)}";
+
+            var request = new HttpRequestMessage(HttpMethod.Get, requestUri);
+            var response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadAsStreamAsync();
+            }
+
+            return null;
+        }
+
         public async Task<(byte[] content, string contentType)> GetFileAsync(string dir, string name)
         {
             var formData = new MultipartFormDataContent
