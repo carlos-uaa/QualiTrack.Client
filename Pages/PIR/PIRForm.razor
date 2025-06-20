@@ -1199,6 +1199,10 @@ else
         //pir.ControlNumber = pir.ControlNumber + "-" + consecutive;
 
         content.Add(content: new StringContent(pir.ControlNumber.ToString()),name: "pir.ControlNumber");
+
+
+
+
         var newPir = await PirService.CreatePIR(content);
 
         if (newPir != -1)

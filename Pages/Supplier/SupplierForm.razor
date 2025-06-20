@@ -184,29 +184,31 @@
         else
             requiredCountryCode = false;
 
-        if (string.IsNullOrEmpty(supplier.WindowPerson.Name))
+        //solo comente tu codigo , no lo borre, por si lo necesitas mas adelante o cambiar lo que hice c:
+
+      /* if (string.IsNullOrEmpty(supplier.WindowPerson.Name))
         {
             invalid++;
             Snackbar.Add("The \"Window Person\" is required, please verify your information", Severity.Warning);
-        }
+            }
 
         if (string.IsNullOrEmpty(supplier.CostumeService.Name))
         {
             invalid++;
             Snackbar.Add("The \"Costume Service\" is required, please verify your information", Severity.Warning);
-        }
+            }
 
         if (string.IsNullOrEmpty(supplier.Manager.Name))
         {
             invalid++;
             Snackbar.Add("The \"Manager\" is required, please verify your information", Severity.Warning);
-        }
+            }
 
         if (string.IsNullOrEmpty(supplier.Director.Name))
         {
             invalid++;
             Snackbar.Add("The \"Director\" is required, please verify your information", Severity.Warning);
-        }
+            }*/
 
         return invalid;
     }

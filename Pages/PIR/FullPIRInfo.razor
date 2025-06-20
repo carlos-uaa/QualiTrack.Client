@@ -315,27 +315,34 @@
 
 
                     <MudItem xs="12">
-                        <MudGrid Justify="Justify.Center">
+                    <MudGrid Justify="Justify.Center" Class="custom-grid-spacing">
                         <MudItem xs="12" Style="text-align: center"><b style="color: #045c72;">Evidence Of Technical Analysis</b></MudItem>
                             @if(pir.Resources!=null)
                             {
-                                @foreach (var file in pir.Resources)
-                                {
-                                    @switch (file.type)
+                            <MudItem xs="12" Style="text-align: center">
+                                <MudGrid Justify="Justify.Center" Spacing="0">
+                                    @foreach (var file in pir.Resources)
                                     {
-                                        case "img":
-                                            <MudItem xs="6"><MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@($"{file.Uri}")" Elevation="25" Class="rounded-lg" /></MudItem>
-                                        break;
-                                        case "vdo":
-                                            <MudItem xs="4">
-                                                <video width="400" height="200" controls>
-                                                    <source src="@($"{url}?path={file.Uri}")">
-                                                    Your browser does not support the video tag.
-                                                </video>
-                                            </MudItem>
-                                        break;
+                                        @switch (file.type)
+                                        {
+                                            case "img":
+                                                <MudItem xs="6" Style="padding:0px">
+                                                    <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="450" Src="@($"{file.Uri}")" Elevation="25" Class="rounded-lg" />
+                                                </MudItem>
+                                                break;
+                                            case "vdo":
+                                                <MudItem xs="6" Style="padding:0px">
+                                                    <video width="450" height="200" controls>
+                                                        <source src="@($"{url}?path={file.Uri}")">
+                                                        Your browser does not support the video tag.
+                                                    </video>
+                                                </MudItem>
+                                                break;
+                                        }
                                     }
-                                }
+                                </MudGrid>
+                            </MudItem>
+                                                             
                             }
                         </MudGrid>
                     </MudItem>
