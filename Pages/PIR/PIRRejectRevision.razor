@@ -348,7 +348,14 @@
                                     case "vdo":
                                         <MudItem xs="4">
                                             <video width="400" height="200" controls>
-                                                <source src="@($"{url}?path={file.Uri}")">
+                                                @if (isSupplierFlag)
+                                                {
+                                                    <source src="@($"{url}?path={Uri.EscapeDataString(file.Uri)}")">
+                                                }
+                                                else
+                                                {
+                                                    <source src="@($"{file.Uri}")">
+                                                }
                                                 Your browser does not support the video tag.
                                             </video>
                                         </MudItem>
@@ -1140,11 +1147,32 @@ else
                         if (index != -1)
                         {
                             string relativePath = fullPath.Substring(index + resourceFolder.Length).TrimStart('\\', '/');
-                            resource.Uri = relativePath;
+                            resource.Uri = relativePath.Replace("\\", "/");
+                            Console.WriteLine("Relative Path: " + resource.Uri);
                         }
                     }
                 }
             }
+        }
+        else
+        {
+            for (int i = 0; i < pir.Resources.Count; i++)
+            {
+                string name = pir.Resources.ElementAt(i).Name;
+                string b64Uri = string.Empty;
+                if (pir.Ticket != null && pir.Resources.ElementAt(i) == pir.Ticket.Evidence)
+                {
+                    b64Uri = await FilesServices.RecoverImage(pir.Ticket.TicketID, 1, name);
+                }
+                else
+                {
+                    b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
+                }
+                if (!string.IsNullOrEmpty(b64Uri))
+                {
+                    pir.Resources.ElementAt(i).Uri = b64Uri;
+                }
+            }            
         }
 
         if (pir.ColateralDamages != null && pir.ColateralDamages.Count > 0)
@@ -1170,25 +1198,6 @@ else
 
         pirLocInfo = await PirService.GetLocalizationInformation(pirId);
         timeLimits = await AlertService.GetAlertLimitTimes();
-
-        for (int i = 0; i < pir.Resources.Count; i++)
-        {
-            string name = pir.Resources.ElementAt(i).Name;
-            string b64Uri = string.Empty;
-            if (pir.Ticket != null && pir.Resources.ElementAt(i) == pir.Ticket.Evidence)
-            {
-                b64Uri = await FilesServices.RecoverImage(pir.Ticket.TicketID, 1, name);
-            }
-            else
-            {
-                b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
-            }
-            if (!string.IsNullOrEmpty(b64Uri))
-            {
-                pir.Resources.ElementAt(i).Uri = b64Uri;
-            }
-        }
-
     }
 
     private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
