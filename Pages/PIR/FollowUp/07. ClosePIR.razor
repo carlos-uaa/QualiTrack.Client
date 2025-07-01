@@ -138,8 +138,9 @@
                                         <MudTextField ReadOnly=true Value="@pir.Staff.DisplayName" Variant="Variant.Text" Margin="Margin.Dense" />
                                     </MudItem>
                                     <MudItem Class="mt-6" xs="2"><b style="color: #045c72;">@company.Flags.PositionName:</b></MudItem>
-                                    <MudItem xs="10">
-                                        <MudTextField ReadOnly=true Value="@pir.CompanyStaff.DisplayName" Variant="Variant.Text" Margin="Margin.Dense" />
+                                    <MudItem Class="mt-6" xs="10">
+                                        @* <MudTextField ReadOnly=true Value="@pir.CompanyStaff.DisplayName" Variant="Variant.Text" Margin="Margin.Dense" /> *@
+                                        <MudText Color="Color.Error"><b>DISABLED</b></MudText>
                                     </MudItem>
                                 </MudGrid>
                             </MudCard>
@@ -236,7 +237,14 @@
                                         case "vdo":
                                             <MudItem xs="4">
                                                 <video width="400" height="200" controls>
-                                                    <source src="@($"{url}?path={file.Uri}")">
+                                                    @if (isSupplierFlag)
+                                                    {
+                                                        <source src="@($"{url}?path={Uri.EscapeDataString(file.Uri)}")">
+                                                    }
+                                                    else
+                                                    {
+                                                        <source src="@($"{file.Uri}")">
+                                                    }
                                                     Your browser does not support the video tag.
                                                 </video>
                                             </MudItem>
@@ -1030,11 +1038,32 @@
                         if (index != -1)
                         {
                             string relativePath = fullPath.Substring(index + resourceFolder.Length).TrimStart('\\', '/');
-                            resource.Uri = relativePath;
+                            resource.Uri = relativePath.Replace("\\", "/");
+                            Console.WriteLine("Relative Path: " + resource.Uri);
                         }
                     }
                 }
             }
+        }
+        else
+        {
+            for (int i = 0; i < pir.Resources.Count; i++)
+            {
+                string name = pir.Resources.ElementAt(i).Name;
+                string b64Uri = string.Empty;
+                if (pir.Ticket != null && pir.Resources.ElementAt(i) == pir.Ticket.Evidence)
+                {
+                    b64Uri = await FilesServices.RecoverImage(pir.Ticket.TicketID, 1, name);
+                }
+                else
+                {
+                    b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
+                }
+                if (!string.IsNullOrEmpty(b64Uri))
+                {
+                    pir.Resources.ElementAt(i).Uri = b64Uri;
+                }
+            }            
         }
 
         if (pir.ColateralDamages != null && pir.ColateralDamages.Count > 0)
@@ -1057,37 +1086,6 @@
             scrap = true;
         }
         company = await CompanyService.GetCompanyById(pir.Company.CompanyID);
-        for (int i = 0; i < pir.Resources.Count; i++)
-        {
-            //try
-            //{
-            //    var request = WebRequest.Create(pir.Resources.ElementAt(i).Uri);
-            //    request.Method = "HEAD";
-            //    using (var response = await request.GetResponseAsync())
-            //    {
-            //        var nothing = response.ContentType.ToLower().StartsWith("image/");
-            //    }
-            //}
-            //catch (Exception e)
-            //{
-            //Console.WriteLine(e);
-            string name = pir.Resources.ElementAt(i).Name;
-            string b64Uri = string.Empty;
-            if (pir.Ticket != null && pir.Resources.ElementAt(i) == pir.Ticket.Evidence)
-            {
-                b64Uri = await FilesServices.RecoverImage(pir.Ticket.TicketID, 1, name);
-            }
-            else
-            {
-                b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
-            }
-            if (!string.IsNullOrEmpty(b64Uri))
-            {
-                pir.Resources.ElementAt(i).Uri = b64Uri;
-            }
-            //    continue;
-            //}
-        }
     }
 
     public void Cancel()

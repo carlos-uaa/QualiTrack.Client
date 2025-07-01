@@ -145,6 +145,12 @@
 
     public void edit(Models.ReviewedParts revPart)
     {
+        var list = ReviewedParts.Parts.ToList();
+        int index = list.IndexOf(revPart);
+
+        if (index == 0)
+            firstPart = new PartMaster();
+
         partid = revPart.PartInfo.PartID;
         rPart.PartInfo = revPart.PartInfo;
         rPart.PDSN_RAN_VIN_TRIM = revPart.PDSN_RAN_VIN_TRIM;
