@@ -164,7 +164,7 @@
                                     <MudGrid>
                                         @if (pir.Company.Flags.UsesMotherCompanyStaff)
                                         {
-                                            @if(pir.CompanyStaff != null)
+                                            @* @if(pir.CompanyStaff != null)
                                             {
                                                 <MudItem xs="10">
                                                     <MudTextField Label="@pir.Company.Flags.PositionName" Value="@pir.CompanyStaff.DisplayName" Disabled=true AdornmentColor="Color.Info" />
@@ -185,8 +185,10 @@
                                                         <MudIconButton Variant=Variant.Outlined Color="Color.Tertiary" Icon="@Icons.Material.Filled.Add" OnClick="OpenCreateCompanyStaff" />
                                                     </MudTooltip>
                                                 </MudItem>
-                                            }
-                                            
+                                            } *@
+                                            <MudItem xs="11">
+                                                <MudTextField Label="@pir.Company.Flags.PositionName" Value="@($"No necessary to relate")" Disabled=true AdornmentColor="Color.Info" />
+                                            </MudItem>
                                         }
                                     </MudGrid>
                                 </MudItem>                          
@@ -950,12 +952,12 @@ else
             modelRequired = false;
             nulls++;
         }
-        if (pir.CompanyStaff == null)
-        {
-            importantFields["MCStaff"] = true;
-            mcRequired = false;
-            nulls++;
-        }
+        // if (pir.CompanyStaff == null)
+        // {
+        //     importantFields["MCStaff"] = true;
+        //     mcRequired = false;
+        //     nulls++;
+        // }
         if (pir.Category == null)
         {
             importantFields["Defect"] = true;
@@ -1142,7 +1144,7 @@ else
         content.Add(content: new StringContent(pir.Model.ModelID.ToString()), name: "pir.ModelID");
         content.Add(content: new StringContent(pir.Staff.UserID.ToString()),name: "pir.StaffUserID");
 
-        content.Add(content: new StringContent(pir.CompanyStaff.UserID.ToString()),name: "pir.CompanyStaffUserID");
+        //content.Add(content: new StringContent(pir.CompanyStaff.UserID.ToString()),name: "pir.CompanyStaffUserID");
 
         content.Add(content: new StringContent(pir.Supplier.SupplierID.ToString()),name: "pir.SupplierID");
         content.Add(content: new StringContent(rvdParts),name: "pir.PartsString");
@@ -1489,10 +1491,10 @@ else
                 hasRelation = true;
             }
 
-            if(partTofill.MotherCompanyStaff != null)
-            {
-                pir.CompanyStaff = partTofill.MotherCompanyStaff;
-            }
+            // if(partTofill.MotherCompanyStaff != null)
+            // {
+            //     pir.CompanyStaff = partTofill.MotherCompanyStaff;
+            // }
 
             pir.TotalTally.Inspected = 0;
             pir.TotalTally.Reworked_Scraped = 0;
@@ -1507,10 +1509,10 @@ else
                 Accepted = Accepted + part.Tally.Accepted;
             }
 
-            if (pir.Company.Flags.UsesMotherCompanyStaff)
-            {
-                pir.CompanyStaff = partTofill.MotherCompanyStaff;
-            }
+            // if (pir.Company.Flags.UsesMotherCompanyStaff)
+            // {
+            //     pir.CompanyStaff = partTofill.MotherCompanyStaff;
+            // }
             partsAdded = true;
         }
         else

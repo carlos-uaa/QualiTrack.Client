@@ -141,8 +141,9 @@
                                         <MudTextField ReadOnly=true Value="@pir.Staff.DisplayName" Variant="Variant.Text" Margin="Margin.Dense" />
                                     </MudItem>
                                     <MudItem Class="mt-6" xs="2"><b style="color: #045c72;">@company.Flags.PositionName:</b></MudItem>
-                                    <MudItem xs="10">
-                                        <MudTextField ReadOnly=true Value="@pir.CompanyStaff.DisplayName" Variant="Variant.Text" Margin="Margin.Dense" />
+                                    <MudItem Class="mt-6" xs="10">
+                                        @* <MudTextField ReadOnly=true Value="@pir.CompanyStaff.DisplayName" Variant="Variant.Text" Margin="Margin.Dense" /> *@
+                                        <MudText Color="Color.Error"><b>DISABLED</b></MudText>
                                     </MudItem>
                                 </MudGrid>
                             </MudCard>
