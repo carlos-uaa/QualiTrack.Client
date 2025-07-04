@@ -1323,16 +1323,18 @@ else
         content.Add(content: new StringContent(pir.Date.Value.ToString(CultureInfo.InvariantCulture)), name: "pir.Date");
         content.Add(content: new StringContent(pir.MadeBy.UserID.ToString()), name: "pir.MadeByUserID");
         content.Add(content: new StringContent(pir.Staff.UserID.ToString()), name: "pir.StaffUserID");
-        if(pir.CompanyStaff != null)
-        {
+        // if(pir.CompanyStaff != null)
+        // {
+        //     content.Add(content: new StringContent(pir.CompanyStaff.UserID.ToString()), name: "pir.CompanyStaffUserID");
+        // }
+        // else
+        // {
+        //     importantFields["MCStaff"] = true;
+        //     mcRequired = false;
+        //     nullables++;
+        // }
+        if (pir.CompanyStaff != null && pir.CompanyStaff.UserID != 0)
             content.Add(content: new StringContent(pir.CompanyStaff.UserID.ToString()), name: "pir.CompanyStaffUserID");
-        }
-        else
-        {
-            importantFields["MCStaff"] = true;
-            mcRequired = false;
-            nullables++;
-        }
         content.Add(content: new StringContent(pir.Supplier.SupplierID.ToString()), name: "pir.SupplierID");
         content.Add(content: new StringContent(rvdParts), name: "pir.PartsString");
         content.Add(content: new StringContent(colDamage), name: "pir.ColateralDamageString");
