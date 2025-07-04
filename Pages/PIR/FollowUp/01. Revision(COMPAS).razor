@@ -2095,7 +2095,8 @@ else
         content.Add(content: new StringContent(pir.Date.Value.ToString(CultureInfo.InvariantCulture)), name: "pir.Date");
         content.Add(content: new StringContent(pir.MadeBy.UserID.ToString()), name: "pir.MadeByUserID");
         content.Add(content: new StringContent(pir.Staff.UserID.ToString()), name: "pir.StaffUserID");
-        content.Add(content: new StringContent(pir.CompanyStaff.UserID.ToString()), name: "pir.CompanyStaffUserID");
+        if (pir.CompanyStaff != null && pir.CompanyStaff.UserID != 0)
+            content.Add(content: new StringContent(pir.CompanyStaff.UserID.ToString()), name: "pir.CompanyStaffUserID");
         content.Add(content: new StringContent(pir.Supplier.SupplierID.ToString()), name: "pir.SupplierID");
         content.Add(content: new StringContent(rvdParts), name: "pir.PartsString");
         content.Add(content: new StringContent(colDamage), name: "pir.ColateralDamageString");
@@ -2193,32 +2194,38 @@ else
             notification.MadeBy = userLoged.DisplayName;
             notification.NotificationType = "ForRevisionMC";
             notification.TargetRelation = pir.PIRID;
-            notification.StaffId = pir.CompanyStaff.UserID;
+            if (pir.CompanyStaff != null && pir.CompanyStaff.UserID != 0)
+                notification.StaffId = pir.CompanyStaff.UserID;
+            else
+                notification.StaffId = 0;
             notification.Message = "Here is the PIR, you can check the information";
 
             var validation = await NotiService.ValidateMany(position: 9);
-            var validation2 = await NotiService.ValidateEmail(pir.CompanyStaff.Email, pir.CompanyStaff.DisplayName);
             string usermessage = string.Empty;
 
-            if (!validation2.Item1)
+            if (pir.CompanyStaff != null && pir.CompanyStaff.UserID != 0)
             {
-                usermessage += $"<b style=\"color:rgba(255,152,0,1);\">The ticket creator {pir.CompanyStaff.DisplayName} does not have a valid email</b><br/>";
-            }
-            if (validation != 1)
-            {
-                switch (validation)
+                var validation2 = await NotiService.ValidateEmail(pir.CompanyStaff.Email, pir.CompanyStaff.DisplayName);
+                if (!validation2.Item1)
                 {
-                    case 404:
-                        usermessage += "<b style=\"color:red;\">No production controller users found</b><br/>";
-                        break;
-                    case 409:
-                        usermessage += "<b style=\"color:red;\">Not one single production controller user has a valid email</b><br/>";
-                        break;
-                    case 418:
-                        usermessage += "<b style=\"color:rgba(255,152,0,1);\">Some material handling users do not have a valid email</b><br/>";
-                        break;
+                    usermessage += $"<b style=\"color:rgba(255,152,0,1);\">The ticket creator {pir.CompanyStaff.DisplayName} does not have a valid email</b><br/>";
                 }
+                if (validation != 1)
+                {
+                    switch (validation)
+                    {
+                        case 404:
+                            usermessage += "<b style=\"color:red;\">No production controller users found</b><br/>";
+                            break;
+                        case 409:
+                            usermessage += "<b style=\"color:red;\">Not one single production controller user has a valid email</b><br/>";
+                            break;
+                        case 418:
+                            usermessage += "<b style=\"color:rgba(255,152,0,1);\">Some material handling users do not have a valid email</b><br/>";
+                            break;
+                    }
 
+                }
             }
 
             if (!string.IsNullOrEmpty(usermessage))
@@ -2239,13 +2246,16 @@ else
                 }
             }
 
-            if (await NotiService.CreateNotificationWMessage(notification) != null)
+            if (pir.CompanyStaff != null && pir.CompanyStaff.UserID != 0)
             {
-                Snackbar.Add($"Ticket creator notified", Severity.Info);
-            }
-            else
-            {
-                Snackbar.Add($"Ticket creator could not be notified", Severity.Warning);
+                if (await NotiService.CreateNotificationWMessage(notification) != null)
+                {
+                    Snackbar.Add($"Ticket creator notified", Severity.Info);
+                }
+                else
+                {
+                    Snackbar.Add($"Ticket creator could not be notified", Severity.Warning);
+                }
             }
 
             notification.NotificationType = "PIRInformation";
