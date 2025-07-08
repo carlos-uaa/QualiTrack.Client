@@ -971,7 +971,7 @@
             </EditForm>
         </DialogContent>
     </MudDialog>
-            
+
 }
 
 @code {
@@ -1101,7 +1101,7 @@
                 {
                     pir.Resources.ElementAt(i).Uri = b64Uri;
                 }
-            }            
+            }
         }
 
         if (pir.ColateralDamages != null && pir.ColateralDamages.Count > 0)
@@ -1165,7 +1165,7 @@
     {
         DisabledButton = true;
 
-        if(await PirService.AddTransportInfo(transport, pirId))
+        if (await PirService.AddTransportInfo(transport, pirId))
         {
             Models.PIR_ActionHistory action = new PIR_ActionHistory
                 {
@@ -1182,7 +1182,7 @@
             noti.NotificationType = "PIRInformation";
             noti.EntryDate = DateTime.Now;
             noti.TargetRelation = pir.PIRID;
-            noti.StaffId = pir.CompanyStaff.UserID;
+            noti.StaffId = pir.CompanyStaff?.UserID ?? 0;
             noti.Message = $"The PIR {pir.ControlNumber} already start the parts shipment";
 
             if (await PirService.UpdateFollowStatus(pir.PIRID, 5, Logged.UserID, pir.FollowUpStatus))
@@ -1190,10 +1190,11 @@
                 await PirService.CreateActionHistory(action);
 
                 //Notifying SQE/PQE
-                if (await NotiService.CreateNotificationWMessage(notification) != null)
-                    Snackbar.Add($"MC Staff notified", Severity.Info);
-                else
-                    Snackbar.Add($"MC Staff could not be notified", Severity.Warning);
+                if (pir.CompanyStaff != null && pir.CompanyStaff?.UserID != 0)
+                    if (await NotiService.CreateNotificationWMessage(notification) != null)
+                        Snackbar.Add($"MC Staff notified", Severity.Info);
+                    else
+                        Snackbar.Add($"MC Staff could not be notified", Severity.Warning);
 
                 //Notifying PQA Staff
                 notification.StaffId = pir.Staff.UserID;

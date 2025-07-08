@@ -1120,10 +1120,11 @@
             notification.MadeBy = userLoged.DisplayName;
             notification.NotificationType = "PIRInformation";
             notification.TargetRelation = pir.PIRID;
-            notification.StaffId = pir.CompanyStaff.UserID;
+            notification.StaffId = pir.CompanyStaff?.UserID ?? 0;
             notification.Message = $"The PIR {pir.ControlNumber} was completed succesfully";
 
             //Notifying SQE/PQE
+            if (pir.CompanyStaff != null && pir.CompanyStaff?.UserID != 0)
             if (await NotiService.CreateNotificationWMessage(notification) != null)
                 Snackbar.Add($"MC Staff notified", Severity.Info);
             else
