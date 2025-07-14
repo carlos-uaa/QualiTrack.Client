@@ -6,90 +6,93 @@
 @inject ISnackbar SnackbarService
 @inject IDialogService DialogService
 
-@if(dataLoaded){
-<MudGrid Justify="Justify.Center">
-    <MudItem xs="12"><b>Reviewed Parts</b></MudItem>
+@if (dataLoaded)
+{
+    <MudGrid Justify="Justify.Center">
+        <MudItem xs="12"><b>Reviewed Parts</b></MudItem>
 
+        @if (!partsAdded)
+        {
+            <MudItem xs="12">
+                <MudCard Elevation="3">
+                    <MudCardContent>
+                        <MudGrid>
+                            <MudItem xs="6" Class="mt-4">
+                                <BlazoredTypeahead SearchMethod="SearchParts" @bind-Value="@rPart.PartInfo" placeholder="Search by Part Number" PreventDefault="true" EnableDropDown="true" MaximumSuggestions="20">
+                                    <SelectedTemplate>@context.PartNumber</SelectedTemplate>
+                                    <ResultTemplate>@context.PartNumber / @context.PartDescription</ResultTemplate>
+                                    <NotFoundTemplate>
+                                        Sorry, there weren't any search results.
+                                    </NotFoundTemplate>
+                                </BlazoredTypeahead>
+                            </MudItem>
 
-    <MudItem xs="12">
-        <MudCard Elevation="3">
-            <MudCardContent>
-                <MudGrid>
-                    <MudItem xs="6" Class="mt-4" >
-                            <BlazoredTypeahead SearchMethod="SearchParts" @bind-Value="@rPart.PartInfo" placeholder="Search by Part Number" PreventDefault="true" EnableDropDown="true" MaximumSuggestions="20">
-                            <SelectedTemplate>@context.PartNumber</SelectedTemplate>
-                            <ResultTemplate>@context.PartNumber / @context.PartDescription</ResultTemplate>
-                            <NotFoundTemplate>
-                                Sorry, there weren't any search results.
-                            </NotFoundTemplate>
-                        </BlazoredTypeahead>
-                    </MudItem>
+                            <MudItem xs="6">
+                                <MudTextField Label="PDSN / RAN / VIN / TRIM" @bind-Value="@rPart.PDSN_RAN_VIN_TRIM" MaxLength=13 HelperText="Max lenght 13 Characters" Variant="Variant.Text" AdornmentColor="Color.Info" />
+                            </MudItem>
 
-                    <MudItem xs="6">
-                            <MudTextField Label="PDSN / RAN / VIN / TRIM" @bind-Value="@rPart.PDSN_RAN_VIN_TRIM" MaxLength=13 HelperText="Max lenght 13 Characters" Variant="Variant.Text" AdornmentColor="Color.Info" />
-                    </MudItem>
-
-                    @* <MudItem xs="6">
+                            @* <MudItem xs="6">
                         @if (ReviewedParts.Company.Flags.UsesTRIM)
                         {
                             <MudTextField Label="VIN / TRIM" @bind-Value="@rPart.VIN_TRIM" Variant="Variant.Text" AdornmentColor="Color.Info" />
                         }
                     </MudItem> *@
-                    @if (ReviewedParts.Company.Flags.UsesReviewdPartsOrder)
-                    {
-                        <MudItem xs="6">
-                            <MudTextField Label="Order" @bind-Value="@rPart.Order" Variant="Variant.Text" AdornmentColor="Color.Info" />
-                        </MudItem>
-                        <MudItem xs="6"></MudItem>
-                    }
+                            @if (ReviewedParts.Company.Flags.UsesReviewdPartsOrder)
+                            {
+                                <MudItem xs="6">
+                                    <MudTextField Label="Order" @bind-Value="@rPart.Order" Variant="Variant.Text" AdornmentColor="Color.Info" />
+                                </MudItem>
+                                <MudItem xs="6"></MudItem>
+                            }
 
-                    <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Inspected" @bind-Value="@tally.Inspected" Variant="Variant.Text" Error=@(requiredInspected || requiredInspectedSum) /></MudItem>
-                    <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Repair" @bind-Value="@tally.Reworked_Scraped" Variant="Variant.Text" /></MudItem>
-                    <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Scrap" @bind-Value="@tally.Rejected" Variant="Variant.Text" /></MudItem>
-                    <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Accepted" @bind-Value="@tally.Accepted" Variant="Variant.Text" /></MudItem>
-                </MudGrid>
-            </MudCardContent>
-            <MudCardActions>
-                    <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info" StartIcon="@Icons.Material.Filled.Add" Size="Size.Medium" OnClick="@(()=>addEntry(rPart))"><MudText>Add Part</MudText></MudButton>
-            </MudCardActions>
-        </MudCard>
-    </MudItem>
-    <br />
-    <MudItem xs="12">
-        <MudTable Items="@ReviewedParts.Parts" Dense=true Bordered=true>
-            <HeaderContent>
-                <MudTh xs="2">PartNumber</MudTh>
-                @* @if (ReviewedParts.Company.Flags.UsesTRIM)
+                            <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Inspected" @bind-Value="@tally.Inspected" Variant="Variant.Text" Error=@(requiredInspected || requiredInspectedSum) /></MudItem>
+                            <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Repair" @bind-Value="@tally.Reworked_Scraped" Variant="Variant.Text" /></MudItem>
+                            <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Scrap" @bind-Value="@tally.Rejected" Variant="Variant.Text" /></MudItem>
+                            <MudItem xs="3"><MudNumericField AdornmentColor="Color.Info" Label="Accepted" @bind-Value="@tally.Accepted" Variant="Variant.Text" /></MudItem>
+                        </MudGrid>
+                    </MudCardContent>
+                    <MudCardActions>
+                        <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info" StartIcon="@Icons.Material.Filled.Add" Size="Size.Medium" OnClick="@(()=>addEntry(rPart))"><MudText>Add Part</MudText></MudButton>
+                    </MudCardActions>
+                </MudCard>
+            </MudItem>
+        }
+        <br />
+        <MudItem xs="12">
+            <MudTable Items="@ReviewedParts.Parts" Dense=true Bordered=true>
+                <HeaderContent>
+                    <MudTh xs="2">PartNumber</MudTh>
+                    @* @if (ReviewedParts.Company.Flags.UsesTRIM)
                 {
                     <MudTh xs="2">VIN / TRIM</MudTh>
                 } *@
                     <MudTh xs="2">PDSN / RAN / VIN / TRIM</MudTh>
-                @if (ReviewedParts.Company.Flags.UsesReviewdPartsOrder)
-                {
-                    <MudTd>Order</MudTd>
-                }
-                <MudTh xs="1">Inspected</MudTh>
-                <MudTh xs="1">Reworked</MudTh>
-                <MudTh xs="1">Rejected</MudTh>
-                <MudTh xs="1">Accepted</MudTh>
-                <MudTh xs="1"></MudTh>
-            </HeaderContent>
-            <RowTemplate>
-                <MudTd>@context.PartInfo.PartNumber</MudTd>
-                @* @if (ReviewedParts.Company.Flags.UsesTRIM)
+                    @if (ReviewedParts.Company.Flags.UsesReviewdPartsOrder)
+                    {
+                        <MudTd>Order</MudTd>
+                    }
+                    <MudTh xs="1">Inspected</MudTh>
+                    <MudTh xs="1">Reworked</MudTh>
+                    <MudTh xs="1">Rejected</MudTh>
+                    <MudTh xs="1">Accepted</MudTh>
+                    @* <MudTh xs="1"></MudTh> *@
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd>@context.PartInfo.PartNumber</MudTd>
+                    @* @if (ReviewedParts.Company.Flags.UsesTRIM)
                 {
                     <MudTd>@context.VIN_TRIM</MudTd>
                 } *@
                     <MudTd>@context.PDSN_RAN_VIN_TRIM</MudTd>
-                @if (ReviewedParts.Company.Flags.UsesReviewdPartsOrder)
-                {
-                    <MudTd>@context.Order</MudTd>
-                }
-                <MudTd>@context.Tally.Inspected</MudTd>
-                <MudTd>@context.Tally.Reworked_Scraped</MudTd>
-                <MudTd>@context.Tally.Rejected</MudTd>
-                <MudTd>@context.Tally.Accepted</MudTd>
-                <MudTd>
+                    @if (ReviewedParts.Company.Flags.UsesReviewdPartsOrder)
+                    {
+                        <MudTd>@context.Order</MudTd>
+                    }
+                    <MudTd>@context.Tally.Inspected</MudTd>
+                    <MudTd>@context.Tally.Reworked_Scraped</MudTd>
+                    <MudTd>@context.Tally.Rejected</MudTd>
+                    <MudTd>@context.Tally.Accepted</MudTd>
+                    @*  <MudTd>
                     <MudGrid>
                         <MudItem xs="6">
                             <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="@(() => edit(context))"></MudIconButton>
@@ -98,17 +101,20 @@
                             <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => ReviewedParts.Parts.Remove(context))"></MudIconButton>
                         </MudItem>
                     </MudGrid>
-                </MudTd>
-            </RowTemplate>
-        </MudTable>
-    </MudItem>
-</MudGrid>
+                </MudTd> *@
+                </RowTemplate>
+            </MudTable>
+        </MudItem>
+        <br />
+
+    </MudGrid>
 }
 
 @code {
     //public List<Models.PartMaster> parts { get; set; }
     //public List<Models.ReviewedParts> ListReviewedParts { get; set; }
     [Parameter] public Models.PIR ReviewedParts { get; set; }
+    [Parameter] public bool partsAdded { get; set; }
     public Models.ReviewedParts rPart { get; set; } = new Models.ReviewedParts();
     public Models.PartsTally tally { get; set; } = new Models.PartsTally();
     public Models.PartMaster firstPart { get; set; } = new Models.PartMaster();
@@ -137,7 +143,7 @@
 
     private async Task<IEnumerable<Models.PartMaster>> SearchParts(string search)
     {
-        firstPart.SupplierInfo ??= new Models.Supplier(); 
+        firstPart.SupplierInfo ??= new Models.Supplier();
         int? sID = firstPart.SupplierInfo.SupplierID == 0 ? null : firstPart.SupplierInfo.SupplierID;
         var response = await PartService.GetParts(1, 20, null, null, search, sID, ReviewedParts.Company.CompanyID);
         return response.Parts;
@@ -172,7 +178,7 @@
 
     public async Task addEntry(Models.ReviewedParts reviewedPart)
     {
-        if(ReviewedParts.Parts.Count >= 15)
+        if (ReviewedParts.Parts.Count >= 15)
         {
             SnackbarService.Add("You can't add more than 15 parts", Severity.Warning);
             partid = 0;
@@ -183,12 +189,12 @@
 
         exist = false;
         Models.ReviewedParts entry = new Models.ReviewedParts
-        {
-            PartInfo = reviewedPart.PartInfo,
-            PDSN_RAN_VIN_TRIM = reviewedPart.PDSN_RAN_VIN_TRIM,
-            Tally = tally,
-            Order = reviewedPart.Order,
-        };
+            {
+                PartInfo = reviewedPart.PartInfo,
+                PDSN_RAN_VIN_TRIM = reviewedPart.PDSN_RAN_VIN_TRIM,
+                Tally = tally,
+                Order = reviewedPart.Order,
+            };
 
         if (await ValidateEntry(entry) == 0)
         {
