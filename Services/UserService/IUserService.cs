@@ -1,4 +1,5 @@
 ﻿using DigitalPIR.Client.DataModels;
+using DigitalPIR.Server.DTOs;
 
 namespace DigitalPIR.Client.Services.UserService
 {
@@ -6,6 +7,7 @@ namespace DigitalPIR.Client.Services.UserService
     {
         Task<List<Users>?> GetUsers();
         Task<List<Users>> GetUsersByPosition(int position);
+        Task<List<Users>> GetUsersBySupplier(int supplierID);
         Task<List<Users>?> GetInactiveUsers();
         Task<List<Users>?> GetGenerals();
         Task<List<Users>?> GetforNG(string search);
@@ -25,5 +27,6 @@ namespace DigitalPIR.Client.Services.UserService
         Task<bool> DeleteUserType(UserType type);
         Task<UserNotFound> CreateUnregisteredUser(UserNotFound _newUser);
         Task<Users> GetUserByObjectIdWithCollections(string ObjectId);
+        Task<List<GetUsersTypeDto>?> GetAlternativeUserTypes(int userID);
     }
 }

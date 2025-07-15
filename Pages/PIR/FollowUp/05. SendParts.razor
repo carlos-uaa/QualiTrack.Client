@@ -1203,6 +1203,13 @@
                 else
                     Snackbar.Add($"PQA Staff could not be notified", Severity.Warning);
 
+                //Notifying Supplier Staff
+                notification.StaffId = pir.SupplierStaff.UserID;
+                if (await NotiService.CreateNotificationWMessage(notification) != null)
+                    Snackbar.Add($"Supplier Staff notified", Severity.Info);
+                else
+                    Snackbar.Add($"Supplier Staff could not be notified", Severity.Warning);
+
                 //Notyfying Claim Managment
                 switch (await NotiService.CreateMany(notification, position: 6))
                 {
@@ -1223,6 +1230,29 @@
                         break;
                     default:
                         Snackbar.Add($"Something went wrong notifying Claim Managment", Severity.Error);
+                        break;
+                }
+
+                //Notyfying PQA NG Controller
+                switch (await NotiService.CreateMany(notification, position: 11))
+                {
+                    case 1:
+                        Snackbar.Add($"PQA NG Controller notified", Severity.Info);
+                        break;
+                    case 503:
+                        Snackbar.Add($"Could not notify PQA NG Controller users through email", Severity.Error);
+                        break;
+                    case 404:
+                        Snackbar.Add($"No one was notified, No PQA NG Controller users found", Severity.Warning);
+                        break;
+                    case 409:
+                        Snackbar.Add($"Failed to notified any PQA NG Controller users through email", Severity.Warning);
+                        break;
+                    case 418:
+                        Snackbar.Add($"Some PQA NG Controller users where not notified through email", Severity.Warning);
+                        break;
+                    default:
+                        Snackbar.Add($"Something went wrong notifying PQA NG Controller", Severity.Error);
                         break;
                 }
 

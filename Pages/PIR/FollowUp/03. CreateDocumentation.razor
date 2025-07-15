@@ -1389,6 +1389,18 @@ else
             else
                 Snackbar.Add($"PQA Staff could not be notified", Severity.Warning);
 
+            //Notifying Supplier Staff
+            if (pir.SupplierStaff != null && pir.SupplierStaff?.UserID != 0)
+            {
+                notification.StaffId = pir.SupplierStaff?.UserID ?? 0;
+                if (await NotiService.CreateNotificationWMessage(notification) != null)
+                    Snackbar.Add($"Supplier Staff notified", Severity.Info);
+                else
+                    Snackbar.Add($"Supplier Staff could not be notified", Severity.Warning);
+            }
+            else
+                Snackbar.Add($"This PIR doesn't have a Supplier Staff related", Severity.Error);
+
             //Notyfying NG PQA Controller
             switch (await NotiService.CreateMany(notification, position: 11))
             {

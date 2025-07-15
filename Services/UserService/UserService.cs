@@ -1,4 +1,5 @@
 ﻿using DigitalPIR.Client.DataModels;
+using DigitalPIR.Server.DTOs;
 using Microsoft.JSInterop;
 using MudBlazor;
 using System.Net.Http;
@@ -33,6 +34,10 @@ namespace DigitalPIR.Client.Services.UserService
             return await _http.GetFromJsonAsync<List<Users>>($"User/GetUsersByPosition/{position}");
         }
 
+        public async Task<List<Users>?> GetUsersBySupplier(int supplierID)
+        {
+            return await _http.GetFromJsonAsync<List<Users>>($"User/GetUsersBySupplierId/{supplierID}");
+        }
         public async Task<List<Users>?> GetInactiveUsers()
         {
             return await _http.GetFromJsonAsync<List<Users>>("User/GetInactiveUsers");
@@ -144,7 +149,7 @@ namespace DigitalPIR.Client.Services.UserService
         {
             return await _http.GetFromJsonAsync<List<UserType>>("UserType");
         }
-        
+
         public async Task<List<UserType>?> GetPermitedTypes()
         {
             return await _http.GetFromJsonAsync<List<UserType>>("UserType/Permited");
@@ -173,6 +178,11 @@ namespace DigitalPIR.Client.Services.UserService
         {
             var response = await _http.DeleteAsync($"UserType/{type.UserTypeID}");
             return response.IsSuccessStatusCode;
+        }
+
+        public async Task<List<GetUsersTypeDto>?> GetAlternativeUserTypes(int userID)
+        {
+            return await _http.GetFromJsonAsync<List<GetUsersTypeDto>>($"UserType/GetAlternativeUserTypes/{userID}");
         }
     }
 }

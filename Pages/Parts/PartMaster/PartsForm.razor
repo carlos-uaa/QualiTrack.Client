@@ -4,6 +4,7 @@
 @inject IUserService UserService
 @inject ISnackbar Snackbar
 @inject ICompanyService CompanyService
+@inject IUserService UserService
 @inject NavigationManager NavManager
 
 @if(dataloaded)
@@ -20,21 +21,8 @@
                               AdornmentColor="Color.Info" @bind-Value="@PartDaimler.AditionalPartNumber" Error=requiredMCPartNumber/>
             </MudItem>
             <MudItem xs="4">
-                <label><MudText Color="Color.Info"><b>Model</b></MudText></label>
-                <MudSelect T="int" AdornmentColor="Color.Info" Placeholder="Select a Model"
-                @bind-Value="@modelid" SelectedValuesChanged="@(() => setModel())" Error=requiredModel>
-                    @if (vehicleModel != null)
-                    {
-                        <MudSelectItem Value="0" Disabled=true>select...</MudSelectItem>
-                        @foreach (var model in vehicleModel)
-                        {
-                            @if (model.Company.CompanyID == PartDaimler.Company.CompanyID || modelid == model.ModelID)
-                            {
-                                <MudSelectItem Value="@model.ModelID">@model.Code</MudSelectItem>
-                            }
-                        }
-                    }
-                </MudSelect>
+                <label><MudText Color="Color.Info"><b>Part Name</b></MudText></label>
+                <MudTextField Variant="Variant.Text" AdornmentColor="Color.Info" @bind-Value="@PartDaimler.PartDescription" Error=requiredPartName />
             </MudItem>
 
             <MudItem xs="4">
@@ -88,21 +76,60 @@
                     }
                 </MudSelect>
             </MudItem>
+
             <MudItem xs="4">
-                <label><MudText Color="Color.Info"><b>Part Name</b></MudText></label>
-                <MudTextField Variant="Variant.Text" AdornmentColor="Color.Info" @bind-Value="@PartDaimler.PartDescription" Error=requiredPartName />
+                <label><MudText Color="Color.Info"><b>Model</b></MudText></label>
+                <MudSelect T="int" AdornmentColor="Color.Info" Placeholder="Select a Model"
+                           @bind-Value="@modelid" SelectedValuesChanged="@(() => setModel())" Error=requiredModel>
+                    @if (vehicleModel != null)
+                    {
+                        <MudSelectItem Value="0" Disabled=true>select...</MudSelectItem>
+                        @foreach (var model in vehicleModel)
+                        {
+                            @if (model.Company.CompanyID == PartDaimler.Company.CompanyID || modelid == model.ModelID)
+                            {
+                                <MudSelectItem Value="@model.ModelID">@model.Code</MudSelectItem>
+                            }
+                        }
+                    }
+                </MudSelect>
             </MudItem>
 
             <MudItem xs="4">
                 <label><MudText Color="Color.Info"><b>Supplier</b></MudText></label>
-                <MudSelect T="int" AdornmentColor="Color.Info" Placeholder="Select a Supplier"
-                @bind-Value="@supplierid" SelectedValuesChanged="@(() => setSupplier())" Error=requiredSupplier>
+                <MudAutocomplete T="Models.Supplier" Value="SupplierSelected" AdornmentColor="Color.Info" Placeholder="Select a Supplier" SearchFunc="Search"
+                    ToStringFunc="@(s => s?.SupplierName)" ValueChanged="setSupplier" Error=requiredSupplier>
                     @if (suppliers != null)
                     {
-                        <MudSelectItem Disabled=true Value="0">select...</MudSelectItem>
                         @foreach (var supplier in suppliers)
                         {
-                            <MudSelectItem Value="@supplier.SupplierID">@supplier.SupplierName</MudSelectItem>
+                            <MudSelectItem Value="@supplier">@supplier.SupplierName</MudSelectItem>
+                        }
+                    }
+                </MudAutocomplete>
+            </MudItem>
+
+            <MudItem xs="4">
+                <label><MudText Color="Color.Info"><b>Supplier Staff</b></MudText></label>
+                <MudSelect T="int" AdornmentColor="Color.Info" Placeholder="Select a Staff" Disabled="!supplierSelected"
+                           @bind-Value="@supplierstaffid" SelectedValuesChanged="@(() => setSupplierStaff())" Error=requiredSupplierStaff>
+                    <MudSelectItem Disabled=true Value="0">select...</MudSelectItem>
+                    @if (supplierstaffid > 0 && SupplierStaff != null)
+                    {
+                        <MudSelectItem Value="supplierstaffid" Disabled=true>@($"{SupplierStaff.DisplayName} / {SupplierStaff.UserType.Description}")</MudSelectItem>
+                    }
+                    else
+                    {
+                        if (supplierstaffid > 0 && SupplierStaff == null)
+                        {
+                            <MudSelectItem Value="supplierstaffid" Disabled=true>Not Found User</MudSelectItem>
+                        }
+                    }
+                    @if (users != null)
+                    {
+                        @foreach (var user in supplierUsers)
+                        {
+                            <MudSelectItem Value="@user.UserID">@($"{user.DisplayName} / {user.UserType.Description}")</MudSelectItem>
                         }
                     }
                 </MudSelect>
@@ -160,18 +187,24 @@ else
     public List<Models.Users> users { get; set; }
     public List<Models.Supplier> suppliers { get; set; }
     public List<Models.Plants> plants { get; set; }
+    public List<Models.Users> supplierUsers { get; set; } = new List<Models.Users>();
 
     public Models.Users PQA { get; set; }
     public Models.Users MCStaff { get; set; }
+    public Models.Users SupplierStaff { get; set; }
+
+    public Models.Supplier SupplierSelected { get; set; }
 
     public int modelid;
     public int staffid;
     public int pqaid;
+    public int supplierstaffid;
     public int supplierid;
     public int plantid;
     public int companyid;
 
     private bool dataloaded = false;
+    private bool supplierSelected = false;
     private bool DisabledButton;
 
     private bool requiredPartNumber;
@@ -179,6 +212,7 @@ else
     private bool requiredModel;
     private bool requiredPQA;
     private bool requiredMCStaff;
+    private bool requiredSupplierStaff;
     private bool requiredPartName;
     private bool requiredSupplier;
     private bool requiredPlant;
@@ -217,7 +251,20 @@ else
                 MCStaff = await UserService.GetUserByBddID(pqaid);
             }
 
-            supplierid = PartDaimler.SupplierInfo.SupplierID;
+            if (PartDaimler.SupplierInfo != null)
+            {
+                SupplierSelected = PartDaimler.SupplierInfo;
+                supplierSelected = true;
+                supplierid = PartDaimler.SupplierInfo.SupplierID;
+            }
+
+            supplierstaffid = 0;
+            if (PartDaimler.SupplierStaff != null)
+            {
+                supplierstaffid = PartDaimler.SupplierStaff.UserID;
+                SupplierStaff = await UserService.GetUserByBddID(supplierstaffid);
+            }
+
             if (PartDaimler.Plant != null)
             {
                 plantid = PartDaimler.Plant.PlantID;
@@ -289,6 +336,15 @@ else
         else
             requiredMCStaff = false;
 
+        if (supplierstaffid == 0)
+        {
+            invalid++;
+            requiredSupplierStaff = true;
+            Snackbar.Add($"The field Supplier Staff is required, please verify your info", Severity.Warning);
+        }
+        else
+            requiredSupplierStaff = false;
+
         if (string.IsNullOrEmpty(PartDaimler.PartDescription))
         {
             invalid++;
@@ -298,7 +354,7 @@ else
         else
             requiredPartName = false;
 
-        if (supplierid == 0)
+        if (PartDaimler.SupplierInfo == null || PartDaimler.SupplierInfo.SupplierID == 0)
         {
             invalid++;
             requiredSupplier = true;
@@ -338,7 +394,19 @@ else
 
     public void setPlant() => PartDaimler.Plant = plants.Where(p => p.PlantID == plantid).FirstOrDefault();
 
-    public void setSupplier() => PartDaimler.SupplierInfo = suppliers.Where(p => p.SupplierID == supplierid).FirstOrDefault();
+    public async Task setSupplier(Models.Supplier supplier)
+    {
+        PartDaimler.SupplierInfo = suppliers.Where(p => p.SupplierID == supplier.SupplierID).FirstOrDefault();
+        SupplierSelected = PartDaimler.SupplierInfo;
+        supplierUsers = await UserService.GetUsersBySupplier(supplier.SupplierID);
+        if(supplierUsers == null || supplierUsers.Count == 0)
+            supplierUsers = await UserService.GetUsersByPosition(0);
+
+        PartDaimler.SupplierStaff = new Models.Users();
+        supplierSelected = true;
+    }
+
+    public void setSupplierStaff() => PartDaimler.SupplierStaff = users.Where(p => p.UserID == supplierstaffid).FirstOrDefault();
 
     public void setCompasStaff() => PartDaimler.CompasStaff = users.Where(p => p.UserID == staffid).FirstOrDefault();
 
@@ -347,4 +415,15 @@ else
     public void setModel() => PartDaimler.Model = vehicleModel.Where(p => p.ModelID == modelid).FirstOrDefault();
 
     void Cancel() => NavManager.NavigateTo("parts-index");
+
+    private async Task<IEnumerable<Models.Supplier>> Search(string value, CancellationToken token)
+    {
+        // if text is null or empty, show complete list
+        if (string.IsNullOrEmpty(value))
+        {
+            return suppliers;
+        }
+
+        return suppliers.Where(x => x.SupplierName.Contains(value, StringComparison.InvariantCultureIgnoreCase));
+    }
 }

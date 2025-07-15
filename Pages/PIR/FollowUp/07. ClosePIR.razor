@@ -1121,6 +1121,38 @@
             };
         if (await PirService.UpdateFollowStatus(pir.PIRID, 11, userLoged.UserID, pir.FollowUpStatus, pir.CloseType))
         {
+            string closeType = pir.CloseType switch
+            {
+                1 => "NTF (Not trouble found)",
+                2 => "Root cause confirmed",
+                3 => "Not supplier concern",
+                4 => "Internal",
+                _ => "Unknown"
+            };
+            Models.Notification noti = new Models.Notification();
+            noti.MadeBy = Logged.DisplayName;
+            noti.NotificationType = "PIRInformation";
+            noti.EntryDate = DateTime.Now;
+            noti.TargetRelation = pir.PIRID;
+            noti.StaffId = pir.SupplierStaff?.UserID ?? 0;
+            noti.Message = $"The PIR {pir.ControlNumber} was closed with type: {closeType}";
+
+            //Notifying Supplier Staff
+            if (pir.SupplierStaff != null && pir.SupplierStaff?.UserID != 0)
+                if (await NotiService.CreateNotificationWMessage(notification) != null)
+                    Snackbar.Add($"Supplier Staff notified", Severity.Info);
+                else
+                    Snackbar.Add($"Supplier Staff could not be notified", Severity.Warning);
+            else
+                Snackbar.Add($"This PIR doesn't have a Supplier Staff related", Severity.Error);
+
+            //Notifying PQA Staff
+            notification.StaffId = pir.Staff.UserID;
+            if (await NotiService.CreateNotificationWMessage(notification) != null)
+                Snackbar.Add($"PQA Staff notified", Severity.Info);
+            else
+                Snackbar.Add($"PQA Staff could not be notified", Severity.Warning);
+
             await PirService.CreateActionHistory(action);
             Snackbar.Add("The PIR was correctly Closed ", Severity.Success);
 

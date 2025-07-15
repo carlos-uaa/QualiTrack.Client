@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
+using DigitalPIR.Client.Data_Models;
 
 namespace DigitalPIR.Client.DataModels
 {
@@ -45,6 +46,8 @@ namespace DigitalPIR.Client.DataModels
 
         [Required]
         public bool IsActive { get; set; } = true;
+
+        public ICollection<RelationUsersUsersType>? AlternativeUserTypes { get; set; }
     }
 
     public class PirExtraPermits

@@ -33,6 +33,7 @@ namespace DigitalPIR.Client.DataModels
         public virtual Users? Staff { get; set; }
 
         public virtual Users? CompanyStaff { get; set; }
+        public virtual Users? SupplierStaff { get; set; }
 
         public virtual Supplier? Supplier { get; set; }
 

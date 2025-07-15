@@ -1152,7 +1152,10 @@ else
         content.Add(content: new StringContent(pir.Model.ModelID.ToString()), name: "pir.ModelID");
         content.Add(content: new StringContent(pir.Staff.UserID.ToString()), name: "pir.StaffUserID");
 
-        //content.Add(content: new StringContent(pir.CompanyStaff.UserID.ToString()),name: "pir.CompanyStaffUserID");
+        if(pir.CompanyStaff != null)
+            content.Add(content: new StringContent(pir.CompanyStaff.UserID.ToString()), name: "pir.CompanyStaffUserID");
+        if (pir.SupplierStaff != null)
+            content.Add(content: new StringContent(pir.SupplierStaff.UserID.ToString()), name: "pir.SupplierStaffUserID");
 
         content.Add(content: new StringContent(pir.Supplier.SupplierID.ToString()), name: "pir.SupplierID");
         content.Add(content: new StringContent(rvdParts), name: "pir.PartsString");
@@ -1376,6 +1379,8 @@ else
 
         if (pir.CompanyStaff != null)
             content.Add(content: new StringContent(pir.CompanyStaff.UserID.ToString()), name: "pir.CompanyStaffUserID");
+        if (pir.SupplierStaff != null)
+            content.Add(content: new StringContent(pir.SupplierStaff.UserID.ToString()), name: "pir.SupplierStaffUserID");
 
         content.Add(content: new StringContent(pir.Supplier.SupplierID.ToString()), name: "pir.SupplierID");
         content.Add(content: new StringContent(rvdParts), name: "pir.PartsString");
@@ -1523,10 +1528,18 @@ else
                 hasRelation = true;
             }
 
+            if (partTofill.SupplierStaff != null)
+                pir.SupplierStaff = partTofill.SupplierStaff;
+
             // if(partTofill.MotherCompanyStaff != null)
             // {
             //     pir.CompanyStaff = partTofill.MotherCompanyStaff;
             // }
+
+            if(partTofill.SupplierStaff != null)
+            {
+                pir.SupplierStaff = partTofill.SupplierStaff;
+            }
 
             pir.TotalTally.Inspected = 0;
             pir.TotalTally.Reworked_Scraped = 0;
