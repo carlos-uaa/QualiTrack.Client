@@ -2097,6 +2097,8 @@ else
         content.Add(content: new StringContent(pir.Staff.UserID.ToString()), name: "pir.StaffUserID");
         if (pir.CompanyStaff != null && pir.CompanyStaff.UserID != 0)
             content.Add(content: new StringContent(pir.CompanyStaff.UserID.ToString()), name: "pir.CompanyStaffUserID");
+        if (pir.SupplierStaff != null)
+            content.Add(content: new StringContent(pir.SupplierStaff.UserID.ToString()), name: "pir.SupplierStaffID");
         content.Add(content: new StringContent(pir.Supplier.SupplierID.ToString()), name: "pir.SupplierID");
         content.Add(content: new StringContent(rvdParts), name: "pir.PartsString");
         content.Add(content: new StringContent(colDamage), name: "pir.ColateralDamageString");

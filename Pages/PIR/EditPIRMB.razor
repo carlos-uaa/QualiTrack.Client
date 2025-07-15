@@ -298,22 +298,22 @@
                                     {
                                         @foreach (var file in pir.Resources)
                                         {
-                                                        <MudListItem Icon="@Icons.Material.Filled.AttachFile">
+                                            <MudListItem Icon="@Icons.Material.Filled.AttachFile">
                                                 @*file.Name <code>@file.Size bytes</code>*@
                                                 @switch (file.type)
                                                 {
                                                     case "img":
-                                                                            <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@($"{file.Uri}")" Elevation="25" Class="rounded-lg" />
-                                                        break;
+                                                            <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@($"{file.Uri}")" Elevation="25" Class="rounded-lg" />
+                                                    break;
                                                     case "vdo":
-                                                                            <video width="400" height="200" controls>
-                                                                                <source src="@($"{file.Uri}")">
-                                                                                Your browser does not support the video tag.
-                                                                            </video>
-                                                        break;
+                                                        <video width="400" height="200" controls>
+                                                            <source src="@($"{file.Uri}")">
+                                                            Your browser does not support the video tag.
+                                                        </video>
+                                                    break;
                                                 }
-                                                            <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => removeOldFiles(file))"></MudIconButton>
-                                                        </MudListItem>
+                                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => removeOldFiles(file))"></MudIconButton>
+                                            </MudListItem>
                                         }
                                     }
                                     @if (MediaUris != null && MediaUris.Count != 0)
@@ -1275,6 +1275,8 @@ else
         content.Add(content: new StringContent(pir.Staff.UserID.ToString()), name: "pir.StaffUserID");
         if(pir.CompanyStaff != null && pir.CompanyStaff.UserID != 0)
             content.Add(content: new StringContent(pir.CompanyStaff.UserID.ToString()), name: "pir.CompanyStaffUserID");
+        if (pir.SupplierStaff != null)
+            content.Add(content: new StringContent(pir.SupplierStaff.UserID.ToString()), name: "pir.SupplierStaffID");
         content.Add(content: new StringContent(pir.Supplier.SupplierID.ToString()), name: "pir.SupplierID");
         content.Add(content: new StringContent(rvdParts), name: "pir.PartsString");
         content.Add(content: new StringContent(colDamage), name: "pir.ColateralDamageString");

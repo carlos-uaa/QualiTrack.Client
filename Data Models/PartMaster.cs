@@ -29,6 +29,10 @@ namespace DigitalPIR.Client.DataModels
         public int? MotherCompanyStaffUserID { get; set; }
         public Users? MotherCompanyStaff { get; set; }
 
+        [ForeignKey("SupplierStaff")]
+        public int? SupplierStaffId { get; set; }
+        public Users? SupplierStaff { get; set; }
+
         [Required]
         [MaxLength(50)]
         [StringLength(50)]
