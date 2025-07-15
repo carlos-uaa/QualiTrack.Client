@@ -1359,7 +1359,7 @@
         noti.NotificationType = "PIRInformation";
         noti.EntryDate = DateTime.Now;
         noti.TargetRelation = pir.PIRID;
-        noti.StaffId = pir.CompanyStaff?.UserID ?? 0;
+        noti.StaffId = pir.SupplierStaff?.UserID ?? 0;
         noti.Message = $"The PIR {pir.ControlNumber} is ready to start the parts shipment process";
 
         if (await PirService.UpdateFollowStatus(pir.PIRID, 4, Logged.UserID, pir.FollowUpStatus))
@@ -1367,11 +1367,13 @@
             await PirService.CreateActionHistory(action);
 
             //Notifying SQE/PQE
-            if (pir.CompanyStaff != null && pir.CompanyStaff?.UserID != 0)
-            if (await NotiService.CreateNotificationWMessage(noti) != null)
-                Snackbar.Add($"MC Staff notified", Severity.Info);
+            if (pir.SupplierStaff != null && pir.SupplierStaff?.UserID != 0)
+                if (await NotiService.CreateNotificationWMessage(noti) != null)
+                    Snackbar.Add($"Supplier Staff notified", Severity.Info);
+                else
+                    Snackbar.Add($"Supplier Staff could not be notified", Severity.Warning);
             else
-                Snackbar.Add($"MC Staff could not be notified", Severity.Warning);
+                Snackbar.Add($"This PIR doesn't have a Supplier Staff related", Severity.Error);
 
             //Notifying PQA Staff
             notification.StaffId = pir.Staff.UserID;
