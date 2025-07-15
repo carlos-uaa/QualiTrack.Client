@@ -35,8 +35,13 @@
                 <MudItem xs="12" sm="12" lg="12" md="12" Style="text-align: center">
                     <MudText Typo="Typo.h6">
                         <MudGrid>
-                            <MudItem xs="5"><b>Parts Quality Defect Report</b></MudItem>
-                            <MudItem xs="4"></MudItem>
+                            <MudItem xs="3"><b>Parts Quality Defect Report</b></MudItem>
+                            <MudItem xs="6">
+                                @if (!partsAdded)
+                                {
+                                    <MudAlert Severity="Severity.Warning">You only will be able to manage the Reviewed Parts at this moment. Please, ensure that all the data is correct before continue. </MudAlert>
+                                }
+                            </MudItem>
                             <MudItem xs="3"><MudTextField ReadOnly=true Value="@pir.Company.CompanyName"></MudTextField></MudItem>
                         </MudGrid>
                     </MudText>
@@ -47,7 +52,7 @@
 
 
                     <MudItem xs="12">
-                        <Reviewed_Parts ReviewedParts="@pir" />
+                        <Reviewed_Parts ReviewedParts="@pir" partsAdded="partsAdded" />
                         @if (!partsAdded)
                         {
                             <MudButton Disabled="@(pir.Parts.Count == 0)" Color="Color.Info" Variant="Variant.Filled" @onclick="@(() => showFilledFields())"><MudText>Done</MudText></MudButton>
@@ -56,16 +61,16 @@
 
                     @if (partsAdded)
                     {
-                        <MudItem xs="12">
+                        <MudItem xs="12" Class="mt-5">
                             <MudGrid>
                                 <MudItem xs="4">
-                                    <MudTextField Disabled=true Label="Control Number" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@pir.ControlNumber"/>
+                                    <MudTextField Disabled=true Label="Control Number" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@pir.ControlNumber" />
                                 </MudItem>
 
                                 <MudItem xs="4">
                                     @*<MudTextField Label="Model" Value="@pir.Model.Code" Disabled=true AdornmentColor="Color.Info" />*@
-                                    <MudSelect Error=!modelRequired HelperText="This field is required" HelperTextOnFocus=true T="int?" Label="Model" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" 
-                                    @bind-Value="@modelid" SelectedValuesChanged="@setModel">
+                                    <MudSelect Error=!modelRequired HelperText="This field is required" HelperTextOnFocus=true T="int?" Label="Model" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter"
+                                               @bind-Value="@modelid" SelectedValuesChanged="@setModel">
                                         <MudSelectItem T="int?" Disabled="true" Value="0">Select a Model</MudSelectItem>
                                         @foreach (int? type1 in ModelIDs)
                                         {
@@ -94,8 +99,8 @@
                                             </MudItem>
                                         </MudGrid>
                                     </MudRadioGroup>
-                                    <ValidationMessage For="@(() => pir.Status)"/>
-                                    @if(pir.Status == 1 || pir.Status == 2)
+                                    <ValidationMessage For="@(() => pir.Status)" />
+                                    @if (pir.Status == 1 || pir.Status == 2)
                                     {
                                         @*<BlazoredTypeahead SearchMethod="SearchPIRS" @bind-Value="@pir.PreviousPIR" placeholder="Search by Control Number" PreventDefault="true">
                                             <SelectedTemplate Context="selpir">@selpir</SelectedTemplate>
@@ -104,8 +109,8 @@
                                                 Sorry, there weren't any search results.
                                             </NotFoundTemplate>
                                         </BlazoredTypeahead>*@
-                                        <MudTextField Label="Previous PIR" @bind-Value="@pir.PreviousPIR" Error="PreviousPIRRequired"/>
-                                        @if(!string.IsNullOrEmpty(pir.PreviousPIR))
+                                        <MudTextField Label="Previous PIR" @bind-Value="@pir.PreviousPIR" Error="PreviousPIRRequired" />
+                                        @if (!string.IsNullOrEmpty(pir.PreviousPIR))
                                         {
                                             <MudChip T="string">@pir.PreviousPIR</MudChip>
                                         }
@@ -151,7 +156,7 @@
                                 @*</tr>
                     <tr>*@
                                 <MudItem xs="6">
-                                        @*<MudSelect T="int" Label="Company Staff" Variant="Variant.Text" Placeholder="Select the Company Staff" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@staffid" SelectedValuesChanged="setStaff">
+                                    @*<MudSelect T="int" Label="Company Staff" Variant="Variant.Text" Placeholder="Select the Company Staff" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@staffid" SelectedValuesChanged="setStaff">
                         <MudSelectItem Disabled="true" Value="0">Select the Staff</MudSelectItem>
                         @foreach (var type in user)
                         {
@@ -191,7 +196,7 @@
                                             </MudItem>
                                         }
                                     </MudGrid>
-                                </MudItem>                          
+                                </MudItem>
                                 <MudItem xs="6">
                                     @*<MudTextField Label="Supplier" Value="@pir.Supplier.SupplierName" Disabled=true AdornmentColor="Color.Info" />*@
                                     @*<MudSelect T="int" Label="Supplier" InputMode="InputMode.text" Variant="Variant.Text" Placeholder="Select a Supplier" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@supplierid" SelectedValuesChanged="setSupplier">
@@ -207,10 +212,11 @@
                                     }*@
                                     <MudGrid>
                                         <MudItem xs="10">
-                                               
+
                                             <MudTextField Label="Supplier" Value="@pir.Supplier.SupplierName" Disabled=true AdornmentColor="Color.Info" />
                                         </MudItem>
-                                        @if(pir.Supplier.Contacts != null){
+                                        @if (pir.Supplier.Contacts != null)
+                                        {
                                             <MudItem xs="2">
                                                 <MudTooltip Text="Supplier's contact group info" Color="Color.Tertiary" Placement="Placement.Right" Arrow="true">
                                                     <MudIconButton Color="Color.Tertiary" Icon="@Icons.Material.Filled.Info" OnClick="OpenShowSupplier" />
@@ -251,7 +257,7 @@
                                             <MudIconButton Variant=Variant.Outlined Color="Color.Success" Icon="@Icons.Material.Filled.Add" OnClick="OpenMakeADefect" />
                                         </MudItem>
                                     </MudGrid>
-                                    <ValidationMessage For="@(() => pir.Category)"/>
+                                    <ValidationMessage For="@(() => pir.Category)" />
                                 </MudItem>
                                 <MudItem xs="4">
                                     <MudGrid>
@@ -274,7 +280,7 @@
                                             <MudIconButton Variant=Variant.Outlined Color="Color.Success" Icon="@Icons.Material.Filled.Add" OnClick="OpenMakeAnArea" />
                                         </MudItem>
                                     </MudGrid>
-                                    
+
                                     @*<ValidationMessage For="@(() => pir.Area)"/>*@
                                 </MudItem>
                             </MudGrid>
@@ -295,17 +301,17 @@
                             @*<ValidationMessage For="@(() => pir.DefectDescription)" />*@
                         </MudItem>
 
-                        <br/>
-                    <MudItem xs="12">
-                        <MudGrid Justify="Justify.Center">
-                            <MudItem xs="12"><b>Evidence Of Technical Analysis</b></MudItem>
-                            <MudItem xs="3">
-                                <MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="UploadFiles">
-                                    <ActivatorContent>
-                                        <MudButton HtmlTag="label"
-                                           Variant="Variant.Filled"
-                                           Color="Color.Info"
-                                           StartIcon="@Icons.Material.Filled.CloudUpload">
+                        <br />
+                        <MudItem xs="12">
+                            <MudGrid Justify="Justify.Center">
+                                <MudItem xs="12"><b>Evidence Of Technical Analysis</b></MudItem>
+                                <MudItem xs="3">
+                                    <MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="UploadFiles">
+                                        <ActivatorContent>
+                                            <MudButton HtmlTag="label"
+                                                       Variant="Variant.Filled"
+                                                       Color="Color.Info"
+                                                       StartIcon="@Icons.Material.Filled.CloudUpload">
                                                 <MudText>Evidence</MudText>
                                             </MudButton>
                                         </ActivatorContent>
@@ -313,7 +319,7 @@
                                 </MudItem>
                                 <MudItem xs="9">
                                     <MudList T="string">
-                                    @*@if(pir.Resources!=null)
+                                        @*@if(pir.Resources!=null)
                                     {
                                         @foreach (var file in pir.Resources)
                                         {
@@ -335,48 +341,48 @@
                                             </MudListItem>
                                         }
                                     }*@
-                                    @if (!string.IsNullOrEmpty(TicketEvUri) && TicketEvidence != null) 
-                                    {
-                                        <MudListItem Icon="@Icons.Material.Filled.AttachFile">
-                                            @switch (TicketEvidence.type)
-                                            {
-                                                case "img":
-                                                    <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@TicketEvUri" Elevation="25" Class="rounded-lg" />
-                                                    break;
-                                                case "vdo":
-                                                    <video width="400" height="200" controls>
-                                                            <source src="@TicketEvUri">
-                                                        Your browser does not support the video tag.
-                                                    </video>
-                                                    break;
-                                            }
-                                            <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => {TicketEvidence = null;TicketEvUri = null;})"></MudIconButton>
-                                        </MudListItem>
-                                    }
-                                    @foreach (var item in MediaUris)
-                                    {
-                                        @if(MediaUris != null && MediaUris.Count != 0)
+                                        @if (!string.IsNullOrEmpty(TicketEvUri) && TicketEvidence != null)
                                         {
-                                            <MudListItem Icon="@Icons.Material.Filled.AttachFile" @key=item.Key>
-                                                @*@file.Name <code>@file.Size bytes</code>*@
-                                                @if (item.Value.Item1.StartsWith("image/"))
+                                            <MudListItem Icon="@Icons.Material.Filled.AttachFile">
+                                                @switch (TicketEvidence.type)
                                                 {
-                                                    <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@item.Value.Item2" Elevation="25" Class="rounded-lg" />
-                                                }
-                                                else if (item.Value.Item1.StartsWith("video/"))
-                                                {
-                                                    <video width="400" height="200" controls>
-                                                            <source src="@item.Value.Item2">
+                                                    case "img":
+                                                        <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@TicketEvUri" Elevation="25" Class="rounded-lg" />
+                                                        break;
+                                                    case "vdo":
+                                                        <video width="400" height="200" controls>
+                                                            <source src="@TicketEvUri">
                                                             Your browser does not support the video tag.
-                                                    </video>
+                                                        </video>
+                                                        break;
                                                 }
-                                                    <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(()=>MediaUris.Remove(item.Key))"></MudIconButton>
+                                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => {TicketEvidence = null;TicketEvUri = null;})"></MudIconButton>
                                             </MudListItem>
                                         }
-                                    }
+                                        @foreach (var item in MediaUris)
+                                        {
+                                            @if (MediaUris != null && MediaUris.Count != 0)
+                                            {
+                                                <MudListItem Icon="@Icons.Material.Filled.AttachFile" @key=item.Key>
+                                                    @*@file.Name <code>@file.Size bytes</code>*@
+                                                    @if (item.Value.Item1.StartsWith("image/"))
+                                                    {
+                                                        <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@item.Value.Item2" Elevation="25" Class="rounded-lg" />
+                                                    }
+                                                    else if (item.Value.Item1.StartsWith("video/"))
+                                                    {
+                                                        <video width="400" height="200" controls>
+                                                            <source src="@item.Value.Item2">
+                                                            Your browser does not support the video tag.
+                                                        </video>
+                                                    }
+                                                    <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(()=>MediaUris.Remove(item.Key))"></MudIconButton>
+                                                </MudListItem>
+                                            }
+                                        }
                                     </MudList>
-                                    <ValidationMessage For="@(() => pir.Resources)"/>
-                            </MudItem>
+                                    <ValidationMessage For="@(() => pir.Resources)" />
+                                </MudItem>
                             </MudGrid>
                         </MudItem>
 
@@ -421,16 +427,16 @@
                             <MudItem xs="12">
                                 <b>Custom Information  (Supplier )</b>
                                 <MudGrid>
-                                    <MudItem xs="4"><MudTextField Margin="Margin.Dense" Label="Name" @bind-Value="@SupplierName" Variant="Variant.Outlined" /></MudItem><ValidationMessage For="@(() => pir.ShippingInformation.SupplierName)"/>
-                                    <MudItem xs="4"><MudTextField Margin="Margin.Dense" Label="Tax ID" @bind-Value="@TaxID" Variant="Variant.Outlined" /></MudItem><ValidationMessage For="@(() => pir.ShippingInformation.TaxID)"/>
-                                    <MudItem xs="4"><MudTextField Margin="Margin.Dense" Label="Adress" @bind-Value="@Adress" Variant="Variant.Outlined" /></MudItem><ValidationMessage For="@(() => pir.ShippingInformation.Adress)"/>
+                                    <MudItem xs="4"><MudTextField Margin="Margin.Dense" Label="Name" @bind-Value="@SupplierName" Variant="Variant.Outlined" /></MudItem><ValidationMessage For="@(() => pir.ShippingInformation.SupplierName)" />
+                                    <MudItem xs="4"><MudTextField Margin="Margin.Dense" Label="Tax ID" @bind-Value="@TaxID" Variant="Variant.Outlined" /></MudItem><ValidationMessage For="@(() => pir.ShippingInformation.TaxID)" />
+                                    <MudItem xs="4"><MudTextField Margin="Margin.Dense" Label="Adress" @bind-Value="@Adress" Variant="Variant.Outlined" /></MudItem><ValidationMessage For="@(() => pir.ShippingInformation.Adress)" />
 
-                                    <MudItem xs="4"><MudTextField Margin="Margin.Dense" Label="Fedex Account" @bind-Value="@FedexAccount" Variant="Variant.Outlined" /></MudItem><ValidationMessage For="@(() => pir.ShippingInformation.FedexAccount)"/>
-                                    <MudItem xs="4"><MudTextField Margin="Margin.Dense" Label="Name Of Responsable" @bind-Value="@NameOfResponsable" Variant="Variant.Outlined" /></MudItem><ValidationMessage For="@(() => pir.ShippingInformation.NameOfResponsible)"/>
-                                    <MudItem xs="4"><MudTextField Margin="Margin.Dense" Label="Phone" @bind-Value="@Phone" Variant="Variant.Outlined" /></MudItem><ValidationMessage For="@(() => pir.ShippingInformation.Phone)"/>
+                                    <MudItem xs="4"><MudTextField Margin="Margin.Dense" Label="Fedex Account" @bind-Value="@FedexAccount" Variant="Variant.Outlined" /></MudItem><ValidationMessage For="@(() => pir.ShippingInformation.FedexAccount)" />
+                                    <MudItem xs="4"><MudTextField Margin="Margin.Dense" Label="Name Of Responsable" @bind-Value="@NameOfResponsable" Variant="Variant.Outlined" /></MudItem><ValidationMessage For="@(() => pir.ShippingInformation.NameOfResponsible)" />
+                                    <MudItem xs="4"><MudTextField Margin="Margin.Dense" Label="Phone" @bind-Value="@Phone" Variant="Variant.Outlined" /></MudItem><ValidationMessage For="@(() => pir.ShippingInformation.Phone)" />
 
-                                    <MudItem xs="6"><MudTextField Margin="Margin.Dense" Label="Email" @bind-Value="@Email" Variant="Variant.Outlined" /></MudItem><ValidationMessage For="@(() => pir.ShippingInformation.Email)"/>
-                                    <MudItem xs="6"><MudTextField Margin="Margin.Dense" Label="Pack Instructions" @bind-Value="@PackInstructions" Variant="Variant.Outlined" /></MudItem><ValidationMessage For="@(() => pir.ShippingInformation.PackInstructions)"/>
+                                    <MudItem xs="6"><MudTextField Margin="Margin.Dense" Label="Email" @bind-Value="@Email" Variant="Variant.Outlined" /></MudItem><ValidationMessage For="@(() => pir.ShippingInformation.Email)" />
+                                    <MudItem xs="6"><MudTextField Margin="Margin.Dense" Label="Pack Instructions" @bind-Value="@PackInstructions" Variant="Variant.Outlined" /></MudItem><ValidationMessage For="@(() => pir.ShippingInformation.PackInstructions)" />
                                 </MudGrid>
                             </MudItem>
                         }
@@ -481,10 +487,10 @@
                                         <MudTd>
                                             <MudGrid>
                                                 <MudItem xs="6">
-                                                    <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="@(() => edit(PartDamaged))"></MudIconButton>
+                                                    @* <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="@(() => edit(PartDamaged))"></MudIconButton> *@
                                                 </MudItem>
                                                 <MudItem xs="6">
-                                                    <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => pir.ColateralDamages.Remove(PartDamaged))"></MudIconButton>
+                                                    @* <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => pir.ColateralDamages.Remove(PartDamaged))"></MudIconButton> *@
                                                 </MudItem>
                                             </MudGrid>
                                         </MudTd>
@@ -529,9 +535,9 @@
     <MudDialog Visible="visibleForCOMPASStaff" Options="closeOnEscapeKey">
         <DialogContent>
             <MudContainer>
-                <MudTextField Label="Name" Value="pir.Staff.DisplayName" ReadOnly=true/>
-                <MudTextField Label="E-Mail" Value="pir.Staff.Email" ReadOnly=true/>
-                <MudTextField Label="Phone Number" Value="pir.Staff.PhoneNumber" ReadOnly=true/>
+                <MudTextField Label="Name" Value="pir.Staff.DisplayName" ReadOnly=true />
+                <MudTextField Label="E-Mail" Value="pir.Staff.Email" ReadOnly=true />
+                <MudTextField Label="Phone Number" Value="pir.Staff.PhoneNumber" ReadOnly=true />
             </MudContainer>
         </DialogContent>
         <DialogActions>
@@ -542,16 +548,16 @@
     <MudDialog Visible="visibleForCompanyStaff" Options="closeOnEscapeKey">
         <DialogContent>
             <MudContainer>
-                <MudTextField Label="Name" Value="pir.CompanyStaff.DisplayName" ReadOnly=true/>
-                <MudTextField Label="E-Mail" Value="pir.CompanyStaff.Email" ReadOnly=true/>
-                <MudTextField Label="Phone Number" Value="pir.CompanyStaff.PhoneNumber" ReadOnly=true/>
+                <MudTextField Label="Name" Value="pir.CompanyStaff.DisplayName" ReadOnly=true />
+                <MudTextField Label="E-Mail" Value="pir.CompanyStaff.Email" ReadOnly=true />
+                <MudTextField Label="Phone Number" Value="pir.CompanyStaff.PhoneNumber" ReadOnly=true />
             </MudContainer>
         </DialogContent>
         <DialogActions>
             <MudButton Color="Color.Info" OnClick="Close" Variant="Variant.Filled"><MudText>Close</MudText></MudButton>
         </DialogActions>
     </MudDialog>
-    
+
     <MudDialog Visible="visibleForCreateCompanyStaff" Options="closeOnEscapeKey2">
         <DialogContent>
             <MudSelect T="int" @bind-Value="mcstaffID" Label="@mcStaffPosition" SelectedValuesChanged="setMotherCompanyStaff"
@@ -575,9 +581,9 @@
         <DialogContent>
             <MudContainer Style="max-height: 75vh; overflow-y: scroll; width: 50vh">
                 <MudTextField Label="Suppler Name" Value="pir.Supplier.SupplierName" ReadOnly=true />
-                <br/>
+                <br />
                 <MudText><b>Contact Group</b></MudText>
-                @foreach(var contact in contacts.Contacts.Contacts)
+                @foreach (var contact in contacts.Contacts.Contacts)
                 {
                     <MudTextField Label="Name" Value="contact.DisplayName" ReadOnly=true />
                     <MudTextField Label="E-mail" Value="contact.Email" ReadOnly=true />
@@ -594,7 +600,7 @@
     <MudDialog Visible="visibleForRelate" Options="closeOnEscapeKey">
         <DialogContent>
             <MudSelect T="int" @bind-Value="relationid" Label="Select COMPAS Staff" SelectedValuesChanged="setCOMPASStaff"
-                   AdornmentIcon="@Icons.Material.Filled.Person" AdornmentColor="Color.Info">
+                       AdornmentIcon="@Icons.Material.Filled.Person" AdornmentColor="Color.Info">
                 <MudSelectItem Value="0" Disabled="true">select...</MudSelectItem>
                 @if (user != null)
                 {
@@ -620,10 +626,10 @@ else
 }
 
 @code {
-    [Parameter]public Models.PIR pir { get; set; } = new Models.PIR();
-    [Parameter]public EventCallback OnValidSubmit { get; set; }
-    [Parameter]public int companyid { get; set; }
-    [Parameter]public int fromTicket { get; set; }
+    [Parameter] public Models.PIR pir { get; set; } = new Models.PIR();
+    [Parameter] public EventCallback OnValidSubmit { get; set; }
+    [Parameter] public int companyid { get; set; }
+    [Parameter] public int fromTicket { get; set; }
 
     private bool DisabledButtons;
     private bool DisabledFinish;
@@ -707,9 +713,9 @@ else
     private bool selectDefect = false;
     private bool selectedCompany;
     private bool partsAdded = false;
-    public bool isPQA=false;
+    public bool isPQA = false;
 
-    public List<Models.VehicleModel> models {get;set;}
+    public List<Models.VehicleModel> models { get; set; }
     public List<Models.Users> user { get; set; }
     public List<Models.Supplier> suppliers { get; set; }
     public List<Models.DefectsCategory> defects { get; set; }
@@ -736,7 +742,8 @@ else
         loadData = true;
     }
 
-    async Task LoadData(){
+    async Task LoadData()
+    {
         if (fromTicket == 1)
         {
             if (!await LocalStorage.ContainKeyAsync("User"))
@@ -792,7 +799,7 @@ else
                 }
             }
 
-            if(Ticket.File4M != null)
+            if (Ticket.File4M != null)
             {
                 TicketAttachments.Add(Ticket.File4M);
             }
@@ -977,7 +984,7 @@ else
             nulls++;
         }
 
-        if(nulls == 0)
+        if (nulls == 0)
         {
             return true;
         }
@@ -1003,8 +1010,8 @@ else
             return;
         }
 
-        if(pir.Status == 1 || pir.Status == 2)
-            if(string.IsNullOrEmpty(pir.PreviousPIR))
+        if (pir.Status == 1 || pir.Status == 2)
+            if (string.IsNullOrEmpty(pir.PreviousPIR))
             {
                 Snackbar.Add($"The -Prevoius PIR- field is empty. Please verify again ", Severity.Warning);
                 PreviousPIRRequired = true;
@@ -1025,7 +1032,7 @@ else
 
         pir.TotalTally.Inspected = Inspected;
         pir.TotalTally.Reworked_Scraped = Reworked_Scraped;
-        pir.TotalTally.Rejected= Rejected;
+        pir.TotalTally.Rejected = Rejected;
         pir.TotalTally.Accepted = Accepted;
 
         pir.ShippingInformation.SupplierName = SupplierName;
@@ -1094,7 +1101,8 @@ else
         List<object> parts = new List<object>();
         foreach (var item in pir.Parts)
         {
-            parts.Add(new {
+            parts.Add(new
+            {
                 PartID = item.PartInfo.PartID,
                 PDSN_RAN_VIN_TRIM = item.PDSN_RAN_VIN_TRIM,
                 Order = item.Order,
@@ -1111,7 +1119,7 @@ else
 
         string colDamage = "";
         List<object> partsDamaged = new List<object>();
-        if(pir.ColateralDamages != null && includeColateralDamage)
+        if (pir.ColateralDamages != null && includeColateralDamage)
         {
             foreach (var item in pir.ColateralDamages)
             {
@@ -1125,53 +1133,54 @@ else
             colDamage = JsonSerializer.Serialize(partsDamaged);
         }
 
-        if(pir.Status == 0)
+        if (pir.Status == 0)
             pir.PreviousPIR = null;
         //pir.DefectDescription = "defect";
 
         //var stringContent = new StringContent(SelectedCompany.CompanyID.ToString());
-        content.Add(content: new StringContent(pir.PIRID.ToString()),name: "PIRID");
-        content.Add(content: new StringContent(pir.Status.ToString()),name: "pir.Status");
-        content.Add(content: new StringContent(pir.Company.CompanyID.ToString()),name: "pir.CompanyID");
+        content.Add(content: new StringContent(pir.PIRID.ToString()), name: "PIRID");
+        content.Add(content: new StringContent(pir.Status.ToString()), name: "pir.Status");
+        content.Add(content: new StringContent(pir.Company.CompanyID.ToString()), name: "pir.CompanyID");
 
-        if(pir.PreviousPIR != null)
-            content.Add(content: new StringContent(pir.PreviousPIR),name: "pir.PreviousPIR");
+        if (pir.PreviousPIR != null)
+            content.Add(content: new StringContent(pir.PreviousPIR), name: "pir.PreviousPIR");
         content.Add(content: new StringContent(pir.Date.Value.ToString(CultureInfo.InvariantCulture)), name: "pir.Date");
-        if(loged != null)
+        if (loged != null)
         {
             content.Add(content: new StringContent(loged.UserID.ToString()), name: "pir.MadeByUserID");
         }
         content.Add(content: new StringContent(pir.Model.ModelID.ToString()), name: "pir.ModelID");
-        content.Add(content: new StringContent(pir.Staff.UserID.ToString()),name: "pir.StaffUserID");
+        content.Add(content: new StringContent(pir.Staff.UserID.ToString()), name: "pir.StaffUserID");
 
         if(pir.CompanyStaff != null)
             content.Add(content: new StringContent(pir.CompanyStaff.UserID.ToString()), name: "pir.CompanyStaffUserID");
         if (pir.SupplierStaff != null)
             content.Add(content: new StringContent(pir.SupplierStaff.UserID.ToString()), name: "pir.SupplierStaffID");
 
-        content.Add(content: new StringContent(pir.Supplier.SupplierID.ToString()),name: "pir.SupplierID");
-        content.Add(content: new StringContent(rvdParts),name: "pir.PartsString");
+        content.Add(content: new StringContent(pir.Supplier.SupplierID.ToString()), name: "pir.SupplierID");
+        content.Add(content: new StringContent(rvdParts), name: "pir.PartsString");
         content.Add(content: new StringContent(colDamage), name: "pir.ColateralDamageString");
-        content.Add(content: new StringContent(pir.TotalTally.Inspected.ToString()),name: "pir.TotalTally.Inspected");
-        content.Add(content: new StringContent(pir.TotalTally.Reworked_Scraped.ToString()),name: "pir.TotalTally.Reworked_Scraped");
-        content.Add(content: new StringContent(pir.TotalTally.Rejected.ToString()),name: "pir.TotalTally.Rejected");
-        content.Add(content: new StringContent(pir.TotalTally.Accepted.ToString()),name: "pir.TotalTally.Accepted");
+        content.Add(content: new StringContent(pir.TotalTally.Inspected.ToString()), name: "pir.TotalTally.Inspected");
+        content.Add(content: new StringContent(pir.TotalTally.Reworked_Scraped.ToString()), name: "pir.TotalTally.Reworked_Scraped");
+        content.Add(content: new StringContent(pir.TotalTally.Rejected.ToString()), name: "pir.TotalTally.Rejected");
+        content.Add(content: new StringContent(pir.TotalTally.Accepted.ToString()), name: "pir.TotalTally.Accepted");
         content.Add(content: new StringContent(pir.InspectionTime.ToString()), name: "pir.InspectionTime");
         content.Add(content: new StringContent(pir.ReworkTime.ToString()), name: "pir.ReworkTime");
         content.Add(content: new StringContent(pir.AdministrativeCharge.ToString()), name: "pir.AdministrativeCharge");
         content.Add(content: new StringContent(pir.Category.DefectID.ToString()), name: "pir.CategoryID");
         content.Add(content: new StringContent(pir.DefectDescription), name: "pir.DefectDescription");
-        if(OldFilesId.Count > 0)
+        if (OldFilesId.Count > 0)
             content.Add(content: new StringContent(JsonSerializer.Serialize(OldFilesId)), name: "pir.OldFileIDs");
         content.Add(content: new StringContent(pir.Area.ToString()), name: "pir.Area");
         content.Add(content: new StringContent(pir.ScrapAt.ToString()), name: "pir.ScrapAt");
         content.Add(content: new StringContent(pir.QuantityToCharge.ToString()), name: "pir.QuantityToCharge");
-        if(pir.ScrapAt == 1){
+        if (pir.ScrapAt == 1)
+        {
             if (pir.ShippingInformation.SupplierName != null)
             {
                 content.Add(content: new StringContent(pir.ShippingInformation.SupplierName.ToString()), name: "pir.ShippingInformation.SupplierName");
             }
-            if(pir.ShippingInformation.TaxID != null)
+            if (pir.ShippingInformation.TaxID != null)
             {
                 content.Add(content: new StringContent(pir.ShippingInformation.TaxID.ToString()), name: "pir.ShippingInformation.TaxID");
             }
@@ -1179,11 +1188,11 @@ else
             {
                 content.Add(content: new StringContent(pir.ShippingInformation.Adress.ToString()), name: "pir.ShippingInformation.Adress");
             }
-            if(pir.ShippingInformation.FedexAccount != null)
+            if (pir.ShippingInformation.FedexAccount != null)
             {
                 content.Add(content: new StringContent(pir.ShippingInformation.FedexAccount.ToString()), name: "pir.ShippingInformation.FedexAccount");
             }
-            if(pir.ShippingInformation.NameOfResponsible != null)
+            if (pir.ShippingInformation.NameOfResponsible != null)
             {
                 content.Add(content: new StringContent(pir.ShippingInformation.NameOfResponsible.ToString()), name: "pir.ShippingInformation.NameOfResponsible");
             }
@@ -1191,7 +1200,7 @@ else
             {
                 content.Add(content: new StringContent(pir.ShippingInformation.Email.ToString()), name: "pir.ShippingInformation.Email");
             }
-            if(pir.ShippingInformation.Phone != null)
+            if (pir.ShippingInformation.Phone != null)
             {
                 content.Add(content: new StringContent(pir.ShippingInformation.Phone.ToString()), name: "pir.ShippingInformation.Phone");
             }
@@ -1203,7 +1212,7 @@ else
         }
         //pir.ControlNumber = pir.ControlNumber + "-" + consecutive;
 
-        content.Add(content: new StringContent(pir.ControlNumber.ToString()),name: "pir.ControlNumber");
+        content.Add(content: new StringContent(pir.ControlNumber.ToString()), name: "pir.ControlNumber");
 
 
 
@@ -1263,7 +1272,7 @@ else
 
         pir.TotalTally.Inspected = Inspected;
         pir.TotalTally.Reworked_Scraped = Reworked_Scraped;
-        pir.TotalTally.Rejected= Rejected;
+        pir.TotalTally.Rejected = Rejected;
         pir.TotalTally.Accepted = Accepted;
 
         pir.ShippingInformation.SupplierName = SupplierName;
@@ -1319,7 +1328,8 @@ else
         List<object> parts = new List<object>();
         foreach (var item in pir.Parts)
         {
-            parts.Add(new {
+            parts.Add(new
+            {
                 PartID = item.PartInfo.PartID,
                 PDSN_RAN_VIN_TRIM = item.PDSN_RAN_VIN_TRIM,
                 Order = item.Order,
@@ -1331,7 +1341,7 @@ else
 
         string colDamage = "";
         List<object> partsDamaged = new List<object>();
-        if(pir.ColateralDamages != null && includeColateralDamage)
+        if (pir.ColateralDamages != null && includeColateralDamage)
         {
             foreach (var item in pir.ColateralDamages)
             {
@@ -1367,7 +1377,7 @@ else
         }
         content.Add(content: new StringContent(pir.Staff.UserID.ToString()), name: "pir.StaffUserID");
 
-        if(pir.CompanyStaff != null)
+        if (pir.CompanyStaff != null)
             content.Add(content: new StringContent(pir.CompanyStaff.UserID.ToString()), name: "pir.CompanyStaffUserID");
         if (pir.SupplierStaff != null)
             content.Add(content: new StringContent(pir.SupplierStaff.UserID.ToString()), name: "pir.SupplierStaffID");
@@ -1478,7 +1488,29 @@ else
 
     public async Task showFilledFields()
     {
-        if(pir.Parts != null && pir.Parts.Count > 0)
+        var options = new DialogOptions { CloseOnEscapeKey = true };
+
+
+        var parameters = new DialogParameters<DialogMsg>
+        {
+            { x => x.ContentText, "Are you sure you want to continue? You will not be able to edit the parts after" },
+            { x => x.ButtonText, "Yes" },
+            { x => x.Color, Color.Success }
+        };
+
+        var dialog = await DialogService.ShowAsync<DialogMsg>("Confirm", parameters);
+        var result = await dialog.Result;
+
+        Console.WriteLine($"Dialog result {result}");
+
+        if (result.Canceled)
+        {
+            Console.WriteLine($"! Canceled");
+            return;
+        }
+
+
+        if (pir.Parts != null)
         {
             partTofill = pir.Parts.First().PartInfo;
 
@@ -1514,7 +1546,7 @@ else
             pir.TotalTally.Rejected = 0;
             pir.TotalTally.Accepted = 0;
 
-            foreach(var part in pir.Parts)
+            foreach (var part in pir.Parts)
             {
                 Inspected = Inspected + part.Tally.Inspected;
                 Reworked_Scraped = Reworked_Scraped + part.Tally.Reworked_Scraped;
@@ -1534,7 +1566,8 @@ else
         }
     }
 
-    public void setModel(){
+    public void setModel()
+    {
         pir.Model = models.Where(m => m.ModelID == modelid.Value).FirstOrDefault();
         if (pir.Model.Code.Contains("P71A") && pir.Model.Code.Contains("N71A"))
         {
@@ -1554,15 +1587,18 @@ else
     //}
     public void setStaff() => pir.Staff = user.Where(m => m.UserID == staffid).FirstOrDefault();
     public void setCOMPASStaff() => partTofill.CompasStaff = user.Where(m => m.UserID == relationid).FirstOrDefault();
-    public void setCompanyStaff(){
+    public void setCompanyStaff()
+    {
         pir.Staff = user.Where(m => m.UserID == companyStaffid).FirstOrDefault();
         mcRequired = true;
     }
-    public void setArea(){
+    public void setArea()
+    {
         pir.Area = areas.Where(m => m.AreaID == areaid).FirstOrDefault().Description;
         areaRequired = true;
     }
-    public void setSupplier(){
+    public void setSupplier()
+    {
         pir.Supplier = suppliers.Where(m => m.SupplierID == supplierid).FirstOrDefault();
         selectSupplier = true;
     }
@@ -1639,7 +1675,8 @@ else
     {
         visibleForCOMPASStaff = true;
     }
-    void Close(){
+    void Close()
+    {
         visibleForCOMPASStaff = false;
         visibleForCompanyStaff = false;
         visibleForSupplier = false;
@@ -1725,7 +1762,8 @@ else
         StateHasChanged();
     }
 
-    async void Relate(){
+    async void Relate()
+    {
         PartService.UpdatePart(partTofill);
         pir.Staff = partTofill.CompasStaff;
         await LoadData();
@@ -1733,12 +1771,13 @@ else
         hasRelation = true;
     }
 
-    private void setMotherCompanyStaff() {
+    private void setMotherCompanyStaff()
+    {
         pir.CompanyStaff = user.Where(u => u.UserID == mcstaffID).FirstOrDefault();
     }
 
     private DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false };
-    private DialogOptions closeOnEscapeKey2 = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth= MaxWidth.ExtraSmall, FullWidth=true, BackdropClick = false};
+    private DialogOptions closeOnEscapeKey2 = new DialogOptions() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, BackdropClick = false };
 
     private async Task<IEnumerable<string>> SearchDefects(string searchText)
     {
@@ -1781,10 +1820,10 @@ else
         }
 
         Models.ColateralDamage entry = new Models.ColateralDamage
-        {
-            Part = damaged.Part,
-            QuantityDamaged = damaged.QuantityDamaged
-        };
+            {
+                Part = damaged.Part,
+                QuantityDamaged = damaged.QuantityDamaged
+            };
 
         if (pir.ColateralDamages.Count == 0)
         {
@@ -1806,7 +1845,7 @@ else
                 pir.ColateralDamages.Add(entry);
             }
         }
-        
+
         colateralDamage = new Models.ColateralDamage();
     }
 
