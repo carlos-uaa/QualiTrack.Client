@@ -39,7 +39,7 @@
                             <MudItem xs="6">
                                 @if (!partsAdded)
                                 {
-                                    <MudAlert Severity="Severity.Warning">You only will be able to manage the Reviewed Parts at this moment. Please, ensure that all the data is correct before continue. </MudAlert>
+                                    @* <MudAlert Severity="Severity.Warning">You only will be able to manage the Reviewed Parts at this moment. Please, ensure that all the data is correct before continue. </MudAlert> *@
                                 }
                             </MudItem>
                             <MudItem xs="3"><MudTextField ReadOnly=true Value="@pir.Company.CompanyName"></MudTextField></MudItem>
