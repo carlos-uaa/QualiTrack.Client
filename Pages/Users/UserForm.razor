@@ -5,6 +5,8 @@
 @inject IDialogService DialogService
 @inject ILoadingDialogService LoadingDialogService
 @using System.Text.RegularExpressions;
+@using DigitalPIR.Client.DTOs
+@using DigitalPIR.Server.DTOs
 
 @if (dataloaded)
 {
@@ -48,6 +50,23 @@
                         }
                     }
                 </MudSelect>
+                <br>
+                <MudSwitch T="bool" Label="Uses more than a User Type?" @bind-Value="@aditionalUserTypes" Color="Color.Info"></MudSwitch>
+                @if (aditionalUserTypes)
+                {
+                    <MudText Color="Color.Info"><b>Additional User Types</b></MudText>
+                    <MudSelect T="int" Label="User Types" MultiSelection="true" AdornmentColor="Color.Info" Variant="Variant.Text" Placeholder="Select User Types"
+                               @bind-SelectedValues="alternativeUserTypes"  SelectAllText="Select all"
+                               MultiSelectionTextFunc="(new Func<List<string>, string>(GetMultiSelectionText))">
+                        @if (types != null)
+                        {
+                            @foreach (var type in types)
+                            {
+                                <MudSelectItem Value="@type.UserTypeID">@type.Description</MudSelectItem>
+                            }
+                        }
+                    </MudSelect>
+                }
             </DialogContent>
             <DialogActions>
                 <MudButton Variant="Variant.Filled" ButtonType="ButtonType.Submit" Color="Color.Info" Disabled=@DisabledButton>
@@ -95,9 +114,12 @@ else
 
     public int id = 0;
     public bool dataloaded = false;
+    public bool aditionalUserTypes = false;
 
     string emailPattern = @"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$";
     string phonePattern = @"^\d{10}$";
+
+    private IEnumerable<int> alternativeUserTypes = new List<int>();
 
     protected override async Task OnInitializedAsync()
     {
@@ -106,9 +128,26 @@ else
             if(user.UserType != null){
                 id = user.UserType.UserTypeID;
             }
+            await LoadAlternativeUserTypes();
         }
         types = await UserService.GetPermitedTypes();
+
         dataloaded = true;
+    }
+
+    private async Task LoadAlternativeUserTypes()
+    {
+        List<GetUsersTypeDto> userAlternativeUserTypes = await UserService.GetAlternativeUserTypes(user.UserID);
+        if (userAlternativeUserTypes != null && userAlternativeUserTypes.Count > 0)
+        {
+            aditionalUserTypes = true;
+            alternativeUserTypes = userAlternativeUserTypes.Select(p => p.UserTypeID);
+        }
+        else
+        {
+            aditionalUserTypes = false;
+            alternativeUserTypes = new List<int>();
+        }
     }
 
     public void setType()
@@ -147,7 +186,22 @@ else
                 if (!ActionFlag && !user.UserPrincipalName.EndsWith("@compasdcpcs.local"))
                     user.UserPrincipalName = user.UserPrincipalName + "@compasdcpcs.local";
 
-            var userDto = new DTOs.UserDto { UserID = user.UserID, DisplayName = user.DisplayName, Email = user.Email, ID = user.ID, JobTitle = user.JobTitle, PhoneNumber = user.PhoneNumber, UserPrincipalName = user.UserPrincipalName, UserTypeID = user.UserType.UserTypeID, Superior = user.Superiror != null ? user.Superiror.UserID : null, IsActive = true };
+            if (aditionalUserTypes)
+                alternativeUserTypes = new List<int>();
+
+            var userDto = new DTOs.UserDto 
+            { 
+                UserID = user.UserID, 
+                DisplayName = user.DisplayName, 
+                Email = user.Email, ID = user.ID, 
+                JobTitle = user.JobTitle,
+                PhoneNumber = user.PhoneNumber, 
+                UserPrincipalName = user.UserPrincipalName, 
+                UserTypeID = user.UserType.UserTypeID, 
+                Superior = user.Superiror != null ? user.Superiror.UserID : null, IsActive = true,
+                AlternativeUserTypeList = aditionalUserTypes != null ? alternativeUserTypes.ToList() : null
+            };
+
             DisabledButton = true;
             if (ActionFlag)
             {
@@ -256,4 +310,18 @@ else
 
     void Cancel() => MudDialog.Cancel();
 
+    private string GetMultiSelectionText(List<string> selected)
+    {
+        if (selected == null || !selected.Any())
+            return "None selected";
+
+        if (selected.Count == types.Count)
+            return "All selected";
+
+        var descriptions = types
+            .Where(t => selected.Contains(t.UserTypeID.ToString()))
+            .Select(t => t.Description);
+
+        return string.Join(", ", descriptions);
+    }
 }

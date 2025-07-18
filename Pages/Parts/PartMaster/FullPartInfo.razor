@@ -89,6 +89,10 @@
                         <MudText Color="Color.Info"><b>Supplier Country</b></MudText>
                         <MudTextField Margin="Margin.Dense" Value="@part.SupplierInfo.CountryCode" Variant="Variant.Text" ReadOnly="true" Color="Color.Info" />
                     </MudItem>
+                    <MudItem xs="6">
+                        <MudText Color="Color.Info"><b>Supplier Staff</b></MudText>
+                        <MudTextField Margin="Margin.Dense" Value="@(part.SupplierStaff?.DisplayName ?? "Not Assigned")" Variant="Variant.Text" ReadOnly="true" Color="Color.Info" />
+                    </MudItem>
                     @if (company.Flags.UsesShop)
                     {
                         <MudItem xs="6">

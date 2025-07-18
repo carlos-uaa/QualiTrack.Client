@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
+using DigitalPIR.Client.Data_Models;
 
 namespace DigitalPIR.Client.DataModels
 {
@@ -22,6 +23,9 @@ namespace DigitalPIR.Client.DataModels
         public int? UserTypeID { get; set; }
 
         public UserType? UserType { get; set; }
+
+        public ICollection<RelationUsersUsersType>? AlternativeUserTypes { get; set; }
+        public ICollection<PartMaster>? UserParts { get; set; }
 
         public bool IsActive { get; set; }
 

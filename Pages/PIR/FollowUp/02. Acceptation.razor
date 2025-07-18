@@ -1947,13 +1947,20 @@ else
                 notification.NotificationType = "PIRInformation";
                 notification.TargetRelation = pir.PIRID;
                 notification.StaffId = pir.CompanyStaff?.UserID ?? 0;
-                notification.Message = $"The PIR {pir.ControlNumber} was finshed the Supplier Revision succesfully";
+                notification.Message = $"The PIR {pir.ControlNumber} finshed the Supplier Revision succesfully";
 
                 if(pir.CompanyStaff != null && pir.CompanyStaff?.UserID != 0)
                     if (await NotiService.CreateNotificationWMessage(notification) != null)
-                        Snackbar.Add($"MC Staff creator notified", Severity.Info);
+                        Snackbar.Add($"Mother Company Staff notified", Severity.Info);
                     else
-                        Snackbar.Add($"MC Staff creator could not be notified", Severity.Warning);
+                        Snackbar.Add($"Mother Company Staff could not be notified", Severity.Warning);
+
+                notification.StaffId = pir.Staff?.UserID ?? 0;
+
+                if (await NotiService.CreateNotificationWMessage(notification) != null)
+                    Snackbar.Add($"Staff creator notified", Severity.Info);
+                else
+                    Snackbar.Add($"Staff creator could not be notified", Severity.Warning);
 
                 switch (await NotiService.CreateMany(notification, position: 9))
                 {
