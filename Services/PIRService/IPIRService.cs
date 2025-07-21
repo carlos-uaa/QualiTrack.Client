@@ -35,6 +35,7 @@ namespace DigitalPIR.Client.Services.PIRService
         Task<bool> UpdateIfNotified(int id, bool state);
         Task<bool> Update3rdLevelEscalation(int id, bool state, int uid);
         Task<bool> ChangeStaff(int pirID, int staffID, int authorID);
+        Task<bool> ChangeSupplierStaff(int pirID, int staffID, int authorID);
         Task<bool> RemoveEvidence(int pirId, int fileUploadId);
         Task<bool> RemoveDocumentation(int pirId, int fileUploadId);
         Task<bool> RemoveSupplierDocumentation(int pirId, int fileUploadId, int type);

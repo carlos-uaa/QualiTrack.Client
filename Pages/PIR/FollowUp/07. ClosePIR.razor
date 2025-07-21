@@ -1130,7 +1130,7 @@
                 _ => "Unknown"
             };
             Models.Notification noti = new Models.Notification();
-            noti.MadeBy = Logged.DisplayName;
+            noti.MadeBy = userLoged.DisplayName;
             noti.NotificationType = "PIRInformation";
             noti.EntryDate = DateTime.Now;
             noti.TargetRelation = pir.PIRID;
