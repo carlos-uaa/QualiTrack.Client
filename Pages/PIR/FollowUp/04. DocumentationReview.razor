@@ -1366,7 +1366,7 @@
         {
             await PirService.CreateActionHistory(action);
 
-            //Notifying SQE/PQE
+            //Notifying Supplier Staff
             if (pir.SupplierStaff != null && pir.SupplierStaff?.UserID != 0)
                 if (await NotiService.CreateNotificationWMessage(noti) != null)
                     Snackbar.Add($"Supplier Staff notified", Severity.Info);

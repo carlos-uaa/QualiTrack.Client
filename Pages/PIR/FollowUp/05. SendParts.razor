@@ -1197,18 +1197,23 @@
                         Snackbar.Add($"MC Staff could not be notified", Severity.Warning);
 
                 //Notifying PQA Staff
-                notification.StaffId = pir.Staff.UserID;
+                noti.StaffId = pir.Staff.UserID;
                 if (await NotiService.CreateNotificationWMessage(notification) != null)
                     Snackbar.Add($"PQA Staff notified", Severity.Info);
                 else
                     Snackbar.Add($"PQA Staff could not be notified", Severity.Warning);
 
                 //Notifying Supplier Staff
-                notification.StaffId = pir.SupplierStaff.UserID;
-                if (await NotiService.CreateNotificationWMessage(notification) != null)
-                    Snackbar.Add($"Supplier Staff notified", Severity.Info);
+                if (pir.SupplierStaff != null && pir.SupplierStaff?.UserID != 0)
+                {
+                    noti.StaffId = pir.SupplierStaff?.UserID ?? 0;
+                    if (await NotiService.CreateNotificationWMessage(notification) != null)
+                        Snackbar.Add($"Supplier Staff notified", Severity.Info);
+                    else
+                        Snackbar.Add($"Supplier Staff could not be notified", Severity.Warning);
+                }
                 else
-                    Snackbar.Add($"Supplier Staff could not be notified", Severity.Warning);
+                    Snackbar.Add($"This PIR doesn't have a Supplier Staff related", Severity.Error);
 
                 //Notyfying Claim Managment
                 switch (await NotiService.CreateMany(notification, position: 6))

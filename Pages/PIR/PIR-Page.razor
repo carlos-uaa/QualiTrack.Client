@@ -272,6 +272,10 @@
                                 @if (LoggedUser.UserType.Position == 0 || Extras.CanChangeStaff){
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Info" @onclick="()=>ToggleChangeStaff(context.PIRID)" @ontouchstart="()=>ToggleChangeStaff(context.PIRID)">Change Staff</MudMenuItem>
                                 }
+                                @if (LoggedUser.UserType.Position == 0 || Extras.CanChangeStaff)
+                                {
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Person" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>ToggleChangeSupplierStaff(context.PIRID)" @ontouchstart="()=>ToggleChangeSupplierStaff(context.PIRID)">Change Supplier Staff</MudMenuItem>
+                                }
                                 @if (Extras.CanMarkAsEscalation && context._3rdLevelEscalation == false)
                                 {
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.IntegrationInstructions" Size="Size.Small" IconColor="Color.Dark" @onclick="@(() => Open3rdEcalatiopnDialog(context))" @ontouchstart="@(() => Open3rdEcalatiopnDialog(context))">Set 3rd Level Escalation</MudMenuItem>
@@ -1432,6 +1436,15 @@ else
         var result = await dialog.Result;
     }
 
+    async Task ToggleChangeSupplierStaff(int pirID)
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("pirId", pirID);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { MaxWidth = MaxWidth.ExtraLarge, CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
+        var dialog = DialogService.Show<ChangeSupplierStaff>("Change Supplier Staff of PIR", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+    }
+
     private async Task RecallPIR(Models.PIR pir)
     {
         var parameters = new DialogParameters();
@@ -1776,6 +1789,16 @@ else
         parameters.Add("pir", pir);
         DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
         var dialog = DialogService.Show<PirStatusChange>("Update Status", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+        await LoadData();
+    }
+
+    async Task OpenCreateDialogSupp(Models.PIR pir)
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("pir", pir);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
+        var dialog = DialogService.Show<PirStatusChange>("Change Supplier Staff", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadData();
     }

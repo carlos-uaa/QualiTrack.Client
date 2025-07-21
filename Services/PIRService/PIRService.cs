@@ -366,6 +366,22 @@ namespace DigitalPIR.Client.Services.PIRService
             return response.IsSuccessStatusCode;
         }
 
+        public async Task<bool> ChangeSupplierStaff(int pirID, int staffID, int authorID)
+        {
+            var parameters = new
+            {
+                pirid = pirID,
+                userID = staffID,
+                author = authorID
+            };
+
+            var json = JsonSerializer.Serialize(parameters);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            var response = await _http.PatchAsync("PIRs/ChangeSupplierStaff", content);
+
+            return response.IsSuccessStatusCode;
+        }
+
         public async Task<PIR> Get8Ds(int id)
         {
             var response = await _http.GetAsync($"PIRs/8D/{id}");
