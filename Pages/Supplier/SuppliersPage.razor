@@ -47,6 +47,7 @@
                 <MudTd>
                     @if (perms.Update)
                     {
+                        <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Groups" Color="Color.Primary" @onclick="()=>OpenSupplierInfoDialog(context)">@*Edit*@</MudIconButton>
                         <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
                     }
                     @if (perms.Deactivate)
@@ -137,6 +138,16 @@ else
         var dialog = DialogService.Show<SupplierForm>("Update Supplier", parameters, closeOnEscapeKey);
         var result = await dialog.Result;
         await LoadSuppliers();
+    }
+
+    private async Task OpenSupplierInfoDialog(Models.Supplier supplier)
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("supplierID", supplier.SupplierID);
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false };
+        var dialog = DialogService.Show<ManageUsersInSupplier>("Supplier Users Info", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+        StateHasChanged();
     }
 
     private bool FilterFunc1(Models.Supplier element) => FilterFunc(element, searchString1);

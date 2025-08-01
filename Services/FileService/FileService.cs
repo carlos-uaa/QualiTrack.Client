@@ -1,4 +1,5 @@
 ﻿using DigitalPIR.Client.DataModels;
+using DigitalPIR.Client.DTOs;
 using DigitalPIR.Client.Shared;
 using DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.AspNetCore.Components.Forms;
@@ -245,6 +246,13 @@ namespace DigitalPIR.Client.Services.FileService
             var token = new CancellationTokenSource(Timeout.InfiniteTimeSpan);
             var response = await _http.PostAsync("Files/UploadUsers", request, token.Token);
             return response.IsSuccessStatusCode;
+        }
+
+        public async Task<ServiceResponse<UploadResumeDto>> UpdatePartialUsersInfo(MultipartFormDataContent file)
+        {
+            var token = new CancellationTokenSource(Timeout.InfiniteTimeSpan);
+            var response = await _http.PostAsync("Files/UpdatePartialUsersInfo", file, token.Token);
+            return response.Content.ReadFromJsonAsync<ServiceResponse<UploadResumeDto>>(_options).Result;
         }
     }
 }

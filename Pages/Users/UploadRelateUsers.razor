@@ -1,0 +1,274 @@
+﻿@using ClosedXML.Excel;
+@using DigitalPIR.Client.DTOs;
+@inject ILoadingDialogService LoadingDialogService
+@inject IFileService FilesServices
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+@inject ILoadingDialogService LoadDialogService
+
+<!-- File upload dialog -->
+<MudDialog>
+    <DialogContent>
+        <MudItem xs="12">
+            <MudStack Style="width: 100%">
+                <MudFileUpload T="IBrowserFile" OnFilesChanged="OnInputFileChanged" Hidden="false" Class="flex-1"
+                               InputClass="absolute mud-width-full mud-height-full overflow-hidden z-20"
+                               InputStyle="opacity:0" Accept=".xls,.xlsx"
+                @ondragenter="@SetDragClass" @ondragleave="@ClearDragClass" @ondragend="@ClearDragClass">
+                    <ActivatorContent>
+                        <MudPaper Height="300px" Outlined="true" Class="@DragClass">
+                            <MudText Typo="Typo.h6">Drag and drop the users file here</MudText>
+                            <MudGrid Class="d-flex justify-center flex-row align-content-center align-center">
+                                @if (Files != null)
+                                {
+                                    <MudItem Style="text-align:center" Class="d-flex justify-center flex-column align-content-center align-center">
+                                        <MudText Typo="Typo.h6">@fileName.message</MudText>
+                                        @if (fileName.ftype == "application/vnd.ms-excel" || fileName.ftype == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                                        {
+                                            <img src="Images/@(fileName.ftype == "application/vnd.ms-excel" ? "xls.png" : "xlsx.png")" Height="70" Width="70" />
+                                            <MudButton Target="_blank" Variant="Variant.Text" Color="Color.Secondary" Style="text-transform:none">
+                                                @fileName.name
+                                            </MudButton>
+                                        }
+                                        else
+                                        {
+                                            <MudText Typo="Typo.body1" Color="Color.Error">Invalid file type. Please upload an Excel file.</MudText>
+                                        }
+                                    </MudItem>
+                                }
+                            </MudGrid>
+                        </MudPaper>
+                    </ActivatorContent>
+                </MudFileUpload>
+            </MudStack>
+        </MudItem>
+    </DialogContent>
+
+    <DialogActions>
+        @if(Files != null)
+        {
+            <MudButton Color="Color.Info" OnClick="@(() => UploadFiles())" ButtonType="ButtonType.Submit" Variant="Variant.Filled" Disabled=@DisabledButton>
+                @if (DisabledButton)
+                {
+                    <MudText>Loading</MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Upload File</MudText>
+                }
+            </MudButton>
+        }
+        else
+        {
+            <MudButton Color="Color.Info" Variant="Variant.Filled" Disabled=true>
+                    <MudText>Upload File</MudText>
+            </MudButton>
+        }
+        <MudButton Color="Color.Error" OnClick="Cancel" Variant="Variant.Filled"><MudText>Cancel</MudText></MudButton>
+    </DialogActions>
+</MudDialog>
+<!-- End Area -->
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
+
+    public IBrowserFile Files { get; set; }
+
+    private bool DisabledButton;
+
+    private async Task UploadFiles()
+    {
+        if (Files == null)
+        {
+            Snackbar.Add("Please upload a file before submitting.", Severity.Warning);
+            return;
+        }
+
+        DisabledButton = true;
+        DialogParameters parameters;
+
+        parameters = new DialogParameters();
+        parameters.Add("ContentText", "You want to update with the information in the file?");
+        parameters.Add("ButtonText", "Yes");
+        parameters.Add("Color", Color.Info);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>("Update with file", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            await ConfirmUpload();
+        }
+
+        DisabledButton = false;
+    }
+
+    private async Task ConfirmUpload()
+    {
+        try
+        {
+            await LoadDialogService.Show("Updating information with file...");
+
+            using var content = new MultipartFormDataContent();
+
+            var fileContent = new StreamContent(Files.OpenReadStream(Files.Size));
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue(Files.ContentType);
+
+            content.Add(
+                content: fileContent,
+                name: "file",
+                fileName: Files.Name
+            );
+
+            ServiceResponse<UploadResumeDto> response = await FilesServices.UpdatePartialUsersInfo(content);
+
+            if(response == null)
+            {
+                Snackbar.Add("Error uploading file. Please try again & contact an admin. NULL Exception", Severity.Error);
+                return;
+            }
+            else if (!response.Success)
+            {
+                Snackbar.Add($"Error uploading file. {response.Message}.", Severity.Error);
+                return;
+            }
+
+            if(response.Data == null)
+            {
+                Snackbar.Add($"Upload Information is missing. {response.Message}.", Severity.Warning);
+            }
+
+            if(response.Data.NewUsersCount > 0)
+                Snackbar.Add($"New users added: {response.Data.NewUsersCount}.", Severity.Success, config =>
+                {
+                    config.RequireInteraction = true;
+                });
+
+            if(response.Data.NewUsersTypeCount > 0)
+                Snackbar.Add($"New User Types added: {response.Data.NewUsersTypeCount}.", Severity.Success, config =>
+                {
+                    config.RequireInteraction = true;
+                });
+
+            if(response.Data.NotFoundPartsCount > 0)
+                Snackbar.Add($"Parts not found: {response.Data.NotFoundPartsCount}.", Severity.Warning, config =>
+                {
+                    config.RequireInteraction = true;
+                    config.Action = "See List";
+                    config.ActionColor = Color.Info;
+                    config.Onclick = async snackbar =>
+                    {
+                        OpenList(response.Data.NotFoundParts);
+                        await Task.CompletedTask;
+                    };
+                });
+
+            if(response.Data.PartsBindingCorrectlyCount > 0)
+                Snackbar.Add($"Parts updated correctly: {response.Data.PartsBindingCorrectlyCount}.", Severity.Success, config =>
+                {
+                    config.RequireInteraction = true;
+                });
+
+            if(response.Data.SupplierInfoNotFoundCount > 0)
+                Snackbar.Add($"Supplier information not found in part: {response.Data.SupplierInfoNotFoundCount}.", Severity.Warning, config =>
+                {
+                    config.RequireInteraction = true;
+                });
+
+            MudDialog.Close();
+        }
+        finally
+        {
+            await LoadDialogService.Hide();
+        }
+    }
+
+    private void OpenList(List<string> NotFoundParts)
+    {
+        DialogParameters parameters = new DialogParameters();
+        parameters.Add("PartsNotFound", NotFoundParts);
+
+        DialogService.Show<PartsNotFoundDialog>("Parts Not Found", parameters, options);
+    }
+
+    private static string DefaultDragClass = "relative rounded-lg border-2 border-dashed pa-4 mt-4 mud-width-full mud-height-full z-10";
+    private string DragClass = DefaultDragClass;
+
+    private FileToDisplay fileName = new FileToDisplay();
+
+
+    private bool upload = true;
+
+    private int maxAllowedFiles = 1;
+    private long maxFileSize = long.MaxValue;
+
+    private class FileToDisplay
+    {
+        public string name { get; set; }
+        public string ftype { get; set; }
+        public string message { get; set; }
+    }
+
+
+    private async Task OnInputFileChanged(InputFileChangeEventArgs e)
+    {
+        try
+        {
+            await LoadDialogService.Show("Uploading file");
+
+            ClearDragClass();
+            Files = e.File;
+            fileName = new FileToDisplay() { name = Files.Name, ftype = Files.ContentType };
+
+            if (fileName.ftype != "application/vnd.ms-excel" && fileName.ftype != "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+            {
+                // Limpiar el archivo y mostrar el mensaje de error
+                Files = null;
+                fileName = null;
+                Snackbar.Add("Invalid file type. Please upload an Excel file.", Severity.Warning);
+            }
+
+            upload = false;
+            StateHasChanged();
+        }
+        finally
+        {
+            await LoadDialogService.Hide();
+        }
+
+    }
+
+    private async Task Clear()
+    {
+        try
+        {
+            await LoadDialogService.Show("Cleaning file input");
+
+            upload = true;
+            fileName = new FileToDisplay();
+
+            ClearDragClass();
+            await Task.Delay(100);
+            DisabledButton = false;
+        }
+        finally
+        {
+            await LoadDialogService.Hide();
+        }
+    }
+
+    private void SetDragClass()
+    {
+        DragClass = $"{DefaultDragClass} mud-border-primary";
+    }
+
+    private void ClearDragClass()
+    {
+        DragClass = DefaultDragClass;
+    }
+
+    void Cancel() => MudDialog.Cancel();
+}
+
