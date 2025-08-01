@@ -1,0 +1,230 @@
+﻿@using DigitalPIR.Server.Models
+@using DigitalPIR.Client.DTOs
+@inject ISupplierService SupplierService
+@inject ILoadingDialogService LoadingDialogService
+@inject ISnackbar Snackbar
+
+<MudDialog>
+    <DialogContent>
+        @if (!windowSelected)
+        {
+            <MudGrid>
+                <MudItem xs="12">
+                    <MudText Typo="Typo.h6" Align="Align.Center"><b>Which supplier user info to manage</b></MudText>
+                </MudItem>
+
+                <MudItem xs="3">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick='@(() => setSuupplierType("WP"))'>
+                        <MudText>Window Person</MudText>
+                    </MudButton>
+                </MudItem>
+
+                <MudItem xs="3">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick='@(() => setSuupplierType("CS"))'>
+                        <MudText>Costume Service</MudText>
+                    </MudButton>
+                </MudItem>
+
+                <MudItem xs="3">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick='@(() => setSuupplierType("MG"))'>
+                        <MudText>Manager</MudText>
+                    </MudButton>
+                </MudItem>
+
+                <MudItem xs="3">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick='@(() => setSuupplierType("DT"))'>
+                        <MudText>Director</MudText>
+                    </MudButton>
+                </MudItem>
+            </MudGrid>
+        }
+        else
+        {
+            if(supplierUserInfo == null)
+            {
+                supplierUserInfo = new SupplierUserInfo();
+                isUpdate = false;
+            }
+
+            <MudGrid>
+                <MudItem xs="12">
+                    <MudText Typo="Typo.h6" Align="Align.Center"><b>@suppilerUserType</b></MudText>
+                </MudItem>
+
+                <MudItem xs="3" Class="mt-5" Style="text-align: start">
+                    <b style="color: #045c72;">Name</b>
+                </MudItem>
+                <MudItem xs="9">
+                    <MudTextField @bind-Value="supplierUserInfo.Name" Style="margin-top: 10px" />
+                </MudItem>
+
+                <MudItem xs="3" Class="mt-5" Style="text-align: start">
+                    <b style="color: #045c72;">Email</b>
+                </MudItem>
+                <MudItem xs="9">
+                    <MudTextField @bind-Value="supplierUserInfo.Email" Style="margin-top: 10px" />
+                </MudItem>
+
+                <MudItem xs="3" Class="mt-5" Style="text-align: start">
+                    <b style="color: #045c72;">Phone Number</b>
+                </MudItem>
+                <MudItem xs="9">
+                    <MudTextField @bind-Value="supplierUserInfo.PhoneNumber" Style="margin-top: 10px" />
+                </MudItem>
+            </MudGrid>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton Color="Color.Error" Variant="Variant.Outlined" OnClick="Close"><MudText>Cancel</MudText></MudButton>
+        <MudSpacer/>
+        <MudButton Color="Color.Error" Variant="Variant.Filled" OnClick="Delete" Disabled="!windowSelected"><MudText>Delete Info</MudText></MudButton>
+        @if (isUpdate)
+        {
+            <MudButton Color="Color.Success" Variant="Variant.Filled" OnClick="SubmitUpdate" Disabled="!windowSelected"><MudText>Update</MudText></MudButton>
+        }
+        else
+        {
+            <MudButton Color="Color.Success" Variant="Variant.Filled" OnClick="SubmitCreate" Disabled="!windowSelected"><MudText>Create</MudText></MudButton>
+        }
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+    [Parameter] public int supplierID { get; set; }
+
+    private Models.Supplier supplier = new Models.Supplier();
+    private SupplierUserInfo? supplierUserInfo = new SupplierUserInfo();
+
+    private bool windowSelected = false;
+    private string type = "";
+    private bool isUpdate = true;
+    private string suppilerUserType = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        supplier = await SupplierService.GetSupplierById(supplierID);
+    }
+
+    private void setSuupplierType(string suiType)
+    {
+        type = suiType;
+        switch (suiType)
+        {
+            case "WP":
+                supplierUserInfo = supplier.WindowPerson;
+                suppilerUserType = "Window Person";
+                break;
+            case "CS":
+                supplierUserInfo = supplier.CostumeService;
+                suppilerUserType = "Costume Service";
+                break;
+            case "MG":
+                supplierUserInfo = supplier.Manager;
+                suppilerUserType = "Manager";
+                break;
+            case "DT":
+                supplierUserInfo = supplier.Director;
+                suppilerUserType = "Director";
+                break;
+        }
+        windowSelected = true;
+    }
+
+    private async Task Delete()
+    {
+        try
+        {
+            await LoadingDialogService.Show("Deleting...");
+
+            ServiceResponse<bool> response = await SupplierService.DeleteSupplierUserInfo(supplierUserInfo.SupplierUserID, supplierID, type);
+            if (response.Success)
+            {
+                Snackbar.Add(response.Message, Severity.Success);
+                Close();
+            }
+            else
+            {
+                Snackbar.Add(response.Message, Severity.Error);
+            }
+        }
+        finally
+        {
+            await LoadingDialogService.Hide();
+        }
+    }
+
+    private async Task SubmitUpdate()
+    {
+        ValidateForm();
+
+        try
+        {
+            await LoadingDialogService.Show("Updating...");
+
+            ServiceResponse<bool> response = await SupplierService.UpdateSupplierUserInfo(supplierUserInfo);
+            if (response.Success)
+            {
+                Snackbar.Add(response.Message, Severity.Success);
+                Close();
+            }
+            else
+            {
+                Snackbar.Add(response.Message, Severity.Error);
+            }
+        }
+        finally
+        {
+            await LoadingDialogService.Hide();
+        }
+    }
+
+    private async Task SubmitCreate()
+    {
+        ValidateForm();
+
+        try
+        {
+            await LoadingDialogService.Show("Creating...");
+
+            ServiceResponse<bool> response = await SupplierService.AddSupplierUserInfoToSupplier(supplierUserInfo, supplierID, type);
+            if (response.Success)
+            {
+                Snackbar.Add(response.Message, Severity.Success);
+                Close();
+            }
+            else
+            {
+                Snackbar.Add(response.Message, Severity.Error);
+            }
+        }
+        finally
+        {
+            await LoadingDialogService.Hide();
+        }
+    }
+
+    private void ValidateForm()
+    {
+        if (string.IsNullOrWhiteSpace(supplierUserInfo.Name))
+        {
+            Snackbar.Add("Name is required", Severity.Warning);
+            return;
+        }
+
+        var emailPattern = @"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$";
+        if (!System.Text.RegularExpressions.Regex.IsMatch(supplierUserInfo.Email ?? "", emailPattern))
+        {
+            Snackbar.Add("Invalid email format", Severity.Warning);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(supplierUserInfo.PhoneNumber) || supplierUserInfo.PhoneNumber.Length < 10)
+        {
+            Snackbar.Add("Phone number must be at least 10 digits", Severity.Warning);
+            return;
+        }
+    }
+
+    private void Close() => MudDialog.Close();
+}

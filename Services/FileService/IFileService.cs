@@ -1,4 +1,5 @@
 ﻿using DigitalPIR.Client.DataModels;
+using DigitalPIR.Client.DTOs;
 using Microsoft.AspNetCore.Components.Forms;
 
 namespace DigitalPIR.Client.Services.FileService
@@ -8,6 +9,7 @@ namespace DigitalPIR.Client.Services.FileService
         Task<bool> UploadPartFiles(MultipartFormDataContent request);
         Task<bool> UploadSupplierFiles(MultipartFormDataContent request);
         Task<bool> UploadUsersFile(MultipartFormDataContent request);
+        Task<ServiceResponse<UploadResumeDto>> UpdatePartialUsersInfo(MultipartFormDataContent file);
         Task<FileUpload> UploadEvidences(MultipartFormDataContent contentfiles, int pirId);
         Task<FileUpload> UploadDocumentation(MultipartFormDataContent contentfiles, int pirId);
         Task<FileUpload> UploadSupplierDocumentation(MultipartFormDataContent contentfiles, int pirId, int type);

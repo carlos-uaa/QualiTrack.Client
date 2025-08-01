@@ -4,6 +4,8 @@ using System.Reflection;
 using Microsoft.JSInterop;
 using System.Text.Json;
 using static System.Net.WebRequestMethods;
+using DigitalPIR.Client.DTOs;
+using DigitalPIR.Server.Models;
 
 namespace DigitalPIR.Client.Services.SupplierService
 {
@@ -79,7 +81,7 @@ namespace DigitalPIR.Client.Services.SupplierService
         {
             var response = await _http.DeleteAsync($"supplier/{supplier.SupplierID}");
             return response.IsSuccessStatusCode;
-        }
+        }        
 
         public async Task<Supplier> GetSupplierById(int id)
         {
@@ -157,6 +159,24 @@ namespace DigitalPIR.Client.Services.SupplierService
             });
             supplier = await response.Content.ReadFromJsonAsync<Supplier>();
             return supplier;
+        }
+
+        public async Task<ServiceResponse<bool>> AddSupplierUserInfoToSupplier(SupplierUserInfo supplierUserInfo, int supplierId, string type)
+        {
+            var response = await _http.PostAsJsonAsync($"Supplier/AddSupplierUserInfoToSupplier?supplierId={supplierId}&type={type}", supplierUserInfo);
+            return response.Content.ReadFromJsonAsync<ServiceResponse<bool>>().Result;
+        }
+
+        public async Task<ServiceResponse<bool>> UpdateSupplierUserInfo(SupplierUserInfo supplierUserInfo)
+        {
+            var response = await _http.PutAsJsonAsync("Supplier/UpdateSupplierInfo", supplierUserInfo);
+            return response.Content.ReadFromJsonAsync<ServiceResponse<bool>>().Result;
+        }
+
+        public async Task<ServiceResponse<bool>> DeleteSupplierUserInfo(int supplierUserInfoId, int supplierId, string type)
+        {
+            var response = await _http.DeleteAsync($"Supplier/DeleteSupplierUserInfo?supplierUserInfoId={supplierUserInfoId}&supplierId={supplierId}&type={type}");
+            return response.Content.ReadFromJsonAsync<ServiceResponse<bool>>().Result;
         }
     }
 }

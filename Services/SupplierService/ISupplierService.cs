@@ -1,4 +1,6 @@
 ﻿using DigitalPIR.Client.DataModels;
+using DigitalPIR.Client.DTOs;
+using DigitalPIR.Server.Models;
 
 namespace DigitalPIR.Client.Services.SupplierService
 {
@@ -8,6 +10,9 @@ namespace DigitalPIR.Client.Services.SupplierService
         Task<Supplier> GetSupplierById(int id);
         Task<Supplier> CreateSupplier(Supplier supplier);
         Task<Supplier> UpdateSupplier(Supplier supplier);
+        Task<ServiceResponse<bool>> AddSupplierUserInfoToSupplier(SupplierUserInfo supplierUserInfo, int supplierId, string type);
+        Task<ServiceResponse<bool>> UpdateSupplierUserInfo(SupplierUserInfo supplierUserInfo);
+        Task<ServiceResponse<bool>> DeleteSupplierUserInfo(int supplierUserInfoId, int supplierId, string type);
         Task<bool> DeleteSupplier(Supplier supplier);
 
     }

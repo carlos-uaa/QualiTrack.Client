@@ -1,0 +1,26 @@
+﻿<MudDialog>
+    <DialogContent>
+        <MudAlert Severity="Severity.Warning">Some parts were not found in the database. Please check the following</MudAlert>
+        <MudTable Items="@PartsNotFound" Dense="true" Hover="true" Striped="true">
+            <HeaderContent>
+                <MudTh Style="background-color: #045c72; color: white;">Part Number</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="PN">@context</MudTd>
+            </RowTemplate>
+            <PagerContent>
+                <MudTablePager />
+            </PagerContent>
+        </MudTable>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Color="Color.Error" Variant="Variant.Outlined" OnClick="Close">Close</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+    [Parameter] public List<string> PartsNotFound { get; set; } = new List<string>();
+
+    private void Close() => MudDialog.Cancel();
+}
