@@ -1,4 +1,6 @@
-﻿<MudDialog>
+﻿@inject IJSRuntime JS
+
+<MudDialog>
     <DialogContent>
         <MudAlert Severity="Severity.Warning">Some parts were not found in the database. Please check the following</MudAlert>
         <MudTable Items="@PartsNotFound" Dense="true" Hover="true" Striped="true">
@@ -15,12 +17,25 @@
     </DialogContent>
     <DialogActions>
         <MudButton Color="Color.Error" Variant="Variant.Outlined" OnClick="Close">Close</MudButton>
+        <MudSpacer />
+        <MudButton Color="Color.Info" Variant="Variant.Filled" OnClick="DownloadList">Download List</MudButton>
     </DialogActions>
 </MudDialog>
 
 @code {
     [CascadingParameter] MudDialogInstance MudDialog { get; set; }
     [Parameter] public List<string> PartsNotFound { get; set; } = new List<string>();
+
+    private async Task DownloadList()
+    {
+        var content = string.Join("\n", PartsNotFound);
+        var bytes = System.Text.Encoding.UTF8.GetBytes(content);
+        var base64 = Convert.ToBase64String(bytes);
+        var fileName = "Parts Not Found.txt";
+
+        await JS.InvokeVoidAsync("downloadTXTFile", fileName, base64);
+    }
+
 
     private void Close() => MudDialog.Cancel();
 }
