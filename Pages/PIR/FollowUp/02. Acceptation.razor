@@ -2036,7 +2036,14 @@ else
                     content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "Date");
                     content.Add(content: new StringContent(1.ToString()), name: "StatusStep");
 
-                    await PartStatus.Create(content);
+                    if(await PartStatus.Create(content))
+                    {
+                        Snackbar.Add("Part Status correctly created", Severity.Success);
+                    }
+                    else
+                    {
+                        Snackbar.Add("An error ocurred creating the part status", Severity.Error);
+                    }
 
                     Snackbar.Add("The PIR was Accepted ", Severity.Success);
                 }
