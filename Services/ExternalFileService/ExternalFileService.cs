@@ -48,7 +48,7 @@ namespace DigitalPIR.Client.Services.ExternalFileService
 
             if (response.IsSuccessStatusCode)
             {
-                return await response.Content.ReadAsStreamAsync();
+                return response.Content.ReadAsStream();
             }
 
             return null;

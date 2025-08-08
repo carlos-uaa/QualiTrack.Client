@@ -6,6 +6,7 @@
 @inject IDialogService DialogService
 @inject IJSRuntime JS
 @inject ILocalStorageService LocalStorage
+@inject IConfiguration Configuration
 
 <!-- File upload dialog -->
 @if(Loaded){
@@ -137,6 +138,7 @@ else
     private bool DisabledButton;
     private bool LoadingButton;
     private bool Loaded = false;
+    private bool isSupplierFlag = false;
 
     private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
     private Models.PIR actualPIR = new Models.PIR();
@@ -150,6 +152,7 @@ else
 
     private async Task LoadData()
     {
+        isSupplierFlag = Configuration.GetValue<bool>("Environment:IsSupplierTarget");
         actualPIR = await PirService.GetPIRById(pirId);
         LoggedUser = await LocalStorage.GetItemAsync<Models.Users>("User");
     }
