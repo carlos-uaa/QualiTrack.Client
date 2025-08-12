@@ -1497,10 +1497,10 @@ else
 
         if (pir.PIRID != 0)
         {
-            foreach (var item in pir.Resources)
-            {
-                OldFilesId.Add(item.Id);
-            }
+            // foreach (var item in pir.Resources)
+            // {
+            //     OldFilesId.Add(item.Id);
+            // }
         }
         else
         {
@@ -1508,23 +1508,7 @@ else
             pir.ShippingInformation = new OverseasSupplierInformation();
         }
 
-        for (int i = 0; i < pir.Resources.Count; i++)
-        {
-            string name = pir.Resources.ElementAt(i).Name;
-            string b64Uri = string.Empty;
-            if (pir.Ticket != null && pir.Resources.ElementAt(i) == pir.Ticket.Evidence)
-            {
-                b64Uri = await FilesServices.RecoverImage(pir.Ticket.TicketID, 1, name);
-            }
-            else
-            {
-                b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
-            }
-            if (!string.IsNullOrEmpty(b64Uri))
-            {
-                pir.Resources.ElementAt(i).Uri = b64Uri;
-            }
-        }
+        await GenerateUris();
     }
 
     private async Task<IEnumerable<string>> SearchPIRS(string search)
@@ -2631,10 +2615,36 @@ else
         fileNames.Clear();
         fileNames2.Clear();
         pir = await PirService.GetPIRById(pirId);
+
+        await GenerateUris();
+
         upload = LoadingFlag = false;
         StateHasChanged();
 
 
+    }
+
+    private async Task GenerateUris()
+    {
+        OldFilesId.Clear();
+        for (int i = 0; i < pir.Resources.Count; i++)
+        {
+            OldFilesId.Add(pir.Resources.ElementAt(i).Id);
+            string name = pir.Resources.ElementAt(i).Name;
+            string? b64Uri = string.Empty;
+            if (pir.Ticket != null && pir.Resources.ElementAt(i) == pir.Ticket.Evidence)
+            {
+                b64Uri = await FilesServices.RecoverImage(pir.Ticket.TicketID, 1, name);
+            }
+            else
+            {
+                b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
+            }
+            if (!string.IsNullOrEmpty(b64Uri))
+            {
+                pir.Resources.ElementAt(i).Uri = b64Uri;
+            }
+        }
     }
 
     private void SetDragClass()
