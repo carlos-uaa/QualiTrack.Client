@@ -69,6 +69,7 @@ namespace DigitalPIR.Client.Services.PartsService
                 modelID = part.Model.ModelID,
                 staffUserID = part.CompasStaff.UserID,
                 motherCompanyStaffUserID = part.MotherCompanyStaff.UserID,
+                SupplierStaffId = part.SupplierStaff.UserID,
                 partDescription = part.PartDescription,
                 supplierInfoID = part.SupplierInfo.SupplierID,
                 plantID = part.Plant.PlantID,
