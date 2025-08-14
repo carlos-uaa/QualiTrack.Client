@@ -259,15 +259,16 @@ else
                 if (supplierUsers == null || supplierUsers.Count == 0)
                     supplierUsers = await UserService.GetUsersByPosition(0);
 
-                PartDaimler.SupplierStaff = new Models.Users();
-                supplierSelected = true;
-            }
+                supplierstaffid = 0;
+                if (PartDaimler.SupplierStaff != null && PartDaimler.SupplierStaff.UserID != 0)
+                {
+                    supplierstaffid = PartDaimler.SupplierStaff.UserID;
+                    SupplierStaff = await UserService.GetUserByBddID(supplierstaffid);
+                }
+                else
+                    PartDaimler.SupplierStaff = new Models.Users();
 
-            supplierstaffid = 0;
-            if (PartDaimler.SupplierStaff != null)
-            {
-                supplierstaffid = PartDaimler.SupplierStaffId.Value;
-                SupplierStaff = await UserService.GetUserByBddID(supplierstaffid);
+                supplierSelected = true;
             }
 
             if (PartDaimler.Plant != null)
