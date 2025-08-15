@@ -186,7 +186,7 @@ else
                 if (!ActionFlag && !user.UserPrincipalName.EndsWith("@compasdcpcs.local"))
                     user.UserPrincipalName = user.UserPrincipalName + "@compasdcpcs.local";
 
-            if (aditionalUserTypes)
+            if (!aditionalUserTypes)
                 alternativeUserTypes = new List<int>();
 
             var userDto = new DTOs.UserDto 
@@ -321,6 +321,18 @@ else
         var descriptions = types
             .Where(t => selected.Contains(t.UserTypeID.ToString()))
             .Select(t => t.Description);
+
+        alternativeUserTypes = new List<int>();
+        foreach(var selection in selected)
+        {
+            if (!alternativeUserTypes.Contains(int.Parse(selection)))
+            {
+                alternativeUserTypes = alternativeUserTypes.ToList();
+                var c = alternativeUserTypes.ToList();
+                c.Add(int.Parse(selection));
+                alternativeUserTypes = c;
+            }
+        }
 
         return string.Join(", ", descriptions);
     }
