@@ -195,6 +195,8 @@ else
 
     public Models.Supplier SupplierSelected { get; set; }
 
+    private Models.Plants DefaultPlant = new Models.Plants { PlantID=0, Code="NA", Description="No Plant", IsActive=false };
+
     public int modelid;
     public int staffid;
     public int pqaid;
@@ -281,6 +283,8 @@ else
             }
             companyid = PartDaimler.Company.CompanyID;
         }
+
+        PartDaimler.Plant = DefaultPlant;
     }
 
     async Task PostValidations()
@@ -333,23 +337,23 @@ else
         else
             requiredPQA = false;
 
-        if (PartDaimler.Company.Flags.UsesMotherCompanyStaff && pqaid == 0)
+        @* if (PartDaimler.Company.Flags.UsesMotherCompanyStaff && pqaid == 0)
         {
             invalid++;
             requiredMCStaff = true;
             Snackbar.Add($"The field {PartDaimler.Company.Flags.PositionName} is required, please verify your info", Severity.Warning);
         }
         else
-            requiredMCStaff = false;
+            requiredMCStaff = false; *@
 
-        if (supplierstaffid == 0)
+        @* if (supplierstaffid == 0)
         {
             invalid++;
             requiredSupplierStaff = true;
             Snackbar.Add($"The field Supplier Staff is required, please verify your info", Severity.Warning);
         }
         else
-            requiredSupplierStaff = false;
+            requiredSupplierStaff = false; *@
 
         if (string.IsNullOrEmpty(PartDaimler.PartDescription))
         {
@@ -369,14 +373,14 @@ else
         else
             requiredSupplier = false;
 
-        if (plantid == 0)
+        @* if (plantid == 0)
         {
             invalid++;
             requiredPlant = true;
             Snackbar.Add($"The field Plant is required, please verify your info", Severity.Warning);
         }
         else
-            requiredPlant = false;
+            requiredPlant = false; *@
 
         if (PartDaimler.Company.Flags.UsesShop && string.IsNullOrEmpty(PartDaimler.Shop))
         {
@@ -408,7 +412,7 @@ else
         if(supplierUsers == null || supplierUsers.Count == 0)
             supplierUsers = await UserService.GetUsersByPosition(0);
 
-        PartDaimler.SupplierStaff = new Models.Users();
+        //PartDaimler.SupplierStaff = new Models.Users();
         supplierSelected = true;
     }
 
