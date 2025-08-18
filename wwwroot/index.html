@@ -36,10 +36,13 @@
         <script src="_content/MudBlazor/MudBlazor.min.js"></script>
         <script src="_content/Blazored.Typeahead/blazored-typeahead.js"></script>
 
-        <!--Script para auth en app de proveedores-->
+        <!-- Script para auth en app de proveedores-->
         <script src="_content/Microsoft.Authentication.WebAssembly.Msal/AuthenticationService.js"></script>
-        <!-- Script for file downloads -->
 
+        <!-- Script for Video Loading -->
+        <script src="js/videoHelper.js"></script>
+
+        <!-- Scripts for file downloads -->
         <script>
             window.downloadFileFromStream = async (fileName, contentStreamReference) => {
                 const arrayBuffer = await contentStreamReference.arrayBuffer();

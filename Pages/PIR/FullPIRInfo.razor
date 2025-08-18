@@ -327,26 +327,35 @@
                                         @switch (file.type)
                                         {
                                             case "img":
-                                                <MudItem xs="6" Style="padding:0px">
-                                                    <MudItem xs="6"><MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@($"{file.Uri}")" Elevation="25" Class="rounded-lg" /></MudItem>
-                                                </MudItem>
+                                                <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@($"{file.Uri}")" Elevation="25" Class="rounded-lg" />
                                                 break;
                                             case "vdo":
-                                                <MudItem xs="6" Style="padding:0px">
-                                                    <video width="400" height="200" controls>
-                                                        @if (isSupplierFlag)
-                                                        {
-                                                            <source src="@($"{url}?path={Uri.EscapeDataString(file.Uri)}")">
-                                                        }
-                                                        else
-                                                        {
+                                                @if (isSupplierFlag)
+                                                {
+                                                    continue;
+                                                    <source src="@($"{url}?path={Uri.EscapeDataString(file.Uri)}")">
+                                                }
+                                                else
+                                                {
+                                                    <MudItem xs="4">
+                                                        <video width="400" height="200" controls>
                                                             <source src="@($"{file.Uri}")">
-                                                        }
-                                                        Your browser does not support the video tag.
-                                                    </video>
-                                                </MudItem>
+                                                            Your browser does not support the video tag.
+                                                        </video>
+                                                    </MudItem>
+                                                }
                                                 break;
                                         }
+                                    }
+                                    @for (int i = 0; i < resources.Count; i++)
+                                    {
+                                        var file = resources[i];
+                                        <MudItem xs="6" Style="padding:0px">
+                                            <video id="video-@i" width="400" height="200" controls preload="none"
+                                                   @onended="() => PlayNextVideo(i)">
+                                                <!-- El src se asigna solo cuando toque reproducir -->
+                                            </video>
+                                        </MudItem>
                                     }
                                 </MudGrid>
                             </MudItem>
@@ -1039,6 +1048,10 @@ else
     public string apiBase = "";
     public string url = "";
 
+    private int currentVideoIndex = 0;
+
+    private List<ResourceUri> resources = new List<ResourceUri>();
+
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
         new BreadcrumbItem("Home", href: "#"),
@@ -1050,6 +1063,16 @@ else
     {
         await LoadData();
         dataLoaded = true;
+        StateHasChanged();
+        await PlayVideo(0);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && dataLoaded)
+        {
+            await PlayVideo(0); // arranca con el primer video
+        }
     }
 
     private async Task LoadData()
@@ -1118,6 +1141,7 @@ else
                             resource.Uri = relativePath.Replace("\\", "/");
                             Console.WriteLine("Relative Path: " + resource.Uri);
                         }
+                        resources.Add(resource);
                     }
                 }
             }
@@ -1296,7 +1320,7 @@ else
 
     private async Task PrintQR()
     {
-         try
+        try
         {
             await LoadingDialogService.Show("Downloading QR Label...");
             bool result = false;
@@ -1311,5 +1335,28 @@ else
         {
             await LoadingDialogService.Hide();
         }
+    }
+
+    private async Task PlayVideo(int index)
+    {
+        
+        if (index >= resources.Count) return;
+
+        var file = resources[index];
+        if (file.type != "vdo") return;
+
+        string src = isSupplierFlag
+            ? $"{url}?path={Uri.EscapeDataString(file.Uri)}"
+            : file.Uri;
+
+        index += 1;
+        await JS.InvokeVoidAsync("loadAndPlayVideo", $"video-{index}", src);
+
+        currentVideoIndex = index;
+    }
+
+    private async Task PlayNextVideo(int index)
+    {
+        await PlayVideo(index + 1);
     }
 }
