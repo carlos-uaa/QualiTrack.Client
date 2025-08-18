@@ -109,6 +109,10 @@ else
                 await LoadingDialogService.Show("Creating Part... ");
                 await ConfirmSubmit();
             }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
             finally
             {
                 await LoadingDialogService.Hide();
