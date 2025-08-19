@@ -349,8 +349,8 @@
                                     @for (int i = 0; i < resources.Count; i++)
                                     {
                                         var file = resources[i];
-                                        <MudItem xs="6" Style="padding:0px">
-                                            <video id="video-@i" width="400" height="200" controls preload="none"
+                                        <MudItem xs="6" Style="padding:0px" @key="i">
+                                            <video id="@($"video-{i}")" width="400" height="200" controls preload="none"
                                                    @onended="() => PlayNextVideo(i)">
                                                 <!-- El src se asigna solo cuando toque reproducir -->
                                             </video>

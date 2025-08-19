@@ -1,7 +1,10 @@
 ﻿window.loadAndPlayVideo = (videoId, src) => {
     console.log("Found the function:", src); // 👈 debug
     const video = document.getElementById(videoId);
-    if (!video) return;
+    if (!video) {
+        console.log(`No se encontró el elemento con id "${videoId}". Cancelando carga de video.`);
+        return;
+    }
 
     console.log("Asignando src dinámico:", src); // 👈 debug
     // asignar la fuente solo cuando toque
