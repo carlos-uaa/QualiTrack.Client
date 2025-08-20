@@ -236,6 +236,7 @@ else
         var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true, BackdropClick = false };
         var dialog = DialogService.Show<PartEdit>("Part Edit", parameters, options);
         var result = await dialog.Result;
+        await table.ReloadServerData();
     }
     private async Task NavToCreate()
     {
@@ -243,6 +244,7 @@ else
         var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true, BackdropClick = false };
         var dialog = DialogService.Show<PartCreate>("Create Part", parameters, options);
         var result = await dialog.Result;
+        await table.ReloadServerData();
     }
 
     async Task OpenCreateDialog(Models.PartMaster part)
