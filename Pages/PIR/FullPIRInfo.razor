@@ -346,15 +346,18 @@
                                                 break;
                                         }
                                     }
-                                    @for (int i = 0; i < resources.Count; i++)
+                                    @if(isSupplierFlag)
                                     {
-                                        var file = resources[i];
-                                        <MudItem xs="6" Style="padding:0px" @key="i">
-                                            <video id="@($"video-{i}")" width="400" height="200" controls preload="none"
-                                                   @onended="() => PlayNextVideo(i)">
-                                                <!-- El src se asigna solo cuando toque reproducir -->
-                                            </video>
-                                        </MudItem>
+                                        @for (int i = 0; i < resources.Count; i++)
+                                        {
+                                            var file = resources[i];
+                                            <MudItem xs="6" Style="padding:0px" @key=file.Id>
+                                                <video id="@($"video-{file.Id}")" width="400" height="200" controls preload="none"
+                                                       @onended="() => PlayNextVideo(file.Id)">
+                                                    <!-- El src se asigna solo cuando toque reproducir -->
+                                                </video>
+                                            </MudItem>
+                                        }
                                     }
                                 </MudGrid>
                             </MudItem>
@@ -1063,7 +1066,7 @@ else
         await LoadData();
         dataLoaded = true;
         StateHasChanged();
-        await PlayVideo(0);
+        await PlayVideo(resources.First().Id);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -1339,23 +1342,28 @@ else
     private async Task PlayVideo(int index)
     {
         
-        if (index >= resources.Count) return;
+        //if (index >= resources.Count) return;
 
-        var file = resources[index];
+        //var file = resources[index];
+        var file = resources.FirstOrDefault(f => f.Id == index);
         if (file.type != "vdo") return;
 
         string src = isSupplierFlag
             ? $"{url}?path={Uri.EscapeDataString(file.Uri)}"
             : file.Uri;
 
-        index += 1;
-        await JS.InvokeVoidAsync("loadAndPlayVideo", $"video-{index}", src);
+        //index += 1;
+        await JS.InvokeVoidAsync("loadAndPlayVideo", $"video-{file.Id}", src);
 
         currentVideoIndex = index;
     }
 
-    private async Task PlayNextVideo(int index)
+    private async Task PlayNextVideo(int fileId)
     {
-        await PlayVideo(index + 1);
+        var currentIndex = resources.FindIndex(r => r.Id == fileId);
+        if (currentIndex == -1 || currentIndex + 1 >= resources.Count)
+            return; // ya no hay siguiente
+
+        await PlayVideo(resources[currentIndex + 1].Id);
     }
 }
