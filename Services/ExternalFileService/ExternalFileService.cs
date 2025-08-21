@@ -5,6 +5,7 @@ using System;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using static System.Net.WebRequestMethods;
 
 namespace DigitalPIR.Client.Services.ExternalFileService
 {
@@ -37,6 +38,26 @@ namespace DigitalPIR.Client.Services.ExternalFileService
 
             return null;
 
+        }
+
+        public async Task<string> GetVideoThumbnail(string uri)
+        {
+            if (string.IsNullOrEmpty(uri))
+                return null;
+
+            try
+            {
+                var requestUri = $"ExternalCalls/PirVideoThumbnail?path={Uri.EscapeDataString(uri)}";
+
+                var bytes = await _httpClient.GetByteArrayAsync(requestUri);
+                return $"data:image/jpeg;base64,{Convert.ToBase64String(bytes)}";
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error generando thumbnail para {uri}: {ex.Message}");
+            }
+
+            return null;
         }
 
         public async Task<Stream?> GetVideoStreamAsync(string path)
