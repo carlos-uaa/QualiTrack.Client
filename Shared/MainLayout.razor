@@ -470,7 +470,7 @@
                                                     <MudIconButton Icon="@Icons.Material.Filled.Delete" Disabled=@disabled Color="Color.Error" Title="Delete Notification" @onclick="@(() => {disabled=true;Delete(notification, notification.NotificationType);})" />
                                                 </MudCardActions>
                                             }
-                                            else if (notification.NotificationType == "PIRCompleated")
+                                            else if (notification.NotificationType == "PIRCompleted")
                                             {
                                                 var relation = pirs.FirstOrDefault(p => p.PIRID == notification.TargetRelation);
                                                 <MudCardContent>
