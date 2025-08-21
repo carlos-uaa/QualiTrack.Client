@@ -1183,7 +1183,7 @@
             noti.EntryDate = DateTime.Now;
             noti.TargetRelation = pir.PIRID;
             noti.StaffId = pir.CompanyStaff?.UserID ?? 0;
-            noti.Message = $"The PIR {pir.ControlNumber} already start the parts shipment";
+            noti.Message = $"The PIR {pir.ControlNumber} parts have been shiped";
 
             if (await PirService.UpdateFollowStatus(pir.PIRID, 5, Logged.UserID, pir.FollowUpStatus))
             {
