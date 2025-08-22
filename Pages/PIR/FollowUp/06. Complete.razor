@@ -1118,7 +1118,7 @@
             var notification = new Models.Notification();
             notification.EntryDate = DateTime.Now;
             notification.MadeBy = userLoged.DisplayName;
-            notification.NotificationType = "PIRInformation";
+            notification.NotificationType = "PIRCompleted";
             notification.TargetRelation = pir.PIRID;
             notification.StaffId = pir.CompanyStaff?.UserID ?? 0;
             notification.Message = $"The PIR {pir.ControlNumber} was completed succesfully";

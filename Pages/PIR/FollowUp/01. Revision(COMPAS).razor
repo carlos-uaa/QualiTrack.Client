@@ -2184,7 +2184,7 @@ else
                 notification.StaffId = pir.CompanyStaff.UserID;
             else
                 notification.StaffId = 0;
-            notification.Message = "Here is the PIR, you can check the information";
+            notification.Message = $"Here is the PIR {pir.ControlNumber}, you can check the information";
 
             var validation = await NotiService.ValidateMany(position: 9);
             string usermessage = string.Empty;
@@ -2244,7 +2244,7 @@ else
                 }
             }
 
-            notification.NotificationType = "PIRInformation";
+            notification.NotificationType = "ForRevision";
             notification.Message = $"The PIR {pir.ControlNumber} was recently Created";
 
             if (pir.SupplierStaff != null && pir.SupplierStaff.UserID != 0)

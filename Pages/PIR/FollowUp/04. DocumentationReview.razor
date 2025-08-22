@@ -1356,7 +1356,7 @@
 
         Models.Notification noti = new Models.Notification();
         noti.MadeBy = Logged.DisplayName;
-        noti.NotificationType = "PIRInformation";
+        noti.NotificationType = "CDCPDocRevition";
         noti.EntryDate = DateTime.Now;
         noti.TargetRelation = pir.PIRID;
         noti.StaffId = pir.SupplierStaff?.UserID ?? 0;

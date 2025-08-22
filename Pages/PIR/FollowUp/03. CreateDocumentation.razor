@@ -1373,7 +1373,7 @@ else
             notification.NotificationType = "CDCPDoc";
             notification.TargetRelation = pir.PIRID;
             notification.StaffId = pir.CompanyStaff?.UserID ?? 0;
-            notification.Message = "The PIR documentation has been uploaded";
+            notification.Message = $"The PIR {pir.ControlNumber} documentation has been uploaded";
 
             //Notifying SQE/PQE
             if (pir.CompanyStaff != null && pir.CompanyStaff?.UserID != 0)
