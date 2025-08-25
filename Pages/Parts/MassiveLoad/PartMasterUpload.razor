@@ -150,8 +150,9 @@
             {
                 string errorMessage = file == null ? "No file selected." : "Invalid file type.";
                 Snackbar.Add(errorMessage, Severity.Warning);
-                IgnoredFiles.Add(new string[] { file.Name, "Wrong Type" });
+                IgnoredFiles.Add(new string[] { file?.Name ?? "Unknown", "Wrong Type" });
             }
+
             fileNames.Clear();
             browserFiles.Clear();
             fileNames.Add(file.Name);
@@ -262,7 +263,7 @@
                     Snackbar.Add($"Total Parts Created: {serverResponse.Data.TotalInsertedParts}", Severity.Success);
                 if (serverResponse.Data.TotalUpdatedParts > 0)
                     Snackbar.Add($"Total Parts Updated: {serverResponse.Data.TotalUpdatedParts}", Severity.Success);
-                if (serverResponse.Data.TotalUpdatedParts > 0)
+                if (serverResponse.Data.TotalCreatedUsers > 0)
                     Snackbar.Add($"Total Created Users: {serverResponse.Data.TotalCreatedUsers}", Severity.Success);
                 if (serverResponse.Data.TotalCreatedModels > 0)
                     Snackbar.Add($"Total Created Models: {serverResponse.Data.TotalCreatedModels}", Severity.Success);

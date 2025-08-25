@@ -22,6 +22,8 @@ else
     [CascadingParameter] MudDialog Dialog { get; set; }
     [Parameter] public ResourceUri Resource { get; set; }
 
+    private DotNetObjectReference<VideoPlayer>? dotNetRef;
+
     private bool videoLoaded = true;
 
     private string apiBase = string.Empty;
@@ -38,7 +40,8 @@ else
         if(firstRender)
         {
             videoLoaded = false;
-            await JS.InvokeVoidAsync("videoReady", Resource.Id, DotNetObjectReference.Create(this));
+            dotNetRef = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("videoReady", Resource.Id, dotNetRef);
         }
     }
 
@@ -47,5 +50,10 @@ else
     {
         videoLoaded = true;
         StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        dotNetRef?.Dispose();
     }
 }
