@@ -24,7 +24,7 @@ namespace DigitalPIR.Client.DataModels
 
         public UserType? UserType { get; set; }
 
-        public ICollection<RelationUsersUsersType>? AlternativeUserTypes { get; set; }
+        public ICollection<RelationUsersUsersType>? AlternativeUsersTypes { get; set; }
         public ICollection<PartMaster>? UserParts { get; set; }
 
         public bool IsActive { get; set; }

@@ -321,13 +321,13 @@
                             @if(pir.Resources!=null)
                             {
                             <MudItem xs="12" Style="text-align: center">
-                                <MudGrid Justify="Justify.Center" Spacing="0">
+                                <MudGrid Justify="Justify.Center" Spacing="3">
                                     @foreach (var file in pir.Resources)
                                     {
                                         @switch (file.type)
                                         {
                                             case "img":
-                                                <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@($"{file.Uri}")" Elevation="25" Class="rounded-lg" />
+                                                <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@($"{file.Uri}")" Class="rounded-lg" />
                                                 break;
                                             case "vdo":
                                                 @if (isSupplierFlag)
@@ -346,15 +346,45 @@
                                                 break;
                                         }
                                     }
-                                    @for (int i = 0; i < resources.Count; i++)
+                                    @if(isSupplierFlag)
                                     {
-                                        var file = resources[i];
-                                        <MudItem xs="6" Style="padding:0px" @key="i">
-                                            <video id="@($"video-{i}")" width="400" height="200" controls preload="none"
-                                                   @onended="() => PlayNextVideo(i)">
-                                                <!-- El src se asigna solo cuando toque reproducir -->
-                                            </video>
-                                        </MudItem>
+                                        @* @for (int i = 0; i < resources.Count; i++)
+                                        {
+                                            var file = resources[i];
+                                            <MudItem xs="6" Style="padding:0px" @key=file.Id>
+                                                <video id="@($"video-{file.Id}")" width="400" height="200" controls preload="none"
+                                                       @onended="() => PlayNextVideo(file.Id)">
+                                                    <!-- El src se asigna solo cuando toque reproducir -->
+                                                </video>
+                                            </MudItem>
+                                        } *@
+                                        @foreach (var resource in resources)
+                                        {
+                                            <MudItem xs="4">
+                                                <MudButton OnClick="@(() => OpenVideoPlayer(resource.Resource))"
+                                                           Class="relative group w-full rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 ease-in-out">
+
+                                                    <!-- Imagen del video -->
+                                                    <MudImage Src="@resource.ThumbnailUrl"
+                                                              Height="200"
+                                                              Style="width:100%; object-fit:cover;" />
+
+                                                    <!-- Overlay oscuro al hacer hover -->
+                                                    <div class="absolute inset-0 bg-black bg-opacity-30 group-hover:bg-opacity-50 transition-all"></div>
+
+                                                    <!-- Ícono Play centrado -->
+                                                    <MudIcon Icon="@Icons.Material.Filled.PlayCircleOutline"
+                                                             Class="absolute inset-0 m-auto opacity-80 group-hover:opacity-100 transition-opacity duration-300"
+                                                             Style="font-size: 80px;" />
+
+                                                    <!-- Texto del recurso -->
+                                                    @* <div class="absolute bottom-0 w-full bg-gradient-to-t from-black to-transparent p-3">
+                                                        <span class="text-white font-semibold">@resource.Name</span>
+                                                    </div> *@
+                                                </MudButton>
+                                            </MudItem>
+                                        }
+
                                     }
                                 </MudGrid>
                             </MudItem>
@@ -1049,7 +1079,7 @@ else
 
     private int currentVideoIndex = 0;
 
-    private List<ResourceUri> resources = new List<ResourceUri>();
+    private List<ResourceItem> resources = new List<ResourceItem>();
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -1063,16 +1093,16 @@ else
         await LoadData();
         dataLoaded = true;
         StateHasChanged();
-        await PlayVideo(0);
+        //await PlayVideo(resources.First().Id);
     }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender && dataLoaded)
-        {
-            await PlayVideo(0); // arranca con el primer video
-        }
-    }
+    // protected override async Task OnAfterRenderAsync(bool firstRender)
+    // {
+    //     if (firstRender && dataLoaded)
+    //     {
+    //         await PlayVideo(0); // arranca con el primer video
+    //     }
+    // }
 
     private async Task LoadData()
     {
@@ -1094,7 +1124,7 @@ else
 
         isSupplierFlag = Configuration.GetValue<bool>("Environment:IsSupplierTarget");
         apiBase = Configuration.GetValue<string>("Environment:ExternalApiBaseUrl");
-        url = Path.Combine(apiBase, "ExternalCalls/PirVideoExternal");
+        url = Path.Combine(apiBase, "ExternalCalls/PirVideoThumbnail");
 
         if (isSupplierFlag)
         {
@@ -1129,6 +1159,12 @@ else
                     }
                     else
                     {
+                        var item = new ResourceItem
+                        {
+                            Resource = resource,
+                            ThumbnailUrl = null // inicializamos vacío
+                        };
+
                         string fullPath = resource.Uri;
                         string resourceFolder = "Resources";
 
@@ -1138,9 +1174,15 @@ else
                         {
                             string relativePath = fullPath.Substring(index + resourceFolder.Length).TrimStart('\\', '/');
                             resource.Uri = relativePath.Replace("\\", "/");
-                            Console.WriteLine("Relative Path: " + resource.Uri);
                         }
-                        resources.Add(resource);
+
+                        var thumbnail = await ExternalFileService.GetVideoThumbnail(resource.Uri);
+
+                        resources.Add(new ResourceItem
+                        {
+                            Resource = resource,
+                            ThumbnailUrl = thumbnail
+                        });
                     }
                 }
             }
@@ -1338,24 +1380,45 @@ else
 
     private async Task PlayVideo(int index)
     {
-        
-        if (index >= resources.Count) return;
 
-        var file = resources[index];
-        if (file.type != "vdo") return;
+        //if (index >= resources.Count) return;
+
+        //var file = resources[index];
+        var file = resources.FirstOrDefault(f => f.Resource.Id == index);
+        if (file.Resource.type != "vdo") return;
 
         string src = isSupplierFlag
-            ? $"{url}?path={Uri.EscapeDataString(file.Uri)}"
-            : file.Uri;
+            ? $"{url}?path={Uri.EscapeDataString(file.Resource.Uri)}"
+            : file.Resource.Uri;
 
-        index += 1;
-        await JS.InvokeVoidAsync("loadAndPlayVideo", $"video-{index}", src);
+        //index += 1;
+        await JS.InvokeVoidAsync("loadAndPlayVideo", $"video-{file.Resource.Id}", src);
 
         currentVideoIndex = index;
     }
 
-    private async Task PlayNextVideo(int index)
+    private async Task PlayNextVideo(int fileId)
     {
-        await PlayVideo(index + 1);
+        var currentIndex = resources.FindIndex(r => r.Resource.Id == fileId);
+        if (currentIndex == -1 || currentIndex + 1 >= resources.Count)
+            return; // ya no hay siguiente
+
+        await PlayVideo(resources[currentIndex + 1].Resource.Id);
+    }
+
+    private async Task OpenVideoPlayer(ResourceUri resource)
+    {
+        DialogOptions options = new DialogOptions() { CloseOnEscapeKey = false, BackdropClick = false, CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
+        var parameters = new DialogParameters();
+        parameters.Add("Resource", resource);
+
+        var dialog = await DialogService.ShowAsync<VideoPlayer>($"Play Video", parameters, options);
+        var result = await dialog.Result;
+    }
+
+    public class ResourceItem
+    {
+        public ResourceUri Resource { get; set; }
+        public string ThumbnailUrl { get; set; } // <-- la que se llena dinámicamente
     }
 }

@@ -1,0 +1,59 @@
+﻿@inject HttpClient _http
+@inject IJSRuntime JS
+@inject IConfiguration Configuration
+
+<MudSpacer />
+@if(progress < 100)
+{
+    <MudItem>
+        <MudText Typo="Typo.h6" Align="Align.Center" Class="text-center">Loading video...</MudText>
+        <MudProgressLinear Color="Color.Info" Striped="true" Size="Size.Large" Indeterminate=true Class="my-7 mx-5" Style="max-width: 95%" />
+    </MudItem>
+}
+else
+{
+    <video id="@Resource.Id" controls style="max-height: 400px; margin: 5%; width: 800px"></video>
+}
+<MudSpacer />
+
+@code {
+    [CascadingParameter] MudDialog Dialog { get; set; }
+    [Parameter] public ResourceUri Resource { get; set; }
+
+    private double progress = 0;
+
+    private string apiBase = string.Empty;
+    private string url = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        apiBase = Configuration.GetValue<string>("Environment:ExternalApiBaseUrl");
+        url = Path.Combine(apiBase, "ExternalCalls/PirVideoExternal");
+        var path = $"{url}?path={Uri.EscapeDataString(Resource.Uri)}";
+
+        using var response = await _http.GetAsync(path, HttpCompletionOption.ResponseHeadersRead);
+        var total = response.Content.Headers.ContentLength ?? 1;
+
+        using var stream = await response.Content.ReadAsStreamAsync();
+        using var ms = new MemoryStream();
+        var buffer = new byte[81920];
+        int bytesRead;
+        long totalRead = 0;
+
+        while ((bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
+        {
+            await ms.WriteAsync(buffer.AsMemory(0, bytesRead));
+            totalRead += bytesRead;
+            progress = ((double)totalRead / total) * 100;
+
+            await InvokeAsync(StateHasChanged);
+            await Task.Yield(); // 👈 permite al UI refrescar
+        }
+
+        await JS.InvokeVoidAsync("setVideoSourceFromBytes", $"{Resource.Id}", ms.ToArray());
+
+        // var base64 = Convert.ToBase64String(ms.ToArray());
+        // var videoUrl = $"data:video/mp4;base64,{base64}";
+        // await JS.InvokeVoidAsync("setVideoSource", $"{Resource.Id}", videoUrl);
+    }
+}
