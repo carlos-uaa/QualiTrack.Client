@@ -228,10 +228,19 @@ namespace DigitalPIR.Client.Services.FileService
             return null;
         }
 
-        public async Task<bool> UploadPartFiles(MultipartFormDataContent request)
+        public async Task<ServiceResponse<UploadPartsResponse>> UploadPartFiles(MultipartFormDataContent request)
         {
             var response = await _http.PostAsync("Files", request);
-            return response.IsSuccessStatusCode;
+
+            var content = await response.Content.ReadAsStringAsync();
+
+            var result = JsonSerializer.Deserialize<ServiceResponse<UploadPartsResponse>>(content, new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            });
+
+            return result;
+
         }
 
         public async Task<bool> UploadSupplierFiles(MultipartFormDataContent request)

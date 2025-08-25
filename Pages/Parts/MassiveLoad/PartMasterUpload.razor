@@ -73,7 +73,7 @@
     private List<IBrowserFile> browserFiles = new List<IBrowserFile>();
     public List<DataModels.Company> companies = new List<DataModels.Company>();
     private List<string> flags = new List<string>();
-    public DataModels.Company? SelectedCompany;
+    public DataModels.Company? SelectedCompany = null;
     public int CompanyId;
 
     private List<List<string>> DataTable = new List<List<string>>();
@@ -106,7 +106,6 @@
     {
         try
         {
-            DisabledSelection = true;
             await LoadingDialogService.Show("Reading file data...");
 
             if (SelectedCompany == null)
@@ -125,10 +124,13 @@
                 var infoResult = await infoDialog.Result;
 
                 if (!infoResult.Canceled)
-                    await Clear();
+                    MudDialog.Close();
+
+                await Clear();
 
                 return;
             }
+            DisabledSelection = true;
 
             List<string[]> IgnoredFiles = new List<string[]>();
             string message;
@@ -139,30 +141,21 @@
             var file = e.GetMultipleFiles().FirstOrDefault();
 
             if(e.GetMultipleFiles().Count > 1)
+            {
                 Snackbar.Add("You only can upload one file", Severity.Warning);
+                return;
+            }
 
             if (file == null || !fileExtention.IsMatch(file.Name))
             {
                 string errorMessage = file == null ? "No file selected." : "Invalid file type.";
-                Snackbar.Add(errorMessage, Severity.Error);
+                Snackbar.Add(errorMessage, Severity.Warning);
                 IgnoredFiles.Add(new string[] { file.Name, "Wrong Type" });
             }
-            if (await GetDataTableFromExcel(file))
-            {
-                fileNames.Clear();
-                browserFiles.Clear();
-                fileNames.Add(file.Name);
-                browserFiles.Add(file);
-            }
-            else
-            {
-                message = "File structure does not match: ";
-                foreach (string flag in flags)
-                {
-                    message += $"<br/>&nbsp;&nbsp;&nbsp;&nbsp;- <b>{flag}</b> column missing";
-                }
-                IgnoredFiles.Add(new string[] { file.Name, message });
-            }
+            fileNames.Clear();
+            browserFiles.Clear();
+            fileNames.Add(file.Name);
+            browserFiles.Add(file);
 
             if (IgnoredFiles.Count != 0)
             {
@@ -189,94 +182,10 @@
             }
 
             StateHasChanged();
-            await OpenContentDialog(DataTable);
         }
         finally
         {
             await LoadingDialogService.Hide();
-        }
-    }
-
-    public async Task<bool> GetDataTableFromExcel(IBrowserFile file)
-    {
-        //List<string[]> dtTable = new List<string[]>();
-        //List<string> Columns = new List<string>();
-        DataTable = new List<List<string>>();
-
-        using (Stream memStream = new MemoryStream())
-        {
-            await file.OpenReadStream(file.Size).CopyToAsync(memStream);
-            using (XLWorkbook workBook = new XLWorkbook(memStream))
-            {
-                //Read the first Sheet from Excel file.
-                IXLWorksheet workSheet = workBook.Worksheet(1);
-
-                GenerateFlags();
-
-                bool firstRow = true;
-                foreach (var row in workSheet.RowsUsed()){
-                    List<string> rw = new List<string>();
-                    if(firstRow){
-
-                        foreach (IXLCell cell in row.Cells())
-                        {
-                            rw.Add(cell.Value.ToString());
-
-                            string lower = cell.Value.ToString().ToLower().Replace('\"'.ToString(),string.Empty);
-
-                            if (flags.Contains(lower))
-                            {
-                                flags.Remove(lower);
-                            }
-
-                        }
-                        firstRow = false;
-                    }
-                    else
-                    {
-                        foreach (IXLCell cell in row.Cells())
-                        {
-                            rw.Add(cell.Value.ToString());
-                        }
-                    }
-                    DataTable.Add(rw);
-                }
-
-                if (flags.Count == 0)
-                {
-                    return true;
-                }
-
-                return false;
-
-            }
-        }
-
-    }
-
-    private void GenerateFlags()
-    {
-        flags.Clear();
-
-        flags.Add("part number");
-        flags.Add("model");
-        flags.Add("staff");
-        flags.Add("item description");
-        flags.Add("supplier id");
-        flags.Add("supplier country code");
-        flags.Add("supplier name");
-        flags.Add("plant");
-        if (SelectedCompany.Flags.UsesMotherCompanyStaff)
-        {
-            flags.Add($"{SelectedCompany.CompanyName.ToLower()} staff");
-        }
-        if (SelectedCompany.Flags.UsesAditionalPartNumber)
-        {
-            flags.Add($"{SelectedCompany.CompanyName.ToLower()} part number");
-        }
-        if (SelectedCompany.Flags.UsesShop)
-        {
-            flags.Add("Shop");
         }
     }
 
@@ -314,15 +223,58 @@
 
         try
         {
-            await LoadingDialogService.Show("Uploading Parts from File");
-            if (await FileService.UploadPartFiles(content))
+            await LoadingDialogService.Show("Uploading Parts from File...");
+            var serverResponse = await FileService.UploadPartFiles(content);
+
+            if(!serverResponse.Success || serverResponse.Data == null)
             {
+                Snackbar.Add($"There was an error uploading the files: {serverResponse.Message}", Severity.Error);
+
+                if (serverResponse.Data.NotFoundColumns != null && serverResponse.Data.NotFoundColumns.Count > 0)
+                {
+                    string confirmMessage = $"<b>The following files where ignored:</b> ";
+                    foreach (var item in serverResponse.Data.NotFoundColumns)
+                    {
+                        confirmMessage += $"<br/> <br/> <b>Name:</b> {item.ColumnName} <br/> <b>Reason:</b> {item.Description}";
+                    }
+
+                    var parameters = new DialogParameters();
+                    parameters.Add("ContentText", confirmMessage);
+                    parameters.Add("ButtonText", "Ok");
+                    parameters.Add("Color", Color.Info);
+
+                    await LoadingDialogService.Hide();
+
+                    var dialog = await DialogService.ShowAsync<InformationDialog>("Files ignored", parameters, options);
+                    var result = await dialog.Result;
+
+                    if (!result.Canceled)
+                        MudDialog.Close();
+
+                    return;
+                }
+                return;
+            }
+
+            if(serverResponse.Data.Success)
+            {
+                if (serverResponse.Data.TotalInsertedParts > 0)
+                    Snackbar.Add($"Total Parts Created: {serverResponse.Data.TotalInsertedParts}", Severity.Success);
+                if (serverResponse.Data.TotalUpdatedParts > 0)
+                    Snackbar.Add($"Total Parts Updated: {serverResponse.Data.TotalUpdatedParts}", Severity.Success);
+                if (serverResponse.Data.TotalUpdatedParts > 0)
+                    Snackbar.Add($"Total Created Users: {serverResponse.Data.TotalCreatedUsers}", Severity.Success);
+                if (serverResponse.Data.TotalCreatedModels > 0)
+                    Snackbar.Add($"Total Created Models: {serverResponse.Data.TotalCreatedModels}", Severity.Success);
+                if (serverResponse.Data.TotalCreatedPlants > 0)
+                    Snackbar.Add($"Total Created Plants: {serverResponse.Data.TotalCreatedPlants}", Severity.Success);
+                if (serverResponse.Data.TotalCreatedSuppliers > 0)
+                    Snackbar.Add($"Total Created Suppliers: {serverResponse.Data.TotalCreatedSuppliers}", Severity.Success);
+                if (serverResponse.Data.TotalSupplierStaffNotFound > 0)
+                    Snackbar.Add($"Total Supplier Staff Not Found: {serverResponse.Data.TotalSupplierStaffNotFound}", Severity.Success);
+
                 Snackbar.Add("All files content was uploaded correctly", Severity.Success);
                 NavManager.NavigateTo("/parts-index");
-            }
-            else
-            {
-                Snackbar.Add("There was an error uploading files", Severity.Error);
             }
         }
         finally
@@ -330,7 +282,6 @@
             DisabledSelection = false;
             await LoadingDialogService.Hide();
         }
-
     }
 
     private void SetDragClass()
