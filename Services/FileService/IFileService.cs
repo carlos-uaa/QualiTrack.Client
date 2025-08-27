@@ -6,7 +6,7 @@ namespace DigitalPIR.Client.Services.FileService
 {
     public interface IFileService
     {
-        Task<bool> UploadPartFiles(MultipartFormDataContent request);
+        Task<ServiceResponse<UploadPartsResponse>> UploadPartFiles(MultipartFormDataContent request);
         Task<bool> UploadSupplierFiles(MultipartFormDataContent request);
         Task<bool> UploadUsersFile(MultipartFormDataContent request);
         Task<ServiceResponse<UploadResumeDto>> UpdatePartialUsersInfo(MultipartFormDataContent file);
