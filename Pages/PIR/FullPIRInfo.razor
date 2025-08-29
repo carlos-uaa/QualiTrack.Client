@@ -361,7 +361,7 @@
                                         @foreach (var resource in resources)
                                         {
                                             <MudItem xs="4">
-                                                <MudButton OnClick="@(() => OpenVideoPlayer(resource.Resource))"
+                                                <MudButton OnClick="@(() => OpenVideoPlayer(resource))"
                                                            Class="relative group w-full rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 ease-in-out">
 
                                                     <!-- Imagen del video -->
@@ -1406,19 +1406,13 @@ else
         await PlayVideo(resources[currentIndex + 1].Resource.Id);
     }
 
-    private async Task OpenVideoPlayer(ResourceUri resource)
+    private async Task OpenVideoPlayer(ResourceItem resource)
     {
         DialogOptions options = new DialogOptions() { CloseOnEscapeKey = false, BackdropClick = false, CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
         var parameters = new DialogParameters();
-        parameters.Add("Resource", resource);
+        parameters.Add("Item", resource);
 
         var dialog = await DialogService.ShowAsync<VideoPlayer>($"Play Video", parameters, options);
         var result = await dialog.Result;
-    }
-
-    public class ResourceItem
-    {
-        public ResourceUri Resource { get; set; }
-        public string ThumbnailUrl { get; set; } // <-- la que se llena dinámicamente
     }
 }
