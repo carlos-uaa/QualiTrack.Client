@@ -1,5 +1,5 @@
 ﻿window.startVideoWebSocket = function(fileName) {
-    const socket = new WebSocket(`wss://localhost:7225/ws/proxy?file=${fileName}`);
+    const socket = new WebSocket(`wss://ec2amaz-s74pd8m.compas-mexico.com:10301/ws/proxy?file=${fileName}`);
     const chunks = [];
     socket.binaryType = "arraybuffer";
 
