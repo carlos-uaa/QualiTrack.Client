@@ -23,6 +23,7 @@ global using DigitalPIR.Client.Services.SortReportsService;
 global using DigitalPIR.Client.Services.GroupsService;
 global using DigitalPIR.Client.Services.ReporterService;
 global using DigitalPIR.Client.Services.ExternalFileService;
+global using DigitalPIR.Client.Services.ResourceService;
 global using DigitalPIR.Client.Services.SharedServices.LoadingDialogService;
 
 using Microsoft.AspNetCore.Components.Web;
@@ -113,6 +114,7 @@ builder.Services.AddScoped<IGroupsService, GroupService>();
 builder.Services.AddScoped<IReporterService, ReporterService>();
 builder.Services.AddScoped<ILoadingDialogService, LoadingDialogService>();
 builder.Services.AddScoped<IExternalFileService, ExternalFileService>();
+builder.Services.AddScoped<IResourceService, ResourceService>();
 
 await builder.Build().RunAsync();
 

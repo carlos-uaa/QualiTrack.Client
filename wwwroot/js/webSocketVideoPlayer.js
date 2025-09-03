@@ -4,14 +4,14 @@
     socket.binaryType = "arraybuffer";
 
     socket.onmessage = (event) => {
-
+        console.log("Un Especiaal...")
         if (event.data.byteLength == 0) {
+            console.log("Im in xd...")
+
             const blob = new Blob(chunks, {type: "video/mp4" });
             const url = URL.createObjectURL(blob);
             const video = document.getElementById("videoPlayer");
             video.src = url;
-
-
             video.load();
             video.play();
         } else {

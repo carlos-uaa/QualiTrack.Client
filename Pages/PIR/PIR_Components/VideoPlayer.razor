@@ -1,4 +1,14 @@
-﻿@inject IJSRuntime JS
+﻿@page "/video-player"
+@inject IJSRuntime JS
+@inject IResourceService ResourceService
+
+<div style="display: flex; justify-content: center; margin-top: 1rem; padding-bottom: 50px;">
+    <div style="max-width: 800px; width: 100%;">
+        <MudAlert Severity="Severity.Info" Elevation="2" Dense="true" Variant="Variant.Filled">
+            The video might take a few minutes to load. Feel free to browse around and discover more while you wait!
+        </MudAlert>
+    </div>
+</div>
 
 @if(!videoLoaded)
 {
@@ -12,13 +22,16 @@ else
 }
 
 @code {
-    [CascadingParameter] MudDialog Dialog { get; set; }
-    [Parameter] public ResourceItem Item { get; set; }
-
+    [Parameter] 
+    [SupplyParameterFromQuery]
+    public string token { get; set; }
+    private string Uri = string.Empty;
     private bool videoLoaded = false;
 
     protected override async Task OnInitializedAsync()
     {
+        Uri = await ResourceService.ResolveTokenAsync(token);
+        Console.WriteLine($"Resolved URI: {Uri}");
         await StartWebSocket();
         videoLoaded = true;
     }
@@ -26,6 +39,6 @@ else
     private async Task StartWebSocket()
     {
         // Este código se ejecuta en JS porque WebSocket no está disponible directamente en Blazor WebAssembly
-        await JS.InvokeVoidAsync("startVideoWebSocket", Item.Resource.Uri);
+        await JS.InvokeVoidAsync("startVideoWebSocket", Uri);
     }
 }
