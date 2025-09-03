@@ -145,7 +145,7 @@
                     <MudTd>@context.Date.Value.ToString("dd/MM/yyyy")</MudTd>
                     <MudTd Style="text-align: center">@context.LastMoveDate</MudTd>
                     <MudTd Style="text-align: center">
-                        @if (context.FollowUpStatus == 6 || context.FollowUpStatus == 9 || context.FollowUpStatus == 11)
+                        @if (context.FollowUpStatus == 6 || context.FollowUpStatus == 9 || context.FollowUpStatus == 11 || context.FollowUpStatus == 13)
                         {
                             <MudText Style="text-align: center">N/A</MudText>
                         }
@@ -155,7 +155,7 @@
                         }
                     </MudTd>
                     <MudTd>
-                        @if (context.FollowUpStatus == 6 || context.FollowUpStatus == 9 || context.FollowUpStatus == 11)
+                        @if (context.FollowUpStatus == 6 || context.FollowUpStatus == 9 || context.FollowUpStatus == 11 || context.FollowUpStatus == 13)
                         {
                             <MudText Style="text-align: center">N/A</MudText>
                         }
@@ -173,7 +173,7 @@
                         }
                     </MudTd>
                     <MudTd>
-                        @if (TimeStatus(context) == 1 || context.FollowUpStatus == 6 || context.FollowUpStatus == 11)
+                        @if (TimeStatus(context) == 1 || context.FollowUpStatus == 6 || context.FollowUpStatus == 11 || context.FollowUpStatus == 13)
                         {
                             <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Success" Dense="true" Class="my-2">@followUp(context)</MudAlert>
                         }
@@ -234,6 +234,10 @@
                                 @if (context.FollowUpStatus == 5 && Extras.CanMarkAsPirComplete)
                                 {
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Recommend" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>Complete(context)" @ontouchstart="()=>Complete(context)">Complete</MudMenuItem>
+                                }
+                                @if(context.FollowUpStatus == 12 && (LoggedUser.UserType.Position == 0 || LoggedUser.UserType.Position == 12) )
+                                {
+                                    <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.MoveToInbox" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>ScrapProcess(context)" @ontouchstart="()=>ScrapProcess(context)">Scrap process</MudMenuItem>
                                 }
                                 @if (context.FollowUpStatus == 6 && LoggedUser.UserType.Position == 0)
                                 {
@@ -1206,6 +1210,8 @@ else
                     case 4: text = "PIR Closed / Internal"; break;
                 }
                 break;
+            case 12: text = "Scrap Process"; break;
+            case 13: text = "Scrap Process Complete"; break;
         }
         return text;
     }
@@ -1242,6 +1248,7 @@ else
             case 7: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 2); break;
             case 8: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 1); break;
             case 10: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 24); break;
+            case 12: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 16); break;
         }
 
         DateTime expirationDate = pir.LastMoveDate.AddHours((double)(times.OnTime));
@@ -1282,6 +1289,7 @@ else
             case 7: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 2); break;
             case 8: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 1); break;
             case 10: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 24); break;
+            case 12: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 16); break;
         }
 
         if ((DateTime.Now - pir.LastMoveDate).TotalHours <= times.OnTime) 
@@ -1339,6 +1347,7 @@ else
             case 7: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 2); break;
             case 8: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 1); break;
             case 10: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 24); break;
+            case 12: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 16); break;
         }
 
         if ((DateTime.Now - pir.LastMoveDate).TotalHours <= times.OnTime) 
@@ -1401,6 +1410,12 @@ else
     {
         NavManager.NavigateTo($"pir-Complete-PIR/{pir.PIRID}");
     }
+
+    private void ScrapProcess(Models.PIR pir)
+    {
+        NavManager.NavigateTo($"/pir-Scrap-PIR/{pir.PIRID}");
+    }
+
 
     private void Close(Models.PIR pir)
     {

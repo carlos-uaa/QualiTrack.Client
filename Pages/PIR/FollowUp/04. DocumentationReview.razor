@@ -1344,25 +1344,40 @@
     {
         DisabledButton = true;
 
+        int actionType = 13;
+        string actionMessage = "";
+        string notiType = "CDCPDocRevition";
+        string notiMessage = $"The PIR {pir.ControlNumber} is ready to start the parts shipment process";
+        int followup = 4;
+
+        if(pir.ScrapAt == 7)
+        {
+            actionType = 21;
+            actionMessage = "Scrap process started";
+            notiType = "Scrap Process Started";
+            notiMessage = $"The PIR {pir.ControlNumber} is ready to start the scrap process";
+            followup = 12;
+        }
+
         Models.PIR_ActionHistory action = new PIR_ActionHistory
             {
                 Pir = pir,
                 EditedBy = new Models.Users { UserID = Logged.UserID },
                 Type = 0,
-                ActionType = 13,
-                Message = "",
+                ActionType = actionType,
+                Message = actionMessage,
                 Date = DateTime.Now
             };
 
         Models.Notification noti = new Models.Notification();
         noti.MadeBy = Logged.DisplayName;
-        noti.NotificationType = "CDCPDocRevition";
+        noti.NotificationType = notiType;
         noti.EntryDate = DateTime.Now;
         noti.TargetRelation = pir.PIRID;
         noti.StaffId = pir.SupplierStaff?.UserID ?? 0;
-        noti.Message = $"The PIR {pir.ControlNumber} is ready to start the parts shipment process";
+        noti.Message = notiMessage;
 
-        if (await PirService.UpdateFollowStatus(pir.PIRID, 4, Logged.UserID, pir.FollowUpStatus))
+        if (await PirService.UpdateFollowStatus(pir.PIRID, followup, Logged.UserID, pir.FollowUpStatus))
         {
             await PirService.CreateActionHistory(action);
 
