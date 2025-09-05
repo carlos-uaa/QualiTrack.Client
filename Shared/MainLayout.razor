@@ -417,6 +417,22 @@
                                                     <MudIconButton Icon="@Icons.Material.Filled.Delete" Disabled=@disabled Color="Color.Error" @onclick="@(() => {disabled=true;Delete(notification, notification.NotificationType);})" />
                                                 </MudCardActions>
                                             }
+                                            else if (notification.NotificationType == "Scrap Process")
+                                            {
+                                                <MudCardContent>
+                                                    <MudText>
+                                                        @notification.Message;
+                                                    </MudText>
+                                                </MudCardContent>
+                                                <MudCardActions>
+                                                    <MudSpacer />
+                                                    <MudSpacer />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Color="Color.Info" @onclick="@(() => See(notification.TargetRelation))" />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read" Disabled=@disabled
+                                                    @onclick="@(() => {disabled=true;updateStatus(notification);})" />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Disabled=@disabled Color="Color.Error" @onclick="@(() => {disabled=true;Delete(notification, notification.NotificationType);})" />
+                                                </MudCardActions>
+                                            }
                                             else if (notification.NotificationType == "Possible PIR Reject")
                                             {
                                                 var pir = pirs.FirstOrDefault(p => p.PIRID == notification.TargetRelation);
@@ -556,7 +572,7 @@
                 </DialogContent>
             </MudDialog>
         }
-@*     </Authorized>
+    @* </Authorized>
 </AuthorizeView> *@
 
 @code {
