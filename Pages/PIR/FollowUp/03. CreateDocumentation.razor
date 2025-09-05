@@ -1107,24 +1107,27 @@
                             </ActivatorContent>
                         </MudFileUpload>
                         <MudToolBar DisableGutters="true" Class="gap-4">
-                            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.CloudUpload" OnClick="Upload" Disabled="@upload" Color="Color.Info" Variant="Variant.Filled">
-                                @if (LoadingFlag)
-                                {
-                                    <MudText>Loading</MudText>
-                                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
-                                }
-                                else
-                                {
-                                    <MudText>Upload</MudText>
-                                }
-                            </MudButton>
-                            <MudButton Size="Size.Small" OnClick="Clear" Disabled="@(!fileNames.Any() )" Color="Color.Error" Variant="Variant.Filled"><MudText>Clear</MudText></MudButton>
+                            
+                            
                         </MudToolBar>
                     </MudStack>
                 </MudItem>
             </MudGrid>
         </DialogContent>
         <DialogActions>
+            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.CloudUpload" OnClick="Upload" Disabled="@upload" Color="Color.Info" Variant="Variant.Filled">
+                @if (LoadingFlag)
+                {
+                    <MudText>Loading</MudText>
+                    <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Upload</MudText>
+                }
+            </MudButton>
+            <MudButton Size="Size.Small" OnClick="Clear" Disabled="@(!fileNames.Any() )" Color="Color.Error" Variant="Variant.Filled"><MudText>Clear</MudText></MudButton>
+            <MudSpacer/>
             <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Save" Disabled="@(!pir.Documentation.Any() || DisabledButton)">
                 @if (DisabledButton)
                 {

@@ -1461,14 +1461,13 @@
                                 </MudPaper>
                             </ActivatorContent>
                         </MudFileUpload>
-                        <MudToolBar DisableGutters="true" Class="gap-4">
-                            <MudButton Size="Size.Small" OnClick="Clear" Disabled="@(!fileNames.Any() )" Color="Color.Error" Variant="Variant.Filled"><MudText>Clear</MudText></MudButton>
-                        </MudToolBar>
                     </MudStack>
                 </MudItem>
             </MudGrid>
         </DialogContent>
         <DialogActions>
+            <MudButton Size="Size.Small" OnClick="Clear" Disabled="@(!fileNames.Any() )" Color="Color.Error" Variant="Variant.Filled"><MudText>Clear</MudText></MudButton>
+            <MudSpacer/>
             @switch (typeSupplierUpload)
             {
                 case 1:
