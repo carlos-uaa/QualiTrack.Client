@@ -384,7 +384,7 @@
 
                 <MudItem xs="12" Style="text-align: center"><b style="color: #045c72;">Reviewed Parts</b></MudItem>
                     <MudItem xs="12">
-                    <MudTable Items="@pir.Parts" Dense=true Striped=true SortLabel="SortBy" Filter="new Func<Models.ReviewedParts,bool>(FilterFunc1)" Class="styled-table" Style="box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
+                        <MudTable Items="@pir.Parts" Dense=true Striped=true SortLabel="SortBy" Filter="new Func<Models.ReviewedParts,bool>(FilterFunc1)" Class="styled-table" Style="box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                             <HeaderContent>
                                 @if (company.Flags.UsesAditionalPartNumber)
                                 {
@@ -1394,13 +1394,6 @@ else
 
     private async Task OpenVideoPlayer(ResourceItem resource)
     {
-        // DialogOptions options = new DialogOptions() { CloseOnEscapeKey = false, BackdropClick = false, CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
-        // var parameters = new DialogParameters();
-        // parameters.Add("Item", resource);
-
-        // var dialog = await DialogService.ShowAsync<VideoPlayer>($"Play Video", parameters, options);
-        // var result = await dialog.Result;
-
         string token = await ResourceService.CreateAccessTokenAsync(resource.Resource.Uri);
         var url = $"/video-player?token={token}";
         await JS.InvokeVoidAsync("openInNewTab", url);

@@ -15,6 +15,7 @@
 @inject IExternalFileService ExternalFileService
 @inject IConfiguration Configuration
 @inject ILoadingDialogService LoadingDialogService
+@inject IResourceService ResourceService
 
 <style>
     .my-custom-class {
@@ -243,22 +244,47 @@
                                             <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@($"{file.Uri}")" Elevation="25" Class="rounded-lg" />
                                             break;
                                         case "vdo":
-                                            <MudItem xs="4">
-                                                <video width="400" height="200" controls>
-                                                    @if (isSupplierFlag)
-                                                    {
-                                                        <source src="@($"{url}?path={Uri.EscapeDataString(file.Uri)}")">
-                                                    }
-                                                    else
-                                                    {
+                                            @if (isSupplierFlag)
+                                            {
+                                                break;
+                                            }
+                                            else
+                                            {
+                                                <MudItem xs="4">
+                                                    <video width="400" height="200" controls>
                                                         <source src="@($"{file.Uri}")">
-                                                    }
-                                                    Your browser does not support the video tag.
-                                                </video>
-                                            </MudItem>
+                                                        Your browser does not support the video tag.
+                                                    </video>
+                                                </MudItem>
+                                            }
                                             break;
                                     }
                                 </MudListItem>
+                            }
+                            @if (isSupplierFlag)
+                            {
+                                @foreach (var resource in resources)
+                                {
+                                    <MudItem xs="4">
+                                        <MudButton OnClick="@(() => OpenVideoPlayer(resource))"
+                                                   Class="relative group w-full rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 ease-in-out">
+
+                                            <!-- Imagen del video -->
+                                            <MudImage Src="@resource.ThumbnailUrl"
+                                                      Height="200"
+                                                      Style="width:100%; object-fit:cover;" />
+
+                                            <!-- Overlay oscuro al hacer hover -->
+                                            <div class="absolute inset-0 bg-black bg-opacity-30 group-hover:bg-opacity-50 transition-all"></div>
+
+                                            <!-- Ícono Play centrado -->
+                                            <MudIcon Icon="@Icons.Material.Filled.PlayCircleOutline"
+                                                     Class="absolute inset-0 m-auto opacity-80 group-hover:opacity-100 transition-opacity duration-300"
+                                                     Style="font-size: 80px;" />
+                                        </MudButton>
+                                    </MudItem>
+                                }
+
                             }
                         }
                     </MudGrid>
@@ -1545,6 +1571,7 @@ else
 
     private EditForm form;
     private ShippingInfo shippingInfo = new ShippingInfo();
+    private List<ResourceItem> resources = new List<ResourceItem>();
 
     public bool DisableReject;
     public bool DisableAccept;
@@ -1590,7 +1617,7 @@ else
 
         isSupplierFlag = Configuration.GetValue<bool>("Environment:IsSupplierTarget");
         apiBase = Configuration.GetValue<string>("Environment:ExternalApiBaseUrl");
-        url = Path.Combine(apiBase, "ExternalCalls/PirVideoExternal");
+        url = Path.Combine(apiBase, "ExternalCalls/PirVideoThumbnail");
 
         if (isSupplierFlag)
         {
@@ -1625,6 +1652,12 @@ else
                     }
                     else
                     {
+                        var item = new ResourceItem
+                            {
+                                Resource = resource,
+                                ThumbnailUrl = null // inicializamos vacío
+                            };
+
                         string fullPath = resource.Uri;
                         string resourceFolder = "Resources";
 
@@ -1634,8 +1667,15 @@ else
                         {
                             string relativePath = fullPath.Substring(index + resourceFolder.Length).TrimStart('\\', '/');
                             resource.Uri = relativePath.Replace("\\", "/");
-                            Console.WriteLine("Relative Path: " + resource.Uri);
                         }
+
+                        var thumbnail = await ExternalFileService.GetVideoThumbnail(resource.Uri);
+
+                        resources.Add(new ResourceItem
+                            {
+                                Resource = resource,
+                                ThumbnailUrl = thumbnail
+                            });
                     }
                 }
             }
@@ -2528,6 +2568,13 @@ else
             await LoadingDialogService.Hide();
         }
         
+    }
+
+    private async Task OpenVideoPlayer(ResourceItem resource)
+    {
+        string token = await ResourceService.CreateAccessTokenAsync(resource.Resource.Uri);
+        var url = $"/video-player?token={token}";
+        await JS.InvokeVoidAsync("openInNewTab", url);
     }
 
     public class ShippingInfo
