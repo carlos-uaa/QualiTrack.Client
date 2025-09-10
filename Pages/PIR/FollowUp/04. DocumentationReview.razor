@@ -1393,11 +1393,36 @@
                 Snackbar.Add($"This PIR doesn't have a Supplier Staff related", Severity.Error);
 
             //Notifying PQA Staff
-            notification.StaffId = pir.Staff.UserID;
+            noti.StaffId = pir.Staff.UserID;
             if (await NotiService.CreateNotificationWMessage(noti) != null)
                 Snackbar.Add($"PQA Staff notified", Severity.Info);
             else
                 Snackbar.Add($"PQA Staff could not be notified", Severity.Warning);
+
+            if(pir.ScrapAt == 7)
+            {
+                switch (await NotiService.CreateMany(noti, position: 12))
+                {
+                    case 1:
+                        Snackbar.Add($"DMC notified", Severity.Info);
+                        break;
+                    case 503:
+                        Snackbar.Add($"Could not notify DMC users through email", Severity.Error);
+                        break;
+                    case 404:
+                        Snackbar.Add($"No one was notified, No DMC users found", Severity.Warning);
+                        break;
+                    case 409:
+                        Snackbar.Add($"Failed to notified any DMC users through email", Severity.Warning);
+                        break;
+                    case 418:
+                        Snackbar.Add($"Some DMC users where not notified through email", Severity.Warning);
+                        break;
+                    default:
+                        Snackbar.Add($"Something went wrong notifying DMC", Severity.Error);
+                        break;
+                }
+            }
 
             using var content = new MultipartFormDataContent();
             content.Add(content: new StringContent(pir.PIRID.ToString()), name: "Pir");

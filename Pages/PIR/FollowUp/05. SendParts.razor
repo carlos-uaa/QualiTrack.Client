@@ -1191,14 +1191,14 @@
 
                 //Notifying SQE/PQE
                 if (pir.CompanyStaff != null && pir.CompanyStaff?.UserID != 0)
-                    if (await NotiService.CreateNotificationWMessage(notification) != null)
+                    if (await NotiService.CreateNotificationWMessage(noti) != null)
                         Snackbar.Add($"MC Staff notified", Severity.Info);
                     else
                         Snackbar.Add($"MC Staff could not be notified", Severity.Warning);
 
                 //Notifying PQA Staff
                 noti.StaffId = pir.Staff.UserID;
-                if (await NotiService.CreateNotificationWMessage(notification) != null)
+                if (await NotiService.CreateNotificationWMessage(noti) != null)
                     Snackbar.Add($"PQA Staff notified", Severity.Info);
                 else
                     Snackbar.Add($"PQA Staff could not be notified", Severity.Warning);
@@ -1207,7 +1207,7 @@
                 if (pir.SupplierStaff != null && pir.SupplierStaff?.UserID != 0)
                 {
                     noti.StaffId = pir.SupplierStaff?.UserID ?? 0;
-                    if (await NotiService.CreateNotificationWMessage(notification) != null)
+                    if (await NotiService.CreateNotificationWMessage(noti) != null)
                         Snackbar.Add($"Supplier Staff notified", Severity.Info);
                     else
                         Snackbar.Add($"Supplier Staff could not be notified", Severity.Warning);
@@ -1216,7 +1216,7 @@
                     Snackbar.Add($"This PIR doesn't have a Supplier Staff related", Severity.Error);
 
                 //Notyfying Claim Managment
-                switch (await NotiService.CreateMany(notification, position: 6))
+                switch (await NotiService.CreateMany(noti, position: 6))
                 {
                     case 1:
                         Snackbar.Add($"Claim Managment notified", Severity.Info);
@@ -1239,7 +1239,7 @@
                 }
 
                 //Notyfying PQA NG Controller
-                switch (await NotiService.CreateMany(notification, position: 11))
+                switch (await NotiService.CreateMany(noti, position: 11))
                 {
                     case 1:
                         Snackbar.Add($"PQA NG Controller notified", Severity.Info);
