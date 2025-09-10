@@ -145,7 +145,7 @@
                     <MudTd>@context.Date.Value.ToString("dd/MM/yyyy")</MudTd>
                     <MudTd Style="text-align: center">@context.LastMoveDate</MudTd>
                     <MudTd Style="text-align: center">
-                        @if (context.FollowUpStatus == 6 || context.FollowUpStatus == 9 || context.FollowUpStatus == 11 || context.FollowUpStatus == 13)
+                        @if (context.FollowUpStatus == 9 || context.FollowUpStatus == 11 || context.FollowUpStatus == 13)
                         {
                             <MudText Style="text-align: center">N/A</MudText>
                         }
@@ -155,7 +155,7 @@
                         }
                     </MudTd>
                     <MudTd>
-                        @if (context.FollowUpStatus == 6 || context.FollowUpStatus == 9 || context.FollowUpStatus == 11 || context.FollowUpStatus == 13)
+                        @if (context.FollowUpStatus == 9 || context.FollowUpStatus == 11 || context.FollowUpStatus == 13)
                         {
                             <MudText Style="text-align: center">N/A</MudText>
                         }
@@ -1243,8 +1243,8 @@ else
                     case 9: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 22); break;
                 }
                 break;
-            case 5:
-                times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 23); break;
+            case 5: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 23); break;
+            case 6: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 25); break;
             case 7: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 2); break;
             case 8: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 1); break;
             case 10: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 24); break;
@@ -1284,8 +1284,8 @@ else
                     case 9: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 22); break;
                 }
                 break;
-            case 5:
-                times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 23); break;
+            case 5: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 23); break;
+            case 6: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 25); break;
             case 7: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 2); break;
             case 8: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 1); break;
             case 10: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 24); break;
@@ -1342,8 +1342,8 @@ else
                     case 9: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 22); break;
                 }
                 break;
-            case 5:
-                times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 23); break;
+            case 5: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 23); break;
+            case 6: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 25); break;
             case 7: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 2); break;
             case 8: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 1); break;
             case 10: times = timeLimits.FirstOrDefault(a => a.AlertTimeID == 24); break;
