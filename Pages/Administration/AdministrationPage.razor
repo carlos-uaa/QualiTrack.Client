@@ -97,7 +97,10 @@
                     </MudItem>
                     <MudItem Class="pa-3 footer">
                         <MudButton Href="areas-index" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
-                        <MudButton OnClick="OpenCreateArea" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                        @if(Loged.UserType.AreasPermits.Create)
+                        {
+                            <MudButton OnClick="OpenCreateArea" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                        }
                     </MudItem>
                 </MudPaper>
             </MudItem>
@@ -120,7 +123,10 @@
                     </MudItem>
                     <MudItem Class="pa-3 footer">
                         <MudButton Href="company-index" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
-                        <MudButton OnClick="OpenCreateCompany" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                        @if (Loged.UserType.CompaniesPermits.Create) 
+                        {
+                            <MudButton OnClick="OpenCreateCompany" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                        }
                     </MudItem>
                 </MudPaper>
             </MudItem>
@@ -143,7 +149,10 @@
                     </MudItem>
                     <MudItem Class="pa-3 footer">
                         <MudButton Href="defect-categories-index" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
-                        <MudButton OnClick="OpenCreateDefect" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                        @if (Loged.UserType.DefectsPermits.Create) 
+                        {
+                            <MudButton OnClick="OpenCreateDefect" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                        }
                     </MudItem>
                 </MudPaper>
             </MudItem>
@@ -166,7 +175,10 @@
                     </MudItem>
                     <MudItem Class="pa-3 footer">
                         <MudButton Href="groups-index" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
-                        <MudButton OnClick="OpenCreateGroup" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                        @if (Loged.UserType.GroupPermits.Create)
+                        {
+                            <MudButton OnClick="OpenCreateGroup" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                        }
                     </MudItem>
                 </MudPaper>
             </MudItem>
@@ -189,7 +201,10 @@
                     </MudItem>
                     <MudItem Class="pa-3 footer">
                         <MudButton Href="locations-index" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
-                        <MudButton OnClick="OpenCreateLocation" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                        @if (Loged.UserType.LocationPermits.Create)
+                        {
+                            <MudButton OnClick="OpenCreateLocation" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                        }
                     </MudItem>
                 </MudPaper>
             </MudItem>
@@ -212,7 +227,10 @@
                     </MudItem>
                     <MudItem Class="pa-3 footer">
                         <MudButton Href="models-index" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
-                        <MudButton OnClick="OpenCreateModel" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                        @if (Loged.UserType.ModelsPermits.Create)
+                        {
+                            <MudButton OnClick="OpenCreateModel" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                        }
                     </MudItem>
                 </MudPaper>
             </MudItem>
@@ -236,7 +254,10 @@
                     </MudItem>
                     <MudItem Class="pa-3 footer">
                         <MudButton Href="parts-index" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
-                        <MudButton OnClick="OpenCreatePart" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                        @if (Loged.UserType.PartPermits.Create)
+                        {
+                            <MudButton OnClick="OpenCreatePart" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                        }
                     </MudItem>
                 </MudPaper>
             </MudItem>
@@ -259,7 +280,10 @@
                     </MudItem>
                     <MudItem Class="pa-3 footer">
                         <MudButton Href="plants-index" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
-                        <MudButton OnClick="OpenCreatePlant" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                        @if (Loged.UserType.PlantsPermits.Create)
+                        {
+                            <MudButton OnClick="OpenCreatePlant" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                        }
                     </MudItem>
                 </MudPaper>
             </MudItem>
@@ -283,7 +307,10 @@
                     </MudItem>
                     <MudItem Class="pa-3 footer">
                         <MudButton Href="SupplierIndex" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
-                        <MudButton OnClick="OpenCreateSupplier" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                        @if (Loged.UserType.SupplierPermits.Create)
+                        {
+                            <MudButton OnClick="OpenCreateSupplier" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                        }
                     </MudItem>
                 </MudPaper>
             </MudItem>
@@ -308,8 +335,14 @@
                     </MudItem>
                     <MudItem Class="pa-3 footer">
                         <MudButton Href="Users" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
-                        <MudButton OnClick="OpenCreateUser" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create User</MudButton>
-                        <MudButton OnClick="OpenCreateUserType" Style="background: #6c757d; color: white" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create User Type</MudButton>
+                        @if (Loged.UserType.UsersPermits.Create)
+                        {
+                            <MudButton OnClick="OpenCreateUser" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create User</MudButton>
+                        }
+                        @if (Loged.UserType.UserTypesPermits.Create)
+                        {
+                            <MudButton OnClick="OpenCreateUserType" Style="background: #6c757d; color: white" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create User Type</MudButton>
+                        }
                     </MudItem>
                 </MudPaper>
             </MudItem>
