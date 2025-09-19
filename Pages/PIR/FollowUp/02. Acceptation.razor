@@ -16,6 +16,7 @@
 @inject IConfiguration Configuration
 @inject ILoadingDialogService LoadingDialogService
 @inject IResourceService ResourceService
+@inject BLOBConnect BlobStorage
 
 <style>
     .my-custom-class {
@@ -237,31 +238,32 @@
                         {
                             @foreach (var file in pir.Resources)
                             {
-                                <MudListItem T="string">
+                                @* <MudListItem T="string"> *@
                                     @switch (file.type)
                                     {
                                         case "img":
                                             <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@($"{file.Uri}")" Elevation="25" Class="rounded-lg" />
                                             break;
                                         case "vdo":
-                                            @if (isSupplierFlag)
+                                            @* @if (isSupplierFlag)
                                             {
                                                 break;
                                             }
                                             else
-                                            {
+                                            { *@
                                                 <MudItem xs="4">
                                                     <video width="400" height="200" controls>
                                                         <source src="@($"{file.Uri}")">
                                                         Your browser does not support the video tag.
                                                     </video>
                                                 </MudItem>
-                                            }
+                                            @* } *@
                                             break;
                                     }
-                                </MudListItem>
+                                @* </MudListItem> *@
                             }
-                            @if (isSupplierFlag)
+                            //Comented if needeed in the future
+                            @* @if (isSupplierFlag)
                             {
                                 @foreach (var resource in resources)
                                 {
@@ -285,7 +287,7 @@
                                     </MudItem>
                                 }
 
-                            }
+                            }*@
                         }
                     </MudGrid>
                 </MudItem>
@@ -1571,7 +1573,7 @@ else
 
     private EditForm form;
     private ShippingInfo shippingInfo = new ShippingInfo();
-    private List<ResourceItem> resources = new List<ResourceItem>();
+    private List<BlobItem> resources = new List<BlobItem>();
 
     public bool DisableReject;
     public bool DisableAccept;
@@ -1652,7 +1654,11 @@ else
                     }
                     else
                     {
-                        var item = new ResourceItem
+                        var sasToken = BlobStorage.GetVideoUrl($"{pir.ControlNumber}/{resource.Name}");
+                        resource.Uri = sasToken;
+                        
+                        //In case we need it agait: old way to get video files on supplier
+                        @* var item = new ResourceItem
                             {
                                 Resource = resource,
                                 ThumbnailUrl = null // inicializamos vacío
@@ -1675,10 +1681,11 @@ else
                             {
                                 Resource = resource,
                                 ThumbnailUrl = thumbnail
-                            });
+                            }); *@
                     }
                 }
             }
+
         }
         else
         {

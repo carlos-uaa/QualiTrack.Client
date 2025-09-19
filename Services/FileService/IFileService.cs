@@ -16,5 +16,7 @@ namespace DigitalPIR.Client.Services.FileService
         Task<FileUpload> UploadRejectDocumentation(MultipartFormDataContent contentfiles, int pirId);
         Task DownloadFileEvidence(int idfile, string filename, int? search = null, string? rel = null);
         Task<string?> RecoverImage(int rel, int type, string name);
+
+        string GetContentType(string b64str);
     }
 }

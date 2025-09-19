@@ -25,6 +25,7 @@ global using DigitalPIR.Client.Services.ReporterService;
 global using DigitalPIR.Client.Services.ExternalFileService;
 global using DigitalPIR.Client.Services.ResourceService;
 global using DigitalPIR.Client.Services.SharedServices.LoadingDialogService;
+global using DigitalPIR.Client.Infrastructure;
 
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
@@ -64,7 +65,7 @@ var config = new ConfigurationBuilder()
 
 builder.Configuration.AddConfiguration(config); // esto extiende el actual
 
-// Puedes leer tus valores así:
+// Puedes leer tus valores asï¿½:
 var apiBaseUrl = builder.Configuration.GetValue<string>("Environment:ExternalApiBaseUrl");
 
 // Registrar HttpClient con la URL base
@@ -73,6 +74,8 @@ builder.Services.AddScoped(sp => new HttpClient
     BaseAddress = new Uri(apiBaseUrl!),
     Timeout = Timeout.InfiniteTimeSpan
 });
+
+builder.Services.AddSingleton<BLOBConnect>();
 
 builder.Services.AddBlazoredLocalStorage();
 
