@@ -977,7 +977,7 @@
 
         userLoged = await LocalStorage.GetItemAsync<Models.Users>("User");
 
-        if (!userLoged.UserType.PirPermits.View || !userLoged.UserType.PirExtras.CanMarkAsPirComplete)
+        if (!userLoged.UserType.PirPermits.View || (userLoged.UserType.Position != 12 && userLoged.UserType.Position != 1))
         {
             Snackbar.Add("You do not have permition to see this page", Severity.Error);
             await JS.InvokeVoidAsync("history.back");

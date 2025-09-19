@@ -13,6 +13,7 @@
 @inject IConfiguration Configuration
 @inject IExternalFileService ExternalFileService
 @inject IResourceService ResourceService
+@inject BLOBConnect BlobStorage
 
 <style>
     .vertical-divider {
@@ -331,23 +332,23 @@
                                                 <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@($"{file.Uri}")" Class="rounded-lg" />
                                                 break;
                                             case "vdo":
-                                                @if (isSupplierFlag)
+                                                @* @if (isSupplierFlag)
                                                 {
                                                     break;
                                                 }
                                                 else
-                                                {
+                                                { *@
                                                     <MudItem xs="4">
                                                         <video width="400" height="200" controls>
                                                             <source src="@($"{file.Uri}")">
                                                             Your browser does not support the video tag.
                                                         </video>
                                                     </MudItem>
-                                                }
+                                                @* } *@
                                                 break;
                                         }
                                     }
-                                    @if(isSupplierFlag)
+                                    @* @if(isSupplierFlag)
                                     {
                                         @foreach (var resource in resources)
                                         {
@@ -369,9 +370,9 @@
                                                              Style="font-size: 80px;" />
                                                 </MudButton>
                                             </MudItem>
-                                        }
+                                        } 
 
-                                    }
+                                    }*@
                                 </MudGrid>
                             </MudItem>
                                                              
@@ -1065,7 +1066,7 @@ else
 
     private int currentVideoIndex = 0;
 
-    private List<ResourceItem> resources = new List<ResourceItem>();
+    //private List<ResourceItem> resources = new List<ResourceItem>();
 
     private List<BreadcrumbItem> _links = new List<BreadcrumbItem>
     {
@@ -1145,7 +1146,9 @@ else
                     }
                     else
                     {
-                        var item = new ResourceItem
+                        var sasToken = BlobStorage.GetVideoUrl($"{pir.ControlNumber}/{resource.Name}");
+                        resource.Uri = sasToken;
+                        @* var item = new ResourceItem
                         {
                             Resource = resource,
                             ThumbnailUrl = null // inicializamos vacío
@@ -1168,7 +1171,7 @@ else
                         {
                             Resource = resource,
                             ThumbnailUrl = thumbnail
-                        });
+                        }); *@
                     }
                 }
             }
@@ -1364,7 +1367,7 @@ else
         }
     }
 
-    private async Task PlayVideo(int index)
+    @* private async Task PlayVideo(int index)
     {
 
         //if (index >= resources.Count) return;
@@ -1381,16 +1384,16 @@ else
         await JS.InvokeVoidAsync("loadAndPlayVideo", $"video-{file.Resource.Id}", src);
 
         currentVideoIndex = index;
-    }
+    } *@
 
-    private async Task PlayNextVideo(int fileId)
+    @* private async Task PlayNextVideo(int fileId)
     {
         var currentIndex = resources.FindIndex(r => r.Resource.Id == fileId);
         if (currentIndex == -1 || currentIndex + 1 >= resources.Count)
             return; // ya no hay siguiente
 
         await PlayVideo(resources[currentIndex + 1].Resource.Id);
-    }
+    } *@
 
     private async Task OpenVideoPlayer(ResourceItem resource)
     {

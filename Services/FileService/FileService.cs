@@ -263,5 +263,17 @@ namespace DigitalPIR.Client.Services.FileService
             var response = await _http.PostAsync("Files/UpdatePartialUsersInfo", file, token.Token);
             return response.Content.ReadFromJsonAsync<ServiceResponse<UploadResumeDto>>(_options).Result;
         }
+
+        public string GetContentType(string b64str)
+        {
+            if (string.IsNullOrWhiteSpace(b64str))
+                return "application/octet-stream";
+
+            var match = System.Text.RegularExpressions.Regex.Match(b64str, @"data:(.*?);base64,");
+            if (match.Success)
+                return match.Groups[1].Value; // e.g. "video/mp4"
+            
+            return "application/octet-stream";
+        }
     }
 }
