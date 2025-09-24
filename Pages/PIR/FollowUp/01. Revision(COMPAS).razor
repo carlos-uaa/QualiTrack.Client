@@ -2163,45 +2163,42 @@ else
 
     public async Task RevisionFinished()
     {
+        await LoadingDialogService.Show("Sending to Supplier and Notifying...");
+        StateHasChanged();
         try
         {
-            await LoadingDialogService.Show("Sending to Supplier and Notifying...");
-            
-            int i = 1;
             //Get all uploaded videos to upload onto blob
             foreach(var video in pir.Resources.Where(v=>v.type == "vdo")){
-                do{
-                    IDialogReference videoDialog = await LoadingDialogService.ShowReturn($"Uploading {video.Name} to Azure, attempt: {i}");
-                    string contentType = FilesServices.GetContentType(video.Uri);
+                var parameters = new DialogParameters();
+                parameters.Add("ContentText", $"Uploading {video.Name} to Azure");
+                var options = new DialogOptions { CloseButton = false, BackdropClick = false, MaxWidth = MaxWidth.Small, NoHeader = true};
+                IDialogReference? videoDialog = DialogService.Show<LoadingBarDialog>("Loading", parameters, options);
+                string contentType = FilesServices.GetContentType(video.Uri);
 
-                    //Convert video b64 string to stream
-                    var parts = video.Uri.Split(',');
-                    string cleanBase64 = parts.Length > 1 ? parts[1] : parts[0];
+                //Convert video b64 string to stream
+                var parts = video.Uri.Split(',');
+                string cleanBase64 = parts.Length > 1 ? parts[1] : parts[0];
 
-                    byte[] bytes = Convert.FromBase64String(cleanBase64);
+                byte[] bytes = Convert.FromBase64String(cleanBase64);
 
-                    MemoryStream mem = new MemoryStream(bytes); 
+                MemoryStream mem = new MemoryStream(bytes); 
 
-                    try
-                    {
-                        bool success = await BlobStorage.UploadVideoAsync(pir.ControlNumber, video.Name, mem, contentType);
-                        if(success){
-                            Snackbar.Add($"Uploaded {video.Name} to Azure blob", Severity.Success);
-                            i = 1;
-                        }else{
-                            Snackbar.Add($"Failed to upload {video.Name} to Azure blob", Severity.Error);
-                            i ++;
-                        }
-                    }
-                    catch(Exception ex)
-                    {
+                try
+                {
+                    bool success = await BlobStorage.UploadVideoAsync(pir.ControlNumber, video.Name, mem, contentType);
+                    if(success){
+                        Snackbar.Add($"Uploaded {video.Name} to Azure blob", Severity.Success);
+                    }else{
                         Snackbar.Add($"Failed to upload {video.Name} to Azure blob", Severity.Error);
-                        i++;
                     }
-                    finally{
-                        videoDialog.Close();
-                    }
-                }while(i!=1&&i<=3);
+                }
+                catch(Exception ex)
+                {
+                    Snackbar.Add($"Failed to upload {video.Name} to Azure blob", Severity.Error);
+                }
+                finally{
+                    videoDialog.Close();
+                }
             }
 
             DisabledButton = DisabledFinish = true;
