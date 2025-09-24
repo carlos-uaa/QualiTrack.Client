@@ -21,6 +21,14 @@ namespace DigitalPIR.Client.Services.SharedServices.LoadingDialogService
             _dialogReference = _dialogService.Show<LoadingDialog>("Loading", parameters, options);
         }
 
+        public async Task<IDialogReference> ShowReturn(string text)
+        {
+            var parameters = new DialogParameters();
+            parameters.Add("ContentText", text);
+            var options = new DialogOptions { CloseButton = false, BackdropClick = false, MaxWidth = MaxWidth.Small, NoHeader = true};
+            return _dialogService.Show<LoadingDialog>("Loading", parameters, options);
+        }
+
         public async Task Hide()
         {
             _dialogReference?.Close();

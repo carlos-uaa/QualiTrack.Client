@@ -12,6 +12,7 @@
 @inject ILocalStorageService LocalStorage
 @inject IExternalFileService ExternalFileService
 @inject IConfiguration Configuration
+@inject BLOBConnect BlobStorage
 
 <style>
     .ellipsis {
@@ -229,14 +230,13 @@
                         {
                             @foreach (var file in pir.Resources)
                             {
-                                <MudListItem T="string">
+                                <MudItem xs="12" sm="12" md="4">
                                     @switch (file.type)
                                     {
                                         case "img":
                                             <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@($"{file.Uri}")" Elevation="25" Class="rounded-lg" />
                                             break;
                                         case "vdo":
-                                            <MudItem xs="4">
                                                 <video width="400" height="200" controls>
                                                     @if (isSupplierFlag)
                                                     {
@@ -248,10 +248,9 @@
                                                     }
                                                     Your browser does not support the video tag.
                                                 </video>
-                                            </MudItem>
                                             break;
                                     }
-                                </MudListItem>
+                                </MudItem>
                             }
                         }
                     </MudGrid>
@@ -1022,17 +1021,8 @@
                     }
                     else
                     {
-                        string fullPath = resource.Uri;
-                        string resourceFolder = "Resources";
-
-                        int index = fullPath.IndexOf(resourceFolder, StringComparison.OrdinalIgnoreCase);
-
-                        if (index != -1)
-                        {
-                            string relativePath = fullPath.Substring(index + resourceFolder.Length).TrimStart('\\', '/');
-                            resource.Uri = relativePath.Replace("\\", "/");
-                            Console.WriteLine("Relative Path: " + resource.Uri);
-                        }
+                        var sasToken = BlobStorage.GetVideoUrl($"{pir.ControlNumber}/{resource.Name}");
+                        resource.Uri = sasToken;
                     }
                 }
             }

@@ -2163,12 +2163,16 @@ else
 
     public async Task RevisionFinished()
     {
+        await LoadingDialogService.Show("Sending to Supplier and Notifying...");
+        StateHasChanged();
         try
         {
-            await LoadingDialogService.Show("Sending to Supplier and Notifying...");
-            
             //Get all uploaded videos to upload onto blob
             foreach(var video in pir.Resources.Where(v=>v.type == "vdo")){
+                var parameters = new DialogParameters();
+                parameters.Add("ContentText", $"Uploading {video.Name} to Azure");
+                var options = new DialogOptions { CloseButton = false, BackdropClick = false, MaxWidth = MaxWidth.Small, NoHeader = true};
+                IDialogReference? videoDialog = DialogService.Show<LoadingBarDialog>("Loading", parameters, options);
                 string contentType = FilesServices.GetContentType(video.Uri);
 
                 //Convert video b64 string to stream
@@ -2191,6 +2195,9 @@ else
                 catch(Exception ex)
                 {
                     Snackbar.Add($"Failed to upload {video.Name} to Azure blob", Severity.Error);
+                }
+                finally{
+                    videoDialog.Close();
                 }
             }
 

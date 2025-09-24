@@ -341,13 +341,13 @@
                         {
                             @foreach (var file in pir.Resources)
                             {
+                                <MudItem xs="12" sm="6" md="4">
                                 @switch (file.type)
                                 {
                                     case "img":
-                                        <MudItem xs="6"><MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@($"{file.Uri}")" Elevation="25" Class="rounded-lg" /></MudItem>
+                                        <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@($"{file.Uri}")" Elevation="25" Class="rounded-lg" />
                                         break;
                                     case "vdo":
-                                        <MudItem xs="4">
                                             <video width="400" height="200" controls>
                                                 @if (isSupplierFlag)
                                                 {
@@ -359,9 +359,9 @@
                                                 }
                                                 Your browser does not support the video tag.
                                             </video>
-                                        </MudItem>
                                         break;
                                 }
+                                </MudItem>
                             }
                         }
                     </MudGrid>

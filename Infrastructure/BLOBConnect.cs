@@ -1,11 +1,17 @@
 ﻿using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
 using Azure.Storage.Sas;
+using DigitalPIR.Client.Services.ProgressService;
+using DigitalPIR.Client.Shared;
+using Microsoft.AspNetCore.Components;
+using MudBlazor;
 using System.Net.Http.Headers;
+using System.Text;
+using System.Xml.Linq;
 
 namespace DigitalPIR.Client.Infrastructure
 {
-    public class BLOBConnect(IConfiguration configuration)
+    public class BLOBConnect(IConfiguration configuration, ProgressService _progressService)
     {
         private readonly string? _connectionString = configuration.GetSection("AzureStorageSettings:BLOB_CONNECTION_STRING").Value;
         private readonly string? _containerName = configuration.GetSection("AzureStorageSettings:BLOB_CONTAINER_NAME").Value;
@@ -55,42 +61,128 @@ namespace DigitalPIR.Client.Infrastructure
             return await blobClient.OpenReadAsync();
         }
 
+        // public async Task<bool> UploadVideoAsync(string ControlNumber, string fileName, Stream fileStream, string contentType)
+        // {
+        //     using (var http = new HttpClient { Timeout = TimeSpan.FromMinutes(15) })
+        //     {
+        //         try
+        //         {
+        //             var blobName = $"{ControlNumber}/{fileName}";
+
+        //             // Split SAS into URL + token
+        //             var sasParts = _containerSAS.Split('?');
+        //             var containerUrl = sasParts[0];  // https://account.blob.core.windows.net/videos
+        //             var sasToken = sasParts[1];      // sv=...&sig=...
+
+        //             var blobUrl = $"{containerUrl}/{blobName}?{sasToken}";
+
+        //             using var content = new StreamContent(fileStream);
+        //             content.Headers.ContentType = new MediaTypeHeaderValue(contentType);
+        //             content.Headers.Add("x-ms-blob-type", "BlockBlob");
+
+        //             var response = await http.PutAsync(blobUrl, content);
+
+        //             if (!response.IsSuccessStatusCode)
+        //             {
+        //                 var error = await response.Content.ReadAsStringAsync();
+        //                 Console.WriteLine($"Upload failed: {response.StatusCode} - {error}");
+        //             }
+
+        //             return response.IsSuccessStatusCode;
+        //         }
+        //         catch (Exception ex)
+        //         {
+        //             Console.WriteLine($"Exception: {ex}");
+        //             return false;
+        //         }
+        //     }
+        // }
+
         public async Task<bool> UploadVideoAsync(string ControlNumber, string fileName, Stream fileStream, string contentType)
         {
-            using (var http = new HttpClient())
+            long totalBytes = fileStream.Length;
+            const int blockSize = 4 * 1024 * 1024; // 4 MB
+            const int maxRetries = 3;
+            int totalBlocks = (int)Math.Ceiling((double)totalBytes / blockSize);
+
+            int blocksUploaded = 0;
+
+            using var http = new HttpClient(); // No huge timeout needed for small chunks
+
+            try
             {
-                try
+                var blobName = $"{ControlNumber}/{fileName}";
+                var sasParts = _containerSAS.Split('?');
+                var containerUrl = sasParts[0];  // https://account.blob.core.windows.net/videos
+                var sasToken = sasParts[1];      // sv=...&sig=...
+
+                var blockIds = new List<string>();
+                byte[] buffer = new byte[blockSize];
+                int bytesRead;
+                int blockNumber = 0;
+
+                while ((bytesRead = await fileStream.ReadAsync(buffer, 0, buffer.Length)) > 0)
                 {
-                    var blobName = $"{ControlNumber}/{fileName}";
+                    blockNumber++;
+                    string blockId = Convert.ToBase64String(Encoding.UTF8.GetBytes($"block-{blockNumber:D6}"));
+                    blockIds.Add(blockId);
 
-                    // Split SAS into URL + token
-                    var sasParts = _containerSAS.Split('?');
-                    var containerUrl = sasParts[0];  // https://account.blob.core.windows.net/videos
-                    var sasToken = sasParts[1];      // sv=...&sig=...
-
-                    var blobUrl = $"{containerUrl}/{blobName}?{sasToken}";
-
-                    using var content = new StreamContent(fileStream);
+                    using var chunkStream = new MemoryStream(buffer, 0, bytesRead);
+                    var requestUri = $"{containerUrl}/{blobName}?{sasToken}&comp=block&blockid={blockId}";
+                    using var content = new StreamContent(chunkStream);
                     content.Headers.ContentType = new MediaTypeHeaderValue(contentType);
                     content.Headers.Add("x-ms-blob-type", "BlockBlob");
 
-                    var response = await http.PutAsync(blobUrl, content);
-
-                    if (!response.IsSuccessStatusCode)
+                    int attempt = 0;
+                    HttpResponseMessage response = null;
+                    while (attempt < maxRetries)
                     {
-                        var error = await response.Content.ReadAsStringAsync();
-                        Console.WriteLine($"Upload failed: {response.StatusCode} - {error}");
+                        attempt++;
+                        response = await http.PutAsync(requestUri, content);
+                        if (response.IsSuccessStatusCode) break;
+
+                        Console.WriteLine($"Block {blockNumber} upload failed (attempt {attempt}): {response.StatusCode}");
+                        if (attempt < maxRetries) await Task.Delay(2000); // wait before retry
                     }
 
-                    return response.IsSuccessStatusCode;
+                    if (response == null || !response.IsSuccessStatusCode)
+                    {
+                        var error = response != null ? await response.Content.ReadAsStringAsync() : "No response";
+                        Console.WriteLine($"Failed to upload block {blockNumber}: {error}");
+                        return false;
+                    }
+
+                    blocksUploaded++;
+                    double progress = (double)blocksUploaded / totalBlocks * 100;
+                    
+                    _progressService.SetProgress(progress);
                 }
-                catch (Exception ex)
+
+                // Commit all blocks
+                var blockListXml = new XElement("BlockList",
+                    blockIds.Select(id => new XElement("Latest", id))
+                ).ToString();
+
+                var commitUri = $"{containerUrl}/{blobName}?{sasToken}&comp=blocklist";
+                using var commitContent = new StringContent(blockListXml, Encoding.UTF8, "application/xml");
+
+                var commitResponse = await http.PutAsync(commitUri, commitContent);
+                if (!commitResponse.IsSuccessStatusCode)
                 {
-                    Console.WriteLine($"Exception: {ex}");
+                    var error = await commitResponse.Content.ReadAsStringAsync();
+                    Console.WriteLine($"Commit failed: {commitResponse.StatusCode} - {error}");
                     return false;
                 }
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Exception: {ex}");
+                return false;
             }
         }
+
 
         public string GetVideoUrl(string sourceName)
         {

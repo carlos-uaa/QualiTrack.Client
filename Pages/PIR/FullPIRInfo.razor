@@ -326,6 +326,7 @@
                                 <MudGrid Justify="Justify.Center" Spacing="3">
                                     @foreach (var file in pir.Resources)
                                     {
+                                        <MudItem xs="12" sm="6" md="4">
                                         @switch (file.type)
                                         {
                                             case "img":
@@ -338,15 +339,14 @@
                                                 }
                                                 else
                                                 { *@
-                                                    <MudItem xs="4">
-                                                        <video width="400" height="200" controls>
-                                                            <source src="@($"{file.Uri}")">
-                                                            Your browser does not support the video tag.
-                                                        </video>
-                                                    </MudItem>
+                                                    <video width="400" height="200" controls>
+                                                        <source src="@($"{file.Uri}")">
+                                                        Your browser does not support the video tag.
+                                                    </video>
                                                 @* } *@
                                                 break;
                                         }
+                                        </MudItem>
                                     }
                                     @* @if(isSupplierFlag)
                                     {

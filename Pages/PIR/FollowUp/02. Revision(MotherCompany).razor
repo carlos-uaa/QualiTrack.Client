@@ -11,6 +11,7 @@
 @inject ILocalStorageService LocalStorage
 @inject IConfiguration Configuration
 @inject IExternalFileService ExternalFileService
+@inject BLOBConnect BlobStorage
 
 <style>
     .ellipsis {
@@ -1006,17 +1007,8 @@
                     }
                     else
                     {
-                        string fullPath = resource.Uri;
-                        string resourceFolder = "Resources";
-
-                        int index = fullPath.IndexOf(resourceFolder, StringComparison.OrdinalIgnoreCase);
-
-                        if (index != -1)
-                        {
-                            string relativePath = fullPath.Substring(index + resourceFolder.Length).TrimStart('\\', '/');
-                            resource.Uri = relativePath.Replace("\\", "/");
-                            Console.WriteLine("Relative Path: " + resource.Uri);
-                        }
+                        var sasToken = BlobStorage.GetVideoUrl($"{pir.ControlNumber}/{resource.Name}");
+                        resource.Uri = sasToken;
                     }
                 }
             }
