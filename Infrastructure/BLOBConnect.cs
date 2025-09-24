@@ -57,7 +57,7 @@ namespace DigitalPIR.Client.Infrastructure
 
         public async Task<bool> UploadVideoAsync(string ControlNumber, string fileName, Stream fileStream, string contentType)
         {
-            using (var http = new HttpClient())
+            using (var http = new HttpClient { Timeout = TimeSpan.FromMinutes(15) })
             {
                 try
                 {
