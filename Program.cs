@@ -38,6 +38,7 @@ using System.Text.Json;
 using DigitalPIR.Client.Data_Models;
 using static System.Net.WebRequestMethods;
 using Microsoft.Extensions.DependencyInjection;
+using DigitalPIR.Client.Services.ProgressService;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
@@ -118,6 +119,8 @@ builder.Services.AddScoped<IReporterService, ReporterService>();
 builder.Services.AddScoped<ILoadingDialogService, LoadingDialogService>();
 builder.Services.AddScoped<IExternalFileService, ExternalFileService>();
 builder.Services.AddScoped<IResourceService, ResourceService>();
+
+builder.Services.AddSingleton<ProgressService>();
 
 await builder.Build().RunAsync();
 
