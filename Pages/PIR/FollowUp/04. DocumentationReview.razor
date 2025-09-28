@@ -232,7 +232,7 @@
                         {
                             @foreach (var file in pir.Resources)
                             {
-                                <MudItem xs="12" sm="12" md="4">
+                                <MudItem xs="12" sm="12" md="6">
                                     @switch (file.type)
                                     {
                                         case "img":
@@ -1410,6 +1410,30 @@
                         break;
                     default:
                         Snackbar.Add($"Something went wrong notifying DMC", Severity.Error);
+                        break;
+                }
+            }
+            else
+            {
+                switch (await NotiService.CreateMany(notification, position: 10))
+                {
+                    case 1:
+                        Snackbar.Add($"Receiving notified", Severity.Info);
+                        break;
+                    case 503:
+                        Snackbar.Add($"Could not notify Receiving users through email", Severity.Error);
+                        break;
+                    case 404:
+                        Snackbar.Add($"No one was notified, No Receiving users found", Severity.Warning);
+                        break;
+                    case 409:
+                        Snackbar.Add($"Failed to notified any Receiving users through email", Severity.Warning);
+                        break;
+                    case 418:
+                        Snackbar.Add($"Some Receiving users where not notified through email", Severity.Warning);
+                        break;
+                    default:
+                        Snackbar.Add($"Something went wrong notifying Receiving", Severity.Error);
                         break;
                 }
             }

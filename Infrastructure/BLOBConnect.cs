@@ -5,6 +5,7 @@ using DigitalPIR.Client.Services.ProgressService;
 using DigitalPIR.Client.Shared;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
+using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Xml.Linq;
@@ -16,6 +17,7 @@ namespace DigitalPIR.Client.Infrastructure
         private readonly string? _connectionString = configuration.GetSection("AzureStorageSettings:BLOB_CONNECTION_STRING").Value;
         private readonly string? _containerName = configuration.GetSection("AzureStorageSettings:BLOB_CONTAINER_NAME").Value;
         private readonly string? _containerSAS = configuration.GetSection("AzureStorageSettings:ContainerSasUrl").Value;
+
 
 
         public async Task<string> GetBlobSasToken(string blobName)
@@ -100,17 +102,19 @@ namespace DigitalPIR.Client.Infrastructure
 
         public async Task<bool> UploadVideoAsync(string ControlNumber, string fileName, Stream fileStream, string contentType)
         {
+            //Declare files information and block size to split into
             long totalBytes = fileStream.Length;
             const int blockSize = 4 * 1024 * 1024; // 4 MB
             const int maxRetries = 3;
             int totalBlocks = (int)Math.Ceiling((double)totalBytes / blockSize);
 
-            int blocksUploaded = 0;
+            blocksUploaded = 0;
 
-            using var http = new HttpClient(); // No huge timeout needed for small chunks
+            using var http = new HttpClient{Timeout = TimeSpan.FromMinutes(30)}; // Big timeout in case of bad connection
 
             try
             {
+                //Generate final blob url
                 var blobName = $"{ControlNumber}/{fileName}";
                 var sasParts = _containerSAS.Split('?');
                 var containerUrl = sasParts[0];  // https://account.blob.core.windows.net/videos
@@ -121,42 +125,36 @@ namespace DigitalPIR.Client.Infrastructure
                 int bytesRead;
                 int blockNumber = 0;
 
+                var uploadTasks = new List<Task>();
+                //Read from file by block
                 while ((bytesRead = await fileStream.ReadAsync(buffer, 0, buffer.Length)) > 0)
                 {
+                    // Zero out buffer to avoid stale data
+                    if (bytesRead < buffer.Length)
+                        Array.Clear(buffer, bytesRead, buffer.Length - bytesRead);
                     blockNumber++;
+                    
                     string blockId = Convert.ToBase64String(Encoding.UTF8.GetBytes($"block-{blockNumber:D6}"));
                     blockIds.Add(blockId);
 
-                    using var chunkStream = new MemoryStream(buffer, 0, bytesRead);
-                    var requestUri = $"{containerUrl}/{blobName}?{sasToken}&comp=block&blockid={blockId}";
-                    using var content = new StreamContent(chunkStream);
-                    content.Headers.ContentType = new MediaTypeHeaderValue(contentType);
-                    content.Headers.Add("x-ms-blob-type", "BlockBlob");
+                    var chunkData = new byte[bytesRead];
 
-                    int attempt = 0;
-                    HttpResponseMessage response = null;
-                    while (attempt < maxRetries)
+                    Buffer.BlockCopy(buffer, 0, chunkData, 0, bytesRead);
+
+                    uploadTasks.Add(UploadBlockAsync(blockId, chunkData, containerUrl, blobName
+                    , sasToken, contentType, totalBlocks, http));
+
+                    // limit concurrency to avoid flooding
+                    if (uploadTasks.Count >= 4)
                     {
-                        attempt++;
-                        response = await http.PutAsync(requestUri, content);
-                        if (response.IsSuccessStatusCode) break;
-
-                        Console.WriteLine($"Block {blockNumber} upload failed (attempt {attempt}): {response.StatusCode}");
-                        if (attempt < maxRetries) await Task.Delay(2000); // wait before retry
+                        await Task.WhenAll(uploadTasks);
+                        uploadTasks.Clear();
                     }
-
-                    if (response == null || !response.IsSuccessStatusCode)
-                    {
-                        var error = response != null ? await response.Content.ReadAsStringAsync() : "No response";
-                        Console.WriteLine($"Failed to upload block {blockNumber}: {error}");
-                        return false;
-                    }
-
-                    blocksUploaded++;
-                    double progress = (double)blocksUploaded / totalBlocks * 100;
-                    
-                    _progressService.SetProgress(progress);
                 }
+
+                // flush leftovers
+                if (uploadTasks.Count > 0)
+                    await Task.WhenAll(uploadTasks);
 
                 // Commit all blocks
                 var blockListXml = new XElement("BlockList",
@@ -174,6 +172,8 @@ namespace DigitalPIR.Client.Infrastructure
                     return false;
                 }
 
+
+                await Task.Delay(2000);
                 return true;
             }
             catch (Exception ex)
@@ -181,6 +181,48 @@ namespace DigitalPIR.Client.Infrastructure
                 Console.WriteLine($"Exception: {ex}");
                 return false;
             }
+        }
+
+        int blocksUploaded = 0;
+
+        async Task UploadBlockAsync(string blockId, byte[] chunkData,
+            string containerUrl,
+            string blobName,
+            string sasToken,
+            string contentType,
+            int totalBlocks,
+            HttpClient http)
+        {
+            //Generate chunk request
+            using var chunkStream = new MemoryStream(chunkData);
+            var requestUri = $"{containerUrl}/{blobName}?{sasToken}&comp=block&blockid={blockId}";
+            using var content = new StreamContent(chunkStream);
+            content.Headers.ContentType = new MediaTypeHeaderValue(contentType);
+            content.Headers.Add("x-ms-blob-type", "BlockBlob");
+
+            int attempt = 0;
+            HttpResponseMessage response = null;
+            while (attempt < 3)
+            {
+                attempt++;
+                response = await http.PutAsync(requestUri, content);
+                if (response.IsSuccessStatusCode) break;
+
+                Console.WriteLine($"Block {blockId} upload failed (attempt {attempt}): {response.StatusCode}");
+                if (attempt < 3) await Task.Delay(2000); // wait before retry
+            }
+
+            if (response == null || !response.IsSuccessStatusCode)
+            {
+                var error = response != null ? await response.Content.ReadAsStringAsync() : "No response";
+                Console.WriteLine($"Failed to upload block {blockId}: {error}");
+                throw new WebException("An error occurred while accessing the web resource.", WebExceptionStatus.ConnectFailure);
+            }
+
+            // update progress
+            int done = Interlocked.Increment(ref blocksUploaded);
+            double progress = (double)done / totalBlocks * 100;
+            _progressService.SetProgress(progress);
         }
 
 

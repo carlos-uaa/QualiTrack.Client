@@ -270,7 +270,7 @@
                                         <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.KeyboardReturn" Size="Size.Small" IconColor="Color.Warning" @onclick="()=>RecallPIR(context)" @ontouchstart="()=>RecallPIR(context)">Recall</MudMenuItem>
                                     }
                                 }
-                                @if ((LoggedUser.UserType.Position == 0 || LoggedUser.UserType.Position == 1 || LoggedUser.UserType.Position == 2) && (context.FollowUpStatus != 0 && context.FollowUpStatus != 1 && context.FollowUpStatus != 7 && context.FollowUpStatus != 8)){
+                                @if (PositionsThatCanDownload.Contains(LoggedUser.UserType.Position) && (context.FollowUpStatus != 0 && context.FollowUpStatus != 1 && context.FollowUpStatus != 7 && context.FollowUpStatus != 8)){
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.SimCardDownload" Size="Size.Small" IconColor="Color.Success" @onclick="()=>DownloadPDF(context.PIRID)" @ontouchstart="()=>DownloadPDF(context.PIRID)">Download PIR</MudMenuItem>
                                 }
                                 @if (LoggedUser.UserType.Position == 0 || Extras.CanChangeStaff){
@@ -895,6 +895,8 @@ else
     private bool visibleScanner = false;
     private bool DisabledButton;
     private bool CompanySelected = false;
+
+    private List<int> PositionsThatCanDownload = new List<int> {0,1,2,10,12};
 
     private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
