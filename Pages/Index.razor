@@ -191,7 +191,10 @@
                             </MudItem>
                             <MudItem Class="pa-3 footer">
                                 <MudButton Href="pir-page" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
-                                <MudButton OnClick="NavToCreate" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                                @if (user.UserType.PirPermits.Create)
+                                {
+                                    <MudButton OnClick="NavToCreate" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                                }
                             </MudItem>
                         </MudPaper>
                     </MudItem>
@@ -215,7 +218,10 @@
                             </MudItem>
                             <MudItem Class="pa-3 footer">
                                 <MudButton Href="NgTickets" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
-                                <MudButton OnClick="OpenCreateTicket" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                                @if (user.UserType.NgTicketsPermits.Create)
+                                {
+                                    <MudButton OnClick="OpenCreateTicket" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                                }
                             </MudItem>
                         </MudPaper>
                     </MudItem>
@@ -239,7 +245,10 @@
                             </MudItem>
                             <MudItem Class="pa-3 footer">
                                 <MudButton Href="Sorting-Reports-Index" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">View all</MudButton>
-                                <MudButton Href="Sorting-report-form" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                                @if (user.UserType.ReportPermits.Create)
+                                {
+                                    <MudButton Href="Sorting-report-form" Color="Color.Success" Variant="Variant.Filled" Size="Size.Small" Class="ma-1">Create</MudButton>
+                                }
                             </MudItem>
                         </MudPaper>
                     </MudItem>
