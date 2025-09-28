@@ -151,11 +151,13 @@
                                                     <MudText>
                                                         A new PIR was created with the control number
                                                         @relation.ControlNumber
+                                                        Please make a Revision
                                                     </MudText>
                                                 </MudCardContent>
                                                 <MudCardActions>
                                                     <MudSpacer />
                                                     <MudSpacer />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Color="Color.Info" @onclick="@(() => ForRevisionCOMPAS(notification.TargetRelation))" />
                                                     <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read" Disabled=@disabled
                                                     @onclick="@(() =>{disabled = true; updateStatus(notification);})" />
                                                     <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Disabled=@disabled @onclick="@(() => {disabled=true;Delete(notification, relation.ControlNumber);})" />
@@ -934,10 +936,15 @@
         NavManager.NavigateTo($"pir-info/{relation}");
     }
 
-    async Task ForRevision(int relation)
+    async Task ForRevisionCOMPAS(int relation)
     {
         Close();
         NavManager.NavigateTo($"pir-COMPAS-Revision/{relation}");
+    }
+    async Task ForRevision(int relation)
+    {
+        Close();
+        NavManager.NavigateTo($"pir-acceptation/{relation}");
     }
 
     async Task ForRevisionMC(int relation)

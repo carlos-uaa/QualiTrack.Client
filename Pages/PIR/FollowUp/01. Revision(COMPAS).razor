@@ -2281,7 +2281,7 @@ else
             }
 
             notification.NotificationType = "ForRevision";
-            notification.Message = $"The PIR {pir.ControlNumber} was recently Created";
+            notification.Message = $"The PIR {pir.ControlNumber} has been sent for your revision";
 
             if (pir.SupplierStaff != null && pir.SupplierStaff.UserID != 0)
             {
@@ -2296,6 +2296,7 @@ else
                 }
             }
 
+            notification.Message = $"The PIR {pir.ControlNumber} has been sent for supplier revision";
             switch (await NotiService.CreateMany(notification, position: 9))
             {
                 case 1:

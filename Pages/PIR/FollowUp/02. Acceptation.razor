@@ -2148,6 +2148,91 @@ else
                         if (!await PirService.CreateActionHistory(action))
                             Snackbar.Add("Can't Update History action, please contact an admin", Severity.Warning);
 
+                        notification.EntryDate = DateTime.Now;
+                        notification.MadeBy = userLoged.DisplayName;
+                        notification.NotificationType = "PIRInformation";
+                        notification.TargetRelation = pir.PIRID;
+                        notification.StaffId = pir.CompanyStaff?.UserID ?? 0;
+                        notification.Message = $"The PIR {pir.ControlNumber} finshed the Supplier Revision succesfully";
+
+                        if(pir.CompanyStaff != null && pir.CompanyStaff?.UserID != 0)
+                            if (await NotiService.CreateNotificationWMessage(notification) != null)
+                                Snackbar.Add($"Mother Company Staff notified", Severity.Info);
+                            else
+                                Snackbar.Add($"Mother Company Staff could not be notified", Severity.Warning);
+
+                        notification.StaffId = pir.Staff?.UserID ?? 0;
+
+                        if (await NotiService.CreateNotificationWMessage(notification) != null)
+                            Snackbar.Add($"Staff creator notified", Severity.Info);
+                        else
+                            Snackbar.Add($"Staff creator could not be notified", Severity.Warning);
+
+                        switch (await NotiService.CreateMany(notification, position: 9))
+                        {
+                            case 1:
+                                Snackbar.Add($"Production Controller notified", Severity.Info);
+                                break;
+                            case 503:
+                                Snackbar.Add($"Could not notify Production Controller through email", Severity.Error);
+                                break;
+                            case 404:
+                                Snackbar.Add($"No one was notified, No production controller users found", Severity.Warning);
+                                break;
+                            case 409:
+                                Snackbar.Add($"Failed to notified any Production Controller through email", Severity.Warning);
+                                break;
+                            case 418:
+                                Snackbar.Add($"Some Production Controller users where not notified through email", Severity.Warning);
+                                break;
+                            default:
+                                Snackbar.Add($"Something went wrong notifying Production Controller users", Severity.Error);
+                                break;
+                        }
+
+                        switch (await NotiService.CreateMany(notification, position: 6))
+                        {
+                            case 1:
+                                Snackbar.Add($"Claim Managment notified", Severity.Info);
+                                break;
+                            case 503:
+                                Snackbar.Add($"Could not notify Claim Managment through email", Severity.Error);
+                                break;
+                            case 404:
+                                Snackbar.Add($"No one was notified, No Claim Managment users found", Severity.Warning);
+                                break;
+                            case 409:
+                                Snackbar.Add($"Failed to notified any Claim Managment user through email", Severity.Warning);
+                                break;
+                            case 418:
+                                Snackbar.Add($"Some Claim Managment users where not notified through email", Severity.Warning);
+                                break;
+                            default:
+                                Snackbar.Add($"Something went wrong notifying Claim Managment", Severity.Error);
+                                break;
+                        }
+
+                        switch (await NotiService.CreateMany(notification, position: 11))
+                        {
+                            case 1:
+                                Snackbar.Add($"PQA NG Controller notified", Severity.Info);
+                                break;
+                            case 503:
+                                Snackbar.Add($"Could not notify PQA NG Controller users through email", Severity.Error);
+                                break;
+                            case 404:
+                                Snackbar.Add($"No one was notified, No PQA NG Controller users found", Severity.Warning);
+                                break;
+                            case 409:
+                                Snackbar.Add($"Failed to notified any PQA NG Controller users through email", Severity.Warning);
+                                break;
+                            case 418:
+                                Snackbar.Add($"Some PQA NG Controller users where not notified through email", Severity.Warning);
+                                break;
+                            default:
+                                Snackbar.Add($"Something went wrong notifying PQA NG Controller", Severity.Error);
+                                break;
+                        }
 
                         if (await PirService.UpdatePartsReturn(pir.PIRID, pir.ScrapAt.Value))
                         {
