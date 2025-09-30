@@ -1,0 +1,159 @@
+﻿@using DigitalPIR.Client.DTOs.Supplier;
+@inject ISnackbar Snackbar
+@inject IUserService UserService
+@inject ISupplierService SupplierService
+@inject ISnackbar Snackbar
+
+<MudDialog MaxWidth="false" Style="width:600px;">
+    <DialogContent>
+
+        @if (isLoading)
+        {
+            <div style="text-align: center; padding: 40px;">
+                <MudProgressCircular Color="Color.Primary" Indeterminate="true" />
+                <MudText Typo="Typo.body1" Class="mt-3">Cargando usuarios...</MudText>
+            </div>
+        }
+        else
+        {
+            @if (selectedSuppliers.Count == 0)
+            {
+                <div style="text-align: center; padding: 40px;">
+                    <MudIcon Icon="@Icons.Material.Filled.PersonOff"
+                             Style="font-size: 64px;"
+                             Color="Color.Secondary" />
+                    <MudText Typo="Typo.h6" Color="Color.Secondary" Class="mt-3">
+                        No users found
+                    </MudText>
+                    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-2">
+                        Verify that the group of suppliers has users.
+                    </MudText>
+                </div>
+            }
+            else
+            {
+                <div style="@(selectedSuppliers.Count > 3 ? "max-height: 400px; overflow-y: auto;" : "")">
+                    <MudList T="SelectedSupplier" Clickable="true">
+                        @foreach (var user in selectedSuppliers)
+                        {
+                            <MudListItem Icon="@Icons.Material.Filled.Person" IconColor="Color.Primary">
+                                <div style="display: flex; align-items: center; width: 100%;">
+
+                                    <MudStack Style="flex: 1;">
+                                        <MudText Typo="Typo.subtitle1">
+                                            <strong>@user.Supplier.DisplayName</strong>
+                                        </MudText>
+                                        <MudStack Row AlignItems="AlignItems.Center" Spacing="3">
+                                            <MudIcon Icon="@Icons.Material.Filled.Email" Size="Size.Small" Color="Color.Secondary" />
+                                            <MudText Typo="Typo.body2" Color="Color.Secondary">@user.Supplier.Email</MudText>
+                                        </MudStack>
+                                        <MudStack Row AlignItems="AlignItems.Center" Spacing="3">
+                                            <MudIcon Icon="@Icons.Material.Filled.Phone" Size="Size.Small" Color="Color.Secondary" />
+                                            <MudText Typo="Typo.body2" Color="Color.Secondary">@user.Supplier.PhoneNumber</MudText>
+                                        </MudStack>
+                                    </MudStack>
+
+
+                                    <div style="display: flex; align-items: center; margin-left: 16px;">
+                                        <MudCheckBox @bind-Value="user.isChecked" Color="Color.Primary" ReadOnly="@user.readOnly" Size="Size.Medium"></MudCheckBox>
+                                    </div>
+                                </div>
+                            </MudListItem>
+                            <MudDivider />
+                        }
+                    </MudList>
+                </div>
+            }
+        }
+
+    </DialogContent>
+    <DialogActions>
+        <MudButton Color="Color.Error" Variant="Variant.Outlined" OnClick="Close"><MudText>Cancel</MudText></MudButton>
+
+
+        <MudButton Variant="Variant.Filled" OnClick="save" Color="Color.Info" Disabled=@disabledButtonSave>
+            @if (disabledButtonSave)
+            {
+                <MudText>Loading</MudText>
+                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+            }
+            else
+            {
+                <MudText>Save</MudText>
+            }
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+
+    [Parameter] public int SupplierID { get; set; } = 0;
+    [Parameter] public List<Models.Users> Suppliers { get; set; } = new List<Models.Users>();
+
+
+    public bool isLoading = true;
+    public bool disabledButtonSave = false;
+    public List<SelectedSupplier> selectedSuppliers = new List<SelectedSupplier>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Get the current WP selected
+        var selected = await SupplierService.GetAdditionalWPsToBeNotified(this.SupplierID);
+
+        // Build an array with the supplier that include a property to handle a checkbox
+        selectedSuppliers.Clear();
+        foreach(Models.Users su in this.Suppliers){
+            // Check who WindowPerson is Supplier Staff and put readonly his checkbox
+            bool readOnly = false; //If the Supplier Staff is the current us, use the helper to puth like isChecked and readOnly
+            // if(su.UserID == SupplierStaff.UserID) helper = true;
+
+            bool isChecked = false;
+            if (selected.Exists(u => u.UserID == su.UserID))
+            {
+                isChecked = true;
+            }
+            selectedSuppliers.Add(new SelectedSupplier(su, isChecked, readOnly));
+        }
+        isLoading = false;
+    }
+    void Close() => MudDialog.Close();
+
+    public async Task save()
+    {
+        this.disabledButtonSave = true;
+        var select = this.selectedSuppliers.FindAll(u => u.isChecked);
+        if(select.Count() <= 0)
+        {
+            Snackbar.Add("You muss select one or more user to be notified", Severity.Warning);
+            this.disabledButtonSave = false;
+            return;
+        }
+        var userIds = select.Select(u => u.Supplier.UserID).ToList();
+        var body = new AdditionalWindowPersonToBeNotified(this.SupplierID, userIds);
+        var result = await SupplierService.SetAdditionalWPsToBeNotified(body);
+        if (result)
+        {
+            Snackbar.Add("Users saved successfully!", Severity.Success);
+            this.disabledButtonSave = false;
+            return;
+        }
+
+        Snackbar.Add("Error try to save relation", Severity.Error);
+        this.disabledButtonSave = false;
+    }
+
+    public class SelectedSupplier
+    {
+        public Models.Users Supplier { get; }
+        public bool isChecked { get; set; }
+        public bool readOnly { get; set; }
+
+        public SelectedSupplier(Models.Users Supplier, bool isChecked, bool readOnly)
+        {
+            this.Supplier = Supplier;
+            this.isChecked = isChecked;
+            this.readOnly = readOnly;
+        }
+    }
+}
