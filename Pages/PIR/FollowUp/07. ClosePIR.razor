@@ -1129,11 +1129,34 @@
 
             //Notifying Supplier Staff
             if (pir.SupplierStaff != null && pir.SupplierStaff?.UserID != 0)
+            {
                 if (await NotiService.CreateNotificationWMessage(notification) != null)
                     Snackbar.Add($"Supplier Staff notified", Severity.Info);
                 else
                     Snackbar.Add($"Supplier Staff could not be notified", Severity.Warning);
-            else
+
+                // Here include notification to Manager and Director
+                Models.Notification email = new Models.Notification();
+                email.EntryDate = DateTime.Now;
+                email.MadeBy = userLoged.DisplayName;
+                email.TargetRelation = pir.PIRID;
+                email.StaffId = pir.SupplierStaff?.UserID ?? 0;
+                email.NotificationType = "PIRInformation";
+                email.Message = $"The PIR {pir.ControlNumber} was closed with type: {closeType}";
+
+                // Notified to supplier
+                int supplierID = pir.Supplier.SupplierID;
+                if (supplierID != null)
+                {
+                    var result = await NotiService.CreateNotificationEmailToSupplierGroup(supplierID, email);
+                    if (!result) Snackbar.Add("Supplier Manager and Director could not be notified", Severity.Warning);
+                    else Snackbar.Add($"Supplier Staff notified", Severity.Info);
+                }
+                else
+                {
+                    Snackbar.Add("Supplier Manager and Director could not be notified", Severity.Warning);
+                }
+            }else
                 Snackbar.Add($"This PIR doesn't have a Supplier Staff related", Severity.Error);
 
             //Notifying PQA Staff

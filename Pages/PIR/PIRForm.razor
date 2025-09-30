@@ -153,138 +153,135 @@
                                         </MudGrid>
                                     }
                                 </MudItem>
-                                @*</tr>
-                    <tr>*@
-                                <MudItem xs="6">
-                                    @*<MudSelect T="int" Label="Company Staff" Variant="Variant.Text" Placeholder="Select the Company Staff" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@staffid" SelectedValuesChanged="setStaff">
-                        <MudSelectItem Disabled="true" Value="0">Select the Staff</MudSelectItem>
-                        @foreach (var type in user)
-                        {
-                        if (type.UserType.Description == pir.Company.CompanyName)
-                        {
-                        <MudSelectItem Value="type.UserID">@($"{type.DisplayName} - {type.UserType.Description}")</MudSelectItem>
-                        }
-                        }
-                        </MudSelect>*@
-                                    <MudGrid>
-                                        @if (pir.Company.Flags.UsesMotherCompanyStaff)
-                                        {
-                                            @* @if(pir.CompanyStaff != null)
-                                            {
-                                                <MudItem xs="10">
-                                                    <MudTextField Label="@pir.Company.Flags.PositionName" Value="@pir.CompanyStaff.DisplayName" Disabled=true AdornmentColor="Color.Info" />
-                                                </MudItem>
-                                                <MudItem xs="2">
-                                                    <MudTooltip Text="User Info" Color="Color.Tertiary" Placement="Placement.Right" Arrow="true">
-                                                        <MudIconButton Color="Color.Tertiary" Icon="@Icons.Material.Filled.Info" OnClick="OpenShowCompanyStaff" />
-                                                    </MudTooltip>
-                                                </MudItem>
-                                            }
-                                            else
-                                            {
-                                                <MudItem xs="10">
-                                                    <MudTextField Error=!mcRequired HelperText="This field is required" HelperTextOnFocus=true  Label="@pir.Company.Flags.PositionName" Value="@($"No {pir.Company.Flags.PositionName} related")" Disabled=true AdornmentColor="Color.Info" />
-                                                </MudItem>
-                                                <MudItem xs="2">
-                                                    <MudTooltip Text="Add Mother Company Staff" Color="Color.Tertiary" Placement="Placement.Right" Arrow="true">
-                                                        <MudIconButton Variant=Variant.Outlined Color="Color.Tertiary" Icon="@Icons.Material.Filled.Add" OnClick="OpenCreateCompanyStaff" />
-                                                    </MudTooltip>
-                                                </MudItem>
-                                            } *@
-                                            <MudItem xs="11">
-                                                <MudTextField Label="@pir.Company.Flags.PositionName" Value="@($"No necessary to relate")" Disabled=true AdornmentColor="Color.Info" />
-                                            </MudItem>
-                                        }
-                                    </MudGrid>
-                                </MudItem>
-                                <MudItem xs="6">
-                                    @*<MudTextField Label="Supplier" Value="@pir.Supplier.SupplierName" Disabled=true AdornmentColor="Color.Info" />*@
-                                    @*<MudSelect T="int" Label="Supplier" InputMode="InputMode.text" Variant="Variant.Text" Placeholder="Select a Supplier" Class="mt-3" AnchorOrigin="Origin.BottomCenter" @bind-Value="@supplierid" SelectedValuesChanged="setSupplier">
-                        <MudSelectItem Disabled="true" Value="0">Select a Supplier</MudSelectItem>
-                        @foreach (var type in suppliers)
-                        {
-                        <MudSelectItem Value="type.SupplierID">@($"{type.SupplierName}")</MudSelectItem>
-                        }
-                        </MudSelect>*@
-                                    @*@if (selectSupplier)
-                                    {
-                                        <SupplierPartForm Supplier="pir.Supplier" />
-                                    }*@
-                                    <MudGrid>
-                                        <MudItem xs="10">
 
-                                            <MudTextField Label="Supplier" Value="@pir.Supplier.SupplierName" Disabled=true AdornmentColor="Color.Info" />
-                                        </MudItem>
-                                        @if (pir.Supplier.Contacts != null)
-                                        {
-                                            <MudItem xs="2">
-                                                <MudTooltip Text="Supplier's contact group info" Color="Color.Tertiary" Placement="Placement.Right" Arrow="true">
-                                                    <MudIconButton Color="Color.Tertiary" Icon="@Icons.Material.Filled.Info" OnClick="OpenShowSupplier" />
-                                                </MudTooltip>
-                                            </MudItem>
-                                        }
-                                        else
-                                        {
-                                            <MudItem xs="2">
-                                                <MudTooltip Text="Supplier's contact group empty" Color="Color.Error" Placement="Placement.Right" Arrow="true">
-                                                    <MudIconButton Color="Color.Error" Icon="@Icons.Material.Filled.GroupOff" />
-                                                </MudTooltip>
-                                            </MudItem>
-                                        }
-                                    </MudGrid>
-                                </MudItem>
-                            </MudGrid>
-                        </MudItem>
-
-                        <MudItem xs="12">
-                            <MudGrid>
-                                <MudItem xs="4">
-                                    <MudTextField Label="Made By" Value="@loged.DisplayName" Disabled=true />
-                                    <br />
-                                    @*if (selectCreator)
+                            @*Mother Company*@
+                            <MudItem xs="6">
+                                <MudGrid>
+                                    @if (pir.Company.Flags.UsesMotherCompanyStaff)
                                     {
-                                        <MadeByForm User="pir.MadeBy" />
-                                    }*@
-                                </MudItem>
-                                <MudItem xs="4">
-                                    <MudGrid>
-                                        <MudItem xs="10">
-                                            <MudAutocomplete T="Models.DefectsCategory" Label="Write A Defect" @bind-Value="pir.Category"
-                                                             SearchFunc="Search" ToStringFunc="@(e=> (e==null || e.DefectID == 0)?null : $"{e.Description} ({e.Code})")">
-                                            </MudAutocomplete>
+                                        <MudItem xs="11">
+                                            <MudTextField Label="@pir.Company.Flags.PositionName" Value="@($"No necessary to relate")" Disabled=true AdornmentColor="Color.Info" />
                                         </MudItem>
+                                    }
+                                </MudGrid>
+                            </MudItem>
+
+
+                            @* Supplier *@
+                            <MudItem xs="6">   
+                                <MudGrid>
+                                    <MudItem xs="10">
+
+                                        <MudTextField Label="Supplier" Value="@pir.Supplier.SupplierName" Disabled=true AdornmentColor="Color.Info" />
+                                    </MudItem>
+                                    @if (pir.Supplier.Contacts != null)
+                                    {
                                         <MudItem xs="2">
-                                            <MudIconButton Variant=Variant.Outlined Color="Color.Success" Icon="@Icons.Material.Filled.Add" OnClick="OpenMakeADefect" />
+                                            <MudTooltip Text="Supplier's contact group info" Color="Color.Tertiary" Placement="Placement.Right" Arrow="true">
+                                                <MudIconButton Color="Color.Tertiary" Icon="@Icons.Material.Filled.Info" OnClick="OpenShowSupplier" />
+                                            </MudTooltip>
                                         </MudItem>
-                                    </MudGrid>
-                                    <ValidationMessage For="@(() => pir.Category)" />
-                                </MudItem>
-                                <MudItem xs="4">
-                                    <MudGrid>
-                                        <MudItem xs="10">
-                                            <MudSelect Error=!areaRequired HelperText="This field is required" HelperTextOnFocus=true T="int" Label="Area Detected" InputMode="InputMode.text" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@areaid" SelectedValuesChanged="setArea">
-                                                <MudSelectItem Disabled="true" Value="0">Select the Area</MudSelectItem>
-                                                @if (areas != null)
+                                    }
+                                    else
+                                    {
+                                        <MudItem xs="2">
+                                            <MudTooltip Text="Supplier's contact group empty" Color="Color.Error" Placement="Placement.Right" Arrow="true">
+                                                <MudIconButton Color="Color.Error" Icon="@Icons.Material.Filled.GroupOff" />
+                                            </MudTooltip>
+                                        </MudItem>
+                                    }
+                                </MudGrid>
+                            </MudItem>
+                        </MudGrid>
+
+                    </MudItem>
+
+                        <MudGrid xs="12">
+                            @*Made By*@
+                            <MudItem xs="6">
+                                <MudTextField Label="Made By" Value="@loged.DisplayName" Disabled=true />
+                                <br />
+                            </MudItem>
+
+                            @*Supplier Staff*@
+                            <MudItem xs="6">
+                                <MudGrid>
+                                    <MudItem xs="10">
+                                        <MudSelect 
+                                            T="int"
+                                            Error=!supplierStaffRequired
+                                            HelperText="This field is required" 
+                                            HelperTextOnFocus=true 
+                                            Label="Select Supplier Staff" 
+                                            InputMode="InputMode.text" 
+                                            Variant="Variant.Text" 
+                                            AnchorOrigin="Origin.BottomCenter"
+                                            @bind-Value="@supplierStaffid"
+                                            SelectedValuesChanged="setSupplierStaff">
+
+                                            <MudSelectItem Disabled="true" Value="0">Select the Supplier Staff</MudSelectItem>
+                                            @if (supplierStaff != null)
+                                            {
+                                                @foreach (var supp in supplierStaff)
                                                 {
-                                                    @foreach (var type in areas)
+                                                    if (supp.IsActive)
                                                     {
-                                                        if (type.IsActive)
-                                                        {
-                                                            <MudSelectItem Value="type.AreaID">@($"{type.Description}")</MudSelectItem>
-                                                        }
+                                                        <MudSelectItem Value="supp.UserID">@($"{supp.DisplayName} ({supp.Email})")</MudSelectItem>
                                                     }
                                                 }
-                                            </MudSelect>
-                                        </MudItem>
-                                        <MudItem xs="2">
-                                            <MudIconButton Variant=Variant.Outlined Color="Color.Success" Icon="@Icons.Material.Filled.Add" OnClick="OpenMakeAnArea" />
-                                        </MudItem>
-                                    </MudGrid>
+                                            }
+                                        </MudSelect>
+                                    </MudItem>
+                                </MudGrid>
 
-                                    @*<ValidationMessage For="@(() => pir.Area)"/>*@
-                                </MudItem>
-                            </MudGrid>
-                        </MudItem>
+                                <ValidationMessage For="@(() => pir.Category)" />
+                            </MudItem>
+                        </MudGrid>
+
+                        <MudGrid xs="12">
+                            @*Defect*@
+                            <MudItem xs="6">
+                                <MudGrid>
+                                    <MudItem xs="10">
+                                        <MudAutocomplete T="Models.DefectsCategory" Label="Write A Defect" @bind-Value="pir.Category" SearchFunc="Search" ToStringFunc="@(e=> (e==null || e.DefectID == 0)?null : $"{e.Description} ({e.Code})")">
+                                        </MudAutocomplete>
+                                    </MudItem>
+
+                                    <MudItem xs="2">
+                                        <MudIconButton Variant=Variant.Outlined Color="Color.Success" Icon="@Icons.Material.Filled.Add" OnClick="OpenMakeADefect" />
+                                    </MudItem>
+                                </MudGrid>
+
+                                <ValidationMessage For="@(() => pir.Category)" />
+                            </MudItem>
+                                
+                            @*Select Area*@
+                            <MudItem xs="6">
+                                <MudGrid>
+                                    <MudItem xs="10">
+                                        <MudSelect Error=!areaRequired HelperText="This field is required" HelperTextOnFocus=true T="int" Label="Area Detected" InputMode="InputMode.text" Variant="Variant.Text" AnchorOrigin="Origin.BottomCenter" @bind-Value="@areaid" SelectedValuesChanged="setArea">
+                                            <MudSelectItem Disabled="true" Value="0">Select the Area</MudSelectItem>
+                                            @if (areas != null)
+                                            {
+                                                @foreach (var type in areas)
+                                                {
+                                                    if (type.IsActive)
+                                                    {
+                                                        <MudSelectItem Value="type.AreaID">@($"{type.Description}")</MudSelectItem>
+                                                    }
+                                                }
+                                            }
+                                        </MudSelect>
+                                    </MudItem>
+
+                                    <MudItem xs="2">
+                                        <MudIconButton Variant=Variant.Outlined Color="Color.Success" Icon="@Icons.Material.Filled.Add" OnClick="OpenMakeAnArea" />
+                                    </MudItem>
+                                </MudGrid>
+
+                                @*<ValidationMessage For="@(() => pir.Area)"/>*@
+                            </MudItem>
+                        </MudGrid>
 
                         <MudItem xs="12">
                             <MudItem xs="12"><b>Total Tally</b></MudItem>
@@ -668,6 +665,7 @@ else
     public int pirid;
     public int relationid;
     public int areaid;
+    public int supplierStaffid;
     public int mcstaffID = 0;
 
     public int toSetLimit;
@@ -681,6 +679,7 @@ else
     private bool mcRequired = true;
     private bool modelRequired = true;
     private bool areaRequired = true;
+    private bool supplierStaffRequired = true;
     private bool defectRequired = true;
     private bool descriptionRequired = true;
     private bool PreviousPIRRequired = true;
@@ -719,6 +718,7 @@ else
     public List<Models.Users> user { get; set; }
     public List<Models.Supplier> suppliers { get; set; }
     public List<Models.DefectsCategory> defects { get; set; }
+    public List<Models.Users> supplierStaff { get; set; }
     //public List<Models.Company> companies { get; set; }
     //public List<Models.PIR> pirs { get; set; }
     public List<Models.Areas> areas { get; set; }
@@ -875,6 +875,8 @@ else
             user = await UserService.GetUsers();
             suppliers = await SupplierService.GetSuppliers();
             defects = await DFService.GetDefects();
+
+            
             //pirs = await PirService.GetPIRs();
             //companies = await CompanyService.GetCompanies();
             areas = await AreaService.GetAreas();
@@ -1518,7 +1520,8 @@ else
 
             pir.ControlNumber = pir.ControlNumber + "P";
 
-            pir.Supplier = suppliers.Where(s => s.SupplierID == partTofill.SupplierInfo.SupplierID).FirstOrDefault(); ;
+            pir.Supplier = suppliers.Where(s => s.SupplierID == partTofill.SupplierInfo.SupplierID).FirstOrDefault();
+            supplierStaff = await UserService.GetUsersBySupplier(pir.Supplier.SupplierID);
             contacts = suppliers.Where(s => s.SupplierID == partTofill.SupplierInfo.SupplierID).FirstOrDefault();
             selectSupplier = true;
 
@@ -1529,7 +1532,10 @@ else
             }
 
             if (partTofill.SupplierStaff != null)
+            {
                 pir.SupplierStaff = partTofill.SupplierStaff;
+                supplierStaffid = pir.SupplierStaff.UserID;
+            }
 
             // if(partTofill.MotherCompanyStaff != null)
             // {
@@ -1596,6 +1602,11 @@ else
     {
         pir.Area = areas.Where(m => m.AreaID == areaid).FirstOrDefault().Description;
         areaRequired = true;
+    }
+    public void setSupplierStaff()
+    {
+        pir.SupplierStaff = user.Where(m => m.UserID == supplierStaffid).FirstOrDefault();
+        supplierStaffRequired = true;
     }
     public void setSupplier()
     {
@@ -1793,6 +1804,13 @@ else
         if (string.IsNullOrEmpty(value))
             return defects;
         return defects.Where(d => d.Code.ToUpper().Contains(value.ToUpper()) || d.Description.ToUpper().Contains(value.ToUpper()));
+    }
+
+    private async Task<IEnumerable<Models.Users>> SearchSupplierStaff(string value, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrEmpty(value))
+            return supplierStaff;
+        return supplierStaff.Where(p => p.DisplayName.ToUpper().Contains(value.ToUpper()));
     }
 
     private async Task<IEnumerable<Models.PartMaster>> SearchParts(string search)

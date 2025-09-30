@@ -290,5 +290,37 @@ namespace DigitalPIR.Client.Services.NotificationsService
                 return false;
             }
         }
+
+
+        public async Task<bool> CreateNotificationEmailToSupplierGroup(int SupplierID, Notification notification)
+        {
+
+            var parameters = new
+            {
+                SupplierID = SupplierID,
+                notification = new { 
+                    NotificationID = 0,
+                    MadeBy = notification.MadeBy,
+                    TargetRelation = notification.TargetRelation,
+                    StaffId = notification.StaffId,
+                    Message = notification.Message,
+                    IsAccepted = notification.IsAccepted,
+                    EntryDate = notification.EntryDate,
+                    NotificationType = notification.NotificationType
+                }
+            };
+            var json = JsonSerializer.Serialize(parameters);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            var response = await _http.PostAsync("Notifications/EmailToSupplierGroup", content);
+            if (response.IsSuccessStatusCode)
+            {
+                bool result = await response.Content.ReadFromJsonAsync<bool>();
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
     }
 }
