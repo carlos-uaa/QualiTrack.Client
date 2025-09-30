@@ -1,11 +1,14 @@
 ﻿using DigitalPIR.Client.DataModels;
+using DigitalPIR.Client.DTOs;
+using DigitalPIR.Client.DTOs.Supplier;
+using DigitalPIR.Server.Models;
+using DocumentFormat.OpenXml.Spreadsheet;
+using Microsoft.JSInterop;
 using System.Net.Http.Json;
 using System.Reflection;
-using Microsoft.JSInterop;
 using System.Text.Json;
 using static System.Net.WebRequestMethods;
-using DigitalPIR.Client.DTOs;
-using DigitalPIR.Server.Models;
+using MyUsers = DigitalPIR.Client.DataModels.Users;
 
 namespace DigitalPIR.Client.Services.SupplierService
 {
@@ -177,6 +180,17 @@ namespace DigitalPIR.Client.Services.SupplierService
         {
             var response = await _http.DeleteAsync($"Supplier/DeleteSupplierUserInfo?supplierUserInfoId={supplierUserInfoId}&supplierId={supplierId}&type={type}");
             return response.Content.ReadFromJsonAsync<ServiceResponse<bool>>().Result;
+        }
+
+        public async Task<List<MyUsers>?> GetAdditionalWPsToBeNotified(int supplierID)
+        {
+            return await _http.GetFromJsonAsync<List<MyUsers>>($"Supplier/{supplierID}/AdditionalWPs");
+        }
+
+        public async Task<bool> SetAdditionalWPsToBeNotified(AdditionalWindowPersonToBeNotified addWp)
+        {
+            var response = await _http.PostAsJsonAsync($"Supplier/AddWPsToBeNotified", addWp);
+            return response.Content.ReadFromJsonAsync<bool>().Result;
         }
     }
 }
