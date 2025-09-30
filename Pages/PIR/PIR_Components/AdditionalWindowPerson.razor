@@ -125,22 +125,21 @@
         var select = this.selectedSuppliers.FindAll(u => u.isChecked);
         if(select.Count() <= 0)
         {
-            Snackbar.Add("You muss select one or more user to be notified", Severity.Warning);
+            Snackbar.Add("You must select one or more users to be notified", Severity.Warning);
             this.disabledButtonSave = false;
             return;
         }
         var userIds = select.Select(u => u.Supplier.UserID).ToList();
         var body = new AdditionalWindowPersonToBeNotified(this.SupplierID, userIds);
         var result = await SupplierService.SetAdditionalWPsToBeNotified(body);
+        this.disabledButtonSave = false;
         if (result)
         {
             Snackbar.Add("Users saved successfully!", Severity.Success);
-            this.disabledButtonSave = false;
             return;
         }
 
         Snackbar.Add("Error try to save relation", Severity.Error);
-        this.disabledButtonSave = false;
     }
 
     public class SelectedSupplier
