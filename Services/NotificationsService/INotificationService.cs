@@ -15,5 +15,6 @@
         Task<int> ValidateMany(int? position = null, int? type = null);
         Task<bool> GetExistRejectNotification(int pirID);
         Task<bool> DeleteSpecificNotifications(string type, int pirID);
+        Task<bool> CreateNotificationEmailToSupplierGroup(int SupplierID, Notification email);
     }
 }

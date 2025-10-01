@@ -3,6 +3,7 @@
 @inject ISupplierService SupplierService
 @inject ILoadingDialogService LoadingDialogService
 @inject ISnackbar Snackbar
+@inject IDialogService DialogService
 
 <MudDialog>
     <DialogContent>
@@ -72,6 +73,7 @@
                     <MudTextField @bind-Value="supplierUserInfo.PhoneNumber" Style="margin-top: 10px" />
                 </MudItem>
             </MudGrid>
+            
         }
     </DialogContent>
     <DialogActions>
@@ -93,6 +95,7 @@
     [CascadingParameter] MudDialogInstance MudDialog { get; set; }
     [Parameter] public int supplierID { get; set; }
 
+    private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
     private Models.Supplier supplier = new Models.Supplier();
     private SupplierUserInfo? supplierUserInfo = new SupplierUserInfo();
 
@@ -106,7 +109,7 @@
         supplier = await SupplierService.GetSupplierById(supplierID);
     }
 
-    private void setSuupplierType(string suiType)
+    private async void setSuupplierType(string suiType)
     {
         type = suiType;
         switch (suiType)
@@ -114,6 +117,12 @@
             case "WP":
                 supplierUserInfo = supplier.WindowPerson;
                 suppilerUserType = "Window Person";
+
+                var mparams = new DialogParameters();
+                mparams.Add("supplier", supplier);
+                var dialogwp = await DialogService.ShowAsync<SupplierWindowPerson>("Window Person", mparams, options);
+
+                return;
                 break;
             case "CS":
                 supplierUserInfo = supplier.CostumeService;

@@ -1,5 +1,6 @@
 ﻿using DigitalPIR.Client.DataModels;
 using DigitalPIR.Client.DTOs;
+using DigitalPIR.Client.DTOs.Supplier;
 using DigitalPIR.Server.Models;
 
 namespace DigitalPIR.Client.Services.SupplierService
@@ -14,6 +15,8 @@ namespace DigitalPIR.Client.Services.SupplierService
         Task<ServiceResponse<bool>> UpdateSupplierUserInfo(SupplierUserInfo supplierUserInfo);
         Task<ServiceResponse<bool>> DeleteSupplierUserInfo(int supplierUserInfoId, int supplierId, string type);
         Task<bool> DeleteSupplier(Supplier supplier);
+        Task<List<Users>?> GetAdditionalWPsToBeNotified(int supplierID);
+        Task<bool> SetAdditionalWPsToBeNotified(AdditionalWindowPersonToBeNotified addWp);
 
     }
 }

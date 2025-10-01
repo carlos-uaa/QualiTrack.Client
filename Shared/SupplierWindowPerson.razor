@@ -1,0 +1,116 @@
+@using DigitalPIR.Server.Models;
+@inject ISnackbar Snackbar
+@inject IUserService UsersService
+@inject ISupplierService SupplierService
+@inject IDialogService DialogService
+
+<MudDialog MaxWidth="false" Style="width:600px;">
+    <DialogContent>
+
+        @if (isLoading)
+        {
+            <div style="text-align: center; padding: 40px;">
+                <MudProgressCircular Color="Color.Primary" Indeterminate="true" />
+                <MudText Typo="Typo.body1" Class="mt-3">Cargando usuarios...</MudText>
+            </div>
+        }
+        else
+        {
+            @if (users.Count == 0)
+            {
+                <div style="text-align: center; padding: 40px;">
+                    <MudIcon Icon="@Icons.Material.Filled.PersonOff"
+                             Style="font-size: 64px;"
+                             Color="Color.Secondary" />
+                    <MudText Typo="Typo.h6" Color="Color.Secondary" Class="mt-3">
+                        No users found
+                    </MudText>
+                    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-2">
+                        Haz clic en "Agregar Usuario" para comenzar a crear tu lista de usuarios.
+                    </MudText>
+                </div>
+            }
+            else
+            {
+                <div style="@(users.Count > 3 ? "max-height: 400px; overflow-y: auto;" : "")">
+                    <MudList T="Users" Clickable="true">
+                        @foreach (var user in users)
+                        {
+                            <MudListItem Icon="@Icons.Material.Filled.Person" IconColor="Color.Primary">
+                                <MudStack>
+                                    <MudText Typo="Typo.subtitle1">
+                                        <strong>@user.DisplayName</strong>
+                                    </MudText>
+                                    <MudStack Row AlignItems="AlignItems.Center" Spacing="3">
+                                        <MudIcon Icon="@Icons.Material.Filled.Email" Size="Size.Small" Color="Color.Secondary" />
+                                        <MudText Typo="Typo.body2" Color="Color.Secondary">@user.Email</MudText>
+                                    </MudStack>
+                                    <MudStack Row AlignItems="AlignItems.Center" Spacing="3">
+                                        <MudIcon Icon="@Icons.Material.Filled.Phone" Size="Size.Small" Color="Color.Secondary" />
+                                        <MudText Typo="Typo.body2" Color="Color.Secondary">@user.PhoneNumber</MudText>
+                                    </MudStack>
+                                </MudStack>
+                            </MudListItem>
+                            <MudDivider />
+                        }
+                    </MudList>
+                </div>
+
+                <MudGrid Class="mt-4">
+                    @*Additional Supplier Staff*@
+                    <MudItem xs="12" Class="mt-3"><b style="color: #045c72;">Window Person to be notified: </b></MudItem>
+                    <MudItem xs="12">
+                        <MudBadge Visible="@badgeVisible" Content="@badgeContent" Color="Color.Info" Overlap="true">
+                            <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Groups" Color="Color.Primary" OnClick="OpenAditionalWindowPerson">@*Edit*@</MudIconButton>
+                        </MudBadge>
+                    </MudItem>
+                </MudGrid>
+            }
+        }
+
+    </DialogContent>
+    <DialogActions>
+        <MudButton Color="Color.Error" Variant="Variant.Outlined" OnClick="Close"><MudText>Cancel</MudText></MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+
+    [Parameter] public Models.Supplier supplier { get; set; } = new Models.Supplier();
+
+    public bool isLoading = true;
+    private List<Users> users = new();
+    public bool badgeVisible = false;
+    public int badgeContent = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Recover users who are Window Person from this Supplier
+        var supplier = this.supplier;
+        this.users = await UsersService.GetUsersBySupplier(supplier.SupplierID);
+
+        // Get the current WP selected
+        var selected = await SupplierService.GetAdditionalWPsToBeNotified(supplier.SupplierID);
+        if(selected != null && selected.Count > 0)
+        {
+            badgeVisible = true;
+            badgeContent = selected.Count;
+        }
+        isLoading = false;
+    }
+
+
+    void Close() => MudDialog.Close();
+
+
+    private async Task OpenAditionalWindowPerson()
+    {
+        var Suppliers = this.users;
+        var dparams = new DialogParameters();
+        dparams.Add("SupplierID", supplier.SupplierID);
+        dparams.Add("Suppliers", Suppliers);
+        DialogOptions doptions = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
+        var dialogwp = await DialogService.ShowAsync<AdditionalWindowPerson>("Window Person to be notified", dparams, doptions);
+    }
+}

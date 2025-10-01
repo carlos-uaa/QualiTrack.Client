@@ -5,6 +5,7 @@
 @inject ILoadingDialogService LoadingDialogService
 @inject ISnackbar Snackbar
 @inject IDialogService DialogService
+@inject IUserService UserService
 
 @if (loaded)
 {
@@ -19,7 +20,18 @@
                     <MudTextField Label="Country Code" @bind-Value="@supplier.CountryCode" Variant="Variant.Text" AdornmentColor="Color.Info" Error=requiredCountryCode />
                     <br>
                     <MudGrid>
-                        <MudItem xs="3"><MudButton Style="height: 2ren; align-items: center" Variant="Variant.Filled" Color="@(string.IsNullOrWhiteSpace(supplier.WindowPerson.Name) ? Color.Error : Color.Success)" OnClick="@(() => OpenSupplierUserInfo("Window Person", "WP", supplier.WindowPerson))">Window Person</MudButton></MudItem>
+                        <MudItem xs="3">
+                            @if(isLoadingWP)
+                            {
+                                <MudButton Style="height: 2ren; align-items: center" Variant="Variant.Filled" Color="@(hasWindowPerson? Color.Error: Color.Success)" OnClick="@(() => OpenSupplierUserInfo("Window Person", "WP", supplier.WindowPerson))">
+                                    <MudProgressCircular Color="Color.Primary" Indeterminate="true" />
+                                </MudButton>
+                            }
+                            else
+                            {
+                                <MudButton Style="height: 2ren; align-items: center" Variant="Variant.Filled" Color="@(!hasWindowPerson ? Color.Error : Color.Success)" OnClick="@(() => OpenSupplierUserInfo("Window Person", "WP", supplier.WindowPerson))">Window Person</MudButton>
+                            }
+                        </MudItem>
                         <MudItem xs="3"><MudButton Style="height: 2ren; align-items: center" Variant="Variant.Filled" Color="@(string.IsNullOrWhiteSpace(supplier.CostumeService.Name) ? Color.Error : Color.Success)" OnClick="@(() => OpenSupplierUserInfo("Costume Service", "CS", supplier.CostumeService))">Costume Service</MudButton></MudItem>
                         <MudItem xs="3"><MudButton Style="height: 2ren; align-items: center" Variant="Variant.Filled" Color="@(string.IsNullOrWhiteSpace(supplier.Manager.Name) ? Color.Error : Color.Success)" OnClick="@(() => OpenSupplierUserInfo("Manager", "MG", supplier.Manager))">Manager<br />&nbsp;</MudButton></MudItem>
                         <MudItem xs="3">
@@ -69,6 +81,10 @@
 
     private bool loaded = false;
 
+    // To Supplier Window Person
+    private bool isLoadingWP = true;
+    private bool hasWindowPerson = false;
+
     protected override async Task OnInitializedAsync()
     {
         loaded = false;
@@ -80,7 +96,26 @@
             supplier.Manager = new SupplierUserInfo();
         if (supplier.Director == null)
             supplier.Director = new SupplierUserInfo();
+
         loaded = true;
+
+        // Verify is the supplier has window person
+        await supplierHasWindowPerson(supplier.SupplierID);
+    }
+
+    private async Task supplierHasWindowPerson(int supplierId)
+    {
+        var suppliersStaff = await UserService.GetUsersBySupplier(supplierId);
+        if (suppliersStaff.Count >= 1)
+        {
+            hasWindowPerson = true;
+        }
+        else
+        {
+            hasWindowPerson = false;
+        }
+        isLoadingWP = false;
+
     }
 
     public async void Submit()
@@ -186,7 +221,7 @@
 
         //solo comente tu codigo , no lo borre, por si lo necesitas mas adelante o cambiar lo que hice c:
 
-      /* if (string.IsNullOrEmpty(supplier.WindowPerson.Name))
+        /* if (string.IsNullOrEmpty(supplier.WindowPerson.Name))
         {
             invalid++;
             Snackbar.Add("The \"Window Person\" is required, please verify your information", Severity.Warning);
@@ -210,7 +245,7 @@
             Snackbar.Add("The \"Director\" is required, please verify your information", Severity.Warning);
             }*/
 
-        return invalid;
+    return invalid;
     }
 
     private async Task OpenSupplierUserInfo(string title, string type, SupplierUserInfo supplierUserTemp)
@@ -219,6 +254,14 @@
         parameters.Add("ButtonText", "Save");
         parameters.Add("Color", Color.Info);
         parameters.Add("supplierUser", supplierUserTemp);
+
+        if(type == "WP")
+        {
+            var mparams = new DialogParameters();
+            mparams.Add("supplier", supplier);
+            var dialogwp = await DialogService.ShowAsync<SupplierWindowPerson>(title, mparams, options);
+            return;
+        }
 
         var dialog = await DialogService.ShowAsync<SupplierUserInfoDialog>(title, parameters, options);
         var result = await dialog.Result;
