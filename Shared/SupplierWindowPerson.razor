@@ -1,6 +1,7 @@
 @using DigitalPIR.Server.Models;
 @inject ISnackbar Snackbar
 @inject IUserService UsersService
+@inject ISupplierService SupplierService
 @inject IDialogService DialogService
 
 <MudDialog MaxWidth="false" Style="width:600px;">
@@ -56,10 +57,12 @@
                 </div>
 
                 <MudGrid Class="mt-4">
-                    @*Additional Sipplier Staff*@
-                    <MudItem xs="11" Class="mt-3"><b style="color: #045c72;">Window Person to be notified: </b></MudItem>
-                    <MudItem xs="1">
-                        <MudIconButton Size=Size.Small Variant=Variant.Outlined Color="Color.Success" Icon="@Icons.Material.Filled.Add" OnClick="OpenAditionalWindowPerson" />
+                    @*Additional Supplier Staff*@
+                    <MudItem xs="12" Class="mt-3"><b style="color: #045c72;">Window Person to be notified: </b></MudItem>
+                    <MudItem xs="12">
+                        <MudBadge Visible="@badgeVisible" Content="@badgeContent" Color="Color.Info" Overlap="true">
+                            <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Groups" Color="Color.Primary" OnClick="OpenAditionalWindowPerson">@*Edit*@</MudIconButton>
+                        </MudBadge>
                     </MudItem>
                 </MudGrid>
             }
@@ -78,12 +81,22 @@
 
     public bool isLoading = true;
     private List<Users> users = new();
+    public bool badgeVisible = false;
+    public int badgeContent = 0;
 
     protected override async Task OnInitializedAsync()
     {
         // Recover users who are Window Person from this Supplier
         var supplier = this.supplier;
         this.users = await UsersService.GetUsersBySupplier(supplier.SupplierID);
+
+        // Get the current WP selected
+        var selected = await SupplierService.GetAdditionalWPsToBeNotified(supplier.SupplierID);
+        if(selected != null && selected.Count > 0)
+        {
+            badgeVisible = true;
+            badgeContent = selected.Count;
+        }
         isLoading = false;
     }
 

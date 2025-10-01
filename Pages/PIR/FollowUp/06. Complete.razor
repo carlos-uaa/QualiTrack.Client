@@ -148,20 +148,37 @@
                             </MudCard>
                         </MudItem>
 
+
+                        @*Supplier*@
                         <MudItem Class="pt-3 pb-5" xs="6">
+
+                            @*Card of Supplier Info*@
                             <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                                <MudGrid Class="mt-8 mb-7">
+
+                                <MudGrid Class="mb-7">
+
+                                    @*Supplier Name*@
                                     <MudItem xs="2" Class="mt-3"><b style="color: #045c72;">Name: </b></MudItem>
                                     <MudItem xs="10">
                                         <MudTextField ReadOnly=true Variant="Variant.Text" Value="@pir.Supplier.SupplierName" Margin="Margin.Dense" />
                                     </MudItem>
+
+                                    @*Supplier ID*@
                                     <MudItem xs="2" Class="mt-3"><b style="color: #045c72;">ID: </b></MudItem>
                                     <MudItem xs="10">
                                         <MudTextField ReadOnly=true Variant="Variant.Text" Value="@pir.Supplier.SupplierNumber" Margin="Margin.Dense" />
                                     </MudItem>
+
+                                    @*Supplier Country*@
                                     <MudItem xs="2" Class="mt-3"><b style="color: #045c72;">Country: </b></MudItem>
                                     <MudItem xs="10">
                                         <MudTextField ReadOnly=true Variant="Variant.Text" Value="@pir.Supplier.CountryCode" Margin="Margin.Dense" />
+                                    </MudItem>
+
+                                    @*Supplier Staff*@
+                                    <MudItem xs="2" Class="mt-3"><b style="color: #045c72;">Supplier Staff: </b></MudItem>
+                                    <MudItem xs="10">
+                                        <MudTextField Disabled=true Variant="Variant.Text" Value="@pir.SupplierStaff.DisplayName" Margin="Margin.Dense" />
                                     </MudItem>
                                 </MudGrid>
                             </MudCard>
