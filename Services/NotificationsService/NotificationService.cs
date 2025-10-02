@@ -95,9 +95,9 @@ namespace DigitalPIR.Client.Services.NotificationsService
             return response.IsSuccessStatusCode ? 1 : ((int)response.StatusCode);
         }
 
-        public async Task<bool> DeleteNotification(Notification notification)
+        public async Task<bool> DeleteNotification(int NotificationID)
         {
-            var response = await _http.DeleteAsync($"Notifications/{notification.NotificationID}");
+            var response = await _http.DeleteAsync($"Notifications/{NotificationID}");
             return response.IsSuccessStatusCode;
         }
 
@@ -117,9 +117,14 @@ namespace DigitalPIR.Client.Services.NotificationsService
             return response.IsSuccessStatusCode;
         }
 
-        public async Task<List<Notification>> GetNotification(int id)
+        public async Task<List<Notification>> GetNotification(int id, int page)
         {
-            return await _http.GetFromJsonAsync<List<Notification>>($"Notifications/{id}");
+            return await _http.GetFromJsonAsync<List<Notification>>($"Notifications/{id}?page={page}");
+        }
+
+        public async Task<int> GetTotal(int id)
+        {
+            return await _http.GetFromJsonAsync<int>($"Notifications/total/{id}");
         }
 
         public Task<Notification> GetNotificationById(int id)
@@ -187,10 +192,10 @@ namespace DigitalPIR.Client.Services.NotificationsService
                         snackbar.Add("Overdue PIR's notified", Severity.Success);
                         break;
                     case 206:
-                        snackbar.Add("<h3>Overdue PIR's email errors</h3><br><h5>Some emails have not been sent</h5>", Severity.Warning);
+                        snackbar.Add(new MarkupString("<h3>Overdue PIR's email errors</h3><br><h5>Some emails have not been sent</h5>"), Severity.Warning);
                         break;
                     default:
-                        snackbar.Add("<h3>Overdue PIR's where not notified</h3><br><h5>check console for errors</h5>", Severity.Error);
+                        snackbar.Add(new MarkupString("<h3>Overdue PIR's where not notified</h3><br><h5>check console for errors</h5>"), Severity.Error);
                         Console.WriteLine(responseObject?.message);
                         break;
                 }

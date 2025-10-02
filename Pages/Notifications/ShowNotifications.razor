@@ -293,6 +293,8 @@ else
         Loading = false;
     }
 
+    int page = 0;
+
     async Task loadData()
     {
         if (!await LocalStorage.ContainKeyAsync("User"))
@@ -304,7 +306,7 @@ else
         UsrDspNme = await LocalStorage.GetItemAsync<Models.Users>("User");
 
 
-        Notifications = await NotiService.GetNotification(UsrDspNme.UserID);
+        Notifications = await NotiService.GetNotification(UsrDspNme.UserID, page);
         notifications = 0;
         foreach(var noti in Notifications)
         {
@@ -342,7 +344,7 @@ else
 
         if (await JS.InvokeAsync<bool>("confirm", confirmMessage))
         {
-            await NotiService.DeleteNotification(notification);
+            await NotiService.DeleteNotification(notification.NotificationID);
             await loadData();
             StateHasChanged();
         }
