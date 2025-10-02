@@ -2190,24 +2190,26 @@ else
                 parameters.Add("ContentText", $"Uploading {video.Name} to Azure");
                 var options = new DialogOptions { CloseButton = false, BackdropClick = false, MaxWidth = MaxWidth.Small, NoHeader = true};
                 IDialogReference? videoDialog = DialogService.Show<LoadingBarDialog>("Loading", parameters, options);
-                string contentType = FilesServices.GetContentType(video.Uri);
-
-                //Convert video b64 string to stream
-                var parts = video.Uri.Split(',');
-                string cleanBase64 = parts.Length > 1 ? parts[1] : parts[0];
-
-                byte[] bytes = Convert.FromBase64String(cleanBase64);
-
-                MemoryStream mem = new MemoryStream(bytes); 
 
                 try
                 {
-                    bool success = await BlobStorage.UploadVideoAsync(pir.ControlNumber, video.Name, mem, contentType);
-                    if(success){
-                        Snackbar.Add($"Uploaded {video.Name} to Azure blob", Severity.Success);
-                    }else{
-                        Snackbar.Add($"Failed to upload {video.Name} to Azure blob", Severity.Error);
-                    }
+                    string cleanBase64 = await Task.Run(() =>
+                    {
+                        // var parts = video.Uri.Split(',');
+                        // return parts.Length > 1 ? parts[1] : parts[0];
+                        int commaIndex = video.Uri.IndexOf(',');
+                        return commaIndex >= 0 ? video.Uri.Substring(commaIndex + 1) : video.Uri;
+                    });
+                    
+                    string contentType = FilesServices.GetContentType(video.Uri);
+
+                    bool success = await BlobStorage.UploadVideoAsync(pir.ControlNumber, video.Name, cleanBase64, contentType);
+                    Snackbar.Add(
+                        success
+                            ? $"Uploaded {video.Name} to Azure blob"
+                            : $"Failed to upload {video.Name} to Azure blob",
+                        success ? Severity.Success : Severity.Error
+                    );
                 }
                 catch(Exception ex)
                 {
@@ -2215,6 +2217,7 @@ else
                 }
                 finally{
                     videoDialog.Close();
+                    await InvokeAsync(StateHasChanged);
                 }
             }
 
