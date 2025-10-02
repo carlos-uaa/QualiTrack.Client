@@ -1,0 +1,466 @@
+@using DigitalPIR.Client.Data_Models
+@using System.Security.Cryptography
+@inject INotificationService NotiService
+@inject IPartsService PartService
+@inject IPIRService PirService
+@inject INGTicketService TicketService
+@inject ISortReportsService SReportsService
+@inject IDialogService DialogService
+@inject NavigationManager NavManager
+@inject ILoadingDialogService LoadingDialogService
+@inject ISnackbar Snackbar
+@inject IJSRuntime JS
+
+<MudDialog Style="border-radius: 20px" ClassContent="pb-0 pt-0">
+    <TitleContent>
+        <div class="custom-dialog-title">
+            <MudGrid>
+                <MudText Class="pa-3" Typo="Typo.h6" Color="Color.Inherit"><b>Notifications</b></MudText>
+                <MudSpacer />
+                <MudIconButton Class="pa-3" OnClick="Ok" Color=Color.Inherit Icon="@Icons.Material.Filled.Close" />
+            </MudGrid>
+        </div>
+    </TitleContent>
+    <DialogContent>
+        @if (InitialLoading)
+        {
+            <MudProgressCircular Indeterminate="true"></MudProgressCircular>
+        }
+        else if (Notifications.Count() == 0)
+        {
+            <MudCard Class="ml-3 mr-3"><MudText Class="mr-3 m-lg-3">You don't have any notifications... Yet</MudText></MudCard>
+        }
+        else
+        {
+            @* <MudContainer 
+                @ref=containerRef @onscroll="CheckScrollAsync"
+                Class="mt-0 mb-0" Style="max-height: 75vh; overflow-y: scroll; background-color: #f2f2f2;"> *@
+            <div @ref="scrollDiv" style="max-height:75vh; overflow-y:scroll;" @onscroll="CheckScrollAsync">
+                <MudContainer Class="mt-0 mb-0" Style="background-color: #f2f2f2;">
+                @foreach (var notification in Notifications)
+                {
+                    @if (!notification.IsAccepted)
+                    {
+                        <MudCard Elevation="3" Class="mt-3" Style="max-height: 75vh; overflow-y: scroll; max-width: 800px; overflow-x: scroll; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
+                            <MudCardHeader>
+                                <CardHeaderContent>
+                                    <MudGrid Class="pr-4 pl-8 pt-4">
+                                        <MudText Typo="Typo.h6"><b>@notification.NotiType</b></MudText>
+                                        <MudSpacer />
+                                        <MudText Typo="Typo.h6" Color="Color.Info">@notification.EntryDate.ToString("dd/MM/yy")</MudText>
+                                    </MudGrid>
+                                </CardHeaderContent>
+                            </MudCardHeader>
+                            <MudCardContent>
+                                <MudCardContent>
+                                    <MudText>
+                                        @notification.Message
+                                        @if(notification.NotiType == "TicketAccepted"){
+                                            @if (Days(notification.EntryDate) <= 24)
+                                            {
+                                                <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Success" Dense="true" Class="my-2">@Days(notification.EntryDate)</MudAlert>
+                                            }
+                                            else
+                                            {
+                                                <MudAlert ContentAlignment="HorizontalAlignment.Center" NoIcon="true" Severity="Severity.Error" Dense="true" Class="my-2">@Days(notification.EntryDate) hours elapsed</MudAlert>
+                                            }
+                                        }
+                                    </MudText>
+                                </MudCardContent>
+                                <MudCardActions>
+                                    <MudSpacer />
+                                    <MudSpacer />
+                                    @if(notification.RelationRedirectionNOParameter.HasDelegate){
+                                        <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Color="Color.Info" @onclick="@(() => notification.RelationRedirectionNOParameter.InvokeAsync())" />    
+                                    }
+                                    @if(notification.RelationRedirection.HasDelegate){
+                                        <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Color="Color.Info" @onclick="@(() => notification.RelationRedirection.InvokeAsync())" />    
+                                    }
+                                    @if(notification.NotiType == "ForRevisionMC"){
+                                        <MudButton Variant=Variant.Outlined Color="Color.Primary" @onclick="@(() => Received(notification))">I'm Aware'</MudButton>
+                                    }
+                                    <MudIconButton Icon="@Icons.Material.Filled.Check" Color="@Color.Success" Title="Mark as Read" Disabled=@notification.IsAccepted
+                                    @onclick="@(() => {updateStatus(notification);})" />
+                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Disabled=@notification.IsAccepted @onclick="@(() => {Delete(notification);})" />
+                                </MudCardActions>
+                            </MudCardContent>
+                        </MudCard>
+                    }
+                }
+            
+                </MudContainer>
+                @if(isLoading){
+                    <MudProgressCircular Indeterminate="true"></MudProgressCircular>
+                }
+            </div>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="Ok">Close</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code{
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; }
+    [Parameter] public Models.Users UsrDspNme {get; set;}
+    [Parameter] public int Total {get; set;}
+
+    public List<NotificationGeneralDto> Notifications { get; set; } = new List<NotificationGeneralDto>();
+
+    DialogOptions options = new DialogOptions() { CloseOnEscapeKey = false, BackdropClick = false };
+
+    private ElementReference scrollDiv;
+
+    public bool InitialLoading = true;
+
+    public int page = 0;
+
+    protected async override Task OnInitializedAsync()
+    {
+        var _notifications = await NotiService.GetNotification(UsrDspNme.UserID, page);
+        Notifications = new List<NotificationGeneralDto>();
+
+        await LoadRelations(_notifications);
+        InitialLoading = false;
+        StateHasChanged();
+    }
+
+    private bool isLoading = false;
+    private async Task CheckScrollAsync()
+    {
+        if(Notifications.Count >= Total) return;
+        if (isLoading) return;
+        bool atBottom = await JS.InvokeAsync<bool>("scrollHelper.isScrolledToBottom", scrollDiv);
+        if (atBottom)
+        {
+            try
+            {
+                isLoading = true; // mark as loading
+                page++;
+                var _notifications = await NotiService.GetNotification(UsrDspNme.UserID, page);
+                await LoadRelations(_notifications);
+            }
+            finally
+            {
+                isLoading = false; // reset loading flag
+                StateHasChanged(); 
+            }
+        }
+    }
+
+    private async Task LoadRelations(List<Notification> _notifications)
+    {
+        foreach (var noti in _notifications)
+        {
+            var notif = new NotificationGeneralDto{
+                NotificationID = noti.NotificationID,
+                NotiType = noti.NotificationType,
+                EntryDate = noti.EntryDate,
+            };
+            int idx = 0;
+            string user = UsrDspNme.DisplayName;
+            switch (noti.NotificationType)
+            {
+                case "NotGood":
+                    notif.Type = 'N';
+                    notif.RelationRedirectionNOParameter = EventCallback.Factory.Create(this, NavToPir);
+                    break;
+                case "PIR": notif.Type = 'P'; idx = 1; 
+                    notif.RelationRedirection = EventCallback.Factory.Create<int>(this, ForRevisionCOMPAS); break;
+                case "RevisionError": notif.Type = 'P'; idx = 2; 
+                    notif.RelationRedirection = EventCallback.Factory.Create<int>(this, See); break;
+                case "RejectedPIR": notif.Type = 'P'; user=noti.MadeBy??""; idx=3; 
+                    notif.RelationRedirection = EventCallback.Factory.Create<int>(this, See); break;
+                case "LimitDate": notif.Type = 'P'; idx = 4; 
+                    notif.RelationRedirection = EventCallback.Factory.Create<int>(this, See); break;
+                case "ForRevision": notif.Type = 'P'; idx = 4; 
+                    notif.RelationRedirection = EventCallback.Factory.Create<int>(this, ForRevision); break;
+                case "ForRevisionMC": notif.Type = 'P'; idx = 5; 
+                    notif.RelationRedirection = EventCallback.Factory.Create<int>(this, ForRevisionMC); break;
+                case "MotherCOmpanyAware": notif.Type = 'P'; idx = 6; break;
+                case "CDCPDoc": notif.Type = 'P'; idx = 10; 
+                    notif.RelationRedirection = EventCallback.Factory.Create<int>(this, ReviewDocumentation); break;
+                case "CDCPDocRevition": notif.Type = 'P'; idx = 11; 
+                    notif.RelationRedirection = EventCallback.Factory.Create<int>(this, See); break;
+                case "PartsSent": notif.Type = 'P'; idx = 11; 
+                    notif.RelationRedirection = EventCallback.Factory.Create<int>(this, See); break;
+                case "StaffChanged": notif.Type = 'P'; idx = 12; 
+                    notif.RelationRedirection = EventCallback.Factory.Create<int>(this, See); break;
+                case "PIRInformation": notif.Type = 'P'; idx = 13; 
+                    notif.RelationRedirection = EventCallback.Factory.Create<int>(this, See); break;
+                case "Possible PIR Reject": notif.Type = 'P'; user=noti.MadeBy??""; idx=14; 
+                    notif.RelationRedirection = EventCallback.Factory.Create<int>(this, ReviewPIRRejection); break;
+                case "PIR Rejection Denied": notif.Type = 'P'; user=noti.MadeBy??""; idx=15; 
+                    notif.RelationRedirection = EventCallback.Factory.Create<int>(this, See); break;
+                case "PIR Rejection Confirmed": notif.Type = 'P'; user=noti.MadeBy??""; idx=16; 
+                    notif.RelationRedirection = EventCallback.Factory.Create<int>(this, See); break;
+                case "PIRCompleted": notif.Type = 'P'; idx = 11; 
+                    notif.RelationRedirection = EventCallback.Factory.Create<int>(this, See); break;
+                case "Scrap Process": notif.Type = 'P'; idx = 13; 
+                    notif.RelationRedirection = EventCallback.Factory.Create<int>(this, See); break;
+                case "Scrap Process Started": notif.Type = 'P'; idx = 13; 
+                    notif.RelationRedirection = EventCallback.Factory.Create<int>(this, See); break;
+                case "PIRClosed": notif.Type = 'P'; idx = 11; 
+                    notif.RelationRedirection = EventCallback.Factory.Create<int>(this, See); break;
+                case "TicketAccepted": notif.Type = 'T'; idx=7; break;
+                case "TicketRejection": notif.Type = 'T'; user=noti.MadeBy??""; idx=8; break;
+                    //tickets.Add(await TicketService.GetSingle(noti.TargetRelation)); break;
+                case "SortReportCreated": notif.Type = 'S'; user=noti.MadeBy??""; idx=9; break;
+                    //reports.Add(await SReportsService.GetSortReportByID(noti.TargetRelation));
+            }
+            switch(notif.Type){
+                case 'N':
+                    var part = await PartService.GetPartById(noti.TargetRelation);
+                    notif.RelationId = part.PartID;
+                    notif.RelationName = part.PartNumber;
+                    break;
+                case 'P':
+                    var pir = await PirService.GetPIRById(noti.TargetRelation);
+                    notif.RelationId = pir.PIRID;
+                    notif.RelationName = pir.ControlNumber; 
+                break;
+                case 'T':
+                    var ticket = await TicketService.GetSingle(noti.TargetRelation);
+                    notif.RelationId = ticket.TicketID;
+                    notif.RelationName = ticket.ControlNumber; 
+                break;
+                case 'S':
+                    var report = await SReportsService.GetSortReportByID(noti.TargetRelation);
+                    notif.RelationId = report.ReporttID;
+                    notif.RelationName = report.ControlNumber;  
+                break;
+            }
+            notif.Message = messageFuncs[idx](notif.RelationName, user, noti.Message);
+            Notifications.Add(notif);
+        }
+    }
+    private void Ok() => Close();
+
+    private void Close()
+    {
+        //Call method to reload notifications
+        MudDialog.Close();
+    }
+
+    async Task NavToPir()
+    {
+        Close();
+        var parameters = new DialogParameters();
+        DialogOptions closeOnEscapeKey = new DialogOptions() { CloseOnEscapeKey = true };
+        var dialog = DialogService.Show<DigitalPIR.Client.Pages.PIR.CompanySelection>("Select Company", parameters, closeOnEscapeKey);
+        var result = await dialog.Result;
+    }
+
+    async Task ForRevisionCOMPAS(int relation)
+    {
+        Close();
+        NavManager.NavigateTo($"pir-COMPAS-Revision/{relation}");
+    }
+    async Task See(int relation)
+    {
+        Close();
+        NavManager.NavigateTo($"pir-info/{relation}");
+    }
+
+    async Task ForRevision(int relation)
+    {
+        Close();
+        NavManager.NavigateTo($"pir-acceptation/{relation}");
+    }
+
+    async Task ForRevisionMC(int relation)
+    {
+        Close();
+        NavManager.NavigateTo($"pir-MotherCompany-Revision/{relation}");
+    }
+
+    async Task ReviewDocumentation(int relation)
+    {
+        Close();
+        NavManager.NavigateTo($"pir-Documentation-Review/{relation}");
+    }
+    
+    private async Task ReviewPIRRejection(int relation)
+    {
+        Close();
+        NavManager.NavigateTo($"pir-Reject-Revision/{relation}");
+    }
+
+    private async void updateStatus(NotificationGeneralDto notification)
+    {
+        notification.IsAccepted = true;
+        StateHasChanged();
+
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", "Are you sure you want to set as read the notification?");
+        parameters.Add("ButtonText", "Yes");
+        parameters.Add("Color", Color.Info);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>("Set as read notification", parameters, options);
+        var result = await dialog.Result;
+
+        if (result.Canceled)
+            notification.IsAccepted = false;
+        else
+        {
+            try
+            {
+                await LoadingDialogService.Show("Setting as read...");
+                await ConfirmRead(notification);
+            }
+            finally
+            {
+                await LoadingDialogService.Hide();
+            }
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task ConfirmRead(NotificationGeneralDto notification)
+    {
+        if (await NotiService.UpdateRead(notification.NotificationID, 1))
+        {
+            Notifications.Remove(notification);
+            Snackbar.Add("Notification was set as read", Severity.Success);
+        }
+        else{
+            Snackbar.Add("An error ocurred triyng to set as red the notification", Severity.Error);
+            notification.IsAccepted = false;
+        }
+
+        
+        Total -= 1;
+        //Close();
+        //StateHasChanged();
+    }
+
+    
+    private async Task Delete(NotificationGeneralDto notification)
+    {
+        notification.IsAccepted = true;
+        StateHasChanged();
+
+        var parameters = new DialogParameters();
+        parameters.Add("ContentText", "Are you sure you want to delete the notification?");
+        parameters.Add("ButtonText", "Delete");
+        parameters.Add("Color", Color.Error);
+
+        var dialog = await DialogService.ShowAsync<Confirmation>("Delete notification", parameters, options);
+        var result = await dialog.Result;
+
+        if(result.Canceled)
+            notification.IsAccepted = false;
+        else
+        {
+            await ConfirmDelete(notification);
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task ConfirmDelete(NotificationGeneralDto notification)
+    {
+
+        string confirmMessage = $"Are you sure, you want to delete the Notification about the ";
+        if (notification.NotiType == "NotGood")
+            confirmMessage += $"PART {notification.RelationName}?";
+        else
+            confirmMessage += $"PIR {notification.RelationName}?";
+
+        if (await NotiService.DeleteNotification(notification.NotificationID))
+        {
+            Notifications.Remove(notification);
+            Snackbar.Add("Notification was Deleted succesfully", Severity.Success);
+        }
+        else{
+            Snackbar.Add("An error ocurred triyng to delete the notification", Severity.Error);
+            notification.IsAccepted = false;
+        }
+
+        Total -= 1;
+        //Close();
+        //StateHasChanged();
+    }
+
+    async Task Received(NotificationGeneralDto notification)
+    {
+        Models.PIR pir = await PirService.GetPIRById(notification.RelationId);
+        Models.Notification noti = new Models.Notification();
+        noti.EntryDate = DateTime.Today;
+        noti.Message = "The mother company is aware of the PIR ";
+        noti.MadeBy = UsrDspNme.DisplayName;
+        noti.NotificationType = "MotherCOmpanyAware";
+        noti.TargetRelation = notification.RelationId;
+        noti.IsAccepted = false;
+        noti.StaffId = pir.Staff.UserID;
+
+        Models.Notification noti2 = new Models.Notification();
+        noti2.EntryDate = DateTime.Today;
+        noti2.Message = "The mother company is aware of the PIR ";
+        noti2.MadeBy = UsrDspNme.DisplayName;
+        noti2.NotificationType = "MotherCOmpanyAware";
+        noti2.TargetRelation = notification.RelationId;
+        noti2.IsAccepted = false;
+        noti2.StaffId = pir.MadeBy.UserID;
+
+        Models.PIR_ActionHistory action = new Models.PIR_ActionHistory();
+        action.Date = noti.EntryDate;
+        action.ActionType = 10;
+        action.EditedBy = UsrDspNme;
+        action.Pir = pir;
+        action.Type = 0;
+
+        if (await NotiService.CreateNotificationWMessage(noti2) != null && await NotiService.CreateNotificationWMessage(noti) != null && await PirService.CreateActionHistory(action))
+        {
+            Snackbar.Add("COMPAS was notified correctly", Severity.Success);
+            await ConfirmRead(notification);
+        }
+        else
+        {
+            Snackbar.Add("There was an error sending the notification to COMPAS Staff", Severity.Error);
+        }
+    }
+
+    private int Days(DateTime date)
+    {
+        int days;
+        days = (int)(DateTime.Now - date).TotalHours;
+        return days;
+    }
+
+    List<Func<string,string,string,string>> messageFuncs = new List<Func<string,string,string,string>>
+    {
+        (cn,user,message)=>$"Report about the part with the Part Number {cn} (notification to {user})", //0
+        (cn,user,message)=>$"A new PIR was created with the control number {cn} Please make a Revision", //1
+        (cn, user,message)=>$"An error was detected in the pir {cn}\nDescription: {message}", //2
+        (cn, user,message)=>$"The PIR {cn} was Rejected by {user}\nReason: {message}", //3
+        (cn, user,message)=>$"The PIR {cn}\nReason: {message}", //4
+        (cn, user,message)=>$"{message}\nControl Number: {cn}", //5
+        (cn, user,message)=>$"The Mother Company received your PIR revision about the PIR {cn}\nReason: {message}", //6
+        (cn, user,message)=>$"The NG Ticket {cn} was accepted you need to move the NG part to quarantine area.", //7
+        (cn, user,message)=>$"The NG Ticket {cn}  was rejected by {user}\nReason: @notification.Message", //8
+        (cn, user,message)=>$"A new Sorting Report {cn} was created by {user}, it was related to you, check it out on Sorting Reports", //9
+        (cn, user,message)=>$"The respective documentation was attached to the PIR, you can this documentation in the PIR {cn}", //10
+        (cn, user,message)=>$"Reason: {message}", //11
+        (cn, user,message)=>$"You were assigned to supply as the new Staff in the PIR {cn}", //12
+        (cn, user,message)=>$"{message}", //13
+        (cn, user,message)=>$"The PIR {cn} was rejected by the Staff {user}\nHis reason was: {message}\nPlease verify in the eye icon below to confirm or cancel the Rejection.", //14
+        (cn, user,message)=>$"The General {user} reviewed your PIR Rejection in the PIR {cn} and concluded that the rejection is not valid. You must continue with the PIR flow.\nHis reason was: {message}", //15
+        (cn, user,message)=>$"The General {user} reviewed your PIR Rejection in the PIR {cn} and concluded that the rejection is valid. The PIR was canceled & no more actions are needed for it." //16
+    };
+
+    public class NotificationGeneralDto
+    {
+        public string Message {get; set;} = "";
+        public string RelationName {get; set;} = "";
+        public string NotiType {get; set;} = "";
+        public int RelationId {get; set;}
+        public EventCallback<int> RelationRedirection {get; set;}
+        public EventCallback RelationRedirectionNOParameter {get; set;}
+        public int NotificationID {get; set;}
+        public DateTime EntryDate {get; set;}
+        public char Type {get; set;}
+        public bool IsAccepted {get; set;} = false;
+    }
+}

@@ -2,6 +2,7 @@
 @using System.Text.RegularExpressions
 @using System.ComponentModel.DataAnnotations
 @using DigitalPIR.Client.DataModels
+@using System.Security.AccessControl
 
 @inject ILocalStorageService LocalStorage
 @inject IJSRuntime js
@@ -184,9 +185,7 @@
                             </MudItem>
                             <MudItem Class="content">
                                 <MudText Class="px-4 pt-4">
-                                    This module allows you make all the PIR
-                                    actions like Create, Update, Delete and multiple
-                                    functions for the PIR process and managment.
+                                    @(GeneratePIRModuleSentence())
                                 </MudText>
                             </MudItem>
                             <MudItem Class="pa-3 footer">
@@ -572,6 +571,52 @@ else
             || (user.UserType.SupplierPermits != null && user.UserType.SupplierPermits.View)
             || (user.UserType.UsersPermits != null && user.UserType.UsersPermits.View)
             || (user.UserType.GroupPermits != null && user.UserType.GroupPermits.View));
+    }
+
+    string GeneratePIRModuleSentence()
+    {
+        string description = "This module allows you to perform PIR actions: ";
+
+        List<string> wordsAdded = new List<string>();
+
+        if(user.UserType.PirPermits.Create)
+            wordsAdded.Add("Create");
+        if(user.UserType.PirPermits.Update)
+            wordsAdded.Add("Update");
+        if(user.UserType.PirPermits.Delete)
+            wordsAdded.Add("Delete");
+
+        var tempString = string.Join(", ", wordsAdded);
+        description += $"{tempString}{(string.IsNullOrEmpty(tempString)?"of ":", along with other ")}";
+
+        if(validatePIRExtras()){
+            wordsAdded.Add("process");
+            description += "process and management functions";
+        }
+
+        if(!wordsAdded.Any())
+            description = "This module only allows you to see PIRs";
+
+        return description;
+    }
+
+    bool validatePIRExtras(){
+        bool flag = false;
+        if(user.UserType != null){
+            flag = (user.UserType.PirExtras.CanAnalyze8DFiles) ||
+            (user.UserType.PirExtras.CanAnalyzeStaff) ||
+            (user.UserType.PirExtras.CanAnalyzeSupplier) ||
+            (user.UserType.PirExtras.CanChangeStaff) ||
+            (user.UserType.PirExtras.CanMarkAsEscalation) ||
+            (user.UserType.PirExtras.CanMarkAsPirComplete) ||
+            (user.UserType.PirExtras.CanMarkAsSendParts) ||
+            (user.UserType.PirExtras.CanReviewDocumentation) ||
+            (user.UserType.PirExtras.CanReviewStaffRejection) ||
+            (user.UserType.PirExtras.CanSendToStaff) ||
+            (user.UserType.PirExtras.CanUpdateTally) ||
+            (user.UserType.PirExtras.CanUploadPartDocumentation);
+        }
+        return flag;
     }
 
     private bool visibleText = false;

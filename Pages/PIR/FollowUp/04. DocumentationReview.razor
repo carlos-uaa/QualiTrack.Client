@@ -1454,7 +1454,7 @@
             }
             else
             {
-                switch (await NotiService.CreateMany(notification, position: 10))
+                switch (await NotiService.CreateMany(noti, position: 10))
                 {
                     case 1:
                         Snackbar.Add($"Receiving notified", Severity.Info);
