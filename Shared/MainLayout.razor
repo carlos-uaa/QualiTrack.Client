@@ -33,11 +33,11 @@
 <MudDialogProvider />
 <MudSnackbarProvider />
 
-@* <AuthorizeView>
+<AuthorizeView>
     <NotAuthorized>
         <LoginView/>
     </NotAuthorized>
-    <Authorized> *@
+    <Authorized>
         @if (dataloaded)
         {
             <MudLayout>
@@ -118,8 +118,8 @@
                 </DialogContent>
             </MudDialog>
         }
-    @* </Authorized>
-</AuthorizeView> *@
+    </Authorized>
+</AuthorizeView>
 
 @code {
     MudTheme DigitalPIRTheme = new MudTheme()
