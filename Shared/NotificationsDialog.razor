@@ -71,10 +71,10 @@
                                     <MudSpacer />
                                     <MudSpacer />
                                     @if(notification.RelationRedirectionNOParameter.HasDelegate){
-                                        <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Color="Color.Info" @onclick="@(() => notification.RelationRedirectionNOParameter.InvokeAsync())" />    
+                                        <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Color="Color.Info" @onclick="@(() => notification.RelationRedirectionNOParameter.InvokeAsync(notification.RelationId))" />    
                                     }
                                     @if(notification.RelationRedirection.HasDelegate){
-                                        <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Color="Color.Info" @onclick="@(() => notification.RelationRedirection.InvokeAsync())" />    
+                                        <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Color="Color.Info" @onclick="@(() => notification.RelationRedirection.InvokeAsync(notification.RelationId))" />    
                                     }
                                     @if(notification.NotiType == "ForRevisionMC"){
                                         <MudButton Variant=Variant.Outlined Color="Color.Primary" @onclick="@(() => Received(notification))">I'm Aware'</MudButton>
