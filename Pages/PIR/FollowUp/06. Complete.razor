@@ -1160,7 +1160,7 @@
                 email.MadeBy = userLoged.DisplayName;
                 email.TargetRelation = pir.PIRID;
                 email.StaffId = pir.SupplierStaff?.UserID ?? 0;
-                email.NotificationType = "PIRCompleted";
+                email.NotificationType = "PIR Correctly Completed";
                 email.Message = $"The PIR {pir.ControlNumber} was completed succesfully";
 
                 // Notified to supplier
