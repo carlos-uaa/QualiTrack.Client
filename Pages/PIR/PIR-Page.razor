@@ -437,7 +437,10 @@
                     <MudMenu Size="Size.Small" StartIcon="@Icons.Material.Filled.Construction" Variant="Variant.Outlined" Color="Color.Primary" EndIcon="@Icons.Material.Filled.ExpandMore" Dense=true>
                         <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Info" Size="Size.Small" IconColor="Color.Warning" @onclick="()=>NavToPIR(context)" @ontouchstart="()=>NavToPIR(context)">Full Info</MudMenuItem>
                         <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.History" Size="Size.Small" IconColor="Color.Default" @onclick="()=>OpenCreateDialog2(context)" @ontouchstart="()=>OpenCreateDialog2(context)">History</MudMenuItem>
-                        <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.AssignmentReturn" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>SendParts(context)" @ontouchstart="()=>SendParts(context)">Send Parts</MudMenuItem>
+                        @if (context.FollowUpStatus == 4 && Extras.CanMarkAsSendParts)
+                        {
+                            <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.AssignmentReturn" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>SendParts(context)" @ontouchstart="()=>SendParts(context)">Send Parts</MudMenuItem>
+                        }
                         @if (permition.Update)
                         {
                             <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Flag" Size="Size.Small" IconColor="Color.Primary" @onclick="()=>OpenCreateDialog(context)" @ontouchstart="()=>OpenCreateDialog(context)">Change Status</MudMenuItem>
