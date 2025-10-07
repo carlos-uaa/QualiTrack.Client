@@ -1186,7 +1186,7 @@
 
             Models.Notification noti = new Models.Notification();
             noti.MadeBy = Logged.DisplayName;
-            noti.NotificationType = "PIRInformation";
+            noti.NotificationType = "PartsSent";
             noti.EntryDate = DateTime.Now;
             noti.TargetRelation = pir.PIRID;
             noti.StaffId = pir.CompanyStaff?.UserID ?? 0;
@@ -1226,7 +1226,7 @@
                     email.MadeBy = Logged.DisplayName;
                     email.TargetRelation = pir.PIRID;
                     email.StaffId = pir.SupplierStaff?.UserID ?? 0;
-                    email.NotificationType = "PIRInformation";
+                    email.NotificationType = "PartsSent";
                     email.Message = $"The PIR {pir.ControlNumber} parts have been shipped";
 
                     // Notified to supplier
@@ -1244,6 +1244,29 @@
                 }
                 else
                     Snackbar.Add($"This PIR doesn't have a Supplier Staff related", Severity.Error);
+
+                //Notifying IBL
+                switch (await NotiService.CreateMany(noti, position: 7))
+                {
+                    case 1:
+                        Snackbar.Add($"IBL notified", Severity.Info);
+                        break;
+                    case 503:
+                        Snackbar.Add($"Could not notify IBL users through email", Severity.Error);
+                        break;
+                    case 404:
+                        Snackbar.Add($"No one was notified, No IBL users found", Severity.Warning);
+                        break;
+                    case 409:
+                        Snackbar.Add($"Failed to notified any IBL users through email", Severity.Warning);
+                        break;
+                    case 418:
+                        Snackbar.Add($"Some IBL users where not notified through email", Severity.Warning);
+                        break;
+                    default:
+                        Snackbar.Add($"Something went wrong notifying IBL", Severity.Error);
+                        break;
+                }
 
                 //Notyfying Claim Managment
                 switch (await NotiService.CreateMany(noti, position: 6))
