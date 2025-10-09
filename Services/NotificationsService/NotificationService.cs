@@ -314,17 +314,26 @@ namespace DigitalPIR.Client.Services.NotificationsService
                     NotificationType = notification.NotificationType
                 }
             };
-            var json = JsonSerializer.Serialize(parameters);
-            var content = new StringContent(json, Encoding.UTF8, "application/json");
-            var response = await _http.PostAsync("Notifications/EmailToSupplierGroup", content);
-            if (response.IsSuccessStatusCode)
+
+            try
             {
-                bool result = await response.Content.ReadFromJsonAsync<bool>();
-                return true;
+                var json = JsonSerializer.Serialize(parameters);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+                var response = await _http.PostAsync("Notifications/EmailToSupplierGroup", content);
+                if (response.IsSuccessStatusCode)
+                {
+                    bool result = await response.Content.ReadFromJsonAsync<bool>();
+                    return true;
+                }
+                else
+                {
+                    return false;
+                }
             }
-            else
+            catch (Exception ex)
             {
-                return false;
+                Console.WriteLine(ex);
+                return true;
             }
         }
     }

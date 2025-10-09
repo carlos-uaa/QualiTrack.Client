@@ -11,6 +11,19 @@
 @inject ISnackbar Snackbar
 @inject IJSRuntime JS
 
+<style>
+    .notification-card {
+        opacity: 1;
+        transform: translateY(0);
+        transition: all 0.4s ease-in-out;
+    }
+
+    .notification-card.removing {
+        opacity: 0;
+        transform: translateY(-15px);
+    }
+</style>
+
 <MudDialog Style="border-radius: 20px" ClassContent="pb-0 pt-0">
     <TitleContent>
         <div class="custom-dialog-title">
@@ -39,9 +52,10 @@
                 <MudContainer Class="mt-0 mb-0" Style="background-color: #f2f2f2;">
                 @foreach (var notification in Notifications)
                 {
-                    @if (!notification.IsAccepted)
-                    {
-                        <MudCard Elevation="3" Class="mt-3" Style="max-height: 75vh; overflow-y: scroll; max-width: 800px; overflow-x: scroll; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
+                    @* @if (!notification.IsAccepted)
+                    { *@
+                        <MudCard Elevation="3" Class="@GetCardClass(notification)" @key="notification.NotificationID"
+                            Style="max-height: 75vh; overflow-y: scroll; max-width: 800px; overflow-x: scroll; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                             <MudCardHeader>
                                 <CardHeaderContent>
                                     <MudGrid Class="pr-4 pl-8 pt-4">
@@ -85,7 +99,7 @@
                                 </MudCardActions>
                             </MudCardContent>
                         </MudCard>
-                    }
+                    @* } *@
                 }
             
                 </MudContainer>
@@ -286,10 +300,9 @@
         NavManager.NavigateTo($"pir-Reject-Revision/{relation}");
     }
 
-    private async void updateStatus(NotificationGeneralDto notification)
+    private async Task updateStatus(NotificationGeneralDto notification)
     {
-        notification.IsAccepted = true;
-        StateHasChanged();
+        //notification.IsAccepted = true;
 
         var parameters = new DialogParameters();
         parameters.Add("ContentText", "Are you sure you want to set as read the notification?");
@@ -321,8 +334,12 @@
     {
         if (await NotiService.UpdateRead(notification.NotificationID, 1))
         {
+            notification.IsAccepted = true;
+            StateHasChanged();
+            await Task.Delay(360);
             Notifications.Remove(notification);
             Snackbar.Add("Notification was set as read", Severity.Success);
+            Total -= 1;
         }
         else{
             Snackbar.Add("An error ocurred triyng to set as red the notification", Severity.Error);
@@ -330,7 +347,6 @@
         }
 
         
-        Total -= 1;
         //Close();
         //StateHasChanged();
     }
@@ -338,8 +354,7 @@
     
     private async Task Delete(NotificationGeneralDto notification)
     {
-        notification.IsAccepted = true;
-        StateHasChanged();
+        //notification.IsAccepted = true;
 
         var parameters = new DialogParameters();
         parameters.Add("ContentText", "Are you sure you want to delete the notification?");
@@ -370,15 +385,18 @@
 
         if (await NotiService.DeleteNotification(notification.NotificationID))
         {
+            notification.IsAccepted = true;
+            StateHasChanged();
+            await Task.Delay(360);
             Notifications.Remove(notification);
             Snackbar.Add("Notification was Deleted succesfully", Severity.Success);
+            Total -= 1;
         }
         else{
             Snackbar.Add("An error ocurred triyng to delete the notification", Severity.Error);
             notification.IsAccepted = false;
         }
 
-        Total -= 1;
         //Close();
         //StateHasChanged();
     }
@@ -428,6 +446,9 @@
         days = (int)(DateTime.Now - date).TotalHours;
         return days;
     }
+
+    private string GetCardClass(NotificationGeneralDto n) =>
+        $"mt-3 notification-card {(n?.IsAccepted == true ? "removing" : string.Empty)}";
 
     List<Func<string,string,string,string>> messageFuncs = new List<Func<string,string,string,string>>
     {
