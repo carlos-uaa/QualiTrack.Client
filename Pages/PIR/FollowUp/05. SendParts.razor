@@ -1171,6 +1171,7 @@
     public async Task RevisionFinished()
     {
         DisabledButton = true;
+        StateHasChanged();
 
         if (await PirService.AddTransportInfo(transport, pirId))
         {
