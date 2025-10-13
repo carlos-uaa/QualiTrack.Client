@@ -282,11 +282,11 @@
                 type.UsersPermits.set(1, 1, 1, 1, 1);    type.UserTypesPermits.set(1, 1, 1, 1, 1);
                 type.AlertTimePermits.set(1, 1, 1, 1, 1);type.LocationPermits.set(1, 1, 1, 1, 1);
                 type.ReportPermits.set(1, 1, 1, 1, 1);   type.GroupPermits.set(1, 1, 1, 1, 1);
-                type.PirExtras.set(1,1,1,1,1,1,1,1,1,1,1,1); type.PartStatusExtras.set(1,1,1,1); type.NgTicketsExtras.set(1,1);
+                type.PirExtras.set(1,1,1,1,1,1,1,1,1,1,1,1,1,1); type.PartStatusExtras.set(1,1,1,1); type.NgTicketsExtras.set(1,1);
                 type.WhenCanPirsBeSeen = 0;
                 break;
             case 1:
-                type.PirPermits.set(1,1,1,1,0); type.PirExtras.set(1,1,1,0,0,0,0,0,0,0,0,0); type.NgTicketsExtras.set(1,0);
+                type.PirPermits.set(1,1,1,1,0); type.PirExtras.set(1,1,1,0,0,0,0,0,0,0,0,0, 0, 1); type.NgTicketsExtras.set(1,0);
 
                 ResetPerms(Pir: false, PE: false, NGE: false);
 
@@ -294,7 +294,7 @@
                 type.Position = 1;
                 break;
             case 2:
-                type.PirPermits.set(1,1,1,0,0); type.NgTicketsExtras.set(1,0); type.PirExtras.set(1,0,0,0,0,0,0,0,0,0,0,0); type._8DPermits.set(1,1,1,0,0);
+                type.PirPermits.set(1,1,1,0,0); type.NgTicketsExtras.set(1,0); type.PirExtras.set(1,0,0,0,0,0,0,0,0,0,0, 0, 0, 1); type._8DPermits.set(1,1,1,0,0);
 
                 ResetPerms(Pir:false, NGE: false, PE: false, _8D:false);
 
@@ -310,7 +310,7 @@
                 type.Position = 3;
                 break;
             case 4:
-                type.PirPermits.set(1, 0, 0, 0, 0); type.PirExtras.set(0, 0, 0, 1, 0, 0, 0, 0, 0, 0,0,0); type._8DPermits.set(1,1,1,0,0);
+                type.PirPermits.set(1, 0, 0, 0, 0); type.PirExtras.set(0, 0, 0, 1, 0, 0, 0, 0, 0, 0,0,0, 0, 0); type._8DPermits.set(1,1,1,0,0);
 
                 ResetPerms(Pir: false, PE: false, _8D:false);
 
@@ -328,7 +328,7 @@
                 type.Position = 5;
                 break;
             case 8: 
-                type.PirPermits.set(1, 0, 0, 0, 0); type.PirExtras.set(0, 0, 0, 0, 1, 0, 0, 0, 0, 0,0,0);
+                type.PirPermits.set(1, 0, 0, 0, 0); type.PirExtras.set(0, 0, 0, 0, 1, 0, 0, 0, 0, 0,0,0, 0, 1);
 
                 ResetPerms(Pir: false, PE: false);
 
@@ -336,7 +336,7 @@
                 type.Position = 6; 
                 break;
             case 9:
-                type.PirPermits.set(1, 0, 0, 0, 0); type.PirExtras.set(0, 0, 0, 0, 1, 0, 0, 0, 0, 0,0,0);
+                type.PirPermits.set(1, 0, 0, 0, 0); type.PirExtras.set(0, 0, 0, 0, 1, 0, 0, 0, 0, 0,0,0, 0, 0);
 
                 ResetPerms(Pir: false, PE: false);
 
@@ -361,7 +361,7 @@
                 type.Position = 9; 
                 break;
             case 12:
-                type.PirPermits.set(1, 0, 0, 0, 0); type.PirExtras.set(0, 0, 0, 0, 1, 0, 0, 0, 0, 0,0,0);
+                type.PirPermits.set(1, 0, 0, 0, 0); type.PirExtras.set(0, 0, 0, 0, 1, 0, 0, 0, 0, 0,0,0, 0, 1);
 
                 ResetPerms(Pir: false, PE: false);
 
@@ -369,7 +369,7 @@
                 type.Position = 10;
                 break;
             case 13:
-                type.PirPermits.set(1, 0, 0, 0, 0); type.PirExtras.set(0, 0, 0, 0, 0, 0, 0, 0, 0, 1,0,0);
+                type.PirPermits.set(1, 0, 0, 0, 0); type.PirExtras.set(0, 0, 0, 0, 0, 0, 0, 0, 0, 1,0,0, 0, 0);
 
                 ResetPerms(Pir: false, PE:false);
 
@@ -378,7 +378,7 @@
                 break;
             case 14:
                 type.PirPermits.set(1, 0, 0, 0, 0);
-                type.PirExtras.set(0,0,0,0,1,1,0,0,0,0,0,0);
+                type.PirExtras.set(0,0,0,0,0,0,0,0,0,0,0,0,1, 1);
 
                 ResetPerms(Pir:false, PE:false);
 
@@ -606,7 +606,7 @@
         if (Location){ type.LocationPermits.set(0, 0, 0, 0, 0); }
         if (Report){ type.ReportPermits.set(0, 0, 0, 0, 0); }
         if (Group){ type.GroupPermits.set(0, 0, 0, 0, 0); }
-        if (PE) { type.PirExtras.set(0, 0, 0, 0, 0, 0, 0, 0, 0, 0,0,0); }
+        if (PE) { type.PirExtras.set(0, 0, 0, 0, 0, 0, 0, 0, 0, 0,0,0,0,0); }
         if (PSE){ type.PartStatusExtras.set(0, 0, 0, 0); }
         if (NGE) { type.NgTicketsExtras.set(0, 0); }
     }
