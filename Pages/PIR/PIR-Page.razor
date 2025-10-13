@@ -235,7 +235,7 @@
                                 {
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Recommend" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>Complete(context)" @ontouchstart="()=>Complete(context)">Complete</MudMenuItem>
                                 }
-                                @if(context.FollowUpStatus == 12 && (LoggedUser.UserType.Position == 0 || LoggedUser.UserType.Position == 12) )
+                                @if(context.FollowUpStatus == 12 && Extras.CanMarkAsScrapProcessCompleted )
                                 {
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.MoveToInbox" Size="Size.Small" IconColor="Color.Tertiary" @onclick="()=>ScrapProcess(context)" @ontouchstart="()=>ScrapProcess(context)">Scrap process</MudMenuItem>
                                 }
@@ -270,7 +270,7 @@
                                         <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.KeyboardReturn" Size="Size.Small" IconColor="Color.Warning" @onclick="()=>RecallPIR(context)" @ontouchstart="()=>RecallPIR(context)">Recall</MudMenuItem>
                                     }
                                 }
-                                @if (PositionsThatCanDownload.Contains(LoggedUser.UserType.Position) && (context.FollowUpStatus != 0 && context.FollowUpStatus != 1 && context.FollowUpStatus != 7 && context.FollowUpStatus != 8)){
+                                @if (Extras.CanDownloadPir && (context.FollowUpStatus != 0 && context.FollowUpStatus != 1 && context.FollowUpStatus != 7 && context.FollowUpStatus != 8)){
                                     <MudMenuItem Class="mr-2" Variant="Variant.Filled" Icon="@Icons.Material.Filled.SimCardDownload" Size="Size.Small" IconColor="Color.Success" @onclick="()=>DownloadPDF(context.PIRID)" @ontouchstart="()=>DownloadPDF(context.PIRID)">Download PIR</MudMenuItem>
                                 }
                                 @if (LoggedUser.UserType.Position == 0 || Extras.CanChangeStaff){
@@ -898,8 +898,6 @@ else
     private bool visibleScanner = false;
     private bool DisabledButton;
     private bool CompanySelected = false;
-
-    private List<int> PositionsThatCanDownload = new List<int> {0,1,2,6,10,12};
 
     private DialogOptions options = new DialogOptions() { CloseOnEscapeKey = true, BackdropClick = false, CloseButton = true };
 
