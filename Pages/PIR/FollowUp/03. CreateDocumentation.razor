@@ -22,6 +22,16 @@
         text-overflow: ellipsis;
         max-width: 300px;
     }
+
+    .custom-textfield .mud-input-outlined-border {
+    border-color: #045c72 !important; /* Cambia a cualquier color que desees */
+    box-shadow: 0 0 0 2px rgba(4, 92, 114, 0.2) !important; /* Opcional: efecto de foco */
+  }
+
+  .mud-input-label.mud-input-label-animated.mud-input-label-outlined.mud-input-label-inputcontrol
+  {
+    color: #045c72 !important;
+  }
 </style>
 
 <PageTitle>Digital PIR | Creation of CDCP Documentation</PageTitle>
@@ -409,7 +419,7 @@
                         <MudTable Style="box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px" Items="@pir.ColateralDamages" Dense=true Striped=true SortLabel="SortBy" Class="styled-table">
                             <HeaderContent>
                                 <MudTh><b style="color: white">Part Number</b></MudTh>
-                                <MudTh><b style="color: white">Part Name</b></MudTh>
+                                <MudTh><b ="color: white">Part Name</b></MudTh>
                                 <MudTh><b style="color: white">Quantity Damanged</b></MudTh>
                             </HeaderContent>
                             <RowTemplate Context="DamagedPart">
@@ -924,6 +934,9 @@
         <DialogContent>
             <MudGrid>
                 <MudItem xs="12" Style="text-align: center"><b>Documentation</b></MudItem>
+                <MudItem xs="12" Style="text-align: center">
+                    <MudTextField Class="custom-textfield mud-border-info" Variant="Variant.Outlined" Style="width: 100% !important;" @bind-Value="pir.DocumentationComments" AutoGrow Label="Comentarios" Lines="3" />
+                </MudItem>
                 <MudItem xs="12" Style="max-height: 250px; overflow-y: scroll;">
                     <tbody>
                         <tr>
@@ -1384,6 +1397,12 @@ else
             notification.StaffId = pir.CompanyStaff?.UserID ?? 0;
             notification.Message = $"The PIR {pir.ControlNumber} documentation has been uploaded";
 
+            // Adding comments to the PIR documentation
+            if (!string.IsNullOrEmpty(pir.DocumentationComments))
+                if (await PirService.AddPIRDocumentationComments(pir.DocumentationComments, pir.PIRID))
+                    Snackbar.Add("Comments added to the PIR", Severity.Success);
+                else
+                    Snackbar.Add("Failed to add comments to the PIR", Severity.Warning);
             //Notifying SQE/PQE
             if (pir.CompanyStaff != null && pir.CompanyStaff?.UserID != 0)
                 if (await NotiService.CreateNotificationWMessage(notification) != null)
@@ -1608,6 +1627,7 @@ else
 
     private async Task Upload()
     {
+        var comments = pir.DocumentationComments;
         upload = LoadingFlag = true;
         //Upload the files here
         Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
@@ -1649,6 +1669,7 @@ else
         fileNames.Clear();
         fileNames2.Clear();
         pir = await PirService.GetPIRById(pir.PIRID);
+        pir.DocumentationComments = comments;
         LoadingFlag = false;
         StateHasChanged();
 

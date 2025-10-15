@@ -50,5 +50,6 @@ namespace DigitalPIR.Client.Services.PIRService
         Task<RevisionDates> GetRevisionDateByCompanyID(int companyID);
         Task<bool> CreateRevisionDate(RevisionDates revisionDate);
         Task<bool> UpdateRevisionDate(RevisionDates revisionDate);
+        Task<bool> AddPIRDocumentationComments(string comments, int pirID);
     }
 }
