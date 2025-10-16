@@ -1,5 +1,17 @@
 ﻿@inject IPIRService PirService
 
+<style>
+     .custom-textfield .mud-input-outlined-border {
+        border-color: #045c72 !important; /* Cambia a cualquier color que desees */
+        box-shadow: 0 0 0 2px rgba(4, 92, 114, 0.2) !important; /* Opcional: efecto de foco */
+    }
+
+    .mud-input-label.mud-input-label-animated.mud-input-label-outlined.mud-input-label-inputcontrol
+    {
+        color: #045c72 !important;
+    }
+</style>
+
 @if (dataLoaded)
 {
     <MudDialog>
@@ -54,7 +66,8 @@
                         <MudItem xs="3" Class="mt-5" Style="text-align: start"><b style="color: #045c72;">Transportist Comments</b></MudItem>
                         @if (TransportInfo.AdditionalComments != null && TransportInfo.AdditionalComments.Trim() != "")
                         {
-                            <MudItem xs="9"><MudTextField Value="@TransportInfo.AdditionalComments" ReadOnly="true" /></MudItem>
+                            <MudItem xs="9">
+                                <MudTextField Style="pointer-events: none;" Class="custom-textfield" Value="@TransportInfo.AdditionalComments" Variant="Variant.Outlined" ReadOnly="true" AutoGrow FullWidth="true" Lines="3"/></MudItem>
                         }
                         else
                         {
