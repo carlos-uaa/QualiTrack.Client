@@ -91,7 +91,6 @@ namespace DigitalPIR.Client.DataModels
 		public NGTicket? Ticket { get; set; }
         public int LocalizationType { get; set; } = 0;
         public string DocumentationComments { get; set; } = string.Empty;
-        public string Transport_AdditionalComments { get; set; } = string.Empty;
     }
 
     public class Transport
@@ -102,5 +101,6 @@ namespace DigitalPIR.Client.DataModels
         public string ContainerNumber { get; set; }
         [Required]
         public string TransportistName { get; set; }
+        public string AdditionalComments { get; set; } = string.Empty;
     }
 }

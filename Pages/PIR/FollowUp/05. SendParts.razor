@@ -23,6 +23,16 @@
         text-overflow: ellipsis;
         max-width: 300px;
     }
+
+    .custom-textfield .mud-input-outlined-border {
+    border-color: #045c72 !important; /* Cambia a cualquier color que desees */
+    box-shadow: 0 0 0 2px rgba(4, 92, 114, 0.2) !important; /* Opcional: efecto de foco */
+  }
+
+  .mud-input-label.mud-input-label-animated.mud-input-label-outlined.mud-input-label-inputcontrol
+  {
+    color: #045c72 !important;
+  }
 </style>
 
 <PageTitle>Digital PIR | Send Parts</PageTitle>
@@ -910,30 +920,22 @@
                                     <MudItem xs="12"><span>No files uploaded yet</span></MudItem>
                                 }
                             </MudGrid>
+                             <MudGrid>
+                                <MudItem xs="12" Style="text-align: center"><MudText Typo="Typo.h5"><b style="color: #045c72;">Documentation Comments</b></MudText></MudItem>
+                                @if (pir.DocumentationComments != null && pir.DocumentationComments.Trim() != "")
+                                {
+                                    <MudItem xs="12">
+                                        <MudTextField Style="pointer-events: none;" ReadOnly="true" @bind-Value="pir.DocumentationComments" Label="Comments" Variant="Variant.Outlined" Class="custom-textfield" AutoGrow FullWidth="true" Lines="3" />
+                                    </MudItem>
+                                }
+                                else
+                                {
+                                    <MudItem xs="12">
+                                        <h3>No comments added</h3>
+                                    </MudItem>
+                                }
+                            </MudGrid>
                         </MudCard>
-                    </MudItem>
-                    <MudItem xs="12">
-                        <MudGrid>
-                            <MudItem xs="12">
-                                <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
-                                    <MudGrid>
-                                        <MudItem xs="12" Style="text-align: center"><MudText Typo="Typo.h5"><b style="color: #045c72;">Documentation Comments</b></MudText></MudItem>
-                                        @if (pir.DocumentationComments != null && pir.DocumentationComments.Trim() != "")
-                                        {
-                                            <MudItem xs="12">
-                                                <MudTextField Style="pointer-events: none;" ReadOnly="true" @bind-Value="pir.DocumentationComments" Label="Comments" Variant="Variant.Outlined" Class="custom-textfield" AutoGrow FullWidth="true" Lines="3" />
-                                            </MudItem>
-                                        }
-                                        else
-                                        {
-                                            <MudItem xs="12">
-                                                <h3>No comments added</h3>
-                                            </MudItem>
-                                        }
-                                    </MudGrid>
-                                </MudCard>
-                            </MudItem>
-                        </MudGrid>
                     </MudItem>
                 </MudGrid>
             </MudItem>
@@ -989,6 +991,9 @@
 
                             <MudItem xs="3" Class="mt-7" Style="text-align: start"><b style="color: #045c72;">Transportist Name</b></MudItem>
                             <MudItem xs="9"><MudTextField @bind-Value="@transport.TransportistName" For="@(() => transport.TransportistName)" Immediate="true" Validation="ValidateNotEmpty" /></MudItem>
+
+                            <MudItem xs="3" Class="mt-7" Style="text-align: start"><b style="color: #045c72;">Comentarios (opcional)</b></MudItem>
+                            <MudItem xs="9"><MudTextField Class="custom-textfield mud-border-info" @bind-Value="@transport.AdditionalComments" For="@(() => transport.AdditionalComments)" Immediate="true" Variant="Variant.Outlined" Style="width: 100% !important;" Validation="ValidateNotEmpty" Lines="3" AutoGrow/></MudItem>
                         </MudGrid>
                         <br /><br />
                         <MudCardActions>
@@ -1194,6 +1199,7 @@
     public async Task RevisionFinished()
     {
         DisabledButton = true;
+        var TransportistPartsComment = transport.AdditionalComments;
         StateHasChanged();
 
         if (await PirService.AddTransportInfo(transport, pirId))
@@ -1218,6 +1224,13 @@
 
             if (await PirService.UpdateFollowStatus(pir.PIRID, 5, Logged.UserID, pir.FollowUpStatus))
             {
+                // Adding the Transport Comments to the PIR
+                var AddCommentResult = await PirService.AddTransportistComments(TransportistPartsComment, pir.PIRID);
+                if (AddCommentResult && TransportistPartsComment != null && TransportistPartsComment.Trim() != "")
+                    Snackbar.Add("Transportist comments added successfully", Severity.Success);
+                else
+                    Snackbar.Add("There was an error adding the Transport Comments", Severity.Warning);
+
                 await PirService.CreateActionHistory(action);
 
                 //Notifying SQE/PQE
