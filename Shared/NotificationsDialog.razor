@@ -61,7 +61,7 @@
                                     <MudGrid Class="pr-4 pl-8 pt-4">
                                         <MudText Typo="Typo.h6"><b>@notification.NotiType</b></MudText>
                                         <MudSpacer />
-                                        <MudText Typo="Typo.h6" Color="Color.Info">@notification.EntryDate.ToString("dd/MM/yy")</MudText>
+                                        <MudText Typo="Typo.h6" Color="Color.Info">@notification.EntryDate.ToString("dd/MMM/yyyy")</MudText>
                                     </MudGrid>
                                 </CardHeaderContent>
                             </MudCardHeader>
@@ -185,7 +185,7 @@
                     notif.RelationRedirection = EventCallback.Factory.Create<int>(this, See); break;
                 case "RejectedPIR": notif.Type = 'P'; user=noti.MadeBy??""; idx=3; 
                     notif.RelationRedirection = EventCallback.Factory.Create<int>(this, See); break;
-                case "LimitDate": notif.Type = 'P'; idx = 4; 
+                case "LimitDate": notif.Type = 'P'; idx = 13; 
                     notif.RelationRedirection = EventCallback.Factory.Create<int>(this, See); break;
                 case "ForRevision": notif.Type = 'P'; idx = 4; 
                     notif.RelationRedirection = EventCallback.Factory.Create<int>(this, ForRevision); break;
