@@ -669,6 +669,20 @@ namespace DigitalPIR.Client.Services.PIRService
             }
         }
 
+         public async Task<bool> AddTransportistComments(string comment, int pirID)
+        {
+            try
+            {
+                var response = await _http.PatchAsync($"PIRs/AddPIRTransportistPartsSendComments?PIRID={pirID}&comment={Uri.EscapeDataString(comment)}", null);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error adding comments: {ex.Message}");
+                return false;
+            }
+        }
+
     }
 
     public class ErrorResponse

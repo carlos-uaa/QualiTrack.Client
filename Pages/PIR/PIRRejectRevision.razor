@@ -1009,18 +1009,26 @@
                         <MudGrid>
                             <MudItem xs="12">
                                 <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
+                                </MudCard>
+                            </MudItem>
+                        </MudGrid>
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudGrid>
+                            <MudItem xs="12">
+                                <MudCard Outlined=true Elevation="3" Style="padding: 1rem; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px">
                                     <MudGrid>
-                                        <MudItem xs="12" Style="text-align: center"><MudText Typo="Typo.h5"><b style="color: #045c72;">Documentation Comments</b></MudText></MudItem>
-                                        @if (pir.DocumentationComments != null && pir.DocumentationComments.Trim() != "")
+                                        <MudItem xs="12" Style="text-align: center"><MudText Typo="Typo.h5"><b style="color: #045c72;">Transportist Additional Comments</b></MudText></MudItem>
+                                        @if (pir.Transport.AdditionalComments != null && pir.Transport.AdditionalComments.Trim() != "")
                                         {
                                             <MudItem xs="12">
-                                                <MudTextField Style="pointer-events: none;" ReadOnly="true" @bind-Value="pir.DocumentationComments" Label="Comments" Variant="Variant.Outlined" Class="custom-textfield" AutoGrow FullWidth="true" Lines="3" />
+                                                <MudTextField Style="pointer-events: none;" ReadOnly="true" @bind-Value="pir.Transport.AdditionalComments" Label="Comments" Variant="Variant.Outlined" Class="custom-textfield" AutoGrow FullWidth="true" Lines="3" />
                                             </MudItem>
                                         }
                                         else
                                         {
                                             <MudItem xs="12">
-                                                <h3>No comments added</h3>
+                                                <h3>No Transportist comments added</h3>
                                             </MudItem>
                                         }
                                     </MudGrid>

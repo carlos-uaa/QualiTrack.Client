@@ -50,6 +50,20 @@
 
                         <MudItem xs="3" Class="mt-5" Style="text-align: start"><b style="color: #045c72;">Transportist Name</b></MudItem>
                         <MudItem xs="9"><MudTextField Value="@TransportInfo.TransportistName" ReadOnly="true" /></MudItem>
+
+                        <MudItem xs="3" Class="mt-5" Style="text-align: start"><b style="color: #045c72;">Transportist Comments</b></MudItem>
+                        @if (TransportInfo.AdditionalComments != null && TransportInfo.AdditionalComments.Trim() != "")
+                        {
+                            <MudItem xs="9"><MudTextField Value="@TransportInfo.AdditionalComments" ReadOnly="true" /></MudItem>
+                        }
+                        else
+                        {
+                            <MudItem xs="9">
+                                <span>
+                                    No comments available
+                                </span>
+                            </MudItem>
+                        }
                     </MudGrid>
                 }
                 else
