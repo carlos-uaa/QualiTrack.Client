@@ -305,68 +305,65 @@
                         <br>
 
                         <MudItem xs="12">
-                            <MudGrid Justify="Justify.Center">
-                        <MudItem xs="12" Style="text-align: center"><b style="color: #045c72;">Evidence Of Technical Analysis</b></MudItem>
-                                <MudItem xs="3">
-                                    <MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="UploadFiles">
-                                        <ActivatorContent>
-                                            <MudButton HtmlTag="label"
-                                               Variant="Variant.Filled"
-                                               Color="Color.Info"
-                                               StartIcon="@Icons.Material.Filled.CloudUpload">
-                                                Evidence
-                                            </MudButton>
-                                        </ActivatorContent>
-                                    </MudFileUpload>
+                        <MudGrid Spacing="6" Justify="Justify.Center">
+                        <MudItem xs="12" Style="text-align: center">
+                            <b style="color: #045c72;">Evidence Of Technical Analysis</b>
+
+                            <MudFileUpload Style="margin-top: 12px;" T="IReadOnlyList<IBrowserFile>" OnFilesChanged="UploadFiles">
+                                <ActivatorContent>
+                                    <MudButton HtmlTag="label"
+                                        Variant="Variant.Filled"
+                                        Color="Color.Info"
+                                        StartIcon="@Icons.Material.Filled.CloudUpload">
+                                        Evidence
+                                    </MudButton>
+                                </ActivatorContent>
+                            </MudFileUpload>
+                        </MudItem>
+                        @if (pir.Resources != null)
+                        {
+                            @foreach (var file in pir.Resources)
+                            {
+                                <MudItem xs="4" Icon="@Icons.Material.Filled.AttachFile">
+                                    @*file.Name <code>@file.Size bytes</code>*@
+                                    @switch (file.type)
+                                    {
+                                        case "img":
+                                                <MudImage ObjectFit="ObjectFit.Cover" Height="200" Style="width: 100%;" Src="@($"{file.Uri}")" Elevation="25" Class="rounded-lg" />
+                                        break;
+                                        case "vdo":
+                                            <video style="width: 100%;" height="200" controls>
+                                                <source src="@($"{file.Uri}")">
+                                                Your browser does not support the video tag.
+                                            </video>
+                                        break;
+                                    }
+                                    <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => removeOldFiles(file))"></MudIconButton>
                                 </MudItem>
-                                <MudItem xs="9">
-                                    <MudList T="string">
-                                        @if (pir.Resources != null)
+                                }
+                            }
+                            @if (MediaUris != null && MediaUris.Count != 0)
+                            {
+                                @foreach (var item in MediaUris)
+                                {
+                                    <MudItem xs="4" Icon="@Icons.Material.Filled.AttachFile" @key=item.Key>
+                                        @*@file.Name <code>@file.Size bytes</code>*@
+                                        @if (item.Value.Item1.StartsWith("image/"))
                                         {
-                                            @foreach (var file in pir.Resources)
-                                            {
-                                                <MudListItem Icon="@Icons.Material.Filled.AttachFile">
-                                                    @*file.Name <code>@file.Size bytes</code>*@
-                                                    @switch (file.type)
-                                                    {
-                                                        case "img":
-                                                            <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@($"{file.Uri}")" Elevation="25" Class="rounded-lg" />
-                                                            break;
-                                                        case "vdo":
-                                                            <video width="400" height="200" controls>
-                                                                <source src="@($"{file.Uri}")">
-                                                                Your browser does not support the video tag.
-                                                            </video>
-                                                            break;
-                                                    }
-                                                    <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() => removeOldFiles(file))"></MudIconButton>
-                                                </MudListItem>
-                                            }
+                                            <MudImage ObjectFit="ObjectFit.Cover" Height="200" Style="width: 100%;" Src="@item.Value.Item2" Elevation="25" Class="rounded-lg" />
                                         }
-                                        @if (MediaUris != null && MediaUris.Count != 0)
+                                        else if (item.Value.Item1.StartsWith("video/"))
                                         {
-                                            @foreach (var item in MediaUris)
-                                            {
-                                                <MudListItem Icon="@Icons.Material.Filled.AttachFile" @key=item.Key>
-                                                    @*@file.Name <code>@file.Size bytes</code>*@
-                                                    @if (item.Value.Item1.StartsWith("image/") && MediaUris.Count != 0)
-                                                    {
-                                                        <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@item.Value.Item2" Elevation="25" Class="rounded-lg" />
-                                                    }
-                                                    else if (item.Value.Item1.StartsWith("video/") && MediaUris.Count != 0)
-                                                    {
-                                                        <video width="400" height="200" controls>
-                                                            <source src="@item.Value.Item2">
-                                                            Your browser does not support the video tag.
-                                                        </video>
-                                                    }
-                                                    <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(()=>MediaUris.Remove(item.Key))"></MudIconButton>
-                                                </MudListItem>
-                                            }
+                                            <video style="width: 100%;" height="200" controls>
+                                                <source src="@item.Value.Item2">
+                                                Your browser does not support the video tag.
+                                            </video>
                                         }
-                                    </MudList>
-                                </MudItem>
-                            </MudGrid>
+                                        <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(()=>MediaUris.Remove(item.Key))"></MudIconButton>
+                                    </MudItem>
+                                }
+                            }
+                        </MudGrid>
                         </MudItem>
                         <br/>
                         <br/>
