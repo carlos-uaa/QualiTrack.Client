@@ -250,20 +250,22 @@
 
 
                 <MudItem xs="12">
-                    <MudGrid Justify="Justify.Center">
-                        <MudItem xs="12" Style="text-align: center"><b style="color: #045c72;">Evidence Of Technical Analysis</b></MudItem>
+                    <MudGrid Spacing="6" Justify="Justify.Center">
+                        <MudItem xs="12" Style="text-align: center">
+                            <b style="color: #045c72;">Evidence Of Technical Analysis</b>
+                        </MudItem>
                         @if (pir.Resources != null)
                         {
                             @foreach (var file in pir.Resources)
                             {
-                                <MudItem xs="12" sm="12" md="6">
+                                <MudItem xs="4">
                                     @switch (file.type)
                                     {
                                         case "img":
-                                            <MudImage ObjectFit="ObjectFit.Cover" Height="200" Width="400" Src="@($"{file.Uri}")" Elevation="25" Class="rounded-lg" />
+                                            <MudImage ObjectFit="ObjectFit.Cover" Height="200" Style="width: 100%;" Src="@($"{file.Uri}")" Elevation="25" Class="rounded-lg" />
                                             break;
                                         case "vdo":
-                                            <video width="400" height="200" controls>
+                                            <video style="width: 100%;" height="200" controls>
                                                 @if (isSupplierFlag)
                                                 {
                                                     <source src="@($"{url}?path={Uri.EscapeDataString(file.Uri)}")">
