@@ -196,6 +196,10 @@
                     notif.RelationRedirection = EventCallback.Factory.Create<int>(this, ReviewDocumentation); break;
                 case "CDCPDocRevition": notif.Type = 'P'; idx = 11; 
                     notif.RelationRedirection = EventCallback.Factory.Create<int>(this, See); break;
+                case "PSDoc": notif.Type = 'P'; idx = 10; 
+                    notif.RelationRedirection = EventCallback.Factory.Create<int>(this, ReviewDocumentation); break;
+                case "PSDocRevition": notif.Type = 'P'; idx = 11; 
+                    notif.RelationRedirection = EventCallback.Factory.Create<int>(this, See); break;
                 case "PartsSent": notif.Type = 'P'; idx = 11; 
                     notif.RelationRedirection = EventCallback.Factory.Create<int>(this, See); break;
                 case "StaffChanged": notif.Type = 'P'; idx = 12; 
