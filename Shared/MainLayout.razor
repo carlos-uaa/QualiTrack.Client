@@ -22,7 +22,8 @@
     .custom-dialog-title {
         background-color: var(--mud-palette-info);
         color: white;
-        padding: 16px;
+        padding-top: 25px;
+        padding-left: 40px;
         border-radius: 19px 19px 0 0;
         margin: -16px -24px;
     }
@@ -43,7 +44,7 @@
             <MudLayout>
                 @if (logged)
                 {
-                    <MudAppBar Elevation="0" Style="background-color: #7f7f7f">
+                    <MudAppBar Elevation="0" Style="background-color: #7f7f7f; padding-top: 8px;">
                         @if (logged)
                         {
                             <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" />

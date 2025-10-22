@@ -39,17 +39,19 @@
                     </NotFoundTemplate>
                 </BlazoredTypeahead>
                 <br>
-                <MudSelect T="int" Label="User Type" AdornmentColor="Color.Info" Variant="Variant.Text" Placeholder="Select an User Type"
-                    @bind-Value="@id" SelectedValuesChanged="setType" Error=requiredUserType ErrorText="Select a user type">
-                    @if (types != null)
-                    {
-                        <MudSelectItem Disabled=true Value="0">select...</MudSelectItem>
-                        @foreach (var type in types)
-                        {
-                            <MudSelectItem Value="@type.UserTypeID">@type.Description</MudSelectItem>
-                        }
-                    }
-                </MudSelect>
+                <MudAutocomplete T="Models.UserType" Label="User Type" 
+                                 Value="selectedUserType" 
+                                 ValueChanged="OnUserTypeChanged"
+                                 SearchFunc="SearchUserTypes"
+                                 ToStringFunc="@(e => e?.Description ?? "")"
+                                 Variant="Variant.Text" 
+                                 AdornmentColor="Color.Info"
+                                 ResetValueOnEmptyText="true"
+                                 CoerceText="true"
+                                 CoerceValue="true"
+                                 MaxItems="null"
+                                 Error="@requiredUserType" 
+                                 ErrorText="Select a user type" />
                 <br>
                 <MudSwitch T="bool" Label="Uses more than a User Type?" @bind-Value="@aditionalUserTypes" Color="Color.Info"></MudSwitch>
                 @if (aditionalUserTypes)
@@ -115,6 +117,7 @@ else
     public int id = 0;
     public bool dataloaded = false;
     public bool aditionalUserTypes = false;
+    private Models.UserType selectedUserType;
 
     string emailPattern = @"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$";
     string phonePattern = @"^\d{10}$";
@@ -127,12 +130,43 @@ else
         {
             if(user.UserType != null){
                 id = user.UserType.UserTypeID;
+                selectedUserType = user.UserType;
             }
             await LoadAlternativeUserTypes();
         }
         types = await UserService.GetPermitedTypes();
 
         dataloaded = true;
+    }
+
+    private async Task<IEnumerable<Models.UserType>> SearchUserTypes(string value, CancellationToken token)
+    {
+        await Task.Delay(1, token);
+        
+        if (types == null || types.Count == 0)
+            return new List<Models.UserType>();
+
+        if (string.IsNullOrEmpty(value))
+            return types;
+
+        return types.Where(x => x.Description.Contains(value, StringComparison.InvariantCultureIgnoreCase));
+    }
+
+    private void OnUserTypeChanged(Models.UserType value)
+    {
+        selectedUserType = value;
+        if (value != null)
+        {
+            id = value.UserTypeID;
+            user.UserTypeID = value.UserTypeID;
+            user.UserType = value;
+        }
+        else
+        {
+            id = 0;
+            user.UserTypeID = 0;
+            user.UserType = null;
+        }
     }
 
     private async Task LoadAlternativeUserTypes()
