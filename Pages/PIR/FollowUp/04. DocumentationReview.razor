@@ -12,6 +12,7 @@
 @inject IDialogService DialogService
 @inject ILocalStorageService LocalStorage
 @inject IPartStatusService PartStatus
+@inject ILoadingDialogService LoadingDialogService
 @inject IJSRuntime JS
 @inject IExternalFileService ExternalFileService
 @inject IConfiguration Configuration
@@ -1380,149 +1381,157 @@
     {
         DisabledButton = true;
 
-        int actionType = 13;
-        string actionMessage = "";
-        string notiType = "CDCPDocRevition";
-        string notiMessage = $"The PIR {pir.ControlNumber} is ready to start the parts shipment process";
-        int followup = 4;
+        await LoadingDialogService.Show("Sending to Supplier and Notifying...");
 
-        if(pir.ScrapAt == 7)
+        try
         {
-            actionType = 21;
-            actionMessage = "Scrap process started";
-            notiType = "Scrap Process Started";
-            notiMessage = $"The PIR {pir.ControlNumber} is ready to start the scrap process";
-            followup = 12;
-        }
-
-        Models.PIR_ActionHistory action = new PIR_ActionHistory
-            {
-                Pir = pir,
-                EditedBy = new Models.Users { UserID = Logged.UserID },
-                Type = 0,
-                ActionType = actionType,
-                Message = actionMessage,
-                Date = DateTime.Now
-            };
-
-        Models.Notification noti = new Models.Notification();
-        noti.MadeBy = Logged.DisplayName;
-        noti.NotificationType = notiType;
-        noti.EntryDate = DateTime.Now;
-        noti.TargetRelation = pir.PIRID;
-        noti.StaffId = pir.SupplierStaff?.UserID ?? 0;
-        noti.Message = notiMessage;
-
-        if (await PirService.UpdateFollowStatus(pir.PIRID, followup, Logged.UserID, pir.FollowUpStatus))
-        {
-            await PirService.CreateActionHistory(action);
-
-            //Notifying Supplier Staff
-            if (pir.SupplierStaff != null && pir.SupplierStaff?.UserID != 0){
-                if (await NotiService.CreateNotificationWMessage(noti) != null)
-                    Snackbar.Add($"Supplier Staff notified", Severity.Info);
-                else
-                    Snackbar.Add($"Supplier Staff could not be notified", Severity.Warning);
-
-
-                // Here include notification to Manager and Director
-                Models.Notification email = new Models.Notification();
-                email.EntryDate = DateTime.Now;
-                email.MadeBy = Logged.DisplayName;
-                email.TargetRelation = pir.PIRID;
-                email.StaffId = pir.SupplierStaff?.UserID ?? 0;
-                email.NotificationType = notiType;
-                email.Message = notiMessage;
-
-                // Notified to supplier
-                int supplierID = pir.Supplier.SupplierID;
-                if (supplierID != null)
-                {
-                    var result = await NotiService.CreateNotificationEmailToSupplierGroup(supplierID, email);
-                    if (!result) Snackbar.Add("Supplier Manager and Director could not be notified", Severity.Warning);
-                    else Snackbar.Add($"Supplier Staff notified", Severity.Info);
-                }
-                else
-                {
-                    Snackbar.Add("Supplier Manager and Director could not be notified", Severity.Warning);
-                }
-            }else{
-                Snackbar.Add($"This PIR doesn't have a Supplier Staff related", Severity.Error);
-            }
-            //Notifying PQA Staff
-            noti.StaffId = pir.Staff.UserID;
-            if (await NotiService.CreateNotificationWMessage(noti) != null)
-                Snackbar.Add($"PQA Staff notified", Severity.Info);
-            else
-                Snackbar.Add($"PQA Staff could not be notified", Severity.Warning);
+            int actionType = 13;
+            string actionMessage = "";
+            string notiType = "CDCPDocRevition";
+            string notiMessage = $"The PIR {pir.ControlNumber} is ready to start the parts shipment process";
+            int followup = 4;
 
             if(pir.ScrapAt == 7)
             {
-                switch (await NotiService.CreateMany(noti, position: 12))
+                actionType = 21;
+                actionMessage = "Scrap process started";
+                notiType = "Scrap Process Started";
+                notiMessage = $"The PIR {pir.ControlNumber} is ready to start the scrap process";
+                followup = 12;
+            }
+
+            Models.PIR_ActionHistory action = new PIR_ActionHistory
                 {
-                    case 1:
-                        Snackbar.Add($"DMC notified", Severity.Info);
-                        break;
-                    case 503:
-                        Snackbar.Add($"Could not notify DMC users through email", Severity.Error);
-                        break;
-                    case 404:
-                        Snackbar.Add($"No one was notified, No DMC users found", Severity.Warning);
-                        break;
-                    case 409:
-                        Snackbar.Add($"Failed to notified any DMC users through email", Severity.Warning);
-                        break;
-                    case 418:
-                        Snackbar.Add($"Some DMC users where not notified through email", Severity.Warning);
-                        break;
-                    default:
-                        Snackbar.Add($"Something went wrong notifying DMC", Severity.Error);
-                        break;
+                    Pir = pir,
+                    EditedBy = new Models.Users { UserID = Logged.UserID },
+                    Type = 0,
+                    ActionType = actionType,
+                    Message = actionMessage,
+                    Date = DateTime.Now
+                };
+
+            Models.Notification noti = new Models.Notification();
+            noti.MadeBy = Logged.DisplayName;
+            noti.NotificationType = notiType;
+            noti.EntryDate = DateTime.Now;
+            noti.TargetRelation = pir.PIRID;
+            noti.StaffId = pir.SupplierStaff?.UserID ?? 0;
+            noti.Message = notiMessage;
+
+            if (await PirService.UpdateFollowStatus(pir.PIRID, followup, Logged.UserID, pir.FollowUpStatus))
+            {
+                await PirService.CreateActionHistory(action);
+
+                //Notifying Supplier Staff
+                if (pir.SupplierStaff != null && pir.SupplierStaff?.UserID != 0){
+                    if (await NotiService.CreateNotificationWMessage(noti) != null)
+                        Snackbar.Add($"Supplier Staff notified", Severity.Info);
+                    else
+                        Snackbar.Add($"Supplier Staff could not be notified", Severity.Warning);
+
+
+                    // Here include notification to Manager and Director
+                    Models.Notification email = new Models.Notification();
+                    email.EntryDate = DateTime.Now;
+                    email.MadeBy = Logged.DisplayName;
+                    email.TargetRelation = pir.PIRID;
+                    email.StaffId = pir.SupplierStaff?.UserID ?? 0;
+                    email.NotificationType = notiType;
+                    email.Message = notiMessage;
+
+                    // Notified to supplier
+                    int supplierID = pir.Supplier.SupplierID;
+                    if (supplierID != null)
+                    {
+                        var result = await NotiService.CreateNotificationEmailToSupplierGroup(supplierID, email);
+                        if (!result) Snackbar.Add("Supplier Manager and Director could not be notified", Severity.Warning);
+                        else Snackbar.Add($"Supplier Staff notified", Severity.Info);
+                    }
+                    else
+                    {
+                        Snackbar.Add("Supplier Manager and Director could not be notified", Severity.Warning);
+                    }
+                }else{
+                    Snackbar.Add($"This PIR doesn't have a Supplier Staff related", Severity.Error);
                 }
+                //Notifying PQA Staff
+                noti.StaffId = pir.Staff.UserID;
+                if (await NotiService.CreateNotificationWMessage(noti) != null)
+                    Snackbar.Add($"PQA Staff notified", Severity.Info);
+                else
+                    Snackbar.Add($"PQA Staff could not be notified", Severity.Warning);
+
+                if(pir.ScrapAt == 7)
+                {
+                    switch (await NotiService.CreateMany(noti, position: 12))
+                    {
+                        case 1:
+                            Snackbar.Add($"DMC notified", Severity.Info);
+                            break;
+                        case 503:
+                            Snackbar.Add($"Could not notify DMC users through email", Severity.Error);
+                            break;
+                        case 404:
+                            Snackbar.Add($"No one was notified, No DMC users found", Severity.Warning);
+                            break;
+                        case 409:
+                            Snackbar.Add($"Failed to notified any DMC users through email", Severity.Warning);
+                            break;
+                        case 418:
+                            Snackbar.Add($"Some DMC users where not notified through email", Severity.Warning);
+                            break;
+                        default:
+                            Snackbar.Add($"Something went wrong notifying DMC", Severity.Error);
+                            break;
+                    }
+                }
+                else
+                {
+                    switch (await NotiService.CreateMany(noti, position: 10))
+                    {
+                        case 1:
+                            Snackbar.Add($"Receiving notified", Severity.Info);
+                            break;
+                        case 503:
+                            Snackbar.Add($"Could not notify Receiving users through email", Severity.Error);
+                            break;
+                        case 404:
+                            Snackbar.Add($"No one was notified, No Receiving users found", Severity.Warning);
+                            break;
+                        case 409:
+                            Snackbar.Add($"Failed to notified any Receiving users through email", Severity.Warning);
+                            break;
+                        case 418:
+                            Snackbar.Add($"Some Receiving users where not notified through email", Severity.Warning);
+                            break;
+                        default:
+                            Snackbar.Add($"Something went wrong notifying Receiving", Severity.Error);
+                            break;
+                    }
+                }
+
+                using var content = new MultipartFormDataContent();
+                content.Add(content: new StringContent(pir.PIRID.ToString()), name: "Pir");
+                content.Add(content: new StringContent(pir.ControlNumber), name: "CtrlNmbr");
+                content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "Date");
+                content.Add(content: new StringContent(6.ToString()), name: "StatusStep");
+
+                await PartStatus.Create(content);
+
+                Snackbar.Add("The Documentation Review was endend succesfully", Severity.Success);
+
+                NavManager.NavigateTo("pir-page");
             }
             else
             {
-                switch (await NotiService.CreateMany(noti, position: 10))
-                {
-                    case 1:
-                        Snackbar.Add($"Receiving notified", Severity.Info);
-                        break;
-                    case 503:
-                        Snackbar.Add($"Could not notify Receiving users through email", Severity.Error);
-                        break;
-                    case 404:
-                        Snackbar.Add($"No one was notified, No Receiving users found", Severity.Warning);
-                        break;
-                    case 409:
-                        Snackbar.Add($"Failed to notified any Receiving users through email", Severity.Warning);
-                        break;
-                    case 418:
-                        Snackbar.Add($"Some Receiving users where not notified through email", Severity.Warning);
-                        break;
-                    default:
-                        Snackbar.Add($"Something went wrong notifying Receiving", Severity.Error);
-                        break;
-                }
+                Snackbar.Add("Error finishing the documentation review", Severity.Error);
             }
-
-            using var content = new MultipartFormDataContent();
-            content.Add(content: new StringContent(pir.PIRID.ToString()), name: "Pir");
-            content.Add(content: new StringContent(pir.ControlNumber), name: "CtrlNmbr");
-            content.Add(content: new StringContent(DateTime.Now.ToString(CultureInfo.InvariantCulture)), name: "Date");
-            content.Add(content: new StringContent(6.ToString()), name: "StatusStep");
-
-            await PartStatus.Create(content);
-
-            Snackbar.Add("The Documentation Review was endend succesfully", Severity.Success);
-
-            NavManager.NavigateTo("pir-page");
         }
-        else
+        finally
         {
-            Snackbar.Add("Error finishing the documentation review", Severity.Error);
+            await LoadingDialogService.Hide();
+            DisabledButton = false;
         }
-
-        DisabledButton = false;
     }
 
     public async Task UpdateDoc()

@@ -15,6 +15,8 @@
 @inject IConfiguration Configuration
 @inject BLOBConnect BlobStorage
 
+@inject ILoadingDialogService LoadingDialogService
+
 <style>
     .ellipsis {
         overflow: hidden;
@@ -1138,8 +1140,11 @@
 
     public async Task RevisionFinished()
     {
+        await LoadingDialogService.Show("Completing PIR and Notifying...");
         DisabledButton = true;
-        Models.PIR_ActionHistory action = new PIR_ActionHistory
+        try
+        {
+            Models.PIR_ActionHistory action = new PIR_ActionHistory
             {
                 Pir = pir,
                 EditedBy = new Models.Users { UserID = userLoged.UserID },
@@ -1148,145 +1153,150 @@
                 Message = $"PIR Correctly Completed",
                 Date = DateTime.Now
             };
-        if (await PirService.UpdateFollowStatus(pir.PIRID, 6, userLoged.UserID, pir.FollowUpStatus))
-        {
-            await PirService.CreateActionHistory(action);
-
-            var notification = new Models.Notification();
-            notification.EntryDate = DateTime.Now;
-            notification.MadeBy = userLoged.DisplayName;
-            notification.NotificationType = "PIRCompleted";
-            notification.TargetRelation = pir.PIRID;
-            notification.StaffId = pir.CompanyStaff?.UserID ?? 0;
-            notification.Message = $"The PIR {pir.ControlNumber} was completed succesfully";
-
-            //Notifying SQE/PQE
-            if (pir.CompanyStaff != null && pir.CompanyStaff?.UserID != 0)
-            if (await NotiService.CreateNotificationWMessage(notification) != null)
-                Snackbar.Add($"MC Staff notified", Severity.Info);
-            else
-                Snackbar.Add($"MC Staff could not be notified", Severity.Warning);
-
-            //Notifying PQA Staff
-            notification.StaffId = pir.Staff.UserID;
-            if (await NotiService.CreateNotificationWMessage(notification) != null)
-                Snackbar.Add($"PQA Staff notified", Severity.Info);
-            else
-                Snackbar.Add($"PQA Staff could not be notified", Severity.Warning);
-
-            //Notifying Supplier Staff
-            if (pir.SupplierStaff != null && pir.SupplierStaff?.UserID != 0)
+            if (await PirService.UpdateFollowStatus(pir.PIRID, 6, userLoged.UserID, pir.FollowUpStatus))
             {
-                notification.StaffId = pir.SupplierStaff?.UserID ?? 0;
+                await PirService.CreateActionHistory(action);
+
+                var notification = new Models.Notification();
+                notification.EntryDate = DateTime.Now;
+                notification.MadeBy = userLoged.DisplayName;
+                notification.NotificationType = "PIRCompleted";
+                notification.TargetRelation = pir.PIRID;
+                notification.StaffId = pir.CompanyStaff?.UserID ?? 0;
+                notification.Message = $"The PIR {pir.ControlNumber} was completed succesfully";
+
+                //Notifying SQE/PQE
+                if (pir.CompanyStaff != null && pir.CompanyStaff?.UserID != 0)
+                    if (await NotiService.CreateNotificationWMessage(notification) != null)
+                        Snackbar.Add($"MC Staff notified", Severity.Info);
+                    else
+                        Snackbar.Add($"MC Staff could not be notified", Severity.Warning);
+
+                //Notifying PQA Staff
+                notification.StaffId = pir.Staff.UserID;
                 if (await NotiService.CreateNotificationWMessage(notification) != null)
-                    Snackbar.Add($"Supplier Staff notified", Severity.Info);
+                    Snackbar.Add($"PQA Staff notified", Severity.Info);
                 else
-                    Snackbar.Add($"Supplier Staff could not be notified", Severity.Warning);
+                    Snackbar.Add($"PQA Staff could not be notified", Severity.Warning);
 
-
-                // Here include notification to Manager and Director
-                Models.Notification email = new Models.Notification();
-                email.EntryDate = DateTime.Now;
-                email.MadeBy = userLoged.DisplayName;
-                email.TargetRelation = pir.PIRID;
-                email.StaffId = pir.SupplierStaff?.UserID ?? 0;
-                email.NotificationType = "PIR Correctly Completed";
-                email.Message = $"The PIR {pir.ControlNumber} was completed succesfully";
-
-                // Notified to supplier
-                int supplierID = pir.Supplier.SupplierID;
-                if (supplierID != null)
+                //Notifying Supplier Staff
+                if (pir.SupplierStaff != null && pir.SupplierStaff?.UserID != 0)
                 {
-                    var result = await NotiService.CreateNotificationEmailToSupplierGroup(supplierID, email);
-                    if (!result) Snackbar.Add("Supplier Manager and Director could not be notified", Severity.Warning);
-                    else Snackbar.Add($"Supplier Staff notified", Severity.Info);
+                    notification.StaffId = pir.SupplierStaff?.UserID ?? 0;
+                    if (await NotiService.CreateNotificationWMessage(notification) != null)
+                        Snackbar.Add($"Supplier Staff notified", Severity.Info);
+                    else
+                        Snackbar.Add($"Supplier Staff could not be notified", Severity.Warning);
+
+
+                    // Here include notification to Manager and Director
+                    Models.Notification email = new Models.Notification();
+                    email.EntryDate = DateTime.Now;
+                    email.MadeBy = userLoged.DisplayName;
+                    email.TargetRelation = pir.PIRID;
+                    email.StaffId = pir.SupplierStaff?.UserID ?? 0;
+                    email.NotificationType = "PIR Correctly Completed";
+                    email.Message = $"The PIR {pir.ControlNumber} was completed succesfully";
+
+                    // Notified to supplier
+                    int supplierID = pir.Supplier.SupplierID;
+                    if (supplierID != null)
+                    {
+                        var result = await NotiService.CreateNotificationEmailToSupplierGroup(supplierID, email);
+                        if (!result) Snackbar.Add("Supplier Manager and Director could not be notified", Severity.Warning);
+                        else Snackbar.Add($"Supplier Staff notified", Severity.Info);
+                    }
+                    else
+                    {
+                        Snackbar.Add("Supplier Manager and Director could not be notified", Severity.Warning);
+                    }
                 }
                 else
+                    Snackbar.Add($"This PIR doesn't have a Supplier Staff related", Severity.Error);
+
+                //Notyfying NG PQA Controller
+                switch (await NotiService.CreateMany(notification, position: 11))
                 {
-                    Snackbar.Add("Supplier Manager and Director could not be notified", Severity.Warning);
+                    case 1:
+                        Snackbar.Add($"PQA NG Controller notified", Severity.Info);
+                        break;
+                    case 503:
+                        Snackbar.Add($"Could not notify PQA NG Controller users through email", Severity.Error);
+                        break;
+                    case 404:
+                        Snackbar.Add($"No one was notified, No PQA NG Controller users found", Severity.Warning);
+                        break;
+                    case 409:
+                        Snackbar.Add($"Failed to notified any PQA NG Controller users through email", Severity.Warning);
+                        break;
+                    case 418:
+                        Snackbar.Add($"Some PQA NG Controller users where not notified through email", Severity.Warning);
+                        break;
+                    default:
+                        Snackbar.Add($"Something went wrong notifying PQA NG Controller", Severity.Error);
+                        break;
                 }
+
+                //Notyfying Claim Managment
+                switch (await NotiService.CreateMany(notification, position: 6))
+                {
+                    case 1:
+                        Snackbar.Add($"Claim Managment notified", Severity.Info);
+                        break;
+                    case 503:
+                        Snackbar.Add($"Could not notify Claim Managment users through email", Severity.Error);
+                        break;
+                    case 404:
+                        Snackbar.Add($"No one was notified, No Claim Managment users found", Severity.Warning);
+                        break;
+                    case 409:
+                        Snackbar.Add($"Failed to notified any Claim Managment users through email", Severity.Warning);
+                        break;
+                    case 418:
+                        Snackbar.Add($"Some Claim Managment users where not notified through email", Severity.Warning);
+                        break;
+                    default:
+                        Snackbar.Add($"Something went wrong notifying Claim Managment", Severity.Error);
+                        break;
+                }
+
+                //Notyfying Receiving
+                switch (await NotiService.CreateMany(notification, position: 10))
+                {
+                    case 1:
+                        Snackbar.Add($"Receiving notified", Severity.Info);
+                        break;
+                    case 503:
+                        Snackbar.Add($"Could not notify Receiving users through email", Severity.Error);
+                        break;
+                    case 404:
+                        Snackbar.Add($"No one was notified, No Receiving users found", Severity.Warning);
+                        break;
+                    case 409:
+                        Snackbar.Add($"Failed to notified any Receiving users through email", Severity.Warning);
+                        break;
+                    case 418:
+                        Snackbar.Add($"Some Receiving users where not notified through email", Severity.Warning);
+                        break;
+                    default:
+                        Snackbar.Add($"Something went wrong notifying Receiving", Severity.Error);
+                        break;
+                }
+
+                Snackbar.Add("The PIR was correctly Completed ", Severity.Success);
+
+                NavManager.NavigateTo("pir-page");
             }
             else
-                Snackbar.Add($"This PIR doesn't have a Supplier Staff related", Severity.Error);
-
-            //Notyfying NG PQA Controller
-            switch (await NotiService.CreateMany(notification, position: 11))
             {
-                case 1:
-                    Snackbar.Add($"PQA NG Controller notified", Severity.Info);
-                    break;
-                case 503:
-                    Snackbar.Add($"Could not notify PQA NG Controller users through email", Severity.Error);
-                    break;
-                case 404:
-                    Snackbar.Add($"No one was notified, No PQA NG Controller users found", Severity.Warning);
-                    break;
-                case 409:
-                    Snackbar.Add($"Failed to notified any PQA NG Controller users through email", Severity.Warning);
-                    break;
-                case 418:
-                    Snackbar.Add($"Some PQA NG Controller users where not notified through email", Severity.Warning);
-                    break;
-                default:
-                    Snackbar.Add($"Something went wrong notifying PQA NG Controller", Severity.Error);
-                    break;
+                Snackbar.Add("Error in the Complete process ", Severity.Error);
             }
-
-            //Notyfying Claim Managment
-            switch (await NotiService.CreateMany(notification, position: 6))
-            {
-                case 1:
-                    Snackbar.Add($"Claim Managment notified", Severity.Info);
-                    break;
-                case 503:
-                    Snackbar.Add($"Could not notify Claim Managment users through email", Severity.Error);
-                    break;
-                case 404:
-                    Snackbar.Add($"No one was notified, No Claim Managment users found", Severity.Warning);
-                    break;
-                case 409:
-                    Snackbar.Add($"Failed to notified any Claim Managment users through email", Severity.Warning);
-                    break;
-                case 418:
-                    Snackbar.Add($"Some Claim Managment users where not notified through email", Severity.Warning);
-                    break;
-                default:
-                    Snackbar.Add($"Something went wrong notifying Claim Managment", Severity.Error);
-                    break;
-            }
-
-            //Notyfying Receiving
-            switch (await NotiService.CreateMany(notification, position: 10))
-            {
-                case 1:
-                    Snackbar.Add($"Receiving notified", Severity.Info);
-                    break;
-                case 503:
-                    Snackbar.Add($"Could not notify Receiving users through email", Severity.Error);
-                    break;
-                case 404:
-                    Snackbar.Add($"No one was notified, No Receiving users found", Severity.Warning);
-                    break;
-                case 409:
-                    Snackbar.Add($"Failed to notified any Receiving users through email", Severity.Warning);
-                    break;
-                case 418:
-                    Snackbar.Add($"Some Receiving users where not notified through email", Severity.Warning);
-                    break;
-                default:
-                    Snackbar.Add($"Something went wrong notifying Receiving", Severity.Error);
-                    break;
-            }
-
-            Snackbar.Add("The PIR was correctly Completed ", Severity.Success);
-
-            NavManager.NavigateTo("pir-page");
         }
-        else
+        finally
         {
-            Snackbar.Add("Error in the Complete process ", Severity.Error);
+            await LoadingDialogService.Hide();
+            DisabledButton = false;
         }
-        DisabledButton = false;
     }
 
     private bool FilterFunc1(Models.ReviewedParts element) => FilterFunc(element, searchString1);

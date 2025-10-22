@@ -13,6 +13,8 @@
 @inject IConfiguration Configuration
 @inject BLOBConnect BlobStorage
 
+@inject ILoadingDialogService LoadingDialogService
+
 <style>
     .ellipsis {
         overflow: hidden;
@@ -1142,8 +1144,11 @@
 
     public async Task RevisionFinished()
     {
+        await LoadingDialogService.Show("Closing PIR and Notifying...");
         DisabledButton = true;
-        Models.PIR_ActionHistory action = new PIR_ActionHistory
+        try
+        {
+            Models.PIR_ActionHistory action = new PIR_ActionHistory
             {
                 Pir = pir,
                 EditedBy = new Models.Users { UserID = userLoged.UserID },
@@ -1152,73 +1157,78 @@
                 Message = $"PIR process closed",
                 Date = DateTime.Now
             };
-        if (await PirService.UpdateFollowStatus(pir.PIRID, 11, userLoged.UserID, pir.FollowUpStatus, pir.CloseType))
-        {
-            string closeType = pir.CloseType switch
+            if (await PirService.UpdateFollowStatus(pir.PIRID, 11, userLoged.UserID, pir.FollowUpStatus, pir.CloseType))
             {
-                1 => "NTF (Not trouble found)",
-                2 => "Root cause confirmed",
-                3 => "Not supplier concern",
-                4 => "Internal",
-                _ => "Unknown"
-            };
-            Models.Notification noti = new Models.Notification();
-            noti.MadeBy = userLoged.DisplayName;
-            noti.NotificationType = "PIRInformation";
-            noti.EntryDate = DateTime.Now;
-            noti.TargetRelation = pir.PIRID;
-            noti.StaffId = pir.SupplierStaff?.UserID ?? 0;
-            noti.Message = $"The PIR {pir.ControlNumber} was closed with type: {closeType}";
+                string closeType = pir.CloseType switch
+                {
+                    1 => "NTF (Not trouble found)",
+                    2 => "Root cause confirmed",
+                    3 => "Not supplier concern",
+                    4 => "Internal",
+                    _ => "Unknown"
+                };
+                Models.Notification noti = new Models.Notification();
+                noti.MadeBy = userLoged.DisplayName;
+                noti.NotificationType = "PIRInformation";
+                noti.EntryDate = DateTime.Now;
+                noti.TargetRelation = pir.PIRID;
+                noti.StaffId = pir.SupplierStaff?.UserID ?? 0;
+                noti.Message = $"The PIR {pir.ControlNumber} was closed with type: {closeType}";
 
-            //Notifying Supplier Staff
-            if (pir.SupplierStaff != null && pir.SupplierStaff?.UserID != 0)
-            {
+                //Notifying Supplier Staff
+                if (pir.SupplierStaff != null && pir.SupplierStaff?.UserID != 0)
+                {
+                    if (await NotiService.CreateNotificationWMessage(notification) != null)
+                        Snackbar.Add($"Supplier Staff notified", Severity.Info);
+                    else
+                        Snackbar.Add($"Supplier Staff could not be notified", Severity.Warning);
+
+                    // Here include notification to Manager and Director
+                    Models.Notification email = new Models.Notification();
+                    email.EntryDate = DateTime.Now;
+                    email.MadeBy = userLoged.DisplayName;
+                    email.TargetRelation = pir.PIRID;
+                    email.StaffId = pir.SupplierStaff?.UserID ?? 0;
+                    email.NotificationType = "PIRInformation";
+                    email.Message = $"The PIR {pir.ControlNumber} was closed with type: {closeType}";
+
+                    // Notified to supplier
+                    int supplierID = pir.Supplier.SupplierID;
+                    if (supplierID != null)
+                    {
+                        var result = await NotiService.CreateNotificationEmailToSupplierGroup(supplierID, email);
+                        if (!result) Snackbar.Add("Supplier Manager and Director could not be notified", Severity.Warning);
+                        else Snackbar.Add($"Supplier Staff notified", Severity.Info);
+                    }
+                    else
+                    {
+                        Snackbar.Add("Supplier Manager and Director could not be notified", Severity.Warning);
+                    }
+                }else
+                    Snackbar.Add($"This PIR doesn't have a Supplier Staff related", Severity.Error);
+
+                //Notifying PQA Staff
+                notification.StaffId = pir.Staff.UserID;
                 if (await NotiService.CreateNotificationWMessage(notification) != null)
-                    Snackbar.Add($"Supplier Staff notified", Severity.Info);
+                    Snackbar.Add($"PQA Staff notified", Severity.Info);
                 else
-                    Snackbar.Add($"Supplier Staff could not be notified", Severity.Warning);
+                    Snackbar.Add($"PQA Staff could not be notified", Severity.Warning);
 
-                // Here include notification to Manager and Director
-                Models.Notification email = new Models.Notification();
-                email.EntryDate = DateTime.Now;
-                email.MadeBy = userLoged.DisplayName;
-                email.TargetRelation = pir.PIRID;
-                email.StaffId = pir.SupplierStaff?.UserID ?? 0;
-                email.NotificationType = "PIRInformation";
-                email.Message = $"The PIR {pir.ControlNumber} was closed with type: {closeType}";
+                await PirService.CreateActionHistory(action);
+                Snackbar.Add("The PIR was correctly Closed ", Severity.Success);
 
-                // Notified to supplier
-                int supplierID = pir.Supplier.SupplierID;
-                if (supplierID != null)
-                {
-                    var result = await NotiService.CreateNotificationEmailToSupplierGroup(supplierID, email);
-                    if (!result) Snackbar.Add("Supplier Manager and Director could not be notified", Severity.Warning);
-                    else Snackbar.Add($"Supplier Staff notified", Severity.Info);
-                }
-                else
-                {
-                    Snackbar.Add("Supplier Manager and Director could not be notified", Severity.Warning);
-                }
-            }else
-                Snackbar.Add($"This PIR doesn't have a Supplier Staff related", Severity.Error);
-
-            //Notifying PQA Staff
-            notification.StaffId = pir.Staff.UserID;
-            if (await NotiService.CreateNotificationWMessage(notification) != null)
-                Snackbar.Add($"PQA Staff notified", Severity.Info);
+                NavManager.NavigateTo("pir-page");
+            }
             else
-                Snackbar.Add($"PQA Staff could not be notified", Severity.Warning);
-
-            await PirService.CreateActionHistory(action);
-            Snackbar.Add("The PIR was correctly Closed ", Severity.Success);
-
-            NavManager.NavigateTo("pir-page");
+            {
+                Snackbar.Add("Error in the Close process", Severity.Error);
+            }
         }
-        else
+        finally
         {
-            Snackbar.Add("Error in the Close process", Severity.Error);
+            await LoadingDialogService.Hide();
+            DisabledButton = false;
         }
-        DisabledButton = false;
     }
 
     private bool FilterFunc1(Models.ReviewedParts element) => FilterFunc(element, searchString1);
