@@ -37,7 +37,12 @@
     <DialogContent>
         @if (InitialLoading)
         {
-            <MudProgressCircular Indeterminate="true"></MudProgressCircular>
+            <div style="display: flex; justify-content: center; align-items: center; min-height: 200px;">
+                <MudStack AlignItems="AlignItems.Center" Spacing="2">
+                    <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+                    <MudText Typo="Typo.body2" Color="Color.Info">Loading notifications...</MudText>
+                </MudStack>
+            </div>
         }
         else if (Notifications.Count() == 0)
         {
@@ -129,6 +134,12 @@
 
     public int page = 0;
 
+    // Caché para evitar consultas duplicadas
+    private Dictionary<int, Models.PIR> pirCache = new Dictionary<int, Models.PIR>();
+    private Dictionary<int, Models.PartMaster> partCache = new Dictionary<int, Models.PartMaster>();
+    private Dictionary<int, Models.NGTicket> ticketCache = new Dictionary<int, Models.NGTicket>();
+    private Dictionary<int, Data_Models.SortReport> reportCache = new Dictionary<int, Data_Models.SortReport>();
+
     protected async override Task OnInitializedAsync()
     {
         var _notifications = await NotiService.GetNotification(UsrDspNme.UserID, page);
@@ -164,7 +175,8 @@
 
     private async Task LoadRelations(List<Notification> _notifications)
     {
-        foreach (var noti in _notifications)
+        // Paso 1: Mapear tipos y configurar callbacks (sin llamadas HTTP)
+        var notificationDtos = _notifications.Select(noti =>
         {
             var notif = new NotificationGeneralDto{
                 NotificationID = noti.NotificationID,
@@ -173,6 +185,7 @@
             };
             int idx = 0;
             string user = UsrDspNme.DisplayName;
+            
             switch (noti.NotificationType)
             {
                 case "NotGood":
@@ -218,33 +231,161 @@
                     notif.RelationRedirection = EventCallback.Factory.Create<int>(this, See); break;
                 case "TicketAccepted": notif.Type = 'T'; idx=7; break;
                 case "TicketRejection": notif.Type = 'T'; user=noti.MadeBy??""; idx=8; break;
-                    //tickets.Add(await TicketService.GetSingle(noti.TargetRelation)); break;
                 case "SortReportCreated": notif.Type = 'S'; user=noti.MadeBy??""; idx=9; break;
-                    //reports.Add(await SReportsService.GetSortReportByID(noti.TargetRelation));
             }
-            switch(notif.Type){
-                case 'N':
-                    var part = await PartService.GetPartById(noti.TargetRelation);
-                    notif.RelationId = part.PartID;
-                    notif.RelationName = part.PartNumber;
-                    break;
-                case 'P':
-                    var pir = await PirService.GetPIRById(noti.TargetRelation);
-                    notif.RelationId = pir.PIRID;
-                    notif.RelationName = pir.ControlNumber; 
-                break;
-                case 'T':
-                    var ticket = await TicketService.GetSingle(noti.TargetRelation);
-                    notif.RelationId = ticket.TicketID;
-                    notif.RelationName = ticket.ControlNumber; 
-                break;
-                case 'S':
-                    var report = await SReportsService.GetSortReportByID(noti.TargetRelation);
-                    notif.RelationId = report.ReporttID;
-                    notif.RelationName = report.ControlNumber;  
-                break;
+
+            return (noti, notif, idx, user);
+        }).ToList();
+
+        // Paso 2: Agrupar por tipo y obtener IDs únicos
+        var pirIds = notificationDtos.Where(x => x.notif.Type == 'P')
+            .Select(x => x.noti.TargetRelation)
+            .Distinct()
+            .Where(id => !pirCache.ContainsKey(id))
+            .ToList();
+        
+        var partIds = notificationDtos.Where(x => x.notif.Type == 'N')
+            .Select(x => x.noti.TargetRelation)
+            .Distinct()
+            .Where(id => !partCache.ContainsKey(id))
+            .ToList();
+        
+        var ticketIds = notificationDtos.Where(x => x.notif.Type == 'T')
+            .Select(x => x.noti.TargetRelation)
+            .Distinct()
+            .Where(id => !ticketCache.ContainsKey(id))
+            .ToList();
+        
+        var reportIds = notificationDtos.Where(x => x.notif.Type == 'S')
+            .Select(x => x.noti.TargetRelation)
+            .Distinct()
+            .Where(id => !reportCache.ContainsKey(id))
+            .ToList();
+
+        // Paso 3: Cargar todos los datos en paralelo (máximo 4 llamadas simultáneas)
+        var loadTasks = new List<Task>();
+        
+        if (pirIds.Any())
+        {
+            loadTasks.Add(Task.Run(async () =>
+            {
+                foreach (var id in pirIds)
+                {
+                    try
+                    {
+                        pirCache[id] = await PirService.GetPIRById(id);
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error loading PIR {id}: {ex.Message}");
+                    }
+                }
+            }));
+        }
+        
+        if (partIds.Any())
+        {
+            loadTasks.Add(Task.Run(async () =>
+            {
+                foreach (var id in partIds)
+                {
+                    try
+                    {
+                        partCache[id] = await PartService.GetPartById(id);
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error loading Part {id}: {ex.Message}");
+                    }
+                }
+            }));
+        }
+        
+        if (ticketIds.Any())
+        {
+            loadTasks.Add(Task.Run(async () =>
+            {
+                foreach (var id in ticketIds)
+                {
+                    try
+                    {
+                        ticketCache[id] = await TicketService.GetSingle(id);
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error loading Ticket {id}: {ex.Message}");
+                    }
+                }
+            }));
+        }
+        
+        if (reportIds.Any())
+        {
+            loadTasks.Add(Task.Run(async () =>
+            {
+                foreach (var id in reportIds)
+                {
+                    try
+                    {
+                        reportCache[id] = await SReportsService.GetSortReportByID(id);
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error loading Report {id}: {ex.Message}");
+                    }
+                }
+            }));
+        }
+
+        // Esperar a que todas las cargas terminen
+        await Task.WhenAll(loadTasks);
+
+        // Paso 4: Asignar datos desde el caché y crear mensajes
+        foreach (var (noti, notif, idx, user) in notificationDtos)
+        {
+            try
+            {
+                switch(notif.Type)
+                {
+                    case 'N':
+                        if (partCache.TryGetValue(noti.TargetRelation, out var part))
+                        {
+                            notif.RelationId = part.PartID;
+                            notif.RelationName = part.PartNumber;
+                        }
+                        break;
+                    case 'P':
+                        if (pirCache.TryGetValue(noti.TargetRelation, out var pir))
+                        {
+                            notif.RelationId = pir.PIRID;
+                            notif.RelationName = pir.ControlNumber;
+                        }
+                        break;
+                    case 'T':
+                        if (ticketCache.TryGetValue(noti.TargetRelation, out var ticket))
+                        {
+                            notif.RelationId = ticket.TicketID;
+                            notif.RelationName = ticket.ControlNumber;
+                        }
+                        break;
+                    case 'S':
+                        if (reportCache.TryGetValue(noti.TargetRelation, out var report))
+                        {
+                            notif.RelationId = report.ReporttID;
+                            notif.RelationName = report.ControlNumber;
+                        }
+                        break;
+                }
+                
+                notif.Message = messageFuncs[idx](notif.RelationName ?? "N/A", user, noti.Message);
             }
-            notif.Message = messageFuncs[idx](notif.RelationName, user, noti.Message);
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error processing notification {noti.NotificationID}: {ex.Message}");
+                notif.RelationName = "Error loading";
+                notif.Message = "Could not load notification details";
+            }
+
             Notifications.Add(notif);
         }
     }
