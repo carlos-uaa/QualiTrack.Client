@@ -101,6 +101,8 @@ namespace DigitalPIR.Client.DataModels
         public string ContainerNumber { get; set; }
         [Required]
         public string TransportistName { get; set; }
+        [Required]
+        public string TransportistLine { get; set; }
         public string AdditionalComments { get; set; } = string.Empty;
     }
 }
