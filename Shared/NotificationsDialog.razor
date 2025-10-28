@@ -484,7 +484,12 @@
             await Task.Delay(360);
             Notifications.Remove(notification);
             Snackbar.Add("Notification was set as read", Severity.Success);
-            Total -= 1;
+            
+            // Actualizar el total desde el servidor
+            Total = await NotiService.GetTotal(UsrDspNme.UserID);
+            
+            // Cargar todas las notificaciones restantes
+            await ReloadAllNotifications();
         }
         else{
             Snackbar.Add("An error ocurred triyng to set as red the notification", Severity.Error);
@@ -535,7 +540,12 @@
             await Task.Delay(360);
             Notifications.Remove(notification);
             Snackbar.Add("Notification was Deleted succesfully", Severity.Success);
-            Total -= 1;
+            
+            // Actualizar el total desde el servidor
+            Total = await NotiService.GetTotal(UsrDspNme.UserID);
+            
+            // Cargar todas las notificaciones restantes
+            await ReloadAllNotifications();
         }
         else{
             Snackbar.Add("An error ocurred triyng to delete the notification", Severity.Error);
@@ -582,6 +592,92 @@
         else
         {
             Snackbar.Add("There was an error sending the notification to COMPAS Staff", Severity.Error);
+        }
+    }
+
+    private async Task LoadMoreIfNeeded()
+    {
+        // Cargar TODAS las notificaciones restantes
+        if (Notifications.Count < Total && !isLoading)
+        {
+            try
+            {
+                isLoading = true;
+                
+                // Calcular cuántas páginas quedan por cargar
+                int notificationsToLoad = Total - Notifications.Count;
+                int pagesToLoad = (int)Math.Ceiling(notificationsToLoad / 10.0);
+                
+                Console.WriteLine($"📥 Loading ALL remaining notifications: {notificationsToLoad} items ({pagesToLoad} pages)");
+                
+                // Cargar todas las páginas restantes
+                for (int i = 0; i < pagesToLoad; i++)
+                {
+                    page++;
+                    var _notifications = await NotiService.GetNotification(UsrDspNme.UserID, page);
+                    if (_notifications != null && _notifications.Any())
+                    {
+                        await LoadRelations(_notifications);
+                    }
+                    else
+                    {
+                        break; // No hay más notificaciones
+                    }
+                }
+                
+                Console.WriteLine($"✅ Loaded all notifications. Total in list: {Notifications.Count}");
+            }
+            finally
+            {
+                isLoading = false;
+                StateHasChanged();
+            }
+        }
+    }
+
+    private async Task ReloadAllNotifications()
+    {
+        if (isLoading) return;
+        
+        try
+        {
+            isLoading = true;
+            
+            // Limpiar lista actual
+            Notifications.Clear();
+            
+            // Reset página
+            page = 0;
+            
+            // Calcular cuántas páginas necesitamos para cargar TODO
+            int pagesToLoad = (int)Math.Ceiling(Total / 10.0);
+            
+            Console.WriteLine($"🔄 Reloading ALL notifications: {Total} total ({pagesToLoad} pages)");
+            
+            // Cargar TODAS las páginas
+            for (int i = 0; i < pagesToLoad; i++)
+            {
+                var _notifications = await NotiService.GetNotification(UsrDspNme.UserID, page);
+                if (_notifications != null && _notifications.Any())
+                {
+                    await LoadRelations(_notifications);
+                    page++;
+                }
+                else
+                {
+                    break;
+                }
+            }
+            
+            // Ajustar la página al último índice cargado
+            page = pagesToLoad > 0 ? pagesToLoad - 1 : 0;
+            
+            Console.WriteLine($"✅ Reloaded complete. Total in list: {Notifications.Count}, Current page: {page}");
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
         }
     }
 
