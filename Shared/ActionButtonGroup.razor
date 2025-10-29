@@ -1,0 +1,21 @@
+<div style="@GetContainerStyle()">
+    @ChildContent
+</div>
+
+@code {
+    private int GlobalGap = 8; // Espaciado en píxeles entre botones
+    
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public int? CustomGap { get; set; }
+    
+    protected override void OnInitialized()
+    {
+        if (CustomGap.HasValue)
+            GlobalGap = CustomGap.Value;
+    }
+    
+    private string GetContainerStyle()
+    {
+        return $"display: flex; gap: {GlobalGap}px; align-items: center;";
+    }
+}

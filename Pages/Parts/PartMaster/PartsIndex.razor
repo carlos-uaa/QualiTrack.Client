@@ -11,7 +11,7 @@
 
 
 <PageTitle>Digital PIR | Part Master</PageTitle>
-<MudBreadcrumbs Class="mb-10" Items="_links">
+<MudBreadcrumbs Class="mb-3" Items="_links">
     <ItemTemplate Context="item">
         <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
     </ItemTemplate>
@@ -20,51 +20,50 @@
 @if(dataloaded)
 {
     <MudTable T="DataModels.PartMaster" ServerData="LoadParts"
-        Dense=true SortLabel="SortBy" Class="styled-table table-striped" @ref="table">
+        Dense=true SortLabel="SortBy" Striped=true Class="styled-table" @ref="table">
         <ToolBarContent>
-            <br />
-            <MudGrid Class="d-flex flex-column justify-center align-self-center">
-                <MudItem Class="d-flex justify-center align-self-center ">
-                    <MudText Typo="Typo.h6" Class="align-item-center center">Part Master</MudText>
-                </MudItem><MudSpacer />
-                <MudItem Class="d-flex">
-                    <MudSelect T="string" Label="Company" Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Factory" AdornmentColor="Color.Info" Placeholder="Select a Company" Class="mt-3" AnchorOrigin="Origin.BottomCenter"
-                        Value="searchString1" ValueChanged="value => ChangeString(value)">
-                        <MudSelectItem Value="@empty">All</MudSelectItem>
-                        @foreach (var company in companies)
-                        {
-                            if (company.IsActive)
-                            {
-                                <MudSelectItem Value="company.CompanyName">@company.CompanyName</MudSelectItem>
-                            }
-                        }
-                    </MudSelect>
-                    <MudSpacer />
-                    <MudToggleIconButton Class="mt-3" @bind-Toggled=@searchbar Icon="@Icons.Material.Filled.Search" Color="@Color.Default"
-                                         ToggledIcon="@Icons.Material.Filled.Search" ToggledColor="@Color.Info" />
-                    @if (searchbar)
+            <MudText Typo="Typo.h6">Part Master</MudText>
+            <MudSpacer />
+            <MudSelect T="string" Label="Company" Variant="Variant.Outlined" Margin="Margin.Dense" 
+                AdornmentIcon="@Icons.Material.Filled.Factory" AdornmentColor="Color.Info" 
+                Placeholder="Select a Company" AnchorOrigin="Origin.BottomCenter"
+                Value="searchString1" ValueChanged="value => ChangeString(value)">
+                <MudSelectItem Value="@empty">All</MudSelectItem>
+                @foreach (var company in companies)
+                {
+                    if (company.IsActive)
                     {
-                        <MudTextField Style="transition-delay: 2s" @bind-Value="searchString1" OnKeyUp="@Enter" Label="Search" Adornment="Adornment.Start" IconSize="Size.Medium"></MudTextField>
+                        <MudSelectItem Value="company.CompanyName">@company.CompanyName</MudSelectItem>
                     }
-                    <MudSpacer />
-                    <MudSpacer />
-                    <MudSpacer />
-                    @if (perms.Create)
-                    {
-                        <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.FileUpload" IconColor="Color.Primary" @onclick="(()=> OpenLoadPartMasterFile())">Upload file</MudButton>
-                        <MudSpacer />
-                        <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" IconColor="Color.Tertiary" @onclick="(()=> NavToCreate())">New Part</MudButton>
-                    }
-                </MudItem>
-            </MudGrid>
+                }
+            </MudSelect>
+            <MudSpacer />
+            <MudToggleIconButton @bind-Toggled=@searchbar Icon="@Icons.Material.Filled.Search" 
+                Color="@Color.Default" ToggledIcon="@Icons.Material.Filled.Search" ToggledColor="@Color.Info" />
+            @if (searchbar)
+            {
+                <MudTextField @bind-Value="searchString1" OnKeyUp="@Enter" Placeholder="Search" 
+                    Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" 
+                    IconSize="Size.Medium" Class="mt-0"></MudTextField>
+            }
+            <MudSpacer />
+            @if (perms.Create)
+            {
+                <div style="display: flex; gap: 8px;">
+                    <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.FileUpload" 
+                        Color="Color.Primary" @onclick="(()=> OpenLoadPartMasterFile())">Upload file</MudButton>
+                    <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Add" 
+                        Color="Color.Tertiary" @onclick="(()=> NavToCreate())">New Part</MudButton>
+                </div>
+            }
         </ToolBarContent>
         <HeaderContent>
-            <MudTh><MudTableSortLabel SortLabel="pn_field" T="DataModels.PartMaster">Part Number</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortLabel="cp_field" T="DataModels.PartMaster">Company</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortLabel="md_field" T="DataModels.PartMaster">Model</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortLabel="na_field" T="DataModels.PartMaster">Name</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortLabel="sp_field" T="DataModels.PartMaster">Supp Name</MudTableSortLabel></MudTh>
-            <MudTh>Actions</MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortLabel="pn_field" T="DataModels.PartMaster"><b style="color: white">Part Number</b></MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortLabel="cp_field" T="DataModels.PartMaster"><b style="color: white">Company</b></MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortLabel="md_field" T="DataModels.PartMaster"><b style="color: white">Model</b></MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortLabel="na_field" T="DataModels.PartMaster"><b style="color: white">Name</b></MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel Style="color: white" SortLabel="sp_field" T="DataModels.PartMaster"><b style="color: white">Supp Name</b></MudTableSortLabel></MudTh>
+            <MudTh><b style="color: white">Actions</b></MudTh>
         </HeaderContent>
         <RowTemplate>
             <MudTd>@context.PartNumber</MudTd>

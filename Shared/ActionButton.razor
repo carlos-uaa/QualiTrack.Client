@@ -1,0 +1,52 @@
+<MudIconButton 
+    Variant="@Variant" 
+    Icon="@Icon" 
+    Color="@Color" 
+    Size="@GlobalButtonSize"
+    Style="@GetCustomStyle()"
+    Class="@Class"
+    OnClick="@OnClick"
+    Disabled="@Disabled"
+    Title="@Title">
+</MudIconButton>
+
+@code {
+    private Size GlobalButtonSize = Size.Small;  // Tamaño base de MudBlazor
+    private double GlobalScale = 1.18; // Ajusta este valor para tamaño intermedio (1.0 = sin escala)
+    
+    // Parámetros del componente
+    [Parameter] public string Icon { get; set; } = Icons.Material.Filled.Edit;
+    [Parameter] public Color Color { get; set; } = Color.Info;
+    [Parameter] public Variant Variant { get; set; } = Variant.Filled;
+    [Parameter] public EventCallback OnClick { get; set; }
+    [Parameter] public bool Disabled { get; set; } = false;
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public string? Title { get; set; }
+    
+    // Permite sobrescribir en casos específicos (opcional)
+    [Parameter] public Size? CustomSize { get; set; }
+    [Parameter] public double? CustomScale { get; set; }
+    
+    protected override void OnInitialized()
+    {
+        if (CustomSize.HasValue)
+            GlobalButtonSize = CustomSize.Value;
+            
+        if (CustomScale.HasValue)
+            GlobalScale = CustomScale.Value;
+    }
+    
+    private string GetCustomStyle()
+    {
+        var styles = new List<string>();
+        
+        // Escala (solo si es diferente de 1.0)
+        if (Math.Abs(GlobalScale - 1.0) >= 0.01)
+        {
+            styles.Add($"transform: scale({GlobalScale.ToString(System.Globalization.CultureInfo.InvariantCulture)})");
+            styles.Add("transform-origin: center");
+        }
+        
+        return styles.Any() ? string.Join("; ", styles) : "";
+    }
+}

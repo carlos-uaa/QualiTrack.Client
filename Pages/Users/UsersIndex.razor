@@ -8,7 +8,7 @@
 @inject ILocalStorageService LocalStorage
 
 <PageTitle>Digital PIR | Users</PageTitle>
-<MudBreadcrumbs Class="mb-10" Items="_links">
+<MudBreadcrumbs Class="mb-3" Items="_links">
     <ItemTemplate Context="item">
         <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
     </ItemTemplate>
@@ -18,28 +18,30 @@
 {
     <MudTable Items="@Users" Dense=true Striped=true SortLabel="Sort By" Filter="new Func<Models.Users,bool>(FilterFunc1)" Class="styled-table">
         <ToolBarContent>
-            <MudItem xs="2">
-                <MudSelect T="string" Label="User types" Variant="Variant.Outlined" Margin="Margin.Dense" FullWidth=false
-                    AdornmentIcon="@Icons.Material.Filled.Groups" AdornmentColor="Color.Info" Placeholder="Select a User Type" Class="mt-3 ml-6"
-                            AnchorOrigin="Origin.BottomCenter" @bind-Value="userTypeFilter" SelectedValuesChanged="FilterByType">
-
-                    <MudSelectItem Value="@empty">All</MudSelectItem>
-                    <MudSelectItem Value=@noUT>No UserType</MudSelectItem>
-                    @foreach (var type in Types)
-                    {
-                        if (type.IsActive)
-                        {
-                            <MudSelectItem Value="type.Description">@type.Description</MudSelectItem>
-                        }
-                    }
-                </MudSelect>
-            </MudItem>
+            <MudText Typo="Typo.h6">Users</MudText>
             <MudSpacer />
-            <MudToggleIconButton Class="mt-3" @bind-Toggled=@searchbar Icon="@Icons.Material.Filled.Search" Color="@Color.Default"
-                                    ToggledIcon="@Icons.Material.Filled.Search" ToggledColor="@Color.Info" />
+            <MudSelect T="string" Label="User types" Variant="Variant.Outlined" Margin="Margin.Dense" 
+                AdornmentIcon="@Icons.Material.Filled.Groups" AdornmentColor="Color.Info" 
+                Placeholder="Select a User Type" AnchorOrigin="Origin.BottomCenter" 
+                @bind-Value="userTypeFilter" SelectedValuesChanged="FilterByType">
+                <MudSelectItem Value="@empty">All</MudSelectItem>
+                <MudSelectItem Value=@noUT>No UserType</MudSelectItem>
+                @foreach (var type in Types)
+                {
+                    if (type.IsActive)
+                    {
+                        <MudSelectItem Value="type.Description">@type.Description</MudSelectItem>
+                    }
+                }
+            </MudSelect>
+            <MudSpacer />
+            <MudToggleIconButton @bind-Toggled=@searchbar Icon="@Icons.Material.Filled.Search" 
+                Color="@Color.Default" ToggledIcon="@Icons.Material.Filled.Search" ToggledColor="@Color.Info" />
             @if (searchbar)
             {
-                <MudTextField @bind-Value="searchString1" Placeholder="Search" Adornment="Adornment.Start"></MudTextField>
+                <MudTextField @bind-Value="searchString1" Placeholder="Search" 
+                    Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" 
+                    IconSize="Size.Medium" Class="mt-0"></MudTextField>
             }
             <MudSpacer />
             @if(Logged.UserType.Position == 0)
@@ -78,15 +80,24 @@
                 @(context.UserType is not null ? context.UserType.Description : noUT)
             </MudTd>
             <MudTd>
-                @if (perms.Update)
-                {
-                    <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
-                }
-                @if (perms.Deactivate)
-                {
-                    <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() =>
-                            DeleteModel(context))"></MudIconButton>
-                }
+                <ActionButtonGroup>
+                    @if (perms.Update)
+                    {
+                        <ActionButton 
+                            Icon="@Icons.Material.Filled.Edit" 
+                            Color="Color.Info"
+                            Title="Edit"
+                            OnClick="()=>OpenUpdateDialog(context)" />
+                    }
+                    @if (perms.Deactivate)
+                    {
+                        <ActionButton 
+                            Icon="@Icons.Material.Filled.Delete" 
+                            Color="Color.Error"
+                            Title="Delete"
+                            OnClick="@(() => DeleteModel(context))" />
+                    }
+                </ActionButtonGroup>
             </MudTd>
         </RowTemplate>
         <PagerContent>
@@ -101,6 +112,7 @@
     {
         <MudButton @onclick="@(() => NavToTypes())" Class="mt-2 mr-2" Variant="Variant.Filled" Color="Color.Secondary">See User Types</MudButton>
     }
+    <br />
 }
 else
 {
