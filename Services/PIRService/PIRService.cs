@@ -453,6 +453,8 @@ namespace DigitalPIR.Client.Services.PIRService
                 TransportNumber = request.TransportNumber,
                 TransportistName = request.TransportistName,
                 ContainerNumber = request.ContainerNumber,
+                TransportistLine = request.TransportistLine,
+                AdditionalComments = request.AdditionalComments
             };
             var json = JsonSerializer.Serialize(parameters);
             var content = new StringContent(json, Encoding.UTF8, "application/json");
