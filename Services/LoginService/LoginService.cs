@@ -24,8 +24,6 @@ namespace DigitalPIR.Client.Services.LoginService
 
         public async Task<AD_User> LoginAD(string username, string password)
         {
-
-
             var data = new
             {
                 LoginName = username,
@@ -33,7 +31,6 @@ namespace DigitalPIR.Client.Services.LoginService
             };
 
             var json = JsonConvert.SerializeObject(data);
-
             var content = new StringContent(json, Encoding.UTF8, "application/json");
 
             try
@@ -54,7 +51,6 @@ namespace DigitalPIR.Client.Services.LoginService
                 Console.WriteLine("Error: " + ex.ToString());
                 return null;
             }
-
         }
     }
 }
