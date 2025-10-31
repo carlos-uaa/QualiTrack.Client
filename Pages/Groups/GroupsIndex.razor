@@ -9,7 +9,7 @@
 
 
 <PageTitle>Digital PIR | Groups </PageTitle>
-<MudBreadcrumbs Class="mb-10" Items="_links">
+<MudBreadcrumbs Class="mb-3" Items="_links">
     <ItemTemplate Context="item">
         <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
     </ItemTemplate>
@@ -17,7 +17,7 @@
 
 @if (dataloaded)
 {
-    <MudTable Items="@groups" Dense=true Striped=true SortLabel="Sort By" Filter="new Func<Groups,bool>(FilterFunc1)" Class="styled-table">
+    <MudTable Items="@groups" Dense=true Striped=true SortLabel="Sort By" Filter="new Func<Groups,bool>(FilterFunc1)" Class="styled-table mb-5">
         <ToolBarContent>
             <MudText Typo="Typo.h6">Groups</MudText>
             <MudSpacer />
@@ -53,15 +53,24 @@
                     }
                 </MudTd>
                 <MudTd>
-                    @if (perms.Update)
-                    {
-                        <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
-                    }
-                    @if (perms.Deactivate)
-                    {
-                        <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() =>
-                                    DeleteLocation(context))"></MudIconButton>
-                    }
+                    <ActionButtonGroup>
+                        @if (perms.Update)
+                        {
+                            <ActionButton 
+                                Icon="@Icons.Material.Filled.Edit" 
+                                Color="Color.Info"
+                                Title="Edit"
+                                OnClick="()=>OpenUpdateDialog(context)" />
+                        }
+                        @if (perms.Deactivate)
+                        {
+                            <ActionButton 
+                                Icon="@Icons.Material.Filled.Delete" 
+                                Color="Color.Error"
+                                Title="Delete"
+                                OnClick="@(() => DeleteLocation(context))" />
+                        }
+                    </ActionButtonGroup>
                 </MudTd>
             }
         </RowTemplate>

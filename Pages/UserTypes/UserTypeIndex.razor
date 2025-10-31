@@ -10,7 +10,7 @@
 
 
 <PageTitle>Digital PIR | User Types</PageTitle>
-<MudBreadcrumbs Class="mb-10" Items="_links">
+<MudBreadcrumbs Class="mb-3" Items="_links">
     <ItemTemplate Context="item">
         <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
     </ItemTemplate>
@@ -29,7 +29,7 @@
     }
     else
     {
-        <MudTable Items="@Types" Dense=true Striped=true SortLabel="Sort By" Filter="new Func<Models.UserType,bool>(FilterFunc1)" Class="styled-table">
+        <MudTable Items="@Types" Dense=true Striped=true SortLabel="Sort By" Filter="new Func<Models.UserType,bool>(FilterFunc1)" Class="styled-table mb-5">
             <ToolBarContent>
                 <MudText Typo="Typo.h6">User Types</MudText>
                 <MudSpacer />
@@ -52,15 +52,24 @@
                                ThumbIconColor="@(context.isPermited == true ? Color.Success : Color.Error)" />
                 </MudTd>
                 <MudTd>
-                    @if (perms.Update)
-                    {
-                        <MudIconButton Class="mr-1" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
-                    }
-                    @if (perms.Deactivate)
-                    {
-                        <MudIconButton Class="mr-1" Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() =>
-                        DeleteType(context))"></MudIconButton>
-                    }
+                    <ActionButtonGroup>
+                        @if (perms.Update)
+                        {
+                            <ActionButton 
+                                Icon="@Icons.Material.Filled.Edit" 
+                                Color="Color.Info"
+                                Title="Edit"
+                                OnClick="()=>OpenUpdateDialog(context)" />
+                        }
+                        @if (perms.Deactivate)
+                        {
+                            <ActionButton 
+                                Icon="@Icons.Material.Filled.Delete" 
+                                Color="Color.Error"
+                                Title="Delete"
+                                OnClick="@(() => DeleteType(context))" />
+                        }
+                    </ActionButtonGroup>
                 </MudTd>
             </RowTemplate>
             <PagerContent>

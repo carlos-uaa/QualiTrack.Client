@@ -7,7 +7,7 @@
 @inject NavigationManager NavManager
 
 <PageTitle>Digital PIR | Companies</PageTitle>
-<MudBreadcrumbs Class="mb-10" Items="_links">
+<MudBreadcrumbs Class="mb-3" Items="_links">
     <ItemTemplate Context="item">
         <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
     </ItemTemplate>
@@ -55,15 +55,24 @@
                             }
                         </MudTd>
                         <MudTd>
-                            @if (perms.Update)
-                            {
-                                <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Edit" Color="Color.Info" @onclick="()=>OpenUpdateDialog(context)">@*Edit*@</MudIconButton>
-                            }
-                            @if (perms.Deactivate)
-                            {
-                                <MudIconButton Variant="Variant.Filled" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="@(() =>
-                                DeleteCompany(context))"></MudIconButton>
-                            }
+                            <ActionButtonGroup>
+                                @if (perms.Update)
+                                {
+                                    <ActionButton 
+                                        Icon="@Icons.Material.Filled.Edit" 
+                                        Color="Color.Info" 
+                                        Title="Edit"
+                                        OnClick="() => OpenUpdateDialog(context)" />
+                                }
+                                @if (perms.Deactivate)
+                                {
+                                    <ActionButton 
+                                        Icon="@Icons.Material.Filled.Delete" 
+                                        Color="Color.Error" 
+                                        Title="Delete"
+                                        OnClick="() => DeleteCompany(context)" />
+                                }
+                            </ActionButtonGroup>
                         </MudTd>
                     </RowTemplate>
                     <PagerContent>
