@@ -1,4 +1,5 @@
 ﻿@page "/pir-Send-Parts/{pirID:int}"
+@using System.Text.Json
 @*@using System.Net;*@
 @inject IPIRService PirService
 @inject IPartsService PartsService
@@ -261,6 +262,7 @@
                         </MudItem>
                         @if (pir.Resources != null)
                         {
+                            Console.WriteLine("resources: " + JsonSerializer.Serialize(pir.Resources));
                             @foreach (var file in pir.Resources)
                             {
                                 <MudItem xs="4">
@@ -1082,6 +1084,8 @@
 
         pir = await PirService.GetPIRById(pirId);
 
+        Console.WriteLine("PIR: " + JsonSerializer.Serialize(pir));
+
         isSupplierFlag = Configuration.GetValue<bool>("Environment:IsSupplierTarget");
         apiBase = Configuration.GetValue<string>("Environment:ExternalApiBaseUrl");
         url = Path.Combine(apiBase, "ExternalCalls/PirVideoExternal");
@@ -1131,19 +1135,28 @@
             {
                 string name = pir.Resources.ElementAt(i).Name;
                 string b64Uri = string.Empty;
-                if (pir.Ticket != null && pir.Resources.ElementAt(i) == pir.Ticket.Evidence)
+                if (pir.Resources.ElementAt(i).type != "vdo")
                 {
-                    b64Uri = await FilesServices.RecoverImage(pir.Ticket.TicketID, 1, name);
+                    if (pir.Ticket != null && pir.Resources.ElementAt(i) == pir.Ticket.Evidence)
+                    {
+                        b64Uri = await FilesServices.RecoverImage(pir.Ticket.TicketID, 1, name);
+                    }
+                    else
+                    {
+                        b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
+                    }
+                    if (!string.IsNullOrEmpty(b64Uri))
+                    {
+                        pir.Resources.ElementAt(i).Uri = b64Uri;
+                    }
                 }
                 else
                 {
-                    b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
+                    var sasToken = BlobStorage.GetVideoUrl($"{pir.ControlNumber}/{pir.Resources.ElementAt(i).Name}");
+                    pir.Resources.ElementAt(i).Uri = sasToken;
                 }
-                if (!string.IsNullOrEmpty(b64Uri))
-                {
-                    pir.Resources.ElementAt(i).Uri = b64Uri;
-                }
-            }            
+            }
+                        
         }
 
         if (pir.ColateralDamages != null && pir.ColateralDamages.Count > 0)

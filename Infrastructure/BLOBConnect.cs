@@ -298,20 +298,21 @@ namespace DigitalPIR.Client.Infrastructure
 
         public async Task<bool> DeleteVideoAsync(string blobName)
         {
-            try
-            {
-                var blobSvcClient = new BlobServiceClient(_connectionString);
-                var containerClient = blobSvcClient.GetBlobContainerClient(_containerName);
-                var blobClient = containerClient.GetBlobClient(blobName);
+             if (string.IsNullOrEmpty(_containerSAS) || string.IsNullOrEmpty(_containerName))
+                throw new InvalidOperationException("Container SAS or name is not configured.");
 
-                var response = await blobClient.DeleteIfExistsAsync();
-                return response.Value;
-            }
-            catch (Exception)
-            {
-                // Log exception here if logging is available
-                return false;
-            }
+            // Make sure containerSAS does NOT already have a trailing slash
+
+            var sasParts = _containerSAS.Split('?');
+            var containerUrl = sasParts[0];  // https://account.blob.core.windows.net/videos
+            var sasToken = sasParts[1];
+
+            // Build full URL
+            var videoUrl = $"{containerUrl}/{blobName}?{sasToken}";
+            using var http = new HttpClient();
+
+            var response = await http.DeleteAsync(videoUrl);
+            return response.IsSuccessStatusCode;
         }
     }
 }

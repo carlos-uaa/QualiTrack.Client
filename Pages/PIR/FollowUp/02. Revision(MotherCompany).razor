@@ -1035,11 +1035,27 @@
         {
             for (int i = 0; i < pir.Resources.Count; i++)
             {
-                var name = pir.Resources.ElementAt(i).Uri.Split(new char[] { '/', '\\' }).Last();
-                var b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
-                if (!string.IsNullOrEmpty(b64Uri))
+                string name = pir.Resources.ElementAt(i).Name;
+                string b64Uri = string.Empty;
+                 if (pir.Resources.ElementAt(i).type != "vdo")
                 {
-                    pir.Resources.ElementAt(i).Uri = b64Uri;
+                    if (pir.Ticket != null && pir.Resources.ElementAt(i) == pir.Ticket.Evidence)
+                    {
+                        b64Uri = await FilesServices.RecoverImage(pir.Ticket.TicketID, 1, name);
+                    }
+                    else
+                    {
+                        b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
+                    }
+                    if (!string.IsNullOrEmpty(b64Uri))
+                    {
+                        pir.Resources.ElementAt(i).Uri = b64Uri;
+                    }
+                }
+                else
+                {
+                    var sasToken = BlobStorage.GetVideoUrl($"{pir.ControlNumber}/{pir.Resources.ElementAt(i).Name}");
+                    pir.Resources.ElementAt(i).Uri = sasToken;
                 }
             }
         }

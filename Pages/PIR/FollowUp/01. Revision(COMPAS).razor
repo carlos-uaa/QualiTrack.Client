@@ -2487,6 +2487,21 @@ else
                     pir.Resources.Remove(rsce);
                 else
                     pir.Resources.Clear();
+
+                 if (rsce.type == "vdo")
+                    {
+                    var response = await BlobStorage.DeleteVideoAsync($"{pir.ControlNumber}/{rsce.Name}");
+                    Console.WriteLine("response from delete video: " + JsonSerializer.Serialize(response));
+
+                    if (response)
+                    {
+                        Snackbar.Add($"Video {rsce.Name} deleted from Azure blob", Severity.Success);
+                    }
+                    else
+                    {
+                        Snackbar.Add($"Failed to delete video {rsce.Name} from Azure blob", Severity.Error);
+                    }
+                }
             }
             finally
             {
@@ -2713,17 +2728,25 @@ else
             OldFilesId.Add(pir.Resources.ElementAt(i).Id);
             string name = pir.Resources.ElementAt(i).Name;
             string? b64Uri = string.Empty;
-            if (pir.Ticket != null && pir.Resources.ElementAt(i) == pir.Ticket.Evidence)
+            if (pir.Resources.ElementAt(i).type != "vdo")
             {
-                b64Uri = await FilesServices.RecoverImage(pir.Ticket.TicketID, 1, name);
+                if (pir.Ticket != null && pir.Resources.ElementAt(i) == pir.Ticket.Evidence)
+                {
+                    b64Uri = await FilesServices.RecoverImage(pir.Ticket.TicketID, 1, name);
+                }
+                else
+                {
+                    b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
+                }
+                if (!string.IsNullOrEmpty(b64Uri))
+                {
+                    pir.Resources.ElementAt(i).Uri = b64Uri;
+                }
             }
             else
             {
-                b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
-            }
-            if (!string.IsNullOrEmpty(b64Uri))
-            {
-                pir.Resources.ElementAt(i).Uri = b64Uri;
+                var sasToken = BlobStorage.GetVideoUrl($"{pir.ControlNumber}/{pir.Resources.ElementAt(i).Name}");
+                pir.Resources.ElementAt(i).Uri = sasToken;
             }
         }
     }
