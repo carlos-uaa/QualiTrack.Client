@@ -1230,24 +1230,24 @@ else
                 }
             }
         }
-        //foreach (IBrowserFile file in NewFiles)
-        //{
-        //    using (var ms = new MemoryStream())
-        //    {
-        //        await file.OpenReadStream(509600000).CopyToAsync(ms);
-        //        var fileData = ms.ToArray();
+       
+        foreach(var rsce in OldFilesNames)
+        {
+             if (rsce.type == "vdo")
+                {
+                var response = await BlobStorage.DeleteVideoAsync($"{pir.ControlNumber}/{rsce.Name}");
+                Console.WriteLine("response from delete video: " + JsonSerializer.Serialize(response));
 
-
-        //        var fileContent = new ByteArrayContent(fileData);
-        //        fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
-
-        //        content.Add(
-        //            content: fileContent,
-        //            name: "Files",
-        //            fileName: file.Name
-        //        );
-        //    }
-        //}
+                if (response)
+                {
+                    Snackbar.Add($"Video {rsce.Name} deleted from Azure blob", Severity.Success);
+                }
+                else
+                {
+                    Snackbar.Add($"Failed to delete video {rsce.Name} from Azure blob", Severity.Error);
+                }
+            }
+        }
 
         string rvdParts = "";
         List<object> parts = new List<object>();
@@ -1378,7 +1378,7 @@ else
         DisabledButton = false;
         //PirService.UpdatePIR(pir);
     }
-
+     List<ResourceUri> OldFilesNames = new List<ResourceUri>();
     public async void removeOldFiles(ResourceUri rsce)
     {
         if (OldFilesId.Count > 0)
@@ -1387,11 +1387,14 @@ else
             OldFilesId.Clear();
 
         if (pir.Resources.Count > 0)
+        {
+            OldFilesNames.Add(rsce);
             pir.Resources.Remove(rsce);
+        }
         else
             pir.Resources.Clear();
         
-        if (rsce.type == "vdo")
+        @* if (rsce.type == "vdo")
         {
             var response = await BlobStorage.DeleteVideoAsync($"{pir.ControlNumber}/{rsce.Name}");
             Console.WriteLine("response from delete video: " + JsonSerializer.Serialize(response));
@@ -1404,7 +1407,7 @@ else
             {
                 Snackbar.Add($"Failed to delete video {rsce.Name} from Azure blob", Severity.Error);
             }
-        }
+        } *@
     }
 
     private async void UploadFiles(InputFileChangeEventArgs e)
