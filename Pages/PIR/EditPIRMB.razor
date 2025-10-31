@@ -15,6 +15,8 @@
 @inject IDialogService DialogService
 @inject ILocalStorageService LocalStorage
 @inject IDefectsCategoryService DefectsService
+@inject BLOBConnect BlobStorage
+@inject ISnackbar Snackbar
 
 <style>
     .custom-dialog-content .mud-dialog-content {
@@ -1051,34 +1053,28 @@ else
 
         for (int i = 0; i < pir.Resources.Count; i++)
         {
-            //try
-            //{
-            //    var request = WebRequest.Create(pir.Resources.ElementAt(i).Uri);
-            //    request.Method = "HEAD";
-            //    using (var response = await request.GetResponseAsync())
-            //    {
-            //        var nothing = response.ContentType.ToLower().StartsWith("image/");
-            //    }
-            //}
-            //catch (Exception e)
-            //{
-            //    Console.WriteLine(e);
             string name = pir.Resources.ElementAt(i).Name;
             string b64Uri = string.Empty;
-            if (pir.Ticket != null && pir.Resources.ElementAt(i) == pir.Ticket.Evidence)
+            if (pir.Resources.ElementAt(i).type != "vdo")
             {
-                b64Uri = await FilesServices.RecoverImage(pir.Ticket.TicketID, 1, name);
+                if (pir.Ticket != null && pir.Resources.ElementAt(i) == pir.Ticket.Evidence)
+                {
+                    b64Uri = await FilesServices.RecoverImage(pir.Ticket.TicketID, 1, name);
+                }
+                else
+                {
+                    b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
+                }
+                if (!string.IsNullOrEmpty(b64Uri))
+                {
+                    pir.Resources.ElementAt(i).Uri = b64Uri;
+                }
             }
             else
             {
-                b64Uri = await FilesServices.RecoverImage(pir.PIRID, 0, name);
+                var sasToken = BlobStorage.GetVideoUrl($"{pir.ControlNumber}/{pir.Resources.ElementAt(i).Name}");
+                pir.Resources.ElementAt(i).Uri = sasToken;
             }
-            if (!string.IsNullOrEmpty(b64Uri))
-            {
-                pir.Resources.ElementAt(i).Uri = b64Uri;
-            }
-            //    continue;
-            //}
         }
 
     }
@@ -1165,47 +1161,93 @@ else
                 continue;
             }
 
-            try
+           @if (item.Value.Item1.StartsWith("image/"))
             {
-                var imageBytes = Convert.FromBase64String(base64Data);
-                var imageStream = new MemoryStream(imageBytes);
-                imageStream.Position = 0;
-                var fileContent = new StreamContent(imageStream);
-                fileContent.Headers.ContentType = new MediaTypeHeaderValue(item.Value.Item1);
+                try
+                {
+                    var imageBytes = Convert.FromBase64String(base64Data);
+                    var imageStream = new MemoryStream(imageBytes);
+                    imageStream.Position = 0;
+                    var fileContent = new StreamContent(imageStream);
+                    fileContent.Headers.ContentType = new MediaTypeHeaderValue(item.Value.Item1);
 
-                content.Add(
-                content: fileContent,
-                name: "Files",
-                fileName: item.Key);
+                    content.Add(
+                        content: fileContent,
+                        name: "Files",
+                        fileName: item.Key);
+                }
+                catch (FormatException)
+                {
+                    FileErrorMessage(item.Key);
+                    continue;
+                }
+                catch (Exception)
+                {
+                    Snackbar.Add($"Error converting file to uploadable data: {item.Key}", Severity.Error);
+                }
             }
-            catch (FormatException)
+            else if (item.Value.Item1.StartsWith("video/"))
             {
-                FileErrorMessage(item.Key);
-                continue;
-            }
-            catch (Exception)
-            {
-                SnackbarService.Add($"Error converting file to uploadable data: {item.Key}", Severity.Error);
+                var parameters = new DialogParameters();
+
+                parameters.Add("ContentText", $"Uploading {item.Key} to Azure");
+
+                var options = new DialogOptions { CloseButton = false, BackdropClick = false, MaxWidth = MaxWidth.Small, NoHeader = true};
+                IDialogReference? videoDialog = DialogService.Show<LoadingBarDialog>("Loading", parameters, options);
+
+                try
+                {
+                    string cleanBase64 = await Task.Run(() =>
+                    {
+                        // var parts = video.Uri.Split(',');
+                        // return parts.Length > 1 ? parts[1] : parts[0];
+                        int commaIndex = item.Value.Item2.IndexOf(',');
+                        return commaIndex >= 0 ? item.Value.Item2.Substring(commaIndex + 1) : item.Value.Item2;
+                    });
+
+                    string contentType = item.Value.Item1;
+
+                    bool success = await BlobStorage.UploadVideoAsync(pir.ControlNumber, item.Key, cleanBase64, contentType);
+                    Snackbar.Add(
+                        success
+                            ? $"Uploaded {item.Key} to Azure blob"
+                            : $"Failed to upload {item.Key} to Azure blob",
+                        success ? Severity.Success : Severity.Error
+                    );
+
+                    content.Add(
+                        content: new StringContent(item.Key),
+                        name: "AzureFiles"
+                    );
+                }
+                catch(Exception ex)
+                {
+                    Snackbar.Add($"Failed to upload {item.Key} to Azure blob", Severity.Error);
+                }
+                finally{
+                    videoDialog.Close();
+                    await InvokeAsync(StateHasChanged);
+                }
             }
         }
-        //foreach (IBrowserFile file in NewFiles)
-        //{
-        //    using (var ms = new MemoryStream())
-        //    {
-        //        await file.OpenReadStream(509600000).CopyToAsync(ms);
-        //        var fileData = ms.ToArray();
+       
+        foreach(var rsce in OldFilesNames)
+        {
+             if (rsce.type == "vdo")
+                {
+                var response = await BlobStorage.DeleteVideoAsync($"{pir.ControlNumber}/{rsce.Name}");
+                Console.WriteLine("response from delete video: " + JsonSerializer.Serialize(response));
 
-
-        //        var fileContent = new ByteArrayContent(fileData);
-        //        fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
-
-        //        content.Add(
-        //            content: fileContent,
-        //            name: "Files",
-        //            fileName: file.Name
-        //        );
-        //    }
-        //}
+                if (response)
+                {
+                    Snackbar.Add($"Video {rsce.Name} deleted from Azure blob", Severity.Success);
+                }
+                else
+                {
+                    Snackbar.Add($"Failed to delete video {rsce.Name} from Azure blob", Severity.Error);
+                }
+            }
+        }
 
         string rvdParts = "";
         List<object> parts = new List<object>();
@@ -1336,8 +1378,8 @@ else
         DisabledButton = false;
         //PirService.UpdatePIR(pir);
     }
-
-    public void removeOldFiles(ResourceUri rsce)
+     List<ResourceUri> OldFilesNames = new List<ResourceUri>();
+    public async void removeOldFiles(ResourceUri rsce)
     {
         if (OldFilesId.Count > 0)
             OldFilesId.Remove(rsce.Id);
@@ -1345,9 +1387,27 @@ else
             OldFilesId.Clear();
 
         if (pir.Resources.Count > 0)
+        {
+            OldFilesNames.Add(rsce);
             pir.Resources.Remove(rsce);
+        }
         else
             pir.Resources.Clear();
+        
+        @* if (rsce.type == "vdo")
+        {
+            var response = await BlobStorage.DeleteVideoAsync($"{pir.ControlNumber}/{rsce.Name}");
+            Console.WriteLine("response from delete video: " + JsonSerializer.Serialize(response));
+
+            if (response)
+            {
+                Snackbar.Add($"Video {rsce.Name} deleted from Azure blob", Severity.Success);
+            }
+            else
+            {
+                Snackbar.Add($"Failed to delete video {rsce.Name} from Azure blob", Severity.Error);
+            }
+        } *@
     }
 
     private async void UploadFiles(InputFileChangeEventArgs e)

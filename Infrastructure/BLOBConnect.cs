@@ -298,18 +298,74 @@ namespace DigitalPIR.Client.Infrastructure
 
         public async Task<bool> DeleteVideoAsync(string blobName)
         {
+            if (string.IsNullOrEmpty(_containerSAS) || string.IsNullOrEmpty(_containerName))
+                throw new InvalidOperationException("Container SAS or name is not configured.");
+
+            // Make sure containerSAS does NOT already have a trailing slash
+
+            var sasParts = _containerSAS.Split('?');
+            var containerUrl = sasParts[0];  // https://account.blob.core.windows.net/videos
+            var sasToken = sasParts[1];
+
+            // Build full URL
+            var videoUrl = $"{containerUrl}/{blobName}?{sasToken}";
+            using var http = new HttpClient();
+
+            var response = await http.DeleteAsync(videoUrl);
+            return response.IsSuccessStatusCode;
+        }
+        
+        public async Task<bool> MoveVideoContainerAsync(string blobName, string oldBlobName,
+        string newControlNumber, string oldControlNumber)
+        {
+            if (string.IsNullOrEmpty(_containerSAS) || string.IsNullOrEmpty(_containerName))
+                throw new InvalidOperationException("Container SAS or name is not configured.");
+
+            using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(30) };
+
+            // Make sure containerSAS does NOT already have a trailing slash
+
             try
             {
-                var blobSvcClient = new BlobServiceClient(_connectionString);
-                var containerClient = blobSvcClient.GetBlobContainerClient(_containerName);
-                var blobClient = containerClient.GetBlobClient(blobName);
+                var sasParts = _containerSAS.Split('?');
+                var containerUrl = sasParts[0];  // https://account.blob.core.windows.net/videos
+                var sasToken = sasParts[1];
 
-                var response = await blobClient.DeleteIfExistsAsync();
-                return response.Value;
+                var encodedSourceBlobName = Uri.EscapeDataString(oldBlobName);
+                var encodedDestinationBlobName = Uri.EscapeDataString(blobName);
+
+                var oldSourceName = $"{oldControlNumber}/{encodedSourceBlobName}";
+                var newDestinyName = $"{newControlNumber}/{encodedDestinationBlobName}";
+
+                var copyUrl = $"{containerUrl}/{newDestinyName}?{sasToken}";
+                var copySourceUrl = $"{containerUrl}/{oldSourceName}?{sasToken}";
+
+                Console.WriteLine($"Copying from {copySourceUrl} to {copyUrl}");
+
+                var copyRequest = new HttpRequestMessage(HttpMethod.Put, copyUrl);
+                copyRequest.Headers.Add("x-ms-copy-source", copySourceUrl);
+                copyRequest.Headers.Add("x-ms-version", "2020-10-02");
+                copyRequest.Headers.Add("x-ms-date", DateTime.UtcNow.ToString("R"));
+                copyRequest.Headers.Add("x-ms-blob-type", "BlockBlob");
+
+                var copyResponse = await http.SendAsync(copyRequest);
+                copyResponse.EnsureSuccessStatusCode();
+                Console.WriteLine("✅ Blob copied successfully.");
+
+                // 2️⃣ Delete the old blob
+                // var deleteUrl = $"https://{storageAccount}.blob.core.windows.net/{container}/{oldBlob}{sasToken}";
+                var deleteRequest = new HttpRequestMessage(HttpMethod.Delete, copySourceUrl);
+                deleteRequest.Headers.Add("x-ms-version", "2020-10-02");
+                deleteRequest.Headers.Add("x-ms-date", DateTime.UtcNow.ToString("R"));
+
+                var deleteResponse = await http.SendAsync(deleteRequest);
+                deleteResponse.EnsureSuccessStatusCode();
+                Console.WriteLine("✅ Old blob deleted successfully.");
+                return true;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                // Log exception here if logging is available
+                Console.WriteLine($"Exception during move: {ex}");
                 return false;
             }
         }

@@ -20,7 +20,7 @@ namespace DigitalPIR.Client.Services.PIRService
         Task<bool> DeleteLocalizationInfo(int pirID);
         Task<bool> SetLocalizationType(int  pirID, int type);
         Task<bool> MakeRelation(int tID, int pID);
-        Task<int> CreatePIR(MultipartFormDataContent request);
+        Task<PIRCreatedDTO> CreatePIR(MultipartFormDataContent request);
         Task<bool> UpdatePIR(MultipartFormDataContent request);
         Task<bool> LogicDeletePIR(PIR pir);
         Task<bool> RestorePIR(PIR pir);

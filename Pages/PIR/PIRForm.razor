@@ -18,6 +18,7 @@
 @inject IJSRuntime JS
 @inject ISnackbar Snackbar
 @inject IFileService FilesServices
+@inject BLOBConnect BlobStorage
 
 <PageTitle>Digital PIR | PIR Creation</PageTitle>
 <MudBreadcrumbs Class="mb-10" Items="_links">
@@ -1062,28 +1063,36 @@ else
                 continue;
             }
 
-            try
+             @if (item.Value.Item1.StartsWith("image/"))
             {
-                var imageBytes = Convert.FromBase64String(base64Data);
-                var imageStream = new MemoryStream(imageBytes);
-                imageStream.Position = 0;
-                var fileContent = new StreamContent(imageStream);
-                fileContent.Headers.ContentType = new MediaTypeHeaderValue(item.Value.Item1);
+                try
+                {
+                    var imageBytes = Convert.FromBase64String(base64Data);
+                    var imageStream = new MemoryStream(imageBytes);
+                    imageStream.Position = 0;
+                    var fileContent = new StreamContent(imageStream);
+                    fileContent.Headers.ContentType = new MediaTypeHeaderValue(item.Value.Item1);
 
-                content.Add(
-                    content: fileContent,
-                    name: "Files",
-                    fileName: item.Key);
+                    content.Add(
+                        content: fileContent,
+                        name: "Files",
+                        fileName: item.Key);
+                }
+                catch (FormatException)
+                {
+                    FileErrorMessage(item.Key);
+                    continue;
+                }
+                catch (Exception)
+                {
+                    Snackbar.Add($"Error converting file to uploadable data: {item.Key}", Severity.Error);
+                }
             }
-            catch (FormatException)
-            {
-                FileErrorMessage(item.Key);
-                continue;
-            }
-            catch (Exception)
-            {
-                Snackbar.Add($"Error converting file to uploadable data: {item.Key}", Severity.Error);
-            }
+             else if (item.Value.Item1.StartsWith("video/"))
+             content.Add(
+                content: new StringContent(item.Key),
+                name: "AzureFiles"
+            );
         }
 
         if (fromTicket == 1)
@@ -1221,14 +1230,63 @@ else
 
         var newPir = await PirService.CreatePIR(content);
 
-        if (newPir != -1)
+        foreach (var item in MediaUris)
+        {
+            string base64Data = item.Value.Item2.Split(',')[1];
+            if (string.IsNullOrEmpty(base64Data))
+            {
+                FileErrorMessage(item.Key);
+                continue;
+            }
+
+            @if (item.Value.Item1.StartsWith("video/"))
+            {
+                var parameters = new DialogParameters();
+
+                parameters.Add("ContentText", $"Uploading {item.Key} to Azure");
+
+                var options = new DialogOptions { CloseButton = false, BackdropClick = false, MaxWidth = MaxWidth.Small, NoHeader = true};
+                IDialogReference? videoDialog = DialogService.Show<LoadingBarDialog>("Loading", parameters, options);
+
+                try
+                {
+                    string cleanBase64 = await Task.Run(() =>
+                    {
+                        // var parts = video.Uri.Split(',');
+                        // return parts.Length > 1 ? parts[1] : parts[0];
+                        int commaIndex = item.Value.Item2.IndexOf(',');
+                        return commaIndex >= 0 ? item.Value.Item2.Substring(commaIndex + 1) : item.Value.Item2;
+                    });
+
+                    string contentType = item.Value.Item1;
+
+                    bool success = await BlobStorage.UploadVideoAsync(newPir.ControlNumber, item.Key, cleanBase64, contentType);
+                    Snackbar.Add(
+                        success
+                            ? $"Uploaded {item.Key} to Azure blob"
+                            : $"Failed to upload {item.Key} to Azure blob",
+                        success ? Severity.Success : Severity.Error
+                    );
+                }
+                catch(Exception ex)
+                {
+                    Snackbar.Add($"Failed to upload {item.Key} to Azure blob", Severity.Error);
+                }
+                finally{
+                    videoDialog.Close();
+                    await InvokeAsync(StateHasChanged);
+                }
+            }
+        }
+
+        if (newPir != null)
         {
             Snackbar.Add("The PIR was Created Succesfully ", Severity.Success);
 
-            toSetLimit = newPir;
+            toSetLimit = newPir.PIRID;
             if (fromTicket == 1)
             {
-                await PirService.MakeRelation(companyid, newPir);
+                await PirService.MakeRelation(companyid, newPir.PIRID);
                 NavManager.NavigateTo("NgTickets");
             }
             else
@@ -1302,27 +1360,73 @@ else
                 continue;
             }
 
-            try
+            @if (item.Value.Item1.StartsWith("image/"))
             {
-                var imageBytes = Convert.FromBase64String(base64Data);
-                var imageStream = new MemoryStream(imageBytes);
-                imageStream.Position = 0;
-                var fileContent = new StreamContent(imageStream);
-                fileContent.Headers.ContentType = new MediaTypeHeaderValue(item.Value.Item1);
+                try
+                {
+                    var imageBytes = Convert.FromBase64String(base64Data);
+                    var imageStream = new MemoryStream(imageBytes);
+                    imageStream.Position = 0;
+                    var fileContent = new StreamContent(imageStream);
+                    fileContent.Headers.ContentType = new MediaTypeHeaderValue(item.Value.Item1);
 
-                content.Add(
-                    content: fileContent,
-                    name: "Files",
-                    fileName: item.Key);
+                    content.Add(
+                        content: fileContent,
+                        name: "Files",
+                        fileName: item.Key);
+                }
+                catch (FormatException)
+                {
+                    FileErrorMessage(item.Key);
+                    continue;
+                }
+                catch (Exception)
+                {
+                    Snackbar.Add($"Error converting file to uploadable data: {item.Key}", Severity.Error);
+                }
             }
-            catch (FormatException)
+            else if (item.Value.Item1.StartsWith("video/"))
             {
-                FileErrorMessage(item.Key);
-                continue;
-            }
-            catch (Exception)
-            {
-                Snackbar.Add($"Error converting file to uploadable data: {item.Key}", Severity.Error);
+                var parameters = new DialogParameters();
+
+                parameters.Add("ContentText", $"Uploading {item.Key} to Azure");
+
+                var options = new DialogOptions { CloseButton = false, BackdropClick = false, MaxWidth = MaxWidth.Small, NoHeader = true};
+                IDialogReference? videoDialog = DialogService.Show<LoadingBarDialog>("Loading", parameters, options);
+
+                try
+                {
+                    string cleanBase64 = await Task.Run(() =>
+                    {
+                        // var parts = video.Uri.Split(',');
+                        // return parts.Length > 1 ? parts[1] : parts[0];
+                        int commaIndex = item.Value.Item2.IndexOf(',');
+                        return commaIndex >= 0 ? item.Value.Item2.Substring(commaIndex + 1) : item.Value.Item2;
+                    });
+
+                    string contentType = item.Value.Item1;
+
+                    bool success = await BlobStorage.UploadVideoAsync(pir.ControlNumber, item.Key, cleanBase64, contentType);
+                    Snackbar.Add(
+                        success
+                            ? $"Uploaded {item.Key} to Azure blob"
+                            : $"Failed to upload {item.Key} to Azure blob",
+                        success ? Severity.Success : Severity.Error
+                    );
+
+                    content.Add(
+                        content: new StringContent(item.Key),
+                        name: "AzureFiles"
+                    );
+                }
+                catch(Exception ex)
+                {
+                    Snackbar.Add($"Failed to upload {item.Key} to Azure blob", Severity.Error);
+                }
+                finally{
+                    videoDialog.Close();
+                    await InvokeAsync(StateHasChanged);
+                }
             }
         }
 
@@ -1449,7 +1553,7 @@ else
 
         var newPir = await PirService.CreatePIR(content);
 
-        if (newPir != -1)
+        if (newPir.PIRID != -1)
         {
             Snackbar.Add("Draft saved correctly", Severity.Info);
             //notification.MadeBy = await LocalStorage.GetItemAsync<string>("DisplayName");
@@ -1461,10 +1565,10 @@ else
 
             //NotiService.CreateNotification(notification);
 
-            toSetLimit = newPir;
+            toSetLimit = newPir.PIRID;
             if (fromTicket == 1)
             {
-                PirService.MakeRelation(companyid, newPir);
+                PirService.MakeRelation(companyid, newPir.PIRID);
                 NavManager.NavigateTo("NgTickets");
             }
             else
@@ -1519,6 +1623,8 @@ else
             //pir.Model = partTofill.Model;
 
             pir.ControlNumber = pir.ControlNumber + "P";
+
+            Console.WriteLine($"Control Number updated to: {pir.ControlNumber}");
 
             pir.Supplier = suppliers.Where(s => s.SupplierID == partTofill.SupplierInfo.SupplierID).FirstOrDefault();
             supplierStaff = await UserService.GetUsersBySupplier(pir.Supplier.SupplierID);
@@ -1583,6 +1689,8 @@ else
         {
             pir.ControlNumber = "P" + pir.Model.Code.FirstOrDefault() + pir.Date.Value.ToString("yyMM");
         }
+
+        Console.WriteLine($"Control Number updated to: {pir.ControlNumber}");
 
         modelRequired = true;
     }

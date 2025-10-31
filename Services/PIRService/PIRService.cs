@@ -29,18 +29,17 @@ namespace DigitalPIR.Client.Services.PIRService
             _js = jSRuntime;
             _snackbar = snackbar;
         }
-        public async Task<int> CreatePIR(MultipartFormDataContent request)
+        public async Task<PIRCreatedDTO> CreatePIR(MultipartFormDataContent request)
         {
             var response = await _http.PostAsync("PIRs", request);
             if (response.IsSuccessStatusCode)
             {
-                var resp = response.Content;
-                var pir = Int32.Parse(resp.ReadAsStringAsync().Result);
+                var pir = await response.Content.ReadFromJsonAsync<PIRCreatedDTO>(_options);
                 return pir;
             }
             else
             {
-                return -1;
+                return null;
             }
         }
 
