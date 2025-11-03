@@ -1,0 +1,328 @@
+﻿@inject NavigationManager NavManager
+@inject NavigationManager NavManager
+@inject IDialogService DialogService
+@inject INotificationService NotiService
+@inject IUserService UserService
+@inject IPartsService PartService
+@inject IPIRService PirService
+@inject INGTicketService TicketService
+@inject IJSRuntime js
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+@inject ILoadingDialogService LoadingDialogService
+@inject NavigationManager Navigation
+@inject IDialogService DialogService
+@using DigitalPIR.Client.Pages.Login
+@inject ILocalStorageService LocalStorage
+@using DigitalPIR.Client.Pages.Notifications
+@using System.Threading
+@inherits LayoutComponentBase
+
+<style>
+    .custom-dialog-title {
+        background-color: var(--mud-palette-info);
+        color: white;
+        padding-top: 25px;
+        padding-left: 40px;
+        border-radius: 19px 19px 0 0;
+        margin: -16px -24px;
+    }
+</style>
+
+<MudThemeProvider Theme="DigitalPIRTheme" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<AuthorizeView>
+    <NotAuthorized>
+        <LoginView/>
+    </NotAuthorized> 
+     <Authorized>
+        @if (dataloaded)
+        {
+            <MudLayout>
+                @if (logged)
+                {
+                    <MudAppBar Elevation="0" Style="background-color: #7f7f7f; padding-top: 8px;">
+                        @if (logged)
+                        {
+                            <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" />
+                        }
+                        <MudSpacer />
+                        @if (!_drawerOpen)
+                        {
+                            <MudText Typo="Typo.h6" Color="Color.Inherit"><b>Digital PIR</b></MudText>
+                            <MudSpacer />
+                        }
+                        @if (logged)
+                        {
+                            <MudMenu Class="mr-10" StartIcon="@Icons.Material.Filled.Person" Dense=true Label="@user.DisplayName" Color="Color.Inherit" Style="color:white" AnchorOrigin="Origin.BottomCenter" TransformOrigin="Origin.TopCenter">
+                                <MudMenuItem Icon="@Icons.Material.Filled.Logout" IconColor="Color.Error" @onclick="BeginLogout" @ontouchstart="BeginLogout">
+                                    Log out
+                                </MudMenuItem>
+                            </MudMenu>
+                            <MudBadge Visible=@(Notifications != 0) Content="@Notifications" Color="Color.Info" Overlap="true" Class="mx-6 my-4">
+                                <MudIconButton Color="Color.Inherit" Edge="Edge.End" Icon="@Icons.Material.Filled.CircleNotifications" OnClick="OpenDialog" />
+                            </MudBadge>
+                        }
+
+                        <MudImage Src="/images/icon_compas.png" Width="40" Height="40" Elevation="25" Class="ml-3" />
+                    </MudAppBar>
+                    <MudDrawer @bind-Open="_drawerOpen" Elevation="3">
+                        <MudDrawerHeader Class="sidebar">
+                            <MudText Typo="Typo.h6"><b>Digital PIR</b></MudText>
+                        </MudDrawerHeader>
+                        @if (logged)
+                        {
+                            <NavMenu user="@user" />
+                        }
+                    </MudDrawer>
+                }
+                <MudMainContent>
+                    <MudContainer Class="mt-2 px-8" MaxWidth="MaxWidth.False">
+                        @Body
+                    </MudContainer>
+                </MudMainContent>
+            </MudLayout>
+
+            <MudDialog Style="border-radius: 25px" Visible="ConectionFailed" Options="dialogErrorNetworkOptions">
+                <DialogContent>
+                    <MudContainer Style="max-height: 90vh; overflow-y: scroll">
+                        <MudItem Class="mud-width-full d-flex flex-column flex-column justify-center" style="height:100%">
+                            <MudItem xs="12" Style="display: flex; flex-direction: row; justify-content: center">
+                                <MudImage Width="150" Height="150" Alt="NoConnection" Src="/images/nowifi.png" />
+                            </MudItem>
+                            <MudText Align="@Align.Center" Color="Color.Error" Class="mx-auto" Typo="Typo.h3"><b>¡No server response!</b></MudText>
+                            <MudText Align="@Align.Center" Class="mx-auto">
+                                <strong style="color: #045c72">Server Status:</strong> Connection to the server has been lost.<br>
+                                Efforts will continue to be made to restore the internet connection.
+                            </MudText>
+
+                            <MudItem Class="d-flex flex-column justify-center align-self-center mt-3">
+                                <div class="hourglass"></div>
+                            </MudItem>
+
+
+                            <MudText Align="@Align.Center" Class="mx-auto">
+                                <strong style="color: #045c72">Recommendations for you:</strong><br>
+                                - Verify your internet connections. 🌐<br>
+                                - Make sure the cables are connected and your Wi-Fi is turned on.<br>
+                                - Try refreshing the page or relaunching the app in a few moments. 🔄 <br>
+                                - Contact an administrator.<br>
+                            </MudText>
+
+                            <MudText Align="@Align.Center" Class="mx-auto" Typo="Typo.subtitle1"><p>Next reconnection attempt in <strong style="color: #045c72"> @timeLeft seconds. </strong></p></MudText>
+                        </MudItem>
+
+                    </MudContainer>
+                </DialogContent>
+            </MudDialog>
+        }
+    </Authorized> 
+</AuthorizeView>
+
+@code {
+    MudTheme DigitalPIRTheme = new MudTheme()
+    {
+        PaletteLight = new PaletteLight()
+        {
+            Info = "#045c72",
+            Background = "#f2f2f2"
+        }
+    };
+
+    bool _drawerOpen = false;
+    public bool logged = false;
+    public bool ConectionFailed = false;
+
+
+    public int Notifications { get; set; }
+    public DataModels.Users user = new();
+
+    private System.Timers.Timer _timer;
+
+    private Models.Users UsrDspNme;
+    private bool dataloaded = false;
+    private bool isApiConnected = false;
+
+    TimeSpan StartInterval = TimeSpan.FromMinutes(1);
+    TimeSpan waitInterval = TimeSpan.FromSeconds(20);
+    private int connection_attempt = 1;
+    private int timeLeft = 5; 
+
+    private System.Timers.Timer countdownTimer;
+    private Timer Notificationtimer;
+    private Timer attendanceTimer;
+
+    private DialogOptions dialogErrorNetworkOptions = new() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Large, BackdropClick = false, CloseButton = false };
+
+    protected async override Task OnInitializedAsync()
+    {
+        countdownTimer = new System.Timers.Timer(1000); 
+        countdownTimer.Elapsed += (sender, e) =>
+        {
+            if (timeLeft > 0)
+            {
+                timeLeft--;
+                StateHasChanged(); 
+            }
+        };
+        countdownTimer.AutoReset = true;
+        countdownTimer.Enabled = true;
+
+        while (!isApiConnected)
+        {
+            try
+            {
+                logged = await HasPropertyAsync();
+                if (logged)
+                {
+                    await GetUserAsync();
+                    await loadData();
+
+                    user = user;
+                    StateHasChanged();
+                }
+                dataloaded = true;
+                isApiConnected = true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Exception Api Connected: {ex.Message}");
+                ConectionFailed = true;
+                connection_attempt++;
+                StateHasChanged();
+                waitInterval += TimeSpan.FromSeconds(10);
+            }
+
+            await Task.Delay(waitInterval);
+
+        }
+
+
+        Dispose();
+        if (user.UserID != 0)
+        {
+            Notificationtimer = new Timer(async state =>
+            {
+                try
+                {
+                    await loadData();
+                    await InvokeAsync(StateHasChanged);
+                    ConectionFailed = false;
+                    StateHasChanged();
+                    Notificationtimer.Change(StartInterval, StartInterval);
+                    connection_attempt = 0;
+                    waitInterval = TimeSpan.FromSeconds(0);
+
+                    dataloaded = true;
+                }
+                catch (Exception ex)
+                {
+                    ConectionFailed = false;
+                    StateHasChanged();
+                    connection_attempt++;
+                    waitInterval += TimeSpan.FromSeconds(10);
+
+                    Notificationtimer.Change(waitInterval, waitInterval);
+                    timeLeft = (int)(waitInterval.TotalMinutes * 60) + 3;
+                    ConectionFailed = true;
+                    StateHasChanged();
+
+                }
+            }, null, TimeSpan.Zero, TimeSpan.FromMinutes(5));
+
+        }
+
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        if (Notificationtimer != null)
+        {
+            Notificationtimer.Dispose();
+        }
+
+        if (attendanceTimer != null)
+        {
+            attendanceTimer.Dispose();
+
+        }
+
+    }
+
+    private async Task<bool> HasPropertyAsync()
+        => await js.InvokeAsync<bool>("localStorage.hasOwnProperty", "User");
+
+    private async Task GetUserAsync()
+    {
+        if (!await TryGetAsync())
+        {
+            user = new();
+        }
+    }
+
+    private async Task<bool> TryGetAsync()
+    {
+        bool hasProperty = await HasPropertyAsync();
+        if (hasProperty)
+        {
+            user = await LocalStorage.GetItemAsync<DataModels.Users>("User");
+        }
+        return hasProperty;
+    }
+
+    async Task loadData()
+    {
+        if (!await LocalStorage.ContainKeyAsync("User"))
+        {
+            Snackbar.Add("There was an error checking the user, you may need to log in again", Severity.Error);
+            NavManager.NavigateTo("/");
+        }
+
+        UsrDspNme = await LocalStorage.GetItemAsync<Models.Users>("User");
+
+
+        Notifications = await NotiService.GetTotal(UsrDspNme.UserID);    
+    }
+
+    void DrawerToggle()
+    {   
+        _drawerOpen = !_drawerOpen;
+    }
+
+    
+    //private bool visibleNoti = false;
+
+    async Task OpenDialog()
+    {
+        var parameters = new DialogParameters();
+        parameters.Add("UsrDspNme", UsrDspNme);
+        parameters.Add("Total", Notifications);
+
+        var dialog = await DialogService.ShowAsync<NotificationsDialog>("Notifications", parameters);
+        var result = await dialog.Result;
+
+        Notifications = await NotiService.GetTotal(UsrDspNme.UserID);
+    }
+
+    private async Task BeginLogout()
+    {
+        await LogOut();
+        Navigation.NavigateTo("/", true);
+        
+    }
+
+    private async Task LogOut()
+    {
+        if (await HasPropertyAsync())
+        {
+            await js.InvokeAsync<string>("localStorage.removeItem", "User");
+            await js.InvokeVoidAsync("sessionStorage.clear");
+        }
+
+        user.DisplayName = "Log in";
+    }
+}

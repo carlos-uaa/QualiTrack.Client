@@ -3,6 +3,7 @@
 @using System.ComponentModel.DataAnnotations
 @using DigitalPIR.Client.DataModels
 @using System.Security.AccessControl
+@using DigitalPIR.Client.Pages.Login
 
 @inject ILocalStorageService LocalStorage
 @inject IJSRuntime js
@@ -282,106 +283,11 @@
 }
 else
 {
-    @* <PageTitle>Digital PIR | Login</PageTitle>
-    <MudBreadcrumbs Class="mb-5" Items="_login">
-        <ItemTemplate Context="item">
-            <MudButton Href="@item.Href" Variant="Variant.Text" Color="Color.Info" Disabled="item.Disabled">@item.Text</MudButton>
-        </ItemTemplate>
-    </MudBreadcrumbs> *@
     @if(!isSupplierFlag)
     {
-        <MudImage Src="Images/LoginBackground.jpg" ObjectFit="ObjectFit.Cover" Class="fullscreen-background" />
-
-        <div class="login-content">
-            <div class="left-content">
-                <div class="top-content">
-                    <MudImage Src="Images/LogoOficial.PNG" Alt="Logo image" Style="height: 200px; min-width: 525px; left: -10px;" Fluid=true Class="align-center justify-center"> </MudImage>
-                </div>
-                <div class="bottom-content">
-                    <EditForm Model="_userLogin" OnValidSubmit="Login">
-                        <DataAnnotationsValidator />
-                        <MudGrid Justify="Justify.Center" Class="mt-5">
-                            <MudSimpleTable Style="overflow-x: auto; border-radius: 15px; background-color: transparent !important; width: 550px" Bordered=true Outlined=false Elevation="0">
-                                <tbody>
-                                    <tr>
-                                        <td style="text-align:center">
-                                            <MudItem Style="text-align:center">
-                                                <MudImage Src="Images/UserIcon.png" Alt="Logo image" Style="max-height: 95px" Fluid=true Class="align-center justify-center"> </MudImage>
-                                            </MudItem>
-                                            <MudTextField @bind-Value="_userLogin.Username" Class="white-icon mt-5 pl-10 pr-10" Label=Username Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Filled.Person" OnAdornmentClick="OpenDeleteDialog"></MudTextField>
-                                            <ValidationMessage For="@(() => _userLogin.Username)" style="color: red; font-size: 12px" />
-                                            <MudTextField @bind-Value="_userLogin.Password" Class="white-icon mt-5 pl-10 pr-10" Label=Password Variant="Variant.Outlined" Margin="Margin.Dense" InputType="@PasswordInput" Adornment="Adornment.End" AdornmentIcon="@PasswordInputIcon" OnAdornmentClick="ButtonTestclick" AdornmentAriaLabel="Show Password"></MudTextField>
-                                            <ValidationMessage For="@(() => _userLogin.Password)" style="color: red; font-size: 12px" />
-                                            <div style="width: 90%; display:flex; flex-direction:row; align-items: start; justify-content: end;">
-                                                <MudButton Disabled="@_processing" Class="mt-10 mb-10 custom-login-button" Variant="Variant.Filled" ButtonType="ButtonType.Submit" EndIcon="@Icons.Material.Filled.Login">
-                                                    @if (_processing)
-                                                    {
-                                                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
-                                                        <MudText Class="ms-2">Authenticating</MudText>
-                                                    }
-                                                    else
-                                                    {
-                                                        <MudText>LOG IN</MudText>
-                                                    }
-                                                </MudButton>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </MudSimpleTable>
-                        </MudGrid>
-                    </EditForm>
-                </div>
-            </div>
-
-            <div class="right-content">
-                <div class="top-content"></div>
-                <div class="mid-content"><MudText Style="color: #92d050" Typo="Typo.h1"><b>DIGITAL PIR</b></MudText></div>
-                <div class="bottom-content"><MudImage Src="Images/PQA.png" Alt="PQA" Style="max-height: 100px" Fluid=true Class="align-center justify-end"> </MudImage></div>
-            </div>
-        </div>
+        @* Login form to Plant *@
+        <Login></Login>
     }
-
-    @* <EditForm Model="_userLogin" OnValidSubmit="Login">
-        <DataAnnotationsValidator />
-        <MudGrid Justify="Justify.Center" Style="margin-bottom: 70px" Class="mt-5">
-            <MudSimpleTable Style="overflow-x: auto; box-shadow: 10px 10px 5px rgb(218, 214, 213 ); border-radius: 15px" Bordered=true Outlined=false Elevation="0">
-                <tbody>
-                    <tr>
-                        <td style="text-align:center">
-
-
-                            <MudItem Style="text-align:center">
-                                <MudImage Src="Images/Logo.png" Alt="Logo image" Style="max-height: 110px" Fluid=true Class="align-center justify-center"> </MudImage>
-                            </MudItem>
-                            <MudPaper Elevation="3">
-                                <MudText Typo="Typo.h6" Class="pt-5 mt-5">
-                                    Login
-                                </MudText>
-                                <MudTextField @bind-Value="_userLogin.Username" Class="mt-5 pl-10 pr-10" Label=Username Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Filled.Person" OnAdornmentClick="OpenDeleteDialog"></MudTextField>
-                                <ValidationMessage For="@(() => _userLogin.Username)" style="color: red; font-size: 12px" />
-                                <MudTextField @bind-Value="_userLogin.Password" Class="mt-5 pl-10 pr-10" Label=Password Variant="Variant.Outlined" Margin="Margin.Dense" InputType="@PasswordInput" Adornment="Adornment.End" AdornmentIcon="@PasswordInputIcon" OnAdornmentClick="ButtonTestclick" AdornmentAriaLabel="Show Password"></MudTextField>
-                                <ValidationMessage For="@(() => _userLogin.Password)" style="color: red; font-size: 12px" />
-                                <MudButton Disabled="@_processing" Class="mt-10 mb-10" Variant="Variant.Filled" Color="Color.Info" ButtonType="ButtonType.Submit">
-                                    @if (_processing)
-                                    {
-                                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
-                                        <MudText Class="ms-2">Authenticating</MudText>
-                                    }
-                                    else
-                                    {
-                                        <MudText>Sign In</MudText>
-                                    }
-                                </MudButton>
-                            </MudPaper>
-                        </td>
-                    </tr>
-                </tbody>
-            </MudSimpleTable>
-        </MudGrid>
-    </EditForm> *@
-    @*<LoginDisplay></LoginDisplay>*@    
-@* <MudButton OnClick="HardcodeUser">I already Hardcode a User</MudButton> *@
 }
 
 <MudDialog @bind-IsVisible="visibleText" Options="dialogTextOptions">
@@ -413,7 +319,6 @@ else
     private string json = string.Empty;
     public DataModels.Users user = new();
 
-    public DataModels.UserLogin _userLogin = new();
 
     async Task ProcessSomething()
     {
@@ -426,7 +331,7 @@ else
     public int? Weight { get; set; }
     public string Password { get; set; } = "superstrong123";
 
-    bool isShow;
+    
     InputType PasswordInput = InputType.Password;
     string PasswordInputIcon = Icons.Material.Filled.VisibilityOff;
 
@@ -478,85 +383,7 @@ else
         return hasProperty;
     }
 
-
-    void ButtonTestclick()
-    {
-        if (isShow)
-        {
-            isShow = false;
-            PasswordInputIcon = Icons.Material.Filled.VisibilityOff;
-            PasswordInput = InputType.Password;
-        }
-        else
-        {
-            isShow = true;
-            PasswordInputIcon = Icons.Material.Filled.Visibility;
-            PasswordInput = InputType.Text;
-        }
-    }
-
-    private async Task Login()
-    {
-
-        _processing = true;
-        var result = await UserLoginService.LoginAD(_userLogin.Username, _userLogin.Password);
-
-
-        if (result != null)
-        {
-            user = await UsersService.GetUserByObjectIdWithCollections(result.userPrincipalName);
-
-            if (!user.IsActive)
-            {
-                Snackbar.Add($"The user was removed from the system, please contact an admin to solve this problem", Severity.Error);
-                _processing = false;
-                return;
-            }
-
-            if (user != null)
-            {
-
-                Snackbar.Clear();
-                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.BottomLeft;
-                Snackbar.Add($"Welcome Back {user.DisplayName}", Severity.Info);
-                logged = true;
-
-                await LocalStorage.SetItemAsync<DataModels.Users>("User", user);
-
-                StateHasChanged();
-                NavManager.NavigateTo("/", true);
-            }
-            else
-            {
-
-                UserNotFound newUser = new();
-                newUser.Name = result.displayName;
-                newUser.ObjectId = result.userPrincipalName;
-                newUser.IsActive = true;
-
-                var response = await UsersService.CreateUnregisteredUser(newUser);
-                if (response != null)
-                {
-                    Snackbar.Clear();
-                    Snackbar.Configuration.PositionClass = Defaults.Classes.Position.BottomLeft;
-                    Snackbar.Add("Unregistered User Added To Database For Admin", Severity.Info);
-                }
-                else
-                    await js.InvokeVoidAsync("alert", "Error, on create user please call your admin!"); // Alert
-
-                Snackbar.Configuration.PositionClass = Defaults.Classes.Position.BottomLeft;
-                Snackbar.Add("User Not Found Please Contact Your Admin", Severity.Warning);
-            }
-        }
-        else
-        {
-            Snackbar.Clear();
-            Snackbar.Configuration.PositionClass = Defaults.Classes.Position.BottomLeft;
-            Snackbar.Add("Error With Username Password Does Not Match", Severity.Error);
-        }
-        _processing = false;
-
-    }
+    
 
     private bool CheckAdministrationPermits()
     {
@@ -620,10 +447,7 @@ else
     }
 
     private bool visibleText = false;
-    private void OpenDeleteDialog()
-    {
-        visibleText = true;
-    }
+    
     void CloseModal() => visibleText = false;
     private DialogOptions dialogTextOptions = new() { CloseOnEscapeKey = true, MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, Position = DialogPosition.TopCenter };
 
