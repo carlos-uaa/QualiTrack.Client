@@ -1428,13 +1428,12 @@ else
             descriptionRequired = false;
             nullables++;
         }
+        string oldFilesString = "";
         if (OldFilesId.Count > 0)
         {
-            foreach (var file in OldFilesId)
-            {
-                content.Add( content: new StringContent(file.ToString()), name: "pir.OldFileIDs" );
-            }
+            oldFilesString = string.Join(",", OldFilesId);
         }
+        content.Add( content: new StringContent(oldFilesString), name: "pir.OldFileIDs" );
         if(pir.Area != null)
         {
             content.Add(content: new StringContent(pir.Area.ToString()), name: "pir.Area");
@@ -1619,6 +1618,8 @@ else
 
                     string contentType = item.Value.Item1;
 
+                    Console.WriteLine("Uploading video to Azure Blob Storage..." + pir.ControlNumber + " " + pir.PIRID);
+
                     bool success = await BlobStorage.UploadVideoAsync(pir.ControlNumber, item.Key, cleanBase64, contentType);
                     Snackbar.Add(
                         success
@@ -1627,10 +1628,14 @@ else
                         success ? Severity.Success : Severity.Error
                     );
 
-                    content.Add(
-                        content: new StringContent(item.Key),
-                        name: "AzureFiles"
-                    );
+                    if(success)
+                    {
+                        Console.WriteLine("Video uploaded successfully: " + item.Key);
+                        content.Add(
+                            content: new StringContent(item.Key),
+                            name: "AzureFiles"
+                        );
+                    }
                 }
                 catch(Exception ex)
                 {
@@ -1749,13 +1754,12 @@ else
         {
             content.Add(content: new StringContent(pir.DefectDescription.ToString()), name: "pir.DefectDescription");
         }
+        string oldFilesString = "";
         if (OldFilesId.Count > 0)
         {
-            foreach (var file in OldFilesId)
-            {
-                content.Add( content: new StringContent(file.ToString()), name: "pir.OldFileIDs" );
-            }
+            oldFilesString = string.Join(",", OldFilesId);
         }
+        content.Add( content: new StringContent(oldFilesString), name: "pir.OldFileIDs" );
         if (pir.Area != null)
         {
             content.Add(content: new StringContent(pir.Area.ToString()), name: "pir.Area");
@@ -1776,6 +1780,8 @@ else
         content.Add(content: new StringContent(pir.Judgement.ToString()), name: "pir.PIR_Status");
 
         //var newPir = await PirService.UpdatePIR(content);
+
+        Console.WriteLine("Updating draft PIR..." + JsonSerializer.Serialize(OldFilesId));
 
         if (await PirService.UpdatePIR(content))
         {

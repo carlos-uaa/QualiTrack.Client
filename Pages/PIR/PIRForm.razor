@@ -1088,11 +1088,6 @@ else
                     Snackbar.Add($"Error converting file to uploadable data: {item.Key}", Severity.Error);
                 }
             }
-             else if (item.Value.Item1.StartsWith("video/"))
-             content.Add(
-                content: new StringContent(item.Key),
-                name: "AzureFiles"
-            );
         }
 
         if (fromTicket == 1)
@@ -1225,9 +1220,6 @@ else
 
         content.Add(content: new StringContent(pir.ControlNumber.ToString()), name: "pir.ControlNumber");
 
-
-
-
         var newPir = await PirService.CreatePIR(content);
 
         foreach (var item in MediaUris)
@@ -1267,6 +1259,15 @@ else
                             : $"Failed to upload {item.Key} to Azure blob",
                         success ? Severity.Success : Severity.Error
                     );
+
+                    if(success)
+                    {
+                        bool updateAzureFilesReferencesSuccess = await PirService.UpdateAzureFilesReferences(newPir.PIRID, new List<string> { item.Key });
+                        if (!updateAzureFilesReferencesSuccess)
+                        {
+                            Console.WriteLine($"Failed to update Azure file reference for {item.Key} in PIR {newPir.PIRID}");
+                        }
+                    }
                 }
                 catch(Exception ex)
                 {
@@ -1383,49 +1384,6 @@ else
                 catch (Exception)
                 {
                     Snackbar.Add($"Error converting file to uploadable data: {item.Key}", Severity.Error);
-                }
-            }
-            else if (item.Value.Item1.StartsWith("video/"))
-            {
-                var parameters = new DialogParameters();
-
-                parameters.Add("ContentText", $"Uploading {item.Key} to Azure");
-
-                var options = new DialogOptions { CloseButton = false, BackdropClick = false, MaxWidth = MaxWidth.Small, NoHeader = true};
-                IDialogReference? videoDialog = DialogService.Show<LoadingBarDialog>("Loading", parameters, options);
-
-                try
-                {
-                    string cleanBase64 = await Task.Run(() =>
-                    {
-                        // var parts = video.Uri.Split(',');
-                        // return parts.Length > 1 ? parts[1] : parts[0];
-                        int commaIndex = item.Value.Item2.IndexOf(',');
-                        return commaIndex >= 0 ? item.Value.Item2.Substring(commaIndex + 1) : item.Value.Item2;
-                    });
-
-                    string contentType = item.Value.Item1;
-
-                    bool success = await BlobStorage.UploadVideoAsync(pir.ControlNumber, item.Key, cleanBase64, contentType);
-                    Snackbar.Add(
-                        success
-                            ? $"Uploaded {item.Key} to Azure blob"
-                            : $"Failed to upload {item.Key} to Azure blob",
-                        success ? Severity.Success : Severity.Error
-                    );
-
-                    content.Add(
-                        content: new StringContent(item.Key),
-                        name: "AzureFiles"
-                    );
-                }
-                catch(Exception ex)
-                {
-                    Snackbar.Add($"Failed to upload {item.Key} to Azure blob", Severity.Error);
-                }
-                finally{
-                    videoDialog.Close();
-                    await InvokeAsync(StateHasChanged);
                 }
             }
         }
@@ -1552,6 +1510,62 @@ else
         }
 
         var newPir = await PirService.CreatePIR(content);
+
+        foreach (var item in MediaUris)
+        {
+            string base64Data = item.Value.Item2.Split(',')[1];
+            if (string.IsNullOrEmpty(base64Data))
+            {
+                FileErrorMessage(item.Key);
+                continue;
+            }
+            @if (item.Value.Item1.StartsWith("video/"))
+            {
+                var parameters = new DialogParameters();
+
+                parameters.Add("ContentText", $"Uploading {item.Key} to Azure");
+
+                var options = new DialogOptions { CloseButton = false, BackdropClick = false, MaxWidth = MaxWidth.Small, NoHeader = true};
+                IDialogReference? videoDialog = DialogService.Show<LoadingBarDialog>("Loading", parameters, options);
+
+                try
+                {
+                    string cleanBase64 = await Task.Run(() =>
+                    {
+                        // var parts = video.Uri.Split(',');
+                        // return parts.Length > 1 ? parts[1] : parts[0];
+                        int commaIndex = item.Value.Item2.IndexOf(',');
+                        return commaIndex >= 0 ? item.Value.Item2.Substring(commaIndex + 1) : item.Value.Item2;
+                    });
+
+                    string contentType = item.Value.Item1;
+
+                    bool success = await BlobStorage.UploadVideoAsync(newPir.ControlNumber, item.Key, cleanBase64, contentType);
+                    Snackbar.Add(
+                        success
+                            ? $"Uploaded {item.Key} to Azure blob"
+                            : $"Failed to upload {item.Key} to Azure blob",
+                        success ? Severity.Success : Severity.Error
+                    );
+                    if(success)
+                    {
+                        bool updateAzureFilesReferencesSuccess = await PirService.UpdateAzureFilesReferences(newPir.PIRID, new List<string> { item.Key });
+                        if (!updateAzureFilesReferencesSuccess)
+                        {
+                            Console.WriteLine($"Failed to update Azure file reference for {item.Key} in PIR {newPir.PIRID}");
+                        }
+                    }
+                }
+                catch(Exception ex)
+                {
+                    Snackbar.Add($"Failed to upload {item.Key} to Azure blob", Severity.Error);
+                }
+                finally{
+                    videoDialog.Close();
+                    await InvokeAsync(StateHasChanged);
+                }
+            }
+        }
 
         if (newPir.PIRID != -1)
         {
