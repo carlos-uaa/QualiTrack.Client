@@ -3,6 +3,7 @@
 @using DigitalPIR.Client.Data_Models
 @using System.Text.RegularExpressions;
 @using DigitalPIR.Client.Infrastructure;
+@using DocumentFormat.OpenXml
 @inject IPIRService PirService
 @inject IPartsService PartsService
 @inject ICompanyService CompanyService
@@ -1221,8 +1222,16 @@
             <MudText Typo="Typo.h6">Finish Revision</MudText>
         </TitleContent>
         <DialogContent>
-            <MudText>Are you sure you want to finish the revision and send the PIR to the supplier? </MudText>
-            <MudAlert Severity="Severity.Warning">WARNING: If you made changes and didn't save them, it will be discarded</MudAlert>
+            <MudText>You are about to finish the revision and send the PIR to the supplier</MudText>
+             @if (unsavedChanges)
+            {
+                <MudText>Are you sure you want to continue?</MudText>
+                <MudAlert Severity="Severity.Warning">It seems you made changes and didn't save them. Press "Save and confirm" to proceed.</MudAlert>
+            }
+             else
+            {
+                <MudText>Are you sure you want to continue?</MudText>
+            }
         </DialogContent>
         <DialogActions>
             <MudButton OnClick="Close"><MudText>Cancel</MudText></MudButton>
@@ -1231,6 +1240,10 @@
                 {
                     <MudText>Loading</MudText>
                     <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                }
+                else if (unsavedChanges && !DisabledButton)
+                {
+                    <MudText>Save and confirm</MudText>
                 }
                 else
                 {
@@ -1369,6 +1382,7 @@ else
     private Models.Areas area = new Models.Areas();
     private Models.ReviewedParts rPart { get; set; } = new Models.ReviewedParts();
     private Models.PIR pir { get; set; } = new Models.PIR();
+    private Models.PIR pirToedit { get; set; } = new Models.PIR();
     private Models.PartsTally tally { get; set; } = new Models.PartsTally();
     private Models.PartMaster firstPart { get; set; } = new Models.PartMaster();
     private Models.Supplier supplier = new Models.Supplier();
@@ -1525,6 +1539,8 @@ else
         }
 
         await GenerateUris();
+
+        pirToedit = JsonSerializer.Deserialize<Models.PIR>(JsonSerializer.Serialize(pir));
     }
 
     private async Task<IEnumerable<string>> SearchPIRS(string search)
@@ -1820,6 +1836,7 @@ else
 
     private bool visibleForConfirmation = false;
     private bool visibleForConfirmationChanges = false;
+    private bool unsavedChanges = false;
 
     private void setModel() => pir.Model = models.Where(m => m.ModelID == modelId).FirstOrDefault();
     private void setArea() => pir.Area = areas.Where(m => m.AreaID == areaId).FirstOrDefault().Code;
@@ -1827,24 +1844,49 @@ else
 
     private void confirmation()
     {
+        string pirToEditString = JsonSerializer.Serialize(pirToedit);
+        string pirString = JsonSerializer.Serialize(pir);
+
+        if ((pirToEditString != pirString) || (MediaUris != null && MediaUris.Count > 0))
+        {
+            unsavedChanges = true;
+        }
+
         visibleForConfirmation = true;
     }
 
-    private async Task confirmationChanges()
+    private async Task<bool> confirmationChanges(bool saveAndFinishDirectly = false)
     {
         if(await ValidateForm() == 0)
         {
-            DisabledButton = true;
-            var parameters = new DialogParameters();
-            parameters.Add("ContentText", "Do you really want to save permanently the changes in this PIR?");
-            parameters.Add("ButtonText", "Confirm");
-
-            var dialog = await DialogService.ShowAsync<Confirmation>("PIR Modification", parameters, closeOnEscapeKey);
-            var result = await dialog.Result;
-
-            if (!result.Canceled)
+            if(saveAndFinishDirectly == false)
             {
-                try
+                 DisabledButton = true;
+                var parameters = new DialogParameters();
+                parameters.Add("ContentText", "Do you really want to save permanently the changes in this PIR?");
+                parameters.Add("ButtonText", "Confirm");
+
+                var dialog = await DialogService.ShowAsync<Confirmation>("PIR Modification", parameters, closeOnEscapeKey);
+                var result = await dialog.Result;
+
+                if (!result.Canceled)
+                {
+                    try
+                    {
+                        await LoadingDialogService.Show("Saving Changes...");
+
+                        await Done();
+                    }
+                    finally
+                    {
+                        await LoadingDialogService.Hide();
+                    }
+                }
+                DisabledButton = false;
+            }
+            else
+            {
+               try
                 {
                     await LoadingDialogService.Show("Saving Changes...");
 
@@ -1855,8 +1897,9 @@ else
                     await LoadingDialogService.Hide();
                 }
             }
-            DisabledButton = false;
+            return true;
         }
+        return false;
     }
 
     private bool requiredPreviousPIR = false;
@@ -2045,11 +2088,6 @@ else
                     Snackbar.Add($"Error converting file to uploadable data: {item.Key}", Severity.Error);
                 }
             }
-             else if (item.Value.Item1.StartsWith("video/"))
-             content.Add(
-                content: new StringContent(item.Key),
-                name: "AzureFiles"
-            );
         }
 
         foreach (var item in MediaUris)
@@ -2089,6 +2127,14 @@ else
                             : $"Failed to upload {item.Key} to Azure blob",
                         success ? Severity.Success : Severity.Error
                     );
+
+                    if(success)
+                    {
+                        content.Add(
+                            content: new StringContent(item.Key),
+                            name: "AzureFiles"
+                        );
+                    }
                 }
                 catch(Exception ex)
                 {
@@ -2252,50 +2298,18 @@ else
 
     public async Task RevisionFinished()
     {
-        Console.WriteLine("Starting Revision Finished Process...");
         await LoadingDialogService.Show("Sending to Supplier and Notifying...");
         StateHasChanged();
         try
         {
-            //Get all uploaded videos to upload onto blob
-            Console.WriteLine("Uploading videos to Azure Blob Storage...");
-            foreach(var video in pir.Resources.Where(v=>v.type == "vdo")){
-                var parameters = new DialogParameters();
-                parameters.Add("ContentText", $"Uploading {video.Name} to Azure");
-                var options = new DialogOptions { CloseButton = false, BackdropClick = false, MaxWidth = MaxWidth.Small, NoHeader = true};
-                IDialogReference? videoDialog = DialogService.Show<LoadingBarDialog>("Loading", parameters, options);
-
-                try
+            if(unsavedChanges)
+            {
+                if(!await confirmationChanges(true))
                 {
-                    string cleanBase64 = await Task.Run(() =>
-                    {
-                        // var parts = video.Uri.Split(',');
-                        // return parts.Length > 1 ? parts[1] : parts[0];
-                        int commaIndex = video.Uri.IndexOf(',');
-                        return commaIndex >= 0 ? video.Uri.Substring(commaIndex + 1) : video.Uri;
-                    });
-                    
-                    string contentType = FilesServices.GetContentType(video.Uri);
-
-                    bool success = await BlobStorage.UploadVideoAsync(pir.ControlNumber, video.Name, cleanBase64, contentType);
-                    Snackbar.Add(
-                        success
-                            ? $"Uploaded {video.Name} to Azure blob"
-                            : $"Failed to upload {video.Name} to Azure blob",
-                        success ? Severity.Success : Severity.Error
-                    );
-                }
-                catch(Exception ex)
-                {
-                    Snackbar.Add($"Failed to upload {video.Name} to Azure blob", Severity.Error);
-                    Console.WriteLine($"Error uploading video {video.Name}: {ex.Message}");
-                }
-                finally{
-                    videoDialog.Close();
-                    await InvokeAsync(StateHasChanged);
+                    // PIR validation failed and cancelled the process
+                    return;
                 }
             }
-
             DisabledButton = DisabledFinish = true;
             Models.PIR_ActionHistory action = new PIR_ActionHistory
             {

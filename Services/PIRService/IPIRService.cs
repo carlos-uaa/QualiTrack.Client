@@ -25,6 +25,7 @@ namespace DigitalPIR.Client.Services.PIRService
         Task<bool> LogicDeletePIR(PIR pir);
         Task<bool> RestorePIR(PIR pir);
         Task<bool> DeletePIR(PIR pir);
+        Task<bool> UpdateAzureFilesReferences(int pirId, List<string> fileNames);
         Task<bool> UpdateStatus(int id, int status, string? ctrl);
         Task<bool> UpdateScrapType(int id, int scrap, int userID);
         Task<bool> AddShippingInfo(OverseasSupplierInformation request, int pirID);

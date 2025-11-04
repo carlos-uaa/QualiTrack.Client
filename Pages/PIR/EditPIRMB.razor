@@ -1215,10 +1215,13 @@ else
                         success ? Severity.Success : Severity.Error
                     );
 
-                    content.Add(
-                        content: new StringContent(item.Key),
-                        name: "AzureFiles"
-                    );
+                    if(success)
+                    {
+                        content.Add(
+                            content: new StringContent(item.Key),
+                            name: "AzureFiles"
+                        );
+                    }
                 }
                 catch(Exception ex)
                 {

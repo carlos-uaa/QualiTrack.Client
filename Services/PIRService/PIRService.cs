@@ -85,6 +85,19 @@ namespace DigitalPIR.Client.Services.PIRService
             return response.IsSuccessStatusCode;
         }
 
+        public async Task<bool> UpdateAzureFilesReferences(int pirId, List<string> azureFiles)
+        {
+            var parameters = new
+            {
+                pirId = pirId,
+                azureFiles = azureFiles
+            };
+            var json = JsonSerializer.Serialize(parameters);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            var response = await _http.PutAsync("PIRs/UpdateAzureFilesReferences", content);
+            return response.IsSuccessStatusCode;
+        }
+
         public async Task<PIR> GetPIRById(int pirId)
         {
             var response = await _http.GetAsync($"PIRs/{pirId}");
