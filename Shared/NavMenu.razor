@@ -1,4 +1,34 @@
-﻿<MudNavMenu Color="Color.Info">
+﻿<style>
+    .modern-nav-menu .mud-nav-link {
+        border-radius: 10px;
+        margin: 6px 12px;
+        padding: 10px 16px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        font-weight: 500;
+    }
+
+    .modern-nav-menu .mud-nav-link:hover {
+        background-color: rgba(4, 92, 114, 0.08);
+        transform: translateX(4px);
+    }
+
+    .modern-nav-menu .mud-nav-link.active {
+        background: linear-gradient(90deg, rgba(4, 92, 114, 0.15) 0%, rgba(4, 92, 114, 0.05) 100%);
+        border-left: 4px solid #045c72;
+        font-weight: 600;
+    }
+
+    .modern-nav-menu .mud-nav-link .mud-icon-root {
+        margin-right: 12px;
+        transition: transform 0.3s ease;
+    }
+
+    .modern-nav-menu .mud-nav-link:hover .mud-icon-root {
+        transform: scale(1.1);
+    }
+</style>
+
+<MudNavMenu Color="Color.Info" Class="modern-nav-menu">
     @*<MudNavLink Href="login" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Login" >Login</MudNavLink>*@
     <MudNavLink Href="" Icon="@Icons.Material.Filled.House">Home</MudNavLink>
     @if (user != null && user.UserType != null)
