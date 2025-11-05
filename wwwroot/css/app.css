@@ -1,3 +1,14 @@
+html {
+    overflow-y: scroll;
+    overflow-y: overlay;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
 h1:focus {
     outline: none;
 }
@@ -34,16 +45,19 @@ h1:focus {
 .loader-init {
     width: 40px;
     aspect-ratio: 1;
-    position: relative;
-    margin: auto;
-    top: 46vh;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    margin-left: -20px;
+    margin-top: -60px;
 }
 
 .text-init {
-    position: relative;
-    margin: auto;
-    top: 50vh;
-    left: 48vw;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    margin-left: -40px;
+    margin-top: 20px;
 }
 
 .loader-init:before,
