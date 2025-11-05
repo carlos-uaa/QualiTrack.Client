@@ -92,7 +92,11 @@ builder.Services.AddMsalAuthentication(options =>
     //options.ProviderOptions.LoginMode = "redirect";
 });
 
-builder.Services.AddMudServices();
+builder.Services.AddMudServices(config =>
+    {
+        config.SnackbarConfiguration.HideTransitionDuration = 10;
+    }
+);
 builder.Services.AddScoped<IDefectsCategoryService, DefectsCategoryService>();
 builder.Services.AddScoped<IFaultyPartsService, FaultyPartsService>();
 builder.Services.AddScoped<IModelsService, ModelsService>();
