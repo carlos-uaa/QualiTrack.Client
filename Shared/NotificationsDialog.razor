@@ -24,7 +24,7 @@
     }
 </style>
 
-<MudDialog Style="border-radius: 20px" ClassContent="pb-0 pt-0">
+<MudDialog Style="border-radius: 20px; min-width: 400px;" ClassContent="pb-0 pt-0">
     <TitleContent>
         <div class="custom-dialog-title">
             <MudGrid>
@@ -37,16 +37,45 @@
     <DialogContent>
         @if (InitialLoading)
         {
-            <div style="display: flex; justify-content: center; align-items: center; min-height: 200px;">
-                <MudStack AlignItems="AlignItems.Center" Spacing="2">
-                    <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
-                    <MudText Typo="Typo.body2" Color="Color.Info">Loading notifications...</MudText>
-                </MudStack>
+            <div style="min-height: 400px; max-height: 75vh; overflow-y: scroll;">
+                <MudContainer Class="mt-0 mb-0" Style="background-color: #f2f2f2;">
+                    @for (int i = 0; i < 3; i++)
+                    {
+                        <MudCard Elevation="3" Class="mt-3" Style="max-width: 600px; box-shadow: 10px 10px 5px rgb(218, 214, 213); border-radius: 15px">
+                            <MudCardHeader>
+                                <CardHeaderContent>
+                                    <MudGrid Class="pr-4 pl-8 pt-4">
+                                        <MudSkeleton SkeletonType="SkeletonType.Text" Width="150px" Height="30px" />
+                                        <MudSpacer />
+                                        <MudSkeleton SkeletonType="SkeletonType.Text" Width="100px" Height="30px" />
+                                    </MudGrid>
+                                </CardHeaderContent>
+                            </MudCardHeader>
+                            <MudCardContent>
+                                <MudCardContent>
+                                    <MudSkeleton SkeletonType="SkeletonType.Text" Width="100%" />
+                                    <MudSkeleton SkeletonType="SkeletonType.Text" Width="80%" />
+                                    <MudSkeleton SkeletonType="SkeletonType.Text" Width="60%" />
+                                </MudCardContent>
+                                <MudCardActions>
+                                    <MudSpacer />
+                                    <MudSkeleton SkeletonType="SkeletonType.Circle" Width="40px" Height="40px" Class="mx-2" />
+                                    <MudSkeleton SkeletonType="SkeletonType.Circle" Width="40px" Height="40px" Class="mx-2" />
+                                    <MudSkeleton SkeletonType="SkeletonType.Circle" Width="40px" Height="40px" Class="mx-2" />
+                                </MudCardActions>
+                            </MudCardContent>
+                        </MudCard>
+                    }
+                </MudContainer>
             </div>
         }
         else if (Notifications.Count() == 0)
         {
-            <MudCard Class="ml-3 mr-3"><MudText Class="mr-3 m-lg-3">You don't have any notifications... Yet</MudText></MudCard>
+            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 300px; padding: 40px; ">
+                <MudIcon Icon="@Icons.Material.Filled.NotificationsNone" Size="Size.Large" Style="font-size: 80px; color: #ccc; margin-bottom: 20px;" />
+                <MudText Typo="Typo.h6" Style="color: #666; margin-bottom: 8px;">No notifications</MudText>
+                <MudText Typo="Typo.body2" Style="color: #999;">You're all caught up!</MudText>
+            </div>
         }
         else
         {
