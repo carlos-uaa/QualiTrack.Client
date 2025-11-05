@@ -2298,7 +2298,6 @@ else
 
     public async Task RevisionFinished()
     {
-        await LoadingDialogService.Show("Sending to Supplier and Notifying...");
         StateHasChanged();
         try
         {
@@ -2310,6 +2309,7 @@ else
                     return;
                 }
             }
+            await LoadingDialogService.Show("Sending to Supplier and Notifying...");
             DisabledButton = DisabledFinish = true;
             Models.PIR_ActionHistory action = new PIR_ActionHistory
             {
