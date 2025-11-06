@@ -16,8 +16,15 @@
 </MudSelect>
 
 <div style="height:42%; width:99%; display:flex; flex-direction:row; justify-content:center; align-items:center; margin:7px 0px 0px 2px; border-radius:5px">
-    <MudButton Variant="Variant.Outlined" OnClick="OpenDialog" StartIcon="@GetAdornmentIcon()" IconColor="Color.Info" IconSize="Size.Large"
-            Style="width:100%; height:100%; border-color:#adadad; justify-content:start;">Filter Dates</MudButton>
+    <MudButton 
+        Variant="Variant.Outlined" 
+        OnClick="OpenDialog" 
+        StartIcon="@GetAdornmentIcon()" 
+        IconColor="Color.Info" 
+        IconSize="Size.Large"
+        Style="width:100%; height:100%; border-color:#adadad; justify-content:start;">
+        Filter Dates
+    </MudButton>
 </div>
 
 <MudDialog Visible="dialogVisible" Options="options">
@@ -26,27 +33,66 @@
     </TitleContent>
     <DialogContent>
         <MudGrid Style="display:flex; flex-direction:row; justify-content: space-evenly !important; width:100%; padding:1rem;">
-            <MudItem xs="12"><MudAlert Severity="Severity.Info">Add dates individualy or select Date Range to include in the filter</MudAlert></MudItem>
+
+            <MudItem xs="12">
+                <MudAlert Severity="Severity.Info">Add dates individualy or select Date Range to include in the filter</MudAlert>
+            </MudItem>
+
             <MudItem xs="5">
-                <MudDatePicker PickerVariant="PickerVariant.Static" Date="filterDate" OpenTo="OpenTo.Year" Color="Color.Info" Elevation="6" DateChanged="@(args => filterDate = args)"
-                               AdornmentColor="Color.Info" Variant="Variant.Outlined" IsDateDisabledFunc="@((DateTime dt) => !DatesList.Contains(dt))">
+                <MudDatePicker 
+                    OpenTo="OpenTo.Year" 
+                    Color="Color.Info" 
+                    PickerVariant="PickerVariant.Static" 
+                    Elevation="6" 
+                    AdornmentColor="Color.Info" 
+                    Variant="Variant.Outlined" 
+                    Date="filterDate" 
+                    DateChanged="@(args => filterDate = args)"
+                    IsDateDisabledFunc="@((DateTime dt) => !DatesList.Contains(dt))">
+
                     <PickerActions>
                         <MudButton Color="Color.Info" OnClick="OnDateChanged">Add</MudButton>
                     </PickerActions>
                 </MudDatePicker>
             </MudItem>
+
             <MudItem xs="7">
                 <MudGrid Style="display:flex; flex-direction:column;">
                     <MudItem Style="height: 130px;">
-                        <MudDateRangePicker Label="Select a date range" Margin="Margin.Dense" Color="Color.Info" Elevation="12" AdornmentColor="Color.Info"
-                                            @bind-DateRange="_dateRange" AdditionalDateClassesFunc="@((DateTime dt) => DatesList.Contains(dt) ? "SpecialDays" : "")"
-                                            PlaceholderStart="Start Date" PlaceholderEnd="End Date" />
+
+                        <MudDateRangePicker 
+                            Label="Select a date range" 
+                            Margin="Margin.Dense" 
+                            Color="Color.Info" 
+                            Elevation="12" 
+                            AdornmentColor="Color.Info"
+                            @bind-DateRange="_dateRange" 
+                            AdditionalDateClassesFunc="@((DateTime dt) => DatesList.Contains(dt) ? "SpecialDays" : "")"
+                            PlaceholderStart="Start Date" 
+                            PlaceholderEnd="End Date" 
+                        />
+
                         <div style="display:flex; flex-direction:row;">
-                            <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="AddDates" Style="margin-top: 5px;">Add Range Selected</MudButton>
+                            <MudButton 
+                                Variant="Variant.Filled" 
+                                Color="Color.Info" 
+                                OnClick="AddDates" 
+                                Style="margin-top: 5px;">
+                                Add Range Selected
+                            </MudButton>
+
                             <MudSpacer />
-                            <MudButton Variant="Variant.Filled" Style="background-color: #64B5F6 !important; color: white; margin-top: 5px;" OnClick="ClearDates">Clear Dates</MudButton>
+
+                            <MudButton 
+                                Variant="Variant.Filled" 
+                                Style="background-color: #64B5F6 !important; color: white; margin-top: 5px;" 
+                                OnClick="ClearDates">
+                                Clear Dates
+                            </MudButton>
                         </div>
+
                     </MudItem>
+
                     <MudItem Style="height: 378px; width: 100%; margin-left: 20px;">
                         <MudGrid Style="height: 100%; border: 1px dashed #333; overflow-y: scroll;">
                             @foreach(var date in FilteringDates)
@@ -55,6 +101,7 @@
                             }
                         </MudGrid>
                     </MudItem>
+
                 </MudGrid>
             </MudItem>
         </MudGrid>
@@ -87,6 +134,8 @@
     private DateTime? filterDate = null;
 
     private List<string> FilteringDates = new List<string>();
+
+    
     private List<DateTime> DatesList = new List<DateTime>();
 
     protected override void OnInitialized()
@@ -272,8 +321,8 @@
                             var formattedDate = value.Value.ToString("dd/MM/yyyy");
                             if (!FilteringDates.Contains(formattedDate))
                                 FilteringDates.Add(formattedDate);
-                            if (!DatesList.Contains(value.Value))
-                                DatesList.Add(value.Value);
+                            if (!DatesList.Contains(value.Value.Date))
+                                DatesList.Add(value.Value.Date);
                         }
                     }
                 }

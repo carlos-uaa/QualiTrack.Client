@@ -1222,8 +1222,8 @@
                 else
                     Snackbar.Add($"This PIR doesn't have a Supplier Staff related", Severity.Error);
 
-                //Notyfying NG PQA Controller
-                switch (await NotiService.CreateMany(notification, position: 11))
+                //Notyfying NG PQA Controller Cambio de 11 a 0 Admin
+                switch (await NotiService.CreateMany(notification, position: 0))
                 {
                     case 1:
                         Snackbar.Add($"PQA NG Controller notified", Severity.Info);

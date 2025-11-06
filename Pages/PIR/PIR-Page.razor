@@ -13,6 +13,8 @@
 @inject NavigationManager NavManager
 @inject IPartStatusService PartStatus
 @inject ILoadingDialogService LoadingDialogService
+@inject IUserService UsersService
+
 @using BlazorBarcodeScanner.ZXing.JS
 @using Newtonsoft.Json;
 
@@ -912,6 +914,7 @@ else
         await LoadData();
         await NotiService.CheckLimitDates();
 
+
         dataloaded = true;
     }
 
@@ -924,6 +927,10 @@ else
         }
 
         LoggedUser = await LocalStorage.GetItemAsync<Models.Users>("User");
+
+        // Refresh user data
+        LoggedUser = await UsersService.GetUserByObjectIdWithCollections(LoggedUser.UserPrincipalName);
+        await LocalStorage.SetItemAsync<DataModels.Users>("User", LoggedUser);
 
         permition = LoggedUser.UserType.PirPermits;
         Extras = LoggedUser.UserType.PirExtras;

@@ -273,7 +273,10 @@
                         </MudPaper>
                     </MudItem>
                 }
-                @if (user.UserType.Position == 0 || (user.AlternativeUsersTypes?.Any(u => u.UserType?.Position == 0) == true))
+                @if 
+                (
+                    user.UserType.Position == 0 || (user.AlternativeUsersTypes?.Any(u => u.UserType?.Position == 0) == true)
+                )
                 {
                     <MudItem xs="12" sm="6" md="6" lg="4" xl="3" xxl="2" Class="d-flex">
                         <MudPaper Class="menu-card">
@@ -374,7 +377,12 @@ else
         {
             await GetUserAsync();
             StateHasChanged();
+
+            // Refresh user data
+            user = await UsersService.GetUserByObjectIdWithCollections(user.UserPrincipalName);
+            await LocalStorage.SetItemAsync<DataModels.Users>("User", user);
         }
+
     }
 
     private void HardcodeUser()
