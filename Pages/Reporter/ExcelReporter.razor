@@ -166,7 +166,8 @@
 
                     <MudTh colspan="4" Class="GeneralCell SpecialCell">Documentation Review</MudTh>
 
-                    <MudTh colspan="5" Class="GeneralCell SpecialCell">Ready to Send Parts</MudTh>
+                    @*<MudTh colspan="5" Class="GeneralCell SpecialCell">Ready to Send Parts</MudTh>*@
+                    <MudTh colspan="4" Class="GeneralCell SpecialCell">Ready to Send Parts</MudTh>
 
                     <MudTh colspan="4" Class="GeneralCell SpecialCell">Parts Sent</MudTh>
 
@@ -216,7 +217,7 @@
                     <MudTh Class="GeneralCell">End Date</MudTh>
                     <MudTh Class="GeneralCell">Stage Time</MudTh>
                     <MudTh Class="GeneralCell">Time Out</MudTh>
-                    <MudTh Class="GeneralCell">Scrap Type</MudTh>
+                    @*<MudTh Class="GeneralCell">Scrap Type</MudTh>*@
 
                     <MudTh Class="GeneralCell">Start Date</MudTh>
                     <MudTh Class="GeneralCell">End Date</MudTh>
@@ -302,7 +303,7 @@
                 <MudTd Class="GeneralRow" DataLabel="End Date">@(context.FollowUpStatus == 4 ? "-" : GetStatusDate(false, 4, context))</MudTd>
                 <MudTd Class="GeneralRow" DataLabel="Stage Time">@GetStatusTime(4, context)</MudTd>
                 <MudTd Class="GeneralRow" DataLabel="Time Out">@GetTimeOut(4, context)</MudTd>
-                <MudTd Class="GeneralRow" DataLabel="Scrap Type">@GetScrapType(context)</MudTd>
+                @*<MudTd Class="GeneralRow" DataLabel="Scrap Type">@GetScrapType(context)</MudTd>*@
                 @* Parts Sent *@
                 <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 5, context)</MudTd>
                 <MudTd Class="GeneralRow" DataLabel="End Date">@(context.FollowUpStatus == 5 ? "-" : GetStatusDate(false, 5, context))</MudTd>
@@ -478,9 +479,9 @@ else
                 }
                 FilterList.AddToFilter(FilterList.StageTimeReadyToSend, GetStatusTime(4, item).ToString());
                 FilterList.AddToFilter(FilterList.TimeOutReadyToSend, GetTimeOut(4, item));
-                var scrapTypeValue = GetScrapType(item);
+                @*var scrapTypeValue = GetScrapType(item);
                 Console.WriteLine($"Adding ScrapType: {scrapTypeValue} for PIR {item.ControlNumber}");
-                FilterList.AddToFilter(FilterList.ScrapType, scrapTypeValue);
+                FilterList.AddToFilter(FilterList.ScrapType, scrapTypeValue);*@
 
                 //Parts Sent
                 followUp = item.FollowUpLogs.LastOrDefault(s => s.FollowUpStatus == 5);
@@ -524,11 +525,11 @@ else
             }
             
             Console.WriteLine($"Foreach completed. Processed {processedCount} PIRs");
-            Console.WriteLine($"ScrapType filter has {FilterList.ScrapType.Count} items:");
+            @*Console.WriteLine($"ScrapType filter has {FilterList.ScrapType.Count} items:");
             foreach (var item in FilterList.ScrapType)
             {
                 Console.WriteLine($"  - {item.Value}");
-            }
+            }*@
             
             StateHasChanged();
         }
@@ -864,11 +865,11 @@ else
             var selectedValues = FilterList.TimeOutReadyToSend.Where(f => f.isSelected).Select(f => f.Value).ToList();
             query = query.Where(p => selectedValues.Contains(GetTimeOut(4, p)));
         }
-        if (FilterList.ScrapType.Any(f => f.isSelected))
+        @*if (FilterList.ScrapType.Any(f => f.isSelected))
         {
             var selectedValues = FilterList.ScrapType.Where(f => f.isSelected).Select(f => f.Value).ToList();
             query = query.Where(p => selectedValues.Contains(GetScrapType(p)));
-        }
+        }*@
 
         //Parts Sent
         if (FilterList.StartDatePartsSent.Any(f => f.isSelected))
@@ -1194,7 +1195,7 @@ else
         public List<FilterItem> EndDateReadyToSend { get; set; } = new List<FilterItem>();
         public List<FilterItem> StageTimeReadyToSend { get; set; } = new List<FilterItem>();
         public List<FilterItem> TimeOutReadyToSend { get; set; } = new List<FilterItem>();
-        public List<FilterItem> ScrapType { get; set; } = new List<FilterItem>();
+        //public List<FilterItem> ScrapType { get; set; } = new List<FilterItem>();
 
         public List<FilterItem> StartDatePartsSent { get; set; } = new List<FilterItem>();
         public List<FilterItem> EndDatePartsSent { get; set; } = new List<FilterItem>();
@@ -1216,7 +1217,7 @@ else
             NG, Staff, Date4D, Date8D, StartDateRevision, EndDateRevision, StageTimeRevision, TimeOutRevision,
             StartDateSupplier, EndDateSupplier, StageTimeSupplier, TimeOutSupplier, StartDateDocumentation, EndDateDocumentation,
             StageTimeDocumentation, TimeOutDocumentation, StartDateDocReview, EndDateDocReview, StageTimeDocReview, TimeOutDocReview,
-            StartDateReadyToSend, EndDateReadyToSend, StageTimeReadyToSend, TimeOutReadyToSend, ScrapType, StartDatePartsSent, EndDatePartsSent,
+            StartDateReadyToSend, EndDateReadyToSend, StageTimeReadyToSend, TimeOutReadyToSend, /*ScrapType,*/ StartDatePartsSent, EndDatePartsSent,
             StageTimePartsSent, TimeOutPartsSent, StartDateReadyToClose, EndDateReadyToClose, StageTimeReadyToClose, TimeOutReadyToClose,
             CloseTypeDetail, ClosedDate
         };

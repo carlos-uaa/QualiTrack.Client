@@ -123,9 +123,9 @@
                 isStageTime = false;
                 break;
 
-            case "ScrapType":
+            @*case "ScrapType":
                 propertyName = "ScrapAt";
-                break;
+                break;*@
 
             case "CloseTypeDetail":
                 propertyName = "CloseType";
@@ -328,7 +328,7 @@
                         }
                     }
                 }
-                else if (propertyName == "ScrapAt")
+                @*else if (propertyName == "ScrapAt")
                 {
                     // Para ScrapType, simplemente agregamos todos los items disponibles
                     foreach (var item in Items)
@@ -336,7 +336,7 @@
                         if (!FilteringItems.Contains(item))
                             FilteringItems.Add(item);
                     }
-                }
+                }*@
                 else if (propertyName == "CloseType")
                 {
                     string closeTypeDetail = GetCloseTypeDetail(pir);
