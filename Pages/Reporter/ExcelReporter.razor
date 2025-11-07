@@ -166,11 +166,13 @@
 
                     <MudTh colspan="4" Class="GeneralCell SpecialCell">Documentation Review</MudTh>
 
-                    <MudTh colspan="4" Class="GeneralCell SpecialCell">Ready to Send Parts</MudTh>
+                    <MudTh colspan="5" Class="GeneralCell SpecialCell">Ready to Send Parts</MudTh>
 
                     <MudTh colspan="4" Class="GeneralCell SpecialCell">Parts Sent</MudTh>
 
                     <MudTh colspan="4" Class="GeneralCell SpecialCell">Ready to Close</MudTh>
+
+                    <MudTh Class="GeneralCell">Close Type</MudTh>
 
                     <MudTh Class="GeneralCell">PIR Closed</MudTh>
                 </MudTHeadRow>
@@ -214,6 +216,7 @@
                     <MudTh Class="GeneralCell">End Date</MudTh>
                     <MudTh Class="GeneralCell">Stage Time</MudTh>
                     <MudTh Class="GeneralCell">Time Out</MudTh>
+                    <MudTh Class="GeneralCell">Scrap Type</MudTh>
 
                     <MudTh Class="GeneralCell">Start Date</MudTh>
                     <MudTh Class="GeneralCell">End Date</MudTh>
@@ -224,6 +227,8 @@
                     <MudTh Class="GeneralCell">End Date</MudTh>
                     <MudTh Class="GeneralCell">Stage Time</MudTh>
                     <MudTh Class="GeneralCell">Time Out</MudTh>
+
+                    <MudTh Class="GeneralCell">Detail</MudTh>
 
                     <MudTh Class="GeneralCell">Closed Date</MudTh>
                 </MudTHeadRow>
@@ -297,6 +302,7 @@
                 <MudTd Class="GeneralRow" DataLabel="End Date">@(context.FollowUpStatus == 4 ? "-" : GetStatusDate(false, 4, context))</MudTd>
                 <MudTd Class="GeneralRow" DataLabel="Stage Time">@GetStatusTime(4, context)</MudTd>
                 <MudTd Class="GeneralRow" DataLabel="Time Out">@GetTimeOut(4, context)</MudTd>
+                <MudTd Class="GeneralRow" DataLabel="Scrap Type">@GetScrapType(context)</MudTd>
                 @* Parts Sent *@
                 <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 5, context)</MudTd>
                 <MudTd Class="GeneralRow" DataLabel="End Date">@(context.FollowUpStatus == 5 ? "-" : GetStatusDate(false, 5, context))</MudTd>
@@ -307,6 +313,8 @@
                 <MudTd Class="GeneralRow" DataLabel="End Date">@(context.FollowUpStatus == 6 ? "-" : GetStatusDate(false, 6, context))</MudTd>
                 <MudTd Class="GeneralRow" DataLabel="Stage Time">@GetStatusTime(6, context)</MudTd>
                 <MudTd Class="GeneralRow" DataLabel="Time Out">@GetTimeOut(6, context)</MudTd>
+                @* Close Type *@
+                <MudTd Class="GeneralRow" DataLabel="Detail">@GetCloseTypeDetail(context)</MudTd>
                 @* Closed *@
                 <MudTd Class="GeneralRow" DataLabel="Start Date">@GetStatusDate(true, 11, context)</MudTd>
             </RowTemplate>
@@ -370,9 +378,15 @@ else
 
             AlertTimes = await ATLService.GetAlertLimitTimes();
 
+            Console.WriteLine($"Starting foreach loop. Total PIRs to process: {PIRs.Count}");
+            var processedCount = 0;
             foreach (var item in PIRs)
             {
-                FilterList.AddToFilter(FilterList.PIR, item.ControlNumber);
+                try
+                {
+                    processedCount++;
+                    Console.WriteLine($"Processing PIR #{processedCount}: {item.ControlNumber}");
+                    FilterList.AddToFilter(FilterList.PIR, item.ControlNumber);
                 FilterList.AddToFilter(FilterList.ElaborationDate, item.Date.Value.ToString("dd/MM/yyyy"));
                 FilterList.AddToFilter(FilterList.MadeBy, item.MadeBy.DisplayName);
                 FilterList.AddToFilter(FilterList.Area, item.Area);
@@ -464,6 +478,9 @@ else
                 }
                 FilterList.AddToFilter(FilterList.StageTimeReadyToSend, GetStatusTime(4, item).ToString());
                 FilterList.AddToFilter(FilterList.TimeOutReadyToSend, GetTimeOut(4, item));
+                var scrapTypeValue = GetScrapType(item);
+                Console.WriteLine($"Adding ScrapType: {scrapTypeValue} for PIR {item.ControlNumber}");
+                FilterList.AddToFilter(FilterList.ScrapType, scrapTypeValue);
 
                 //Parts Sent
                 followUp = item.FollowUpLogs.LastOrDefault(s => s.FollowUpStatus == 5);
@@ -489,15 +506,31 @@ else
                 FilterList.AddToFilter(FilterList.StageTimeReadyToClose, GetStatusTime(6, item).ToString());
                 FilterList.AddToFilter(FilterList.TimeOutReadyToClose, GetTimeOut(6, item));
 
+                //Close Type Detail
+                FilterList.AddToFilter(FilterList.CloseTypeDetail, GetCloseTypeDetail(item));
+
                 //Closed
                 followUp = item.FollowUpLogs.LastOrDefault(s => s.FollowUpStatus == 11);
                 if (followUp != null && followUp.InitialDate != null)
                 {
                     FilterList.AddToFilter(FilterList.ClosedDate, followUp.InitialDate.ToString("dd/MM/yyyy"));
                 }
-
-                StateHasChanged();
+                }
+                catch (Exception innerEx)
+                {
+                    Console.WriteLine($"Error processing PIR {item.ControlNumber}: {innerEx.Message}");
+                    Console.WriteLine($"Stack trace: {innerEx.StackTrace}");
+                }
             }
+            
+            Console.WriteLine($"Foreach completed. Processed {processedCount} PIRs");
+            Console.WriteLine($"ScrapType filter has {FilterList.ScrapType.Count} items:");
+            foreach (var item in FilterList.ScrapType)
+            {
+                Console.WriteLine($"  - {item.Value}");
+            }
+            
+            StateHasChanged();
         }
         catch (Exception ex)
         {
@@ -831,6 +864,11 @@ else
             var selectedValues = FilterList.TimeOutReadyToSend.Where(f => f.isSelected).Select(f => f.Value).ToList();
             query = query.Where(p => selectedValues.Contains(GetTimeOut(4, p)));
         }
+        if (FilterList.ScrapType.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.ScrapType.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetScrapType(p)));
+        }
 
         //Parts Sent
         if (FilterList.StartDatePartsSent.Any(f => f.isSelected))
@@ -874,6 +912,13 @@ else
         {
             var selectedValues = FilterList.TimeOutReadyToClose.Where(f => f.isSelected).Select(f => f.Value).ToList();
             query = query.Where(p => selectedValues.Contains(GetTimeOut(6, p)));
+        }
+
+        //Close Type Detail
+        if (FilterList.CloseTypeDetail.Any(f => f.isSelected))
+        {
+            var selectedValues = FilterList.CloseTypeDetail.Where(f => f.isSelected).Select(f => f.Value).ToList();
+            query = query.Where(p => selectedValues.Contains(GetCloseTypeDetail(p)));
         }
 
         //Closed
@@ -975,29 +1020,30 @@ else
         int? time= 0;
         switch (status)
         {
-            case 2: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == pir.Company.Flags.AlertID).OnTime; break;
+            case 2: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == pir.Company.Flags.AlertID)?.OnTime; break;
             case 3:
                 if (pir.Supplier.CountryCode.IndexOf("Mex") > -1)
-                    time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 3).OnTime;
+                    time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 3)?.OnTime;
                 else
-                    time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 4).OnTime;
+                    time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 4)?.OnTime;
                 break;
             case 4:
                 switch (pir.ScrapAt)
                 {
-                    case 3: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 16).OnTime; break;
-                    case 4: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 17).OnTime; break;
-                    case 5: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 18).OnTime; break;
-                    case 6: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 19).OnTime; break;
-                    case 7: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 20).OnTime; break;
-                    case 8: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 21).OnTime; break;
-                    case 9: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 22).OnTime; break;
+                    case 3: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 16)?.OnTime; break;
+                    case 4: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 17)?.OnTime; break;
+                    case 5: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 18)?.OnTime; break;
+                    case 6: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 19)?.OnTime; break;
+                    case 7: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 20)?.OnTime; break;
+                    case 8: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 21)?.OnTime; break;
+                    case 9: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 22)?.OnTime; break;
+                    default: time = 0; break;
                 }
                 break;
-            case 5: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 23).OnTime; break;
-            case 6: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 25).OnTime; break;
-            case 7: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 2).OnTime; break;
-            case 10: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 24).OnTime; break;
+            case 5: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 23)?.OnTime; break;
+            case 6: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 25)?.OnTime; break;
+            case 7: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 2)?.OnTime; break;
+            case 10: time = AlertTimes.FirstOrDefault(a => a.AlertTimeID == 24)?.OnTime; break;
         }
 
         return time;
@@ -1061,6 +1107,52 @@ else
         }
     }
 
+    private string GetScrapType(Models.PIR pir)
+    {
+        if (pir.ScrapAt == null || pir.ScrapAt == 0)
+            return "-";
+
+        switch (pir.ScrapAt)
+        {
+            case 3: return "Return by truck";
+            case 4: return "Pick up by supplier";
+            case 5: return "Return by shipping";
+            case 6: return "Return by container";
+            case 7: return "Scrap at COMPAS";
+            case 8: return "Return by dollies";
+            case 9: return "By Airfreight";
+            default: return "-";
+        }
+    }
+
+    private string GetCloseTypeDetail(Models.PIR pir)
+    {
+        string closeType = GetCloseType(pir.CloseType);
+        
+        // Si el ScrapAt es 7 (Scrap at COMPAS), agregar el detalle
+        if (pir.ScrapAt == 7)
+        {
+            return $"{closeType} - SCRAP AT COMPAS";
+        }
+        
+        return closeType;
+    }
+
+    private string GetCloseType(int? closeType)
+    {
+        if (closeType == null)
+            return "-";
+
+        switch (closeType)
+        {
+            case 1: return "NTF";
+            case 2: return "Root cause confirmed";
+            case 3: return "Not supplier concern";
+            case 4: return "Internal";
+            default: return "-";
+        }
+    }
+
     public class Filters
     {
         public List<FilterItem> PIR { get; set; } = new List<FilterItem>();
@@ -1102,6 +1194,7 @@ else
         public List<FilterItem> EndDateReadyToSend { get; set; } = new List<FilterItem>();
         public List<FilterItem> StageTimeReadyToSend { get; set; } = new List<FilterItem>();
         public List<FilterItem> TimeOutReadyToSend { get; set; } = new List<FilterItem>();
+        public List<FilterItem> ScrapType { get; set; } = new List<FilterItem>();
 
         public List<FilterItem> StartDatePartsSent { get; set; } = new List<FilterItem>();
         public List<FilterItem> EndDatePartsSent { get; set; } = new List<FilterItem>();
@@ -1113,6 +1206,8 @@ else
         public List<FilterItem> StageTimeReadyToClose { get; set; } = new List<FilterItem>();
         public List<FilterItem> TimeOutReadyToClose { get; set; } = new List<FilterItem>();
 
+        public List<FilterItem> CloseTypeDetail { get; set; } = new List<FilterItem>();
+
         public List<FilterItem> ClosedDate { get; set; } = new List<FilterItem>();
 
         public List<List<FilterItem>> AllFilters => new List<List<FilterItem>>
@@ -1121,9 +1216,9 @@ else
             NG, Staff, Date4D, Date8D, StartDateRevision, EndDateRevision, StageTimeRevision, TimeOutRevision,
             StartDateSupplier, EndDateSupplier, StageTimeSupplier, TimeOutSupplier, StartDateDocumentation, EndDateDocumentation,
             StageTimeDocumentation, TimeOutDocumentation, StartDateDocReview, EndDateDocReview, StageTimeDocReview, TimeOutDocReview,
-            StartDateReadyToSend, EndDateReadyToSend, StageTimeReadyToSend, TimeOutReadyToSend, StartDatePartsSent, EndDatePartsSent,
+            StartDateReadyToSend, EndDateReadyToSend, StageTimeReadyToSend, TimeOutReadyToSend, ScrapType, StartDatePartsSent, EndDatePartsSent,
             StageTimePartsSent, TimeOutPartsSent, StartDateReadyToClose, EndDateReadyToClose, StageTimeReadyToClose, TimeOutReadyToClose,
-            ClosedDate
+            CloseTypeDetail, ClosedDate
         };
 
         public void AddToFilter(List<FilterItem> filterList, string filter)

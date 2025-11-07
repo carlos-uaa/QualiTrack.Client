@@ -123,6 +123,14 @@
                 isStageTime = false;
                 break;
 
+            case "ScrapType":
+                propertyName = "ScrapAt";
+                break;
+
+            case "CloseTypeDetail":
+                propertyName = "CloseType";
+                break;
+
             case "StageTimeReadyToClose":
                 propertyName = "FollowUpLogs";
                 followUp = 6;
@@ -320,6 +328,25 @@
                         }
                     }
                 }
+                else if (propertyName == "ScrapAt")
+                {
+                    // Para ScrapType, simplemente agregamos todos los items disponibles
+                    foreach (var item in Items)
+                    {
+                        if (!FilteringItems.Contains(item))
+                            FilteringItems.Add(item);
+                    }
+                }
+                else if (propertyName == "CloseType")
+                {
+                    string closeTypeDetail = GetCloseTypeDetail(pir);
+                    FilterItem filterItem = Items.FirstOrDefault(s => s.Value == closeTypeDetail);
+                    if (filterItem != null)
+                    {
+                        if (!FilteringItems.Contains(filterItem))
+                            FilteringItems.Add(filterItem);
+                    }
+                }
                 else if (propertyName == "FollowUpLogs")
                 {
                     if (isStageTime)
@@ -452,6 +479,34 @@
         }
 
         return time;
+    }
+
+    private string GetCloseTypeDetail(Models.PIR pir)
+    {
+        string closeType = GetCloseType(pir.CloseType);
+        
+        // Si el ScrapAt es 7 (Scrap at COMPAS), agregar el detalle
+        if (pir.ScrapAt == 7)
+        {
+            return $"{closeType} - SCRAP AT COMPAS";
+        }
+        
+        return closeType;
+    }
+
+    private string GetCloseType(int? closeType)
+    {
+        if (closeType == null)
+            return "-";
+
+        switch (closeType)
+        {
+            case 1: return "NTF";
+            case 2: return "Root cause confirmed";
+            case 3: return "Not supplier concern";
+            case 4: return "Internal";
+            default: return "-";
+        }
     }
 
     private string GetAdornmentIcon()
